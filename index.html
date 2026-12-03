@@ -670,8 +670,10 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
  window.psRank=function(o){var pts=Math.round(o.fin*1000*(DIF[o.spot]||1)+(o.kind==='done'?250:0)),r={pts:pts,fin:o.fin,name:String(o.name||''),full:o.kind==='done',t:Date.now()},b=bests(),nb={};
   ['today','week','all'].forEach(function(k){if(!b[k]||pts>b[k].pts){b[k]=r;nb[k]=1}});put(KB,JSON.stringify(b));r.nb=nb;r.seen=0;last=r;if(!sb||pts>sb.pts){sb=r;sbSeen=false}if((nb.today||nb.all)&&on())shout(r);load()};
  function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();try{tkBuild()}catch(e){}return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){data=j||{};paint();try{tkBuild()}catch(e){}}).catch(function(){data={};paint()})}
- function list(t){var L=((data&&data[t])||[]).filter(function(e){return e&&e.c!==id()}).slice(),b=bests()[t];if(on()&&b)L.push({c:id(),n:clean(get(KN)),cc:get(KC),p:b.pts,w:b.name,s:(b.fin!=null?Number(b.fin).toFixed(2):''),me:1});L.sort(function(a,b){return b.p-a.p});return L}
- function place(t,pts){var L=((data&&data[t])||[]).filter(function(e){return e&&e.c!==id()});var n=1;L.forEach(function(e){if(e.p>pts)n++});return n}
+ function rkKey(v){v=String(v||'');try{v=v.normalize('NFKD')}catch(e){}return v.replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+ function rkUniq(L){var me=id(),sc={},sn={},out=[];L=(L||[]).filter(function(e){return e&&typeof e==='object'}).map(function(e){var o={};for(var k in e)o[k]=e[k];o.p=+o.p||0;return o});L.sort(function(a,b){return b.p-a.p||(b.me?1:0)-(a.me?1:0)});L.forEach(function(e){var c=String(e.c||''),n=rkKey(e.n);if((c&&sc[c])||(n&&sn[n]))return;if(c)sc[c]=1;if(n)sn[n]=1;if(me&&c===me)e.me=1;out.push(e)});return out}
+ function list(t){var L=((data&&data[t])||[]).slice(),b=bests()[t];if(on()&&b)L.push({c:id(),n:clean(get(KN)),cc:get(KC),p:b.pts,w:b.name,s:(b.fin!=null?Number(b.fin).toFixed(2):''),me:1});return rkUniq(L)}
+ function place(t,pts){var mk=on()?rkKey(get(KN)):'',L=rkUniq((data&&data[t])||[]).filter(function(e){return e.c!==id()&&!(mk&&rkKey(e.n)===mk)});var n=1;L.forEach(function(e){if(e.p>pts)n++});return n}
  var css=
  '#rkS{position:fixed;inset:0;z-index:236;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,rgba(20,38,84,.93),rgba(2,6,16,.97) 70%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:var(--ps-f);color:#fff;pointer-events:auto;opacity:0;transition:opacity .35s}#rkS.on{opacity:1}#rkS[hidden]{display:none!important}#rkS:not(.on){pointer-events:none}'+
  '#rkS .rkW{position:relative;width:min(1060px,100%);max-height:100%;overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);gap:clamp(14px,2.2vw,30px);padding:clamp(18px,2.8vw,34px);border-radius:26px;background:linear-gradient(180deg,rgba(22,36,74,.94),rgba(7,12,30,.97));border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}#rkS .rkW::-webkit-scrollbar{display:none}'+
@@ -1790,7 +1792,71 @@ body.wcOn #gm .gmSurf button:not([data-s="pro"]):not([data-s="girl"]):not([data-
 <style>/* 2026-11-22 concept lines in the LOADING face */p.ldLine{margin:6px 0 0;max-width:min(84vw,620px);font:700 clamp(11px,1.12vw,14px)/1.75 var(--ps-f);font-style:italic;font-stretch:112%;letter-spacing:.24em;text-transform:uppercase;color:#fff;opacity:.82;text-shadow:0 1px 10px rgba(0,0,0,.55);text-wrap:balance}@media (max-width:760px){p.ldLine{font-size:10.5px;letter-spacing:.2em;line-height:1.7}}</style><style>/* 2026-11-22 home: everything in the game */.hmFeat{row-gap:10px}</style><style>/* 2026-11-22 wave map stacked */.wzS[data-s="3"].on.stk{grid-template-columns:var(--c1)!important;grid-template-rows:auto auto auto!important}.wzS[data-s="3"].stk .wmSide{grid-column:1!important;grid-row:2!important}.wzS[data-s="3"].stk .wmList{grid-column:1!important;grid-row:3!important;align-self:start;width:var(--c1)!important;margin-top:10px}.wzS[data-s="3"].stk .wm2{flex-direction:column;align-items:flex-start;gap:10px}.wzS[data-s="3"].stk .wmRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wzS[data-s="3"] .wmList{max-width:calc(100vw - 24px)}</style><style>/* 2026-11-22 phone pass */@media (max-height:540px){body:not(.riding) #music{zoom:.74}.wzS.hm .hmFeat{display:flex!important;gap:12px;row-gap:4px;margin-top:6px}.wzS.hm .hmFeat span{font-size:7.5px;letter-spacing:.16em;gap:5px}.wzS.hm .hmFeat b{font-size:14px}.wzS.hm .hmFeat span:nth-child(n+5){display:none}}</style><style>/* 2026-11-22 the wave's MENU: three big cards, a quick surfer pick */#gm .gmCard>.gmLab{display:none}#gm .gmBig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}#gm .gmB{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:150px;padding:16px 16px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(28,44,96,.9),rgba(8,14,40,.94));color:#fff;font-family:var(--ps-f);text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,background .15s;overflow:hidden}#gm .gmB::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ps-grad);opacity:.0;transition:opacity .15s}#gm .gmB:hover,#gm .gmB:focus-visible{border-color:rgba(255,255,255,.55);transform:translateY(-2px);outline:none}#gm .gmB:hover::after,#gm .gmB:focus-visible::after{opacity:1}#gm .gmB:active{transform:scale(.98)}#gm .gmB>svg{flex:none;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:12px;background:var(--ps-grad);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#gm .gmB span{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}#gm .gmB b{font:900 17px/1.02 var(--ps-f);font-style:italic;letter-spacing:.05em}#gm .gmB em{font:800 12px/1.15 var(--ps-f);font-style:italic;letter-spacing:.08em;color:#ffd27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gm .gmB small{font:700 9.5px/1.2 var(--ps-f);letter-spacing:.16em;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.wcOn #gm #gmBWave{display:none!important}body.wcOn #gm .gmBig{grid-template-columns:repeat(2,minmax(0,1fr))}#gm .gmCard>.gmGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#gm .gmCard>.gmGrid #gmWave,#gm .gmCard>.gmGrid #gmGuide{display:none!important}#gm .gmCard>.gmGrid .gmGo{order:-1;margin:0 0 4px}#gm .gmCard>.gmGrid button:not(.gmGo){min-height:52px;padding:9px 11px;gap:9px}#gm .gmCard>.gmGrid button:not(.gmGo)>svg{width:18px;height:18px}#gm .gmCard>.gmGrid button:not(.gmGo) b{font-size:11px}#gm .gmCard>.gmGrid button:not(.gmGo) small{font-size:8.5px}#gm #gmHome{grid-column:auto}#gm .gmSv,#gm .gmCard>.gmSurf{display:none}#gm .gmCard.sv>.gmSv{display:block}#gm .gmCard.sv>.gmSurf{display:grid}#gm .gmCard.sv>.gmBig,#gm .gmCard.sv>.gmGrid{display:none}#gm .gmCard.bd>.gmBig,#gm .gmCard.bd>.gmSv{display:none}#gm .gmSvH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}#gmSvX{flex:none;padding:9px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06);color:#fff;font:800 11px/1 var(--ps-f);font-style:italic;letter-spacing:.14em;cursor:pointer}#gm .gmSvT{display:flex;gap:6px;flex-wrap:wrap}#gm .gmSvT button{padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:900 11px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;cursor:pointer}#gm .gmSvT button.on{background:#fff;color:#0b1520;border-color:#fff}#gm .gmSurf button.gmHide{display:none!important}@media (max-width:760px),(max-height:540px){#gm .gmB{min-height:0;gap:7px;padding:10px 11px 9px;border-radius:14px}#gm .gmB>svg{width:28px;height:28px;padding:6px;border-radius:9px}#gm .gmB b{font-size:12.5px}#gm .gmB em{font-size:10px}#gm .gmB small{display:none}#gm .gmBig{gap:7px;margin-bottom:8px}#gm .gmCard>.gmGrid button:not(.gmGo){min-height:40px;padding:6px 8px}#gm .gmCard>.gmGrid .gmGo{min-height:44px!important}#gm .gmSvT button{padding:7px 10px;font-size:10px}#gmSvX{padding:7px 10px}}</style><style>/* 2026-11-22 phone pass 2: wave and camera boxes under the touch bar */body.touch.riding #waveBox,body.touch #waveBox{top:calc(var(--bar,5.5vh) + 4.2vh + 44px)!important}body.touch.riding #camBox,body.touch #camBox{top:calc(var(--bar,5.5vh) + 4.2vh + 44px)!important}body:has(#wavePick:not(.off)) #waveBox,body:has(#wavePick:not(.off)) #camBox,body:has(#gm:not(.off)) #waveBox,body:has(#gm:not(.off)) #camBox,body:has(#tutL:not(.off)) #waveBox,body:has(#tutL:not(.off)) #camBox{visibility:hidden!important}</style><style>/* 2026-11-23 the concept line above the logo, on every loading screen */#ld .ldLine,#ldv .ldLine,#qCal .ldLine{margin:0 0 8px}</style><style id="fx1202">/* 2026-12-02 (the user) a cleaner first screen: no MANEUVER GUIDE card, no OPEN GAME badge */#hmGuide{display:none!important}#ogBtn{display:none!important}@media (min-width:761px){.wzS.hm .hmCards #hmTour{grid-column:1/-1}}</style>
 <style id="of1202">/* 2026-12-02 (the user) the CAREER count on the wave list */.wrow i.carN{font:900 10px/1 var(--ps-f);letter-spacing:.04em;color:#ffd23a;opacity:1}.wrow i.carN.ok{color:#5fe0a6}.wrow.hv i.carN,.wrow.pk i.carN,.wrow:focus-visible i.carN{color:#0b1520}</style>
 <style id="evo1202">/* 2026-12-02 the variety line on the end card and the judges' card */#end .evoV{margin:2px 0 8px;font:700 11px/1.45 var(--ps-f);letter-spacing:.14em;color:rgba(255,255,255,.72)}#end .evoV b{display:block;color:#ffd23a;letter-spacing:.16em}#end .evoV i{display:block;font-style:normal;opacity:.6}#jcard .jVar{margin-top:6px;color:#ffd23a}</style>
-<style id="glb1203">/* 2026-12-03 the globe */
+<style id="nt1203">
+/* 2026-12-03 career notices, refined */
+.ntC{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);font:800 10px/1 var(--ps-f);font-style:italic;letter-spacing:.16em;color:rgba(255,255,255,.88);white-space:nowrap}
+.ntC b{font-weight:900;color:#fff;letter-spacing:.06em}
+.ntC s{text-decoration:none;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.38);font:900 9px/1 var(--ps-f);font-style:normal}
+.ntC.ok{background:linear-gradient(90deg,rgba(68,214,140,.24),rgba(68,214,140,.1));border-color:rgba(98,232,160,.7)}
+.ntC.ok s{background:#3fd68b;border-color:#3fd68b;color:#06281a}
+.ntC.no{border-color:rgba(255,120,120,.45)}.ntC.no s{border-color:rgba(255,120,120,.7);color:#ff8a8a}
+.ntC.ntD em{display:inline-flex;gap:3px;font-style:normal}.ntC.ntD em i{width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)}
+.ntC.ntD em i.on{background:var(--ps-grad);border-color:transparent;box-shadow:0 0 6px rgba(247,90,120,.6)}.ntC.ntD em i.nw{border-color:#ffb347;animation:ntBl 1s ease-in-out infinite}
+@keyframes ntBl{50%{background:rgba(255,179,71,.6)}}
+.ntRow{display:flex;flex-wrap:wrap;gap:6px}
+.ntFl{display:inline-block;flex:none;width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.ntFl svg{display:block;width:100%;height:100%}
+/* 1) the card in the ride */
+#ntCard{position:fixed;right:22px;bottom:46px;z-index:44;width:300px;padding:12px 14px 13px;border-radius:14px;background:linear-gradient(160deg,rgba(14,24,56,.94),rgba(7,12,30,.94));border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;overflow:hidden;opacity:0;transform:translateX(26px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.25,1.15)}
+#ntCard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ps-grad)}
+#ntCard.on{opacity:1;transform:none}
+#ntCard small{display:block;font:800 9.5px/1 var(--ps-f);font-style:italic;letter-spacing:.24em;color:var(--ps-acc);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ntCard .ntT{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#ntCard .ntT b{font:900 17px/1.05 var(--ps-f);font-style:italic;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ntCard .ntT b span{background:var(--ps-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+#ntCard u{position:absolute;left:4px;right:0;bottom:0;height:2px;background:var(--ps-grad);transform-origin:left;opacity:.8}
+#ntCard.run u{animation:ntRun var(--d,5s) linear forwards}@keyframes ntRun{to{transform:scaleX(0)}}
+#ntCard.pop .ntC.ok{animation:ntPop .6s ease}@keyframes ntPop{40%{transform:scale(1.14);box-shadow:0 0 14px rgba(63,214,139,.8)}}
+body.touch #ntCard{right:auto;left:calc(14px + env(safe-area-inset-left));bottom:auto;top:calc(env(safe-area-inset-top) + 100px);width:222px;padding:9px 10px 10px 13px;transform:translateX(-26px)}
+body.touch #ntCard.on{transform:none}
+body.touch #ntCard small{font-size:8px;margin-bottom:4px}body.touch #ntCard .ntT{gap:7px;margin-bottom:6px}body.touch #ntCard .ntT b{font-size:13px}
+body.touch #ntCard .ntFl{width:21px;height:14px}body.touch #ntCard .ntRow{gap:4px}body.touch #ntCard .ntC{height:19px;padding:0 7px;gap:4px;font-size:8px;letter-spacing:.1em}
+body.touch #ntCard .ntC s{width:11px;height:11px;font-size:7px}body.touch #ntCard .ntC.ntD em i{width:6px;height:6px}
+/* 2) the end card */
+#end .unl2{display:flex;flex-direction:column;gap:8px;margin:12px 0 0 4px;max-width:min(560px,100%);pointer-events:auto}
+#end .ntCar{padding:10px 12px;border-radius:12px;background:rgba(9,15,36,.72);border:1px solid rgba(255,255,255,.14)}
+#end .ntCar.pass{background:linear-gradient(90deg,rgba(247,90,120,.28),rgba(255,171,61,.14));border-color:rgba(255,179,71,.6)}
+#end .ntCar .ntH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+#end .ntCar .ntH small{font:800 10px/1 var(--ps-f);font-style:italic;letter-spacing:.22em;color:rgba(255,255,255,.7)}
+#end .ntCar .ntH b{font:900 12px/1 var(--ps-f);font-style:italic;letter-spacing:.18em;color:#fff;white-space:nowrap}
+#end .ntCar.pass .ntH b{background:var(--ps-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+#end .ntNew{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;overflow:hidden;background:linear-gradient(110deg,#e3368f,#f75a78 50%,#ffab3d);box-shadow:0 8px 26px rgba(247,90,120,.35);animation:ntIn .7s cubic-bezier(.2,.9,.25,1.25) both}
+#end .ntNew:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ntSh 1.2s .55s ease-out both}
+#end .ntNew .ntFl{width:48px;height:32px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.85)}
+#end .ntNew small{display:block;font:900 10px/1 var(--ps-f);font-style:italic;letter-spacing:.28em;color:#2a0b1e;opacity:.85;margin-bottom:4px}
+#end .ntNew b{display:block;font:900 22px/1 var(--ps-f);font-style:italic;letter-spacing:.04em;color:#fff;text-shadow:0 2px 0 rgba(120,20,60,.35)}
+#end .ntNew em{display:block;margin-top:4px;font:800 10px/1 var(--ps-f);font-style:italic;letter-spacing:.2em;color:rgba(255,255,255,.92)}
+#end .ntNew .ntGo{margin-left:auto;font:900 11px/1 var(--ps-f);font-style:italic;letter-spacing:.2em;color:#fff;padding:8px 12px;border-radius:999px;background:rgba(14,24,56,.55);white-space:nowrap}
+@keyframes ntIn{0%{opacity:0;transform:scale(.86) translateY(8px)}100%{opacity:1;transform:none}}@keyframes ntSh{to{left:120%}}
+#end .ntPills{display:flex;flex-wrap:wrap;gap:6px}
+#end .ntP{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 11px 0 4px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font:800 10px/1 var(--ps-f);font-style:italic;letter-spacing:.16em;color:#fff;white-space:nowrap;animation:ntIn .5s both}
+#end .ntP i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ps-grad);font:900 9px/1 var(--ps-f);font-style:normal;color:#fff}
+#end .ntP:nth-child(2){animation-delay:.08s}#end .ntP:nth-child(3){animation-delay:.16s}#end .ntP:nth-child(4){animation-delay:.24s}
+@media (max-height:540px){#end .unl2{gap:4px;margin-top:4px;max-width:min(470px,100%)}#end .ntCar{padding:5px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#end .ntCar .ntH{margin:0;gap:6px}
+ #end .ntCar .ntH small{font-size:8px;letter-spacing:.14em}#end .ntCar .ntH b{font-size:9px}#end .ntCar .ntC{height:18px;padding:0 6px;gap:4px;font-size:8px;letter-spacing:.1em}#end .ntCar .ntC s{width:11px;height:11px;font-size:7px}#end .ntCar .ntRow{gap:4px}
+ #end .ntNew{padding:5px 10px;gap:9px;border-radius:10px}#end .ntNew .ntFl{width:27px;height:18px}#end .ntNew small{font-size:7.5px;margin-bottom:2px}#end .ntNew b{font-size:14px}#end .ntNew em{font-size:7.5px;margin-top:2px}#end .ntNew .ntGo{font-size:8px;padding:5px 8px}
+ #end .ntP{height:18px;font-size:8px;padding:0 8px 0 3px;gap:5px;letter-spacing:.1em}#end .ntP i{width:13px;height:13px;font-size:7px}#end .ntPills{gap:4px}}
+/* 3) the wave map. On short screens the ranking ticker (up-1203b) sat on the info card's last line, so it waits on the HOME */
+@media (max-height:540px){body:has(.wzS.on:not(.hm)) #rkTk{opacity:0!important}}
+.wmInfo .ntReq{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+.wmInfo .ntReq>small{font:800 9.5px/1 var(--ps-f);font-style:italic;letter-spacing:.18em;color:var(--ps-acc);margin-right:2px}
+.wmInfo .ntReq .ntC{display:inline-flex;position:static;margin:0;opacity:1;height:20px;padding:0 8px;gap:5px;font:800 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.16em;color:rgba(255,255,255,.88)}
+.wmInfo .ntReq .ntC b{display:inline;margin:0;font:900 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.06em;color:#fff}
+.wmInfo .ntReq .ntC em{position:static;display:inline-flex;opacity:1;margin:0;left:auto;top:auto}
+.wmInfo .ntReq>small{display:inline;margin:0 2px 0 0;width:auto;max-width:none;padding:0;flex:none}.wmInfo .ntReq .ntC s{width:12px;height:12px;font-size:8px}
+.wmInfo .ntReq.pulse{animation:ntPu .7s ease 2}@keyframes ntPu{40%{transform:translateX(4px)}70%{transform:translateX(-3px)}}
+.wmInfo .ntReq.pulse .ntC:not(.ok){border-color:#ffb347;box-shadow:0 0 10px rgba(255,179,71,.55)}
+@media (max-height:540px){.wmInfo .ntReq{margin-top:4px;gap:4px}.wmInfo .ntReq>small{font-size:8px}.wmInfo .ntReq .ntC{height:16px;padding:0 6px;font-size:7.5px;letter-spacing:.1em}.wmInfo .ntReq .ntC b{font-size:7.5px}.wmInfo .ntReq .ntC s{width:10px;height:10px;font-size:6.5px}}
+</style><style id="cam1203">/* 2026-12-03 up-1203c (the user) the CAMERA box in the top right corner */html body.riding:not(.touch) #camBox{top:calc(var(--bar,5.5vh) + 1.4vh)!important;bottom:auto!important;left:auto!important;right:max(3vw,env(safe-area-inset-right,0px))!important;transform:none!important;margin:0!important}html body.riding:not(.touch) #music{top:calc(var(--bar,5.5vh) + 1.4vh + 56px)}html body.riding:not(.touch) #speed{margin-top:118px}html body.touch #camBox,html body.touch.riding #camBox{top:calc(var(--bar,5.5vh) + 4.2vh)!important;bottom:auto!important;left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;transform:none!important;margin:0!important;height:34px;padding:0 10px 0 4px;gap:7px}html body.touch #camBox .cbI{width:26px;height:26px}html body.touch #camBox .cbI svg{width:15px;height:15px}html body.touch #camBox .cbT small{font-size:7px}html body.touch #camBox .cbT b{font-size:11.5px}html body.touch #camBox .cbK{display:none}</style><style id="glb1203">/* 2026-12-03 the globe */
 .glbC{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
 .glb .wmCam{z-index:1}
 .glb .wmDots{visibility:hidden}
@@ -1889,7 +1955,7 @@ body.wcOn #gm .gmSurf button:not([data-s="pro"]):not([data-s="girl"]):not([data-
         <div class="pbtns wzGo"><button id="goPlay" class="pbtn big">GO SURF &#9654;&#xFE0E;</button></div>
 </section>
       <div id="rdRow" style="display:none"><button id="rdN"></button><button id="rdC"></button></div>
-      <nav id="seoNav" aria-label="Surf game guides"><span>WAVES</span> <a href="/wave-pool-surf-game">Wave pool</a> <a href="/uluwatu-surf-game">Uluwatu</a> <a href="/cloud-9-surf-game">Cloud 9</a> <a href="/pipeline-surf-game">Pipeline</a> <a href="/trestles-surf-game">Trestles</a> <a href="/campeche-surf-game">Campeche</a> <a href="/pororoca-surf-game">Pororoca</a> <a href="/thorlakshofn-surf-game">Þorlákshöfn</a> <a href="/supertubos-surf-game">Supertubos</a> <a href="/skeleton-bay-surf-game">Skeleton Bay</a> <a href="/greenbush-surf-game">Greenbush</a> <a href="/jeffreys-bay-surf-game">Jeffreys Bay</a> <a href="/chicama-surf-game">Chicama</a> <span>·</span> <a href="/free-surf-game" hreflang="en" lang="en">English</a> <a href="/jogo-de-surf" hreflang="pt-BR" lang="pt-BR">Português</a> <a href="/juego-de-surf" hreflang="es" lang="es">Español</a> <a href="/jeu-de-surf" hreflang="fr" lang="fr">Français</a> <a href="/surf-spiel" hreflang="de" lang="de">Deutsch</a> <a href="/gioco-di-surf" hreflang="it" lang="it">Italiano</a> <a href="/ja" hreflang="ja" lang="ja">日本語</a> <a href="/game-selancar" hreflang="id" lang="id">Bahasa Indonesia</a> <span>·</span> <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/contact">Contact</a></nav>
+      <nav id="seoNav" aria-label="Site links"><a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/contact">Contact</a></nav>
     </div>
   </div>
   <div id="end" class="panel off"></div>
@@ -2554,8 +2620,24 @@ function drawDG(x,w,h,bg,sub,c1,c2,k){if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h)}
     if(tot>w*0.84){f*=w*0.84/tot;x.font=F(f);a=x.measureText('YOUR BRAND').width;b=x.measureText('HERE').width+f*0.8;gap=f*0.35;tot=a+gap+b}
     const x0=(w-tot)/2,cy=h*0.52,ph=f*1.12;x.textAlign='left';x.fillStyle=ink;x.fillText('YOUR BRAND',x0,cy);
     x.fillStyle=acc;rrect(x,x0+a+gap,cy-ph/2,b,ph,ph*0.24);x.fill();x.textAlign='center';x.fillStyle=onAcc;x.fillText('HERE',x0+a+gap+b/2,cy+f*0.03)}}
-const banTex2=brandTex(1024,128,(x,w,h)=>{drawDG(x,w,h,'#0b1a2e',null,null,null,0.6);x.fillStyle='#ffd94a';x.fillRect(0,112,w,16)});
-const billTex=brandTex(1024,320,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0c2238');g.addColorStop(1,'#06101c');drawDG(x,w,h,g,'A D V E R T I S E   O N   P L A Y S U R F');x.fillStyle='#ffd94a';x.fillRect(0,h-10,w,10)});
+const PANV={};   /* 2026-12-03 up-1203c (the user) PlaySurf videos on the old YOUR BRAND HERE panels */
+function panelFeed(src,tex,cw,ch,crop){const c=tex.image;c.width=cw;c.height=ch;const x=c.getContext('2d');
+  const still=()=>{x.fillStyle='#0e1838';x.fillRect(0,0,cw,ch);const g=x.createLinearGradient(0,0,cw,0);g.addColorStop(0,'#e3368f');g.addColorStop(0.48,'#f75a78');g.addColorStop(1,'#ffab3d');x.fillStyle=g;x.fillRect(0,ch-Math.max(2,Math.round(ch*0.06)),cw,ch);
+    if(PS_LOGO.naturalWidth){let lw=cw*0.62,lh=lw*PS_LOGO.naturalHeight/PS_LOGO.naturalWidth;if(lh>ch*0.6){lw*=ch*0.6/lh;lh=ch*0.6}x.drawImage(PS_LOGO,(cw-lw)/2,(ch-lh)/2-ch*0.04,lw,lh)}tex.needsUpdate=true};
+  let P=PANV[src];
+  if(!P){const v=document.createElement('video');v.src=src;v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;
+    P=PANV[src]={v,out:[],mesh:null,ok:false,want:false};
+    const draw=()=>{if(v.readyState<2)return;P.ok=true;for(const o of P.out){try{if(o.crop)o.x.drawImage(v,o.crop[0],o.crop[1],o.crop[2],o.crop[3],0,0,o.cw,o.ch);else o.x.drawImage(v,0,0,o.cw,o.ch);o.tex.needsUpdate=true}catch(e){}}};
+    if(v.requestVideoFrameCallback){const f=()=>{draw();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}else{let lt=-1;setInterval(()=>{if(!v.paused&&v.currentTime!==lt){lt=v.currentTime;draw()}},42)}
+    v.addEventListener('loadeddata',draw);v.addEventListener('error',()=>{P.ok=false;for(const o of P.out)o.still()})}
+  P.out.push({x,cw,ch,crop,tex,still});still();PS_LOGO.addEventListener('load',()=>{if(!P.ok)still()});return tex}
+function panelLive(o){let p=o;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent}return false}
+setInterval(()=>{if(document.hidden)return;for(const src in PANV){const P=PANV[src];
+  if(!P.mesh||!P.mesh.length){P.mesh=[];const T=P.out.map(o=>o.tex);scene.traverse(m=>{if(m.isMesh&&m.material&&T.indexOf(m.material.map)>=0)P.mesh.push(m)})}
+  const on=P.mesh.some(panelLive);if(on&&P.v.paused){const q=P.v.play();if(q&&q.catch)q.catch(()=>{})}else if(!on&&!P.v.paused)P.v.pause()}},1000);
+addEventListener('pointerdown',()=>{for(const src in PANV){const P=PANV[src];if(P.mesh&&P.mesh.some(panelLive)&&P.v.paused){const q=P.v.play();if(q&&q.catch)q.catch(()=>{})}}},{passive:true});
+const banTex2=panelFeed('panel-banner.mp4',brandTex(1024,128,(x,w,h)=>{}),768,96);
+const billTex=panelFeed('panel-board.mp4',brandTex(1024,320,(x,w,h)=>{}),640,200);
 const AD={t:{value:0}};
 function adFx(mat){mat.onBeforeCompile=sh=>{sh.uniforms.uAdT=AD.t;sh.fragmentShader='uniform float uAdT;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   {vec3 c=diffuseColor.rgb;float yel=step(0.62,c.r)*step(0.45,c.g)*step(c.b,0.30)+step(0.35,c.r)*step(c.g,0.16)*step(c.b,0.10);   // the yellow / red pill
@@ -3421,9 +3503,9 @@ const jet={on:false,x:0,z0:7,v:0,dir:1,next:3,n:0,acc:0};
   add(new THREE.CylinderGeometry(0.02,0.02,1.9,6),dark,-1.30,1.45,0);
   const flagDraw=(x,w,h)=>{drawDG(x,w,h,'#ffd94a',null,'#0b1a2e','#c23a1c',0.40);x.fillStyle='#0b1a2e';x.fillRect(0,0,w,10);x.fillRect(0,h-10,w,10)};
   const fg=new THREE.PlaneGeometry(1.6,0.8,10,2);fg.translate(-0.8,0,0);jet.fg=fg;jet.f0=fg.attributes.position.array.slice();
-  add(fg,adFx(new THREE.MeshBasicMaterial({map:brandTex(512,256,flagDraw),side:THREE.FrontSide})),-1.30,2.0,0);
-  add(fg,adFx(new THREE.MeshBasicMaterial({map:brandTex(512,256,flagDraw,true),side:THREE.BackSide})),-1.30,2.0,0);
-  const dec=brandTex(512,96,(x,w,h)=>drawDG(x,w,h,null,null,'#0b2a4a','#c23a1c',0.8)),dm=adFx(new THREE.MeshBasicMaterial({map:dec,transparent:true}));
+  add(fg,adFx(new THREE.MeshBasicMaterial({map:panelFeed('panel-flag.mp4',brandTex(512,256,flagDraw),320,160),side:THREE.FrontSide})),-1.30,2.0,0);
+  add(fg,adFx(new THREE.MeshBasicMaterial({map:panelFeed('panel-flag.mp4',brandTex(512,256,flagDraw,true),320,160),side:THREE.BackSide})),-1.30,2.0,0);
+  const dec=panelFeed('panel-banner.mp4',brandTex(512,96,(x,w,h)=>{}),500,96,[134,0,500,96]),dm=adFx(new THREE.MeshBasicMaterial({map:dec,transparent:true}));
   add(new THREE.PlaneGeometry(1.25,0.24),dm,-0.55,0.47,0.531);add(new THREE.PlaneGeometry(1.25,0.24),dm,-0.55,0.47,-0.531,0,PI,0);
   const wc=document.createElement('canvas');wc.width=256;wc.height=64;const wx=wc.getContext('2d'),gr=wx.createLinearGradient(0,0,256,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.75,'rgba(255,255,255,0.55)');gr.addColorStop(1,'rgba(255,255,255,0.9)');
   wx.fillStyle=gr;wx.beginPath();wx.moveTo(0,0);wx.lineTo(256,22);wx.lineTo(256,42);wx.lineTo(0,64);wx.closePath();wx.fill();
@@ -9149,7 +9231,7 @@ function mapInfo(root,o){const inf=root.querySelector('.wmInfo'),lab=root.queryS
   const d=root.querySelector(`.wdot[data-dot="${o.id}"]`);if(d){d.classList.add('on');d.parentNode.appendChild(d)}   /* (on top of its neighbours) */
   const r=root.querySelector(`.wrow[data-spot="${o.id}"]`);if(r)r.classList.add('hv');
   if(d&&lab){lab.hidden=false;lab.textContent=o.short||o.name;lab.style.left=d.style.left;lab.style.top=d.style.top;lab.classList.toggle('l',+d.dataset.x>62)}
-  inf.className='wmInfo'+(pad?' go':'');inf.innerHTML=`<small>${o.loc}</small><b>${o.name}</b><span>${what}</span><u class="wmSw">${swTxt(o)}</u>`+(op?`<em>${o.coord||wmLL(o.ll[0],o.ll[1])}</em>${carInfo(o)}`:`<i class="req">&#128274; ${o.soon?'COMING SOON':reqText(o.req)}</i>`)+(go?`<button class="pbtn sm wmGo" type="button" data-spot="${o.id}">SURF HERE &#9654;&#xFE0E;</button>`:'')}
+  inf.className='wmInfo'+(pad?' go':'');inf.innerHTML=`<small>${o.loc}</small><b>${o.name}</b><span>${what}</span><u class="wmSw">${swTxt(o)}</u>`+(op?`<em>${o.coord||wmLL(o.ll[0],o.ll[1])}</em>${ntInfoHTML(o)||carInfo(o)}`:(ntReqHTML(o)||`<i class="req">&#128274; ${o.soon?'COMING SOON':reqText(o.req)}</i>`))+(go?`<button class="pbtn sm wmGo" type="button" data-spot="${o.id}">SURF HERE &#9654;&#xFE0E;</button>`:'')}
 function mapTip(root,o){if(root)mapInfo(root,o||null)}   /* (the old name, still handed to the test page) */
 function mapZoom(root,o,cb){if(root&&root._glb&&o&&!o.planet){if(root._zoom)return;root._zoom=1;const G=root._glb;G.tLat=o.ll[0];G.tLon=G.lon+glbAng(o.ll[1]-G.lon);G.tZoom=3.4;G.key=(root._ct&&root._ct!=='pl'?root._ct:'')+'|'+o.id;G.man=0;   /* 2026-12-03 the globe flies down to the wave picked */
     setTimeout(()=>{try{cb&&cb()}catch(e){console.warn(e)}setTimeout(()=>{root._zoom=0;G.key='#'},450)},700);return}if(o&&o.planet){if(!root||root._zoom)return;root._zoom=1;setTimeout(()=>{root._zoom=0;cb&&cb()},300);return}   /* KEPLER-452b is not on this map */
@@ -9386,7 +9468,7 @@ function glbStep(dt){for(const root of GLB_R){const G=root._glb;if(!G)continue;c
 {const _mrG=mapRender;mapRender=function(root){const r=_mrG.apply(this,arguments);try{glbInit(root)}catch(e){console.warn('globe',e)}return r}}
 
 $('spotMap')._pick=o=>{
-  if(!spotOpen(o)){toast(o.soon?o.full+' · COMING SOON':'LOCKED · '+reqText(o.req));return}if($('spotMap')._zoom)return;game.pickSpot=o.id;if(o.planet&&!plCrewOk())try{plCrewSet()}catch(e){}if(o.id!==SPOT.id){if(game.attract)washCut(()=>{setSpot(o.id);startAttract()},true);else setSpot(o.id)}else progUI();if(game.attract&&WZ.s===3)mapZoom($('spotMap'),o,()=>{if(WZ.s===3)wzGo(4)})};   /* picking the wave is the answer: straight on to the board, no NEXT */
+  if(!spotOpen(o)){if(!(o.req&&o.req.car&&!o.soon&&ntLockPulse(o)))toast(o.soon?o.full+' · COMING SOON':'LOCKED · '+reqText(o.req));return}if($('spotMap')._zoom)return;game.pickSpot=o.id;if(o.planet&&!plCrewOk())try{plCrewSet()}catch(e){}if(o.id!==SPOT.id){if(game.attract)washCut(()=>{setSpot(o.id);startAttract()},true);else setSpot(o.id)}else progUI();if(game.attract&&WZ.s===3)mapZoom($('spotMap'),o,()=>{if(WZ.s===3)wzGo(4)})};   /* picking the wave is the answer: straight on to the board, no NEXT */
 {const cyc=d=>{const i=BOARDS.indexOf(BOARD);for(let k=1;k<=BOARDS.length;k++){const b=BOARDS[(i+d*k+BOARDS.length*9)%BOARDS.length];if(boardOpen(b)){setBoard(b.id);if(b.id==='soft'&&PROG.softRider==='pro'){PROG.softRider='theo';progSave();boardLook()}if(typeof theoPage==='function')theoPage();return}}};   /* 2026-11-18 picking Theo's board puts Theo on it (CHANGE SURFER can still swap in the grown-up) */
  $('bdPrev').addEventListener('click',e=>{e.stopPropagation();e.target.blur();cyc(-1)});$('bdNext').addEventListener('click',e=>{e.stopPropagation();e.target.blur();cyc(1)});
  $('bdName').addEventListener('click',e=>{e.stopPropagation();e.target.blur();cyc(1)})}
@@ -9412,7 +9494,7 @@ $('tWave').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagati
 $('wpClose').addEventListener('click',e=>{e.stopPropagation();wpClose()});
 $('wavePick').addEventListener('click',e=>{if(e.target.id==='wavePick'){e.stopPropagation();wpClose()}});
 $('wpMap')._pick=o=>{
-  if(!spotOpen(o)){toast(o.soon?o.full+' · COMING SOON':'LOCKED · '+reqText(o.req));return}
+  if(!spotOpen(o)){if(!(o.req&&o.req.car&&!o.soon&&ntLockPulse(o)))toast(o.soon?o.full+' · COMING SOON':'LOCKED · '+reqText(o.req));return}
   if($('wpMap')._zoom)return;mapZoom($('wpMap'),o,()=>{wpPaused=false;game.paused=false;$('pause').style.display='none';$('wavePick').classList.add('off');game.pickSpot=o.id;if(o.id!==SPOT.id)setSpot(o.id);adShow('next','change-wave',startWave)})};   /* (the zoom first, then the new wave) */
 /* the soundtrack on Spotify: offered once (at most every three days) when the pointer heads for the tab bar to close the game;
    on touch screens, where there is no pointer to watch, on the end card after the second wave */
@@ -11341,7 +11423,7 @@ function endRide(kind){
       <div class="nota">${fin.toFixed(2)}<small>SCORE</small></div>${evoEndHTML()}
       ${PARTY.on?`<div class="ptEnd"><small>${PARTY.last?ptEsc(PARTY.last.name)+' · ':''}PARTY SURF · ${PARTY.done?'ALL WAVES SURFED':'ROUND '+(PARTY.round+1)+' OF '+PARTY.waves}</small>${ptBoardHTML()}</div>`:`<div class="heat">HEAT TOTAL<b>${sum.toFixed(2)}</b>BEST AT ${SPOT.name}<b>${bestAt(SPOT.id).toFixed(2)}</b>WAVES<b>${game.heat.length}</b></div>
       <div class="prg">+${gain.toLocaleString('en-US')} XP<span class="xpbar"><i style="width:${(xpK*100).toFixed(1)}%"></i></span>LEVEL ${lv1}</div>
-      ${unl.length?`<div class="unl">${unl.map(u=>`<div>${u}</div>`).join('')}</div>`:''}`}
+      ${ntUnl(unl)}`}
       <div class="endBtns">${PARTY.on?`<button class="pbtn sm" id="eNext">${PARTY.done?'THE CHAMPION &#9654;&#xFE0E;':'NEXT: '+ptEsc(ptCur().name)+' &#9654;&#xFE0E;'}</button>`:`<button class="pbtn sm" id="eNext">RETRY</button>${newSpot?`<button class="pbtn sm" data-spot="${newSpot.id}">RIDE ${newSpot.full}</button>`:''}`}<button class="pbtn wv sm" id="eMenu">${PARTY.on?'END PARTY':'MENU · SPOTS &amp; BOARDS'}</button></div>
       <p class="go endKeys"><kbd>ENTER</kbd><span>${PARTY.on?(PARTY.done?'CHAMPION':'NEXT SURFER'):'RETRY'}</span><i></i><kbd>ESC</kbd><span>MENU</span></p>`;
     if(WC.on&&wcHeat())wcCard(fin,head);$('end').classList.remove('off');if(document.body.classList.contains('touch')&&PROG.waves>=2)setTimeout(spShow,1800)};
@@ -11941,6 +12023,56 @@ function carNagShow(){try{if(game.attract||game.state!=='ride'||carDone()||(type
   const e=document.createElement('div');e.className='carNag';e.innerHTML='<small>SURF EACH WAVE 3× TO OPEN THE NEXT</small>'+t;$('toast').appendChild(e);setTimeout(()=>e.remove(),4700)}catch(_){}}
 function carNagArm(){try{if(game.attract||carDone())return;const u=carUnl();if(u>=5)return;const id=(game.waveId||0);setTimeout(()=>{if((game.waveId||0)===id)carNagShow()},1300);
   if(u<2)setTimeout(()=>{if((game.waveId||0)===id&&game.waveAge>4)carNagShow()},Math.max(6000,1000*0.45*(game.waveDur||30)))}catch(_){}}
+/* 2026-12-03 (the user: "melhore o layout dos comunicados de desbloqueio de onda, refine muito") the career notices as cards with chips */
+function ntEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function ntFlag(id){try{return '<span class="ntFl">'+jFlag(SPOT_FLAG[id]||'BRA')+'</span>'}catch(_){return ''}}
+function ntChip(lab,val,st){return '<span class="ntC'+(st?' '+st:'')+'">'+(st?'<s>'+(st==='ok'?'✓':'×')+'</s>':'')+lab+(val!==''?' <b>'+val+'</b>':'')+'</span>'}
+function ntDots(n,cur){let h='';for(let i=0;i<CAR_N;i++)h+='<i class="'+(i<n?'on':i===n&&cur?'nw':'')+'"></i>';return '<span class="ntC ntD'+(n>=CAR_N?' ok':'')+'"><em>'+h+'</em>RIDES</span>'}
+/* the requirement chips of career wave id: plain (map), live (in the ride: moves so far) or done (end card: this ride's numbers) */
+function ntChips(id,m){const r=evoReq(id);if(!r)return '';const ok=evoOk(id),n=carCnt(id);m=m||{};
+  if(ok)return ntChip('PASSED','','ok')+ntDots(n,m.cur);
+  if(m.fin!=null)return ntChip('SCORE',m.fin.toFixed(1)+' / '+r.S.toFixed(1),m.fin>=r.S-1e-9?'ok':'no')+ntChip('MOVES',m.V+' / '+r.D,m.V>=r.D?'ok':'no')+ntDots(n);
+  if(m.V!=null)return ntChip('SCORE',r.S.toFixed(1),'')+ntChip('MOVES',Math.min(m.V,r.D)+' / '+r.D,m.V>=r.D?'ok':'')+ntDots(n,m.cur);
+  return ntChip('SCORE',r.S.toFixed(1),'')+ntChip(r.D+' DIFFERENT','MOVES','')+ntDots(n)}
+/* the end card keeps the numbers of the ride that just counted */
+{const _cr=carRide;carRide=function(id){const t=_cr.apply(this,arguments);game.carD=null;if(t){try{const was=t.indexOf('✓')>=0&&t.indexOf('PASSED')<0;game.carD={id,fin:+game.evoFin||0,V:(game.evo||{V:0}).V,was,now:t.indexOf('✓ PASSED')>=0}}catch(_){}}return t}}
+function ntLiveV(){try{return evoScore(game.list||[]).V||0}catch(_){return 0}}
+/* 1) the card in the ride */
+const NT={el:null,t:0,id:-1,hit:false,iv:0};
+function ntCardEl(){if(NT.el)return NT.el;const e=document.createElement('div');e.id='ntCard';e.setAttribute('aria-live','polite');document.body.appendChild(e);return NT.el=e}
+function ntCardFill(pop){const u=carUnl(),id=CAR_ORD[u],nx=CAR_ORD[u+1],e=ntCardEl(),V=ntLiveV();
+  e.innerHTML='<small>CAREER '+(u+1)+'/'+CAR_ORD.length+' · '+ntEsc(carName(id))+'</small>'
+    +(nx?'<div class="ntT">'+ntFlag(nx)+'<b><span>NEXT WAVE:</span> '+ntEsc(carName(nx))+'</b></div>':'<div class="ntT">'+ntFlag(id)+'<b><span>LAST WAVE:</span> '+ntEsc(carName(id))+'</b></div>')
+    +'<div class="ntRow">'+ntChips(id,{V:SPOT.id===id?V:0,cur:SPOT.id===id})+'</div><u></u>';
+  e.classList.toggle('pop',!!pop)}
+function ntCardShow(ms,pop){try{if(game.attract||game.state!=='ride'||carDone()||(typeof PARTY!=='undefined'&&PARTY.on)||(typeof WC!=='undefined'&&WC.on))return;
+  const e=ntCardEl();ntCardFill(pop);e.style.setProperty('--d',(ms/1000)+'s');e.classList.remove('run');void e.offsetWidth;e.classList.add('on','run');
+  clearTimeout(NT.t);NT.t=setTimeout(ntCardHide,ms)}catch(_){}}
+function ntCardHide(){if(NT.el)NT.el.classList.remove('on','run','pop')}
+carNagShow=function(){ntCardShow(5200,false)};
+/* the moves chip ticks live: when the ride reaches the different moves it asks for, the card comes back for a moment */
+NT.iv=setInterval(()=>{try{if(game.state!=='ride'||game.attract){if(NT.el&&NT.el.classList.contains('on')&&game.state!=='ride')ntCardHide();return}
+  if(NT.id!==game.waveId){NT.id=game.waveId;NT.hit=false}
+  if(carDone())return;const u=carUnl(),id=CAR_ORD[u];if(SPOT.id!==id||evoOk(id))return;const r=evoReq(id),V=ntLiveV();
+  if(!NT.hit&&V>=r.D){NT.hit=true;ntCardShow(2800,true)}else if(NT.el&&NT.el.classList.contains('on'))ntCardFill(NT.el.classList.contains('pop'))}catch(_){}},400);
+/* 2) the end card */
+function ntUnl(unl){if(!unl||!unl.length)return '';let car='',nw='',pills=[];
+  unl.forEach(t=>{t=String(t);
+    if(/^CAREER · /.test(t)&&game.carD){const d=game.carD,id=d.id,n=carCnt(id),ok=evoOk(id),done=ok&&n>=CAR_N;
+      car='<div class="ntCar'+(d.now||done?' pass':'')+'"><div class="ntH"><small>CAREER · '+ntEsc(carName(id))+'</small><b>'+(done?'WAVE COMPLETE ✓':d.now?'PASSED ✓':ok?'PASSED · '+n+'/3 RIDES':'NOT YET')+'</b></div><div class="ntRow">'
+        +(ok&&!d.now?ntChips(id):ntChip('SCORE',d.fin.toFixed(1)+' / '+evoReq(id).S.toFixed(1),d.fin>=evoReq(id).S-1e-9?'ok':'no')+ntChip('MOVES',d.V+' / '+evoReq(id).D,d.V>=evoReq(id).D?'ok':'no')+ntDots(n))+'</div></div>';return}
+    const m=t.match(/^NEW SPOT UNLOCKED · (.+)$/);
+    if(m){const o=SPOTS.find(q=>(q.full||q.name)===m[1]);if(o){nw+='<div class="ntNew">'+ntFlag(o.id)+'<div><small>NEW WAVE UNLOCKED</small><b>'+ntEsc(o.full||o.name)+'</b><em>'+ntEsc(o.loc||'')+'</em></div><span class="ntGo">OPEN ✓</span></div>';return}}
+    const k=/^NEW BOARD/.test(t)?'B':/^LEVEL UP/.test(t)?'▲':/^TROPHY/.test(t)?'★':/^NEW SURFER/.test(t)?'S':/^NEW SPOT/.test(t)?'W':'+';
+    pills.push('<span class="ntP"><i>'+k+'</i>'+ntEsc(t)+'</span>')});
+  return '<div class="unl2">'+nw+car+(pills.length?'<div class="ntPills">'+pills.join('')+'</div>':'')+'</div>'}
+/* 3) the wave map */
+function ntReqHTML(o){try{if(!o||o.soon||!o.req||!o.req.car)return '';const i=carIdx(o.id),u=carUnl(),p=CAR_ORD[i-1];
+  if(i!==u+1)return '<div class="ntReq"><small>&#128274; OPENS AFTER '+ntEsc(carName(p))+'</small></div>';
+  return '<div class="ntReq"><small>&#128274; PASS '+ntEsc(carName(p))+'</small>'+ntChips(p)+'</div>'}catch(_){return ''}}
+function ntInfoHTML(o){try{if(carIdx(o.id)<0)return '';return '<div class="ntReq"><small>CAREER</small>'+ntChips(o.id)+'</div>'}catch(_){return ''}}
+function ntLockPulse(o){try{let hit=false;document.querySelectorAll('.wmInfo .ntReq').forEach(e=>{if(!e.offsetParent)return;e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse');hit=true});return hit}catch(_){return false}}
+
 /* 2) CHOOSE YOUR SURFER: the wave behind always breaks the same way (the curl on the left, the rider on the right, under the turning surfer); 4) the reminder at the start of a ride */
 {const _sw=startWave;startWave=function(att){const r=_sw.apply(this,arguments);try{if(att&&game.attract&&typeof WZ!=='undefined'&&WZ&&WZ.s===4&&MIRROR!==1)setWaveDir(1)}catch(e){}if(!att&&!game.attract)carNagArm();return r}}
 {const _wg=wzGo;wzGo=function(n){const r=_wg.apply(this,arguments);try{if(WZ.s===4&&game.attract&&MIRROR!==1){startWave(true);setWaveDir(1)}}catch(e){}return r}}
