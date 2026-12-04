@@ -12743,7 +12743,7 @@ let qLite=false,qCalKey='',qCalRun=false;
 function warmNew(){const W=warmNew.W||(warmNew.W=new WeakSet());   /* perf1204: draw once, under the LOADING card, every mesh never drawn before */
   try{if(SPOT.id===6&&!CL.built)clBuild()}catch(e){}try{if(SPOT.id===6&&CL.built&&RIG.kGLB)for(const p of CL.pass)if(p.kind==='kayak'&&p.K&&!p.K.glb)rgKidHead(p.K)}catch(e){}try{cnpcMake()}catch(e){}
   const sm=[],sv=new Map();scene.traverse(q=>{if(!(q.isMesh||q.isPoints||q.isLine||q.isSprite)||W.has(q))return;W.add(q);sm.push([q,q.frustumCulled,q.visible]);q.frustumCulled=false;q.visible=true;for(let a=q.parent;a&&a!==scene;a=a.parent)if(!sv.has(a)){sv.set(a,a.visible);a.visible=true}});
-  if(!sm.length)return 0;const n0=renderer.info.programs.length;try{composer.render()}finally{for(let i=sm.length-1;i>=0;i--){sm[i][0].frustumCulled=sm[i][1];sm[i][0].visible=sm[i][2]}for(const [a,v] of sv)a.visible=v}
+  if(!sm.length)return 0;const n0=renderer.info.programs.length;try{composer.render()}finally{for(const [a,v] of sv)a.visible=v;for(let i=sm.length-1;i>=0;i--){sm[i][0].frustumCulled=sm[i][1];sm[i][0].visible=sm[i][2]}}   /* warm1205 ancestors first, the meshes' own state last: the old procedural body stays hidden */
   try{for(const q of renderer.info.programs.slice(n0))if(q.getUniforms)q.getUniforms()}catch(e){}return sm.length}
 function qCalibrate(){const gl=renderer.getContext(),px=new Uint8Array(4),sync=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)},a=[];let pick=QMIN;
   try{gagWarm()}catch(e){}   /* perf 2026-11-20: the endings' props too, once, under the first card */
