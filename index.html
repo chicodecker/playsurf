@@ -3059,6 +3059,36 @@ const mkCol=()=>({z:new Float32Array(NV),y:new Float32Array(NV),a:new Float32Arr
 const scA=mkCol(),scB=mkCol();
 const colDmg=new Float32Array(NS),colFW=new Float32Array(NS),colDmgS=new Float32Array(NS);
 const lipCut=new Float32Array(NS),lipCutShape=new Float32Array(NV);
+const LIP_MASK_W=1024,LIP_MASK_SPAN=72,lipOpenData=new Uint8Array(LIP_MASK_W*4);
+const lipOpenTex=new THREE.DataTexture(lipOpenData,LIP_MASK_W,1,THREE.RGBAFormat);
+lipOpenTex.minFilter=lipOpenTex.magFilter=THREE.LinearFilter;
+lipOpenTex.needsUpdate=true;
+const lipOpenOn={value:0},lipOpenBand=new Float32Array(NS*NV);
+for(let i=0;i<NS;i++)for(let j=NF+Math.floor(NQ*0.81);j<R_BACK+6;j++){
+  const front=sstep(NF+NQ*0.81,NF+NQ*0.98,j);
+  const back=1-sstep(R_BACK+1,R_BACK+6,j);
+  lipOpenBand[i*NV+j]=front*back;
+}
+function updateLipOpening(t,adv,hits){
+  if(lipOpenOn.value)lipOpenData.fill(0);
+  lipOpenOn.value=0;
+  if(!hits)return;
+  const scale=LIP_MASK_W/LIP_MASK_SPAN;
+  for(const h of hits){
+    const age=t-h.t;
+    if(age<=0.01||age>=1.30)continue;
+    const c=h.X-adv,k=h.k*sstep(0.01,0.12,age)*(1-sstep(0.73,1.30,age));
+    if(k<0.035||c+h.r<0||c-h.r>LIP_MASK_SPAN)continue;
+    const a=Math.max(0,Math.ceil((c-h.r)*scale-0.5)),b=Math.min(LIP_MASK_W-1,Math.floor((c+h.r)*scale-0.5));
+    for(let i=a;i<=b;i++){
+      const d=Math.abs((i+0.5)/scale-c)/h.r;
+      const v=Math.round(255*k*(1-sstep(0.20,1,d))),p=i*4;
+      if(v>lipOpenData[p])lipOpenData[p]=v;
+      if(v>0)lipOpenOn.value=1;
+    }
+  }
+  if(lipOpenOn.value)lipOpenTex.needsUpdate=true;
+}
 const lipCutStart=NF+Math.ceil(NQ*0.88),lipCutFade=R_CUR+NC+4;
 for(let j=lipCutStart;j<lipCutFade;j++){
   lipCutShape[j]=j<=NF+NQ?sstep(lipCutStart,NF+NQ,j):1-sstep(R_CUR+2,lipCutFade,j);
@@ -3073,6 +3103,7 @@ function lipNotchAt(X,t,hits){
   return cut;
 }
 function renderLipNotches(t,adv,hits) {
+  updateLipOpening(t,adv,hits);
   lipCut.fill(0);if(!hits||!hits.length)return;
   let minX=Infinity,maxX=-Infinity;
   for(const h of hits){const age=t-h.t;if(age>=0&&age<1.30){minX=Math.min(minX,h.X-h.r-adv);maxX=Math.max(maxX,h.X+h.r-adv)}}
@@ -3082,7 +3113,7 @@ function renderLipNotches(t,adv,hits) {
   for(let i=first;i<=last;i++){
     const a=lipNotchAt(colS[i]+adv,t,hits);if(a<=0.001)continue;
     lipCut[i]=a;lo=Math.min(lo,i);hi=Math.max(hi,i);
-    const h=clamp((colH[i]||2)*0.30,0.22,1.22),r=0.84+0.16*Math.sin((colS[i]+adv)*17.2+t*5.7);
+    const h=clamp((colH[i]||2)*0.12,0.10,0.50),r=0.84+0.16*Math.sin((colS[i]+adv)*17.2+t*5.7);
     for(let j=lipCutStart;j<lipCutFade;j++){
       const w=a*lipCutShape[j],k=(i*NV+j)*3;
       gPos[k+1]-=h*w*r;gPos[k+2]-=h*w*(0.32+0.24*r);
@@ -3329,15 +3360,16 @@ const waveGeo=new THREE.BufferGeometry();
 waveGeo.setAttribute('position',new THREE.BufferAttribute(gPos,3).setUsage(THREE.DynamicDrawUsage));
 waveGeo.setAttribute('normal',new THREE.BufferAttribute(gNor,3).setUsage(THREE.DynamicDrawUsage));
 waveGeo.setAttribute('aInfo',new THREE.BufferAttribute(gInf,4).setUsage(THREE.DynamicDrawUsage));
+waveGeo.setAttribute('aLipOpenBand',new THREE.BufferAttribute(lipOpenBand,1));
 {const idx=new Uint32Array((NS-1)*(NV-1)*6);let k=0;const J0=NF+NQ,J1=R_BACK-1,quad=(i,j)=>{const a=i*NV+j,b=a+NV;idx[k++]=a;idx[k++]=b;idx[k++]=a+1;idx[k++]=a+1;idx[k++]=b;idx[k++]=b+1};
  for(let j=0;j<NV-1;j++)if(j<J0||j>=J1)for(let i=0;i<NS-1;i++)quad(i,j);const n0=k;
  for(let j=J0;j<J1;j++)for(let i=0;i<NS-1;i++)quad(i,j);
  waveGeo.setIndex(new THREE.BufferAttribute(idx,1));waveGeo.addGroup(0,n0,0);waveGeo.addGroup(n0,k-n0,1)}
 const waveDef={
   uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uPl:PLU,uNoise:{value:noiseTex},uTime:{value:0},uX:{value:0},uPool:{value:new THREE.Vector4(62,0.866,0.5,0)},
-    uWDk:{value:0},uRefT:{value:new V3(1,1,1)},uWA:{value:new V3},uWB:{value:new V3},uG1:{value:new V3},uG2:{value:new V3},uFl:{value:new V3},uFlL:{value:new V3},uSpecC:{value:new V3},uFoamA:{value:new V3},uFoamB:{value:new V3},uFlK:{value:1},uReef:{value:0},uShd:{value:new THREE.Vector4(0,0,1,0)},uShdK:{value:0},uRA:{value:new V3(0,-99,0)},uRB:{value:new V3(0,-99,0)},uBA:{value:new V3(0,-99,0)},uBB:{value:new V3(0,-99,0)},uBR:{value:0.11},uRR:{value:0},uRU:{value:new V3(0,1,0)},uRK:{value:(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)?99:0.5}catch(e){return 0.5}})()},uRip:{value:ripTex},uFace:{value:new THREE.Vector4(1,1,1,1)},uFoamT:{value:foamTex},uHzC:{value:scene.fog.color},uScn:{value:new THREE.Vector4(1,1,1,0)},uScnH:{value:new THREE.Vector4(0.5,0.5,0.5,1)},uW2:{value:0},uW2S:{value:1}},
-  vertexShader:`attribute vec4 aInfo;varying vec3 vP;varying vec3 vN;varying vec4 vI;
-    void main(){vP=position;vN=normal;vI=aInfo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    uLipOpening:{value:lipOpenTex},uLipOpeningOn:lipOpenOn,uWDk:{value:0},uRefT:{value:new V3(1,1,1)},uWA:{value:new V3},uWB:{value:new V3},uG1:{value:new V3},uG2:{value:new V3},uFl:{value:new V3},uFlL:{value:new V3},uSpecC:{value:new V3},uFoamA:{value:new V3},uFoamB:{value:new V3},uFlK:{value:1},uReef:{value:0},uShd:{value:new THREE.Vector4(0,0,1,0)},uShdK:{value:0},uRA:{value:new V3(0,-99,0)},uRB:{value:new V3(0,-99,0)},uBA:{value:new V3(0,-99,0)},uBB:{value:new V3(0,-99,0)},uBR:{value:0.11},uRR:{value:0},uRU:{value:new V3(0,1,0)},uRK:{value:(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)?99:0.5}catch(e){return 0.5}})()},uRip:{value:ripTex},uFace:{value:new THREE.Vector4(1,1,1,1)},uFoamT:{value:foamTex},uHzC:{value:scene.fog.color},uScn:{value:new THREE.Vector4(1,1,1,0)},uScnH:{value:new THREE.Vector4(0.5,0.5,0.5,1)},uW2:{value:0},uW2S:{value:1}},
+  vertexShader:`attribute vec4 aInfo;attribute float aLipOpenBand;varying vec3 vP;varying vec3 vN;varying vec4 vI;varying float vLipOpenBand;
+    void main(){vP=position;vN=normal;vI=aInfo;vLipOpenBand=aLipOpenBand;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
   fragmentShader:`precision highp float;
     uniform sampler2D uNoise;uniform float uTime;uniform float uX;uniform vec4 uPool;varying vec3 vP;varying vec3 vN;varying vec4 vI;
     uniform vec3 uWA,uWB,uG1,uG2,uFl,uFlL,uSpecC,uFoamA,uFoamB;uniform float uFlK,uReef,uShdK,uWDk;uniform vec3 uRefT;uniform vec4 uShd;
@@ -3345,10 +3377,17 @@ const waveDef={
     uniform sampler2D uRip;uniform sampler2D uFoamT;uniform vec4 uFace;uniform vec3 uHzC;uniform vec4 uScn;uniform vec4 uScnH;uniform float uW2;uniform float uW2S;
     uniform vec3 uRA;uniform vec3 uRB;uniform vec3 uBA;uniform vec3 uBB;uniform float uRR;uniform float uBR;uniform vec3 uRU;uniform float uRK;
     uniform vec3 uCsA;uniform vec3 uCsB;uniform vec3 uCsL;uniform float uCsK;
+    uniform sampler2D uLipOpening;uniform float uLipOpeningOn;varying float vLipOpenBand;
     float csSh(vec3 p){vec3 a=uCsA-p,b=uCsB-p;float ta=dot(a,uCsL),tb=dot(b,uCsL);vec3 a2=a-uCsL*ta,ab=(b-uCsL*tb)-a2;float h=clamp(-dot(a2,ab)/max(dot(ab,ab),1e-5),0.,1.);float d=length(a2+ab*h),tt=mix(ta,tb,h),w=mix(0.19,0.12,h)+0.035*max(tt,0.);return smoothstep(0.02,0.35,tt)*(1.-smoothstep(2.0,3.6,tt))*(1.-smoothstep(w*0.75,w*1.45,d))*(1.-0.30*h);}   /* q1125 gfx2 rider: his shadow along the sun, a soft capsule from the feet to the head that widens with distance */
     float capD(vec3 p,vec3 a,vec3 b){vec3 ab=b-a;float t=clamp(dot(p-a,ab)/max(dot(ab,ab),1e-5),0.,1.);return length(p-a-ab*t);}
     float capF(vec3 p,vec3 a,vec3 b){vec3 ab=b-a;float t=clamp(dot(p-a,ab)/max(dot(ab,ab),1e-5),0.,1.);vec3 q=a+ab*t;return dot(p-q,normalize(cameraPosition-q));}   /* render1121: how far this bit of water stands in front of the capsule's axis, toward the lens (negative: behind it) */
     void main(){
+      // Clip real fragments, including the back of the folded curtain, so the scene behind is visible.
+      if(uLipOpeningOn>0.5&&vLipOpenBand>0.18&&vP.x>=0.&&vP.x<=72.){
+        float opening=texture2D(uLipOpening,vec2(vP.x/72.,0.5)).r*vLipOpenBand;
+        float brokenEdge=0.31+0.09*texture2D(uNoise,vP.xz*4.8+vP.y*3.1).r;
+        if(opening>brokenEdge)discard;
+      }
       if(!gl_FrontFacing&&vP.y>0.4&&cameraPosition.y>0.)discard;   /* 2026-11-19 the water side of the crest showed only as a sliver over the top edge-on, a hard dark line drawn along the whole wave; seen from above the water it is never needed (checked: tube, shoulder, from behind), so the wave's own edge is the outline */
       if(uRR>0.&&dot(vP-(uBA+uBB)*0.5,uRU)>0.07){float jt=0.82+0.36*texture2D(uNoise,vP.xz*1.7+vP.y*0.9).r;if((capD(vP,uRA,uRB)<uRR*jt&&capF(vP,uRA,uRB)>-uRK*uRR)||(capD(vP,uBA,uBB)<uBR*jt&&capF(vP,uBA,uBB)>-uRK*uBR))discard;}   /* the water never runs through the surfer or his board: where the lip folds over him it parts around his body */   /* 2026-11-21 render1121: only the water between the lens and him is cut (plus half the radius behind the axis, for the edges of his body). The capsule used to cut the wall and the curtain behind and beside him too, and wherever his body did not cover it a ragged window opened through the wave round him; THE PIRATE's low, compact stance hid it, the tall and upright surfers showed it. ?cut=0 brings the old cut back */
       vec3 Ng=vN;if(dot(Ng,Ng)<1e-6)Ng=vec3(0.,1.,0.);Ng=normalize(Ng);vec3 Vv=cameraPosition-vP;float dist=length(Vv);vec3 V=Vv/dist;
@@ -12481,6 +12520,20 @@ function stepFloat0(dt){
 
 /* ───────────────────────── board/rider placement ───────────────────────── */
 const _flTop=new V3(),_flL=new V3(),_flS=mkS(),_flR={ph:1,t:0,T:1,pL:0,hop:0,P0:new V3()};const bX=new V3,bY=new V3,bZ=new V3,bP=new V3,tL=new V3,qT=new THREE.Quaternion,mB=new THREE.Matrix4,qS=new THREE.Quaternion,qBase=new THREE.Quaternion;let accHand=0;
+/* Shared load envelope for the surfing rail and the water it displaces. */
+function carveRailLoad(C,V,turn){
+  if(!C||C.ph===0)return 0;
+  if(C.ph===1)return sstep(0.03,C.op?0.27:0.21,C.t1||0);
+  if(C.ph===2)return (1-sstep(0.04,C.op?0.54:0.34,C.t2||0))*sstep(0.50,2.1,Math.abs(turn||0));
+  return 0;
+}
+function carveRailSpeed(C,V){
+  const v=Math.max(0,V||0);
+  return sstep(6.6,12.0,Math.max(v,Math.min(v+1.4,C&&C.v1||0)));
+}
+function carveRailBite(C,V,turn,ride,inTube,isLifted){
+  return ride&&!inTube&&!isLifted?carveRailLoad(C,V,turn)*carveRailSpeed(C,V)*(C&&C.op?1:0.88):0;
+}
 const HULL=[[0.86,-0.02,0],[-0.88,-0.02,0],[0.35,-0.02,0.23],[0.35,-0.02,-0.23],[-0.40,-0.02,0.24],[-0.40,-0.02,-0.24],[0,-0.02,0.245],[0,-0.02,-0.245]].map(a=>new V3(...a).multiplyScalar(1.2)),hP=new V3,hO=new V3,S3=mkS();
 const _tbQ=new THREE.Quaternion(),_tbQ2=new THREE.Quaternion(),_tbA=new V3();
 function angVel(q0,q1,dt,out){_tbQ.copy(q1).multiply(_tbQ2.copy(q0).invert());if(_tbQ.w<0){_tbQ.x=-_tbQ.x;_tbQ.y=-_tbQ.y;_tbQ.z=-_tbQ.z;_tbQ.w=-_tbQ.w}
@@ -12655,8 +12708,21 @@ const _fl=new V3();function placeSurfer(dt,time){
      boardG.position.addScaledVector(_b,0.72).addScaledVector(_a,-0.72);boardG.position.y+=0.22*pj*sf.hit}}
   // the hull never sinks into the face: spinning or pivoting on a curved wall, a rail or the tail may touch the water but the board always shows
   if(sf.mode==='ride'&&!window.__noLift){let mn=9;const Lf=S.L*0.97;
+    const bite=carveRailBite(sf.cv,sf.V,sf.om,true,game.inTube,BOARD.foil||BOARD.hover||sf.ffU>0||sf.belly||(sf.cov||0)>0.25||sf.pivot>0||sf.introT>0);
+    let work=0;
+    if(bite>0.001){
+      const lat=hO.set(0,0,1).applyQuaternion(boardG.quaternion).dot(S.n);
+      if(Math.abs(lat)>0.12){
+        work=-Math.sign(lat);
+        /* Increase roll on the already working rail, never flip the board to the other rail. */
+        const roll=bite*sstep(0.12,0.42,Math.abs(lat))*(1-sstep(0.82,0.99,Math.abs(lat)));
+        boardG.quaternion.multiply(qS.setFromAxisAngle(XV,work*0.18*roll));
+        boardG.position.addScaledVector(S.n,-0.15*bite);
+      }
+    }
     for(let i=0;i<HULL.length;i++){hP.copy(HULL[i]).applyQuaternion(boardG.quaternion).add(boardG.position);hO.subVectors(hP,S.pos);const pp=sf.p+hO.dot(S.tp);if(pp>Lf)continue;
-      sampleSurf(hP.x,pp,S3);const d=hO.subVectors(hP,S3.pos).dot(S3.n)+(i<2?0.035:0);if(d<mn)mn=d}   // the thin nose and tail may dip a little further
+      sampleSurf(hP.x,pp,S3);const railAllowance=work*HULL[i].z>0.12?0.18*bite:i<2&&work?0.046*bite:0;
+      const d=hO.subVectors(hP,S3.pos).dot(S3.n)+(i<2?0.035:0)+railAllowance;if(d<mn)mn=d}   // the thin nose and tail may dip a little further
     const push=mn<9?Math.max(0,-0.035-mn):0;A.lift=Math.max(push,damp(A.lift||0,push,9,dt));if(A.lift>1e-3)boardG.position.addScaledVector(S.n,A.lift)}
   else A.lift=0;
   /* the moves meet the lip, they do not go past it: at the top the nose (or the tail, backside) stops a little above the crest and the middle of the board stays on it */
@@ -12712,8 +12778,35 @@ const _fl=new V3();function placeSurfer(dt,time){
 }
 function mapUp(){return !!game.attract&&typeof WZ!=='undefined'&&!!WZ&&WZ.s===3}   /* the wave map is on screen (the menu's wave step) */
 function boardSpray(){return boardSpray__w5emw.apply(this,arguments)}var boardSpray__w5emw=emWrap(function(){return boardSpray__w5.apply(this,arguments)});
+let accCarveWater=0,carveWaterWave=-1;
+function carveWater(dt){
+  const C=sf.cv;
+  if(!C||!sf.visible||sf.mode!=='ride'||game.inTube||sf.ffU>0||sf.belly||(sf.cov||0)>0.25||sf.pivot>0||sf.introT>0||BOARD.foil||BOARD.hover){accCarveWater=0;return}
+  if(carveWaterWave!==game.waveId){carveWaterWave=game.waveId;accCarveWater=0}
+  const load=carveRailLoad(C,sf.V,sf.om),fast=carveRailSpeed(C,sf.V);
+  if(load<=0.002){accCarveWater=0;return}
+  const n=S.n,ln=sf.right.dot(n),side=Math.abs(ln)>0.08?-Math.sign(ln):Math.sign(sf.om||-1);
+  const lite=QCOARSE||qLite||pThin||qLevel>=5;
+  const rate=((lite?360:650)+(lite?870:1850)*fast)*(C.op?1.12:1)*load;
+  accCarveWater=Math.min(lite?33:72,accCarveWater+rate*Math.max(0,Math.min(dt,0.033)));
+  while(accCarveWater>=1){
+    accCarveWater--;
+    const r=mvRand(),j=mvRand(),q=mvRand(),back=0.16+0.88*r,rail=side*(0.175+0.09*j);
+    const x=sf.pos.x-sf.f.x*back+sf.right.x*rail,y=sf.pos.y-sf.f.y*back+sf.right.y*rail,z=sf.pos.z-sf.f.z*back+sf.right.z*rail;
+    const lift=clamp(0.05-((x-S.pos.x)*n.x+(y-S.pos.y)*n.y+(z-S.pos.z)*n.z),0,0.32);
+    const out=side*(1.9+3.6*j+fast*(0.9+2.55*q)),trail=1.5+3.1*r+2.2*fast,up=0.8+3.25*q+1.2*fast;
+    const siz=0.021+0.035*j*j;
+    /* Extra water is more small drops along the rail, not bigger blobs or a taller column. */
+    emit(x+n.x*lift,y+n.y*lift,z+n.z*lift,
+      sf.right.x*out-sf.f.x*trail+n.x*up-CP*0.30,
+      clamp(sf.right.y*out-sf.f.y*trail+n.y*up+0.45,-1.2,7.2),
+      sf.right.z*out-sf.f.z*trail+n.z*up,
+      0.46+0.52*r+0.13*fast,siz,siz*(0.92+0.18*q),0.49+0.28*q,9.25,0.25+0.18*j,4);
+  }
+}
 function boardSpray__w5(dt){if(mapUp())return;   /* (no spray off an unseen board behind the wave map) */
-  if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;return}
+  if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;accCarveWater=0;return}
+  carveWater(dt);
   if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt;if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
     while(accArc>=1){accArc--;const r=Math.random(),tx=sf.pos.x-sf.f.x*0.75,ty=sf.pos.y-sf.f.y*0.75+0.1,tz=sf.pos.z-sf.f.z*0.75,sp=(7+r*7)*(sf.cv.op?1.2:1),upv=(4.5+5.5*Math.random())*(sf.cv.op?1.3:1),sd=sf.cv.op?rnd(-0.75,0.75)*(7+r*7):0;
       mvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.0,1.7),0.05,rnd(0.12,0.3)*(sf.cv.op?1.3:1),rnd(0.42,0.62),9.2,0.25);if(Math.random()<0.35)mvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.2,1.9),rnd(0.06,0.1),rnd(0.14,0.28),0.9,9.6,0.2,3);
