@@ -672,7 +672,7 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
  function touch(){return document.body.classList.contains('touch')}
  window.psRank=function(o){var t2=[Math.round(Math.min(9.9,Math.max(0,+o.fin||0))*100)/100,0];   /* sw1205 one wave */var pts=Math.round(t2[0]*100),r={pts:pts,fin:o.fin,s1:t2[0],s2:t2[1],name:String(o.name||''),full:o.kind==='done',t:Date.now()},b=bests(),nb={};
   ['today','week','all'].forEach(function(k){if(!b[k]||pts>b[k].pts){b[k]=r;nb[k]=1}});put(KB,JSON.stringify(b));r.nb=nb;r.seen=0;last=r;if(!sb||pts>sb.pts){sb=r;sbSeen=false}if((nb.today||nb.all)&&on())shout(r);load()};
- function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();}).catch(function(){data={};paint()})}
+ function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();try{tkBuild()}catch(e){}return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();try{tkBuild()}catch(e){}}).catch(function(){data={};paint()})}
  function rkKey(v){v=String(v||'');try{v=v.normalize('NFKD')}catch(e){}return v.replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
  function rkUniq(L){var me=id(),sc={},sn={},out=[];L=(L||[]).filter(function(e){return e&&typeof e==='object'}).map(function(e){var o={};for(var k in e)o[k]=e[k];o.p=+o.p||0;return o});L.sort(function(a,b){return b.p-a.p||(b.me?1:0)-(a.me?1:0)});L.forEach(function(e){var c=String(e.c||''),n=rkKey(e.n);if((c&&sc[c])||(n&&sn[n]))return;if(c)sc[c]=1;if(n)sn[n]=1;if(me&&c===me)e.me=1;out.push(e)});return out}
  function list(t){var L=((data&&data[t])||[]).slice(),b=bests()[t];if(on()&&b)L.push({c:id(),n:clean(get(KN)),cc:get(KC),p:b.pts,w:b.name,s:(b.s1!=null?Number(b.s1).toFixed(2):''),me:1});return rkUniq(L)}
@@ -746,11 +746,36 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
    the ranking comes up when he goes HOME, with the session's best wave, once per best wave; go() = on to the menu, stay() = KEEP SURFING */
  window.psRankLeave=function(go,stay){if(open)return false;tab='all';leave={go:go,stay:stay};show();return true};
 
- setTimeout(load,1200);setInterval(function(){if(!document.hidden)load()},36e5/4);
+/* 2026-12-03 up-1203b (the user: "Faixa rolando") the WORLD RANKING TOP 36 crawling along the bottom */
+ var tk=null,tkKey='';
+ function tkEl(){if(tk)return tk;var U=document.getElementById('ui');if(!U)return null;if(!document.getElementById('rkTkCss')){var c=document.createElement('style');c.id='rkTkCss';c.textContent='#rkTk{position:absolute;left:12px;right:12px;bottom:max(4px,env(safe-area-inset-bottom));height:20px;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(4,10,26,.78),rgba(8,16,40,.62));border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 10.5px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;color:rgba(255,255,255,.92);pointer-events:none;opacity:0;transition:opacity .4s;contain:layout paint}#rkTk.on{opacity:1}#rkTk .tkB{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 9px;background:var(--ps-grad);color:#fff;font-weight:900;letter-spacing:.16em;white-space:nowrap}#rkTk .tkB small{font:900 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.14em;opacity:.85}#rkTk .tkV{position:relative;flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}#rkTk .tkT{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:rkTk var(--tkd,90s) linear infinite}#rkTk .tkT>span{display:inline-flex;align-items:center}#rkTk .tkI{display:inline-flex;align-items:center;gap:5px;padding:0 14px 0 0}#rkTk .tkI i{font-style:normal;opacity:.55}#rkTk .tkI.g1 i{color:#ffd76a;opacity:1}#rkTk .tkI.g2 i{color:#e9eef5;opacity:1}#rkTk .tkI.g3 i{color:#f0b07a;opacity:1}#rkTk .tkI u{text-decoration:none;font-style:normal;font-size:12px}#rkTk .tkI em{font-style:normal;color:#ffd27a}#rkTk .tkI.me{padding:2px 8px;margin-right:14px;border-radius:999px;background:linear-gradient(90deg,rgba(247,90,120,.75),rgba(255,171,61,.6))}#rkTk .tkI.me em{color:#fff}#rkTk .tkS{padding:0 14px 0 0;opacity:.35}@keyframes rkTk{to{transform:translateX(-50%)}}#rkTk.still .tkT{animation:none;left:12px}#rkTk .tkH{padding:0 12px 0 0;color:#7fe3ff;letter-spacing:.16em}@media (prefers-reduced-motion:reduce){#rkTk .tkT{animation-duration:calc(var(--tkd,90s)*2.5)}}@media (max-width:640px),(max-height:420px){#rkTk{height:18px;font-size:9.5px}#rkTk .tkB{padding:0 8px}#rkTk .tkB small{display:none}#rkTk .tkI u{font-size:11px}}';document.head.appendChild(c)}
+  tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<div class="tkB">&#127942;&#xFE0E; SINGLE WAVE RANKING</div><div class="tkV"><div class="tkT"></div></div>';var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
+ var tkOld=null,tkOh=-1;
+ function tkOldLoad(){var h=Math.floor(Date.now()/36e5);if(tkOh===h)return;tkOh=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){tkOld=(j&&j.all)||[];tkKey='';try{tkBuild()}catch(e){}}).catch(function(){tkOld=[]})}
+ function tkBuild(){var T=tkEl();if(!T)return;tkOldLoad();var L=list('all'),top=L,mi=-1;L.forEach(function(e,i){if(e.me)mi=i});
+  var old=false?rkUniq(tkOld).sort(function(a,b){return (parseFloat(b.s)||0)-(parseFloat(a.s)||0)||b.p-a.p}).slice(0,36-Math.min(top.length,36)):[];
+  if(!top.length&&!old.length){T.dataset.n='0';tkPos();return}
+  var one=(top.length?top.map(function(e,i){return '<span class="tkI'+(i<3?' g'+(i+1):'')+(e.me?' me':'')+'"><i>'+(i+1)+'</i><u>'+flag(e.cc)+'</u>'+esc(e.n||'?')+(e.me?' · YOU':'')+' <em>'+fmt(e.p)+'</em></span>'}).join(''):'<span class="tkI">JUST STARTED · BE THE FIRST</span>');
+  if(false){var m=L[mi];one+='<span class="tkS">···</span><span class="tkI me"><i>'+(mi+1)+'</i><u>'+flag(m.cc)+'</u>'+esc(m.n||'?')+' · YOU <em>'+fmt(m.p)+'</em></span>'}
+  if(old.length){one+='<span class="tkS">◆</span><span class="tkH">BEST SINGLE WAVES</span>'+old.map(function(e,i){return '<span class="tkI'+(e.me?' me':'')+'"><i>'+(i+1)+'</i><u>'+flag(e.cc)+'</u>'+esc(e.n||'?')+(e.me?' · YOU':'')+' <em>'+esc(String(e.s||''))+'</em></span>'}).join('')}
+  one+='<span class="tkS">◆</span>';
+  if(one===tkKey&&T.dataset.n!=='0'){tkPos();return}tkKey=one;T.dataset.n=String(top.length+old.length);
+  var tr=T.querySelector('.tkT');tr.innerHTML='<span>'+one+'</span>';
+  var w=tr.firstChild.getBoundingClientRect().width||(top.length+old.length)*150,fit=w<=Math.max(170,innerWidth-200);
+  T.classList.toggle('still',fit);if(!fit)tr.innerHTML='<span>'+one+'</span><span>'+one+'</span>';
+  tr.style.setProperty('--tkd',Math.max(20,w/46).toFixed(1)+'s');tkPos()}
+ function tkPos(){var T=tk;if(!T)return;var W=innerWidth,H=innerHeight,G=window.__g&&__g.game,menu=!G||G.attract||G.state==='menu',l=12,r=12,b=0,show=menu&&!!document.querySelector('.wzS.hm.on')&&T.dataset.n&&T.dataset.n!=='0';
+  var tc=document.getElementById('touch'),st=document.getElementById('stick');
+  if(!menu&&tc&&st&&st.checkVisibility&&st.checkVisibility()){var sr=st.getBoundingClientRect();l=Math.max(l,Math.round(sr.right)+8);var mx=W;
+   tc.querySelectorAll(':scope > *').forEach(function(e){if(e===st||e.id==='tTop'||e.id==='tHint'||!e.checkVisibility())return;var q=e.getBoundingClientRect();if(q.bottom>H-30&&q.left>sr.right&&q.left<mx)mx=q.left});r=Math.max(r,Math.round(W-mx)+8)}
+  if(menu){var sn=document.getElementById('seoNav');if(sn&&sn.checkVisibility&&sn.checkVisibility({opacityProperty:true,visibilityProperty:true})){var nr=sn.getBoundingClientRect();if(nr.top>H*0.6)b=Math.round(H-nr.top)+2}}
+  ['music'].forEach(function(id){var e=document.getElementById(id);if(!e||!e.checkVisibility||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;var q=e.getBoundingClientRect(),y0=H-b-24;if(q.bottom<y0||q.top>H-b||q.width<2)return;if(q.left>W/2)r=Math.max(r,Math.round(W-q.left)+8);else l=Math.max(l,Math.round(q.right)+8)});
+  var th=document.getElementById('tHint');if(th&&th.classList.contains('on'))show=false;if(open)show=false;if(W-l-r<170)show=false;
+  T.style.left=l+'px';T.style.right=r+'px';T.style.bottom=b?b+'px':'';T.style.zIndex=menu?'1':'';T.classList.toggle('on',!!show)}
+ addEventListener('resize',function(){tkKey='';try{tkBuild()}catch(e){tkPos()}});setInterval(function(){if(tk&&!document.hidden)tkPos()},700);
+ setTimeout(function(){tkEl();load()},1200);setInterval(function(){if(!document.hidden)load()},36e5/4);
  window.psRankOpen=show;
- document.addEventListener('DOMContentLoaded',function(){
-   document.getElementById('hmRank').onclick=function(){tab='all';show()};
- });
+
  addEventListener('keydown',function(e){if(!open)return;var t=e.target,typing=t&&t.id==='rkN';if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close('stay');return}
   if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(typing){var j=document.getElementById('rkJoin');if(j&&!j.disabled)j.click();else{var c=document.getElementById('rkC');if(c)c.focus()}}else if(t&&t.tagName==='BUTTON')t.click();else close('go');return}
   e.stopImmediatePropagation()},true);
@@ -2006,25 +2031,6 @@ body .wzS.hm .psLockup .hmLogo img, #ld .psLockup .psMark img {
 }
 .hm .psLockup .psTag { font-size: clamp(10px, 1.4vw, 22px); }
 #ld .psLockup { max-width: 88vw; margin-inline: auto; }
-#hmRank {
-  position: absolute;
-  left: max(12px, env(safe-area-inset-left));
-  bottom: max(40px, calc(env(safe-area-inset-bottom) + 22px));
-  z-index: 2;
-  padding: 8px 12px;
-  color: #fff;
-  background: #09162be8;
-  border: 1px solid #ffffff45;
-  border-radius: 8px;
-  font: italic 800 11px/1.2 var(--ps-f, system-ui);
-  letter-spacing: .065em;
-  cursor: pointer;
-}
-#hmRank:hover, #hmRank:focus-visible { border-color: #ffb454; }
-#hmRank:focus-visible { outline: 2px solid #ffb454; outline-offset: 3px; }
-@media (max-width: 760px), (max-height: 540px) {
-  #hmRank { position: static; display: flex; gap: .45em; margin: 8px auto 0 0; }
-}
 </style>
       <section class="wzS hm" data-s="-1"><div class="hmIn">
         <div class="psLockup"><div class="hmLogo"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><i class="hmShine" aria-hidden="true"></i><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p></div>
@@ -2036,7 +2042,6 @@ body .wzS.hm .psLockup .hmLogo img, #ld .psLockup .psMark img {
           <button id="hmGuide" class="hmC" type="button" style="--d:.12s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 10.5A4.5 4.5 0 0 1 13.5 6H39v30H13.5A4.5 4.5 0 0 0 9 40.5z"/><path d="M9 40.5A4.5 4.5 0 0 0 13.5 45H39v-9M17 15h14M17 22h9"/></svg><span class="hmT"><b>MANEUVER GUIDE</b><i>EVERY MOVE, ONE AT A TIME</i></span></button>
         </div>
       </div>
-      <button id="hmRank" type="button" aria-haspopup="dialog"><span aria-hidden="true">&#127942;&#xFE0E;</span> SINGLE WAVE RANKING</button>
       </section>
       <section class="wzS" data-s="0"><h2 class="wzH">HOW DO YOU WANT TO SURF?</h2>
         <div class="pbtns mdBtns"><button id="goSolo" class="pbtn big wv">SOLO<i>ONE SURFER · YOUR OWN SESSION</i></button><button id="goParty" class="pbtn big wv">PARTY SURF<i>2–6 FRIENDS · ONE DEVICE · TAKE TURNS</i></button></div></section>
