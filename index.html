@@ -2692,6 +2692,117 @@ body #ld.psPremiere .psTag span:last-child{
   body .wzS.hm .hmBrandRow>.hmLogo::after,body #ld.psPremiere .psRipple::after,body .psLogoMotion::after{animation:none!important;display:block}
 }
 </style>
+<style id="psLiquidGlassControls">
+/* PlaySurf: a lit edge, clear dome and tinted glass; no geometry or input changes. */
+body {
+  --ps-gl-spec:linear-gradient(179deg,#ffffff65 0%,#ffffff22 22%,#ffffff0d 46%,#00000012 79%,#b1ebfa24 100%);
+  --ps-gl-caustic:radial-gradient(ellipse at 86% 108%,#9ee3fc36 0%,transparent 55%);
+  --ps-gl-water:linear-gradient(145deg,#233e47d9 0%,#142b34d4 43%,#0a1a28e8 100%);
+  --ps-gl-water-hot:linear-gradient(145deg,#3a5865ec 0%,#1d3a48dc 49%,#112636e8 100%);
+  --ps-gl-sunset:linear-gradient(100deg,#d82a83e0 0%,#f25575dd 48%,#ffab3ddd 100%);
+  --ps-gl-sunset-hot:linear-gradient(100deg,#e3368fef 0%,#f75a78e8 48%,#ffab3df0 100%);
+  --ps-gl-amber:linear-gradient(117deg,#ffe0a0e8 0%,#ffc168e0 53%,#ffa286e5 100%);
+  --ps-gl-amber-hot:linear-gradient(117deg,#fff0bcef 0%,#ffd087ea 53%,#ffb09eef 100%);
+  --ps-gl-chosen:linear-gradient(148deg,#5a4541e9,#2b262ce8);
+  --ps-gl-line:#bee6f27d;
+  --ps-gl-rim:inset 0 1px 0 #f2fdff9e,inset 1px 0 0 #d9f7ff24,inset 0 -2px 2px #a4edf451,0 4px 12px #0209137a;
+  --ps-gl-rim-action:inset 0 1px 0 #fffde0cf,inset 1px 0 0 #fffa, inset 0 -2px 3px #fff0cd69,0 6px 19px #130a1a70;
+}
+body :is(.pbtn.wv,.qkX,.rkL,.hb,.wmBack,.wmzW,.wmzP,.wmzM,.wlSkip,.ptSt,.spNo,#psRotateBack,#fsBtn,#fsX),
+body :is(.tod,.svTabs,.ptCount,.ptNums,.wcOpts,.rkTabs) button,
+body #gm :is(.gmGrid,.gmBoards,.gmSurf) button,body #gm .gmBig .gmB,
+body :is(#camBox,#waveBox,#gmBtn,#gmHomeQ,#tlPrev,#tlNext,#tlSkip),
+body .wzS.hm .hmCards .hmC:not(.hmPlay),body .wzS.hm #qkPick .hmC,
+body .wzS.hm .qkX {
+  background-image:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-water);
+  background-color:transparent;
+  border-color:var(--ps-gl-line);
+  box-shadow:var(--ps-gl-rim);
+}
+body :is(.pbtn.wv,.qkX,.rkL,.hb,.wmBack,.wmzW,.wmzP,.wmzM,.wlSkip,#psRotateBack,#fsBtn,#fsX):is(:hover,:focus-visible):not(.off):not(:disabled),
+body :is(.tod,.svTabs,.ptCount,.ptNums,.wcOpts,.rkTabs) button:is(:hover,:focus-visible):not(.on):not(:disabled),
+body #gm :is(.gmGrid,.gmBoards,.gmSurf,.gmBig) button:is(:hover,:focus-visible):not(.gmGo):not(.off):not(:disabled),
+body .wzS.hm .hmCards .hmC:not(.hmPlay):is(:hover,:focus-visible),body .wzS.hm #qkPick .hmC:is(:hover,:focus-visible){
+  background-image:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-water-hot);
+  border-color:#d6f4fbc9;
+  box-shadow:var(--ps-gl-rim);
+}
+body :is(.tod,.svTabs,.ptCount,.ptNums,.wcOpts,.rkTabs) button.on,
+body .pbtn.wv.pk,body .wzS.hm #qkPick .hmC[aria-pressed=true]{
+  background-image:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-chosen);
+  border-color:#ffce91;
+  box-shadow:var(--ps-gl-rim),inset 0 -3px #efab6799;
+}
+body #touch .tb:not(:active) {
+  background-image:linear-gradient(175deg,#e8fbff35,#e8fbff05 48%,#8acfe823 100%);
+  box-shadow:inset 0 1px 0 #d9f6ff6e,inset 0 -1px 1px #b1e6fa59,0 3px 6px #05142365;
+}
+html body :is(.pbtn:not(.wv):not(.off),#psBootRetry,.rkGo,.rkC):not(:disabled),
+html body #gm .gmGo:not(:disabled) {
+  background:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-amber)!important;
+  box-shadow:var(--ps-gl-rim-action);
+  border-color:#fff0c4;
+}
+html body :is(.pbtn:not(.wv):not(.off),#psBootRetry,.rkGo,.rkC):not(:disabled):is(:hover,:focus-visible),
+html body #gm .gmGo:not(:disabled):is(:hover,:focus-visible) {
+  background:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-amber-hot)!important;
+  box-shadow:var(--ps-gl-rim-action),0 0 10px #ffc87c57;
+}
+body .wzS.hm .hmCards .hmC.hmPlay,body .wzS.hm .hmCards .hmC.hmPlay:is(:hover,:focus-visible) {
+  background:linear-gradient(178deg,#fff8 1%,#fff3 17%,#fff0 43%,#4a0b341d 81%,#ffd4a54d 100%),
+    radial-gradient(ellipse at 91% 103%,#ffffd568,transparent 58%),var(--ps-gl-sunset);
+  border-color:#ffebedce;
+  box-shadow:var(--ps-gl-rim-action),0 7px 21px #f5527935;
+}
+body .wzS.hm .hmCards .hmC.hmPlay:is(:hover,:focus-visible){
+  background:linear-gradient(178deg,#fff9 1%,#fff3 17%,#fff0 43%,#4a0b341d 81%,#ffd4a54d 100%),
+    radial-gradient(ellipse at 91% 103%,#ffffd568,transparent 58%),var(--ps-gl-sunset-hot);
+  border-color:#fff;
+}
+body .wzS.hm .hmCards .hmC.hmPlay .hmI{
+  background:linear-gradient(170deg,#fff4,#6a173849 63%,#fffbdd35);
+  box-shadow:inset 0 1px 0 #fff8,inset 0 -1px 1px #fff3;
+}
+body .wzS.hm .hmCards .hmC:not(.hmPlay) .hmI{
+  background:linear-gradient(174deg,#cfedff30,#0e27334a 60%,#a7eeff2e);
+  box-shadow:inset 0 1px 0 #e7fbff4f;
+}
+body #music #mPlay {
+  background-image:var(--ps-gl-spec),var(--ps-gl-caustic),var(--ps-gl-sunset);
+  box-shadow:var(--ps-gl-rim-action);
+}
+/* Only blur the small primary panel on desktop. The remaining controls use
+   translucent layers, avoiding a live blur over WebGL for each mobile button. */
+@media (min-width:761px) and (hover:hover) and (pointer:fine){
+  body .wzS.hm .hmCards .hmC.hmPlay{
+    -webkit-backdrop-filter:blur(7px) saturate(1.16);
+    backdrop-filter:blur(7px) saturate(1.16);
+  }
+}
+@media (orientation:portrait) and (max-width:900px){
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmBrandRow{
+    /* Keep the complete wordmark inside the photo, below the top letterbox. */
+    position:relative;translate:0 max(clamp(20px,4svh,37px),calc(var(--bar,5.5vh) - 7.3svh));
+  }
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards #hmTour{grid-column:1/-1}
+  body #ld.psPremiere .psLockup{top:37.5%}
+  body #ld.psPremiere::before{background-position:58% 47%}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:540px){
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmBrandRow{position:relative;translate:0 -8px}
+}
+@media (forced-colors:active){
+  body :is(.hmC,.pbtn,.gmGo,.qkX,#psRotateBack){forced-color-adjust:auto}
+}
+
+/* Only the results screen may show the Career's next-wave recap on touch. */
+body.touch #ntCard{display:none!important}
+#end .ntNextRecap{display:flex;align-items:center;gap:7px;min-width:0;margin-top:6px;color:#eff8ff;font:italic 800 10px/1.15 var(--ps-f);letter-spacing:.085em}
+#end .ntNextRecap .ntFl{flex:none;width:18px;height:12px}
+#end .ntNextRecap small{font:800 .85em/1.1 var(--ps-f);color:var(--ps-amber,#ffbb64);white-space:nowrap;letter-spacing:.12em}
+#end .ntNextRecap b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:540px){#end .ntNextRecap{margin-top:0;font-size:9px}}
+</style>
 <section id="psBootFail" role="dialog" aria-modal="true" aria-labelledby="psBootTitle" hidden>
   <div class="psBootBox"><img src="playsurf-logo-glass.webp?v=1" alt="PlaySurf" width="1026" height="163">
   <h2 id="psBootTitle">The wave couldn’t load</h2>
@@ -13760,7 +13871,7 @@ addEventListener('resize',()=>{try{hmNowPlace()}catch(e){}});setInterval(()=>{tr
 /* 4) the CAREER's reminder, more often on the first waves */
 function carNagShow(){try{if(game.attract||game.state!=='ride'||carDone()||(typeof PARTY!=='undefined'&&PARTY.on)||(typeof WC!=='undefined'&&WC.on))return;const t=carGoal();if(!t)return;
   const e=document.createElement('div');e.className='carNag';e.innerHTML='<small>SURF EACH WAVE 3× TO OPEN THE NEXT</small>'+t;$('toast').appendChild(e);setTimeout(()=>e.remove(),4700)}catch(_){}}
-function carNagArm(){try{if(game.attract||carDone())return;const u=carUnl();if(u>=5)return;const id=(game.waveId||0);setTimeout(()=>{if((game.waveId||0)===id)carNagShow()},1300);
+function carNagArm(){try{if(ntTouchRide()||game.attract||carDone())return;const u=carUnl();if(u>=5)return;const id=(game.waveId||0);setTimeout(()=>{if((game.waveId||0)===id)carNagShow()},1300);
   if(u<2)setTimeout(()=>{if((game.waveId||0)===id&&game.waveAge>4)carNagShow()},Math.max(6000,1000*0.45*(game.waveDur||30)))}catch(_){}}
 /* 2026-12-03 (the user: "melhore o layout dos comunicados de desbloqueio de onda, refine muito") the career notices as cards with chips */
 function ntEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -13784,27 +13895,30 @@ function ntCardFill(pop){const u=carUnl(),id=CAR_ORD[u],nx=CAR_ORD[u+1],e=ntCard
     +(nx?'<div class="ntT">'+ntFlag(nx)+'<b><span>NEXT WAVE:</span> '+ntEsc(carName(nx))+'</b></div>':'<div class="ntT">'+ntFlag(id)+'<b><span>LAST WAVE:</span> '+ntEsc(carName(id))+'</b></div>')
     +'<div class="ntRow">'+ntChips(id,{V:SPOT.id===id?V:0,cur:SPOT.id===id})+'</div><u></u>';
   e.classList.toggle('pop',!!pop)}
-function ntCardShow(ms,pop){try{if(game.attract||game.state!=='ride'||carDone()||(typeof PARTY!=='undefined'&&PARTY.on)||(typeof WC!=='undefined'&&WC.on))return;
+function ntTouchRide(){return QCOARSE||document.body.classList.contains('touch')}
+function ntCardShow(ms,pop){try{if(ntTouchRide()){ntCardHide();return}if(game.attract||game.state!=='ride'||carDone()||(typeof PARTY!=='undefined'&&PARTY.on)||(typeof WC!=='undefined'&&WC.on))return;
   const e=ntCardEl();ntCardFill(pop);e.style.setProperty('--d',(ms/1000)+'s');e.classList.remove('run');void e.offsetWidth;e.classList.add('on','run');
   clearTimeout(NT.t);NT.t=setTimeout(ntCardHide,ms)}catch(_){}}
 function ntCardHide(){if(NT.el)NT.el.classList.remove('on','run','pop')}
 carNagShow=function(){ntCardShow(5200,false)};
 /* the moves chip ticks live: when the ride reaches the different moves it asks for, the card comes back for a moment */
-NT.iv=setInterval(()=>{try{if(game.state!=='ride'||game.attract){if(NT.el&&NT.el.classList.contains('on')&&game.state!=='ride')ntCardHide();return}
+NT.iv=setInterval(()=>{try{if(ntTouchRide()){if(NT.el?.classList.contains('on'))ntCardHide();return}if(game.state!=='ride'||game.attract){if(NT.el&&NT.el.classList.contains('on')&&game.state!=='ride')ntCardHide();return}
   if(NT.id!==game.waveId){NT.id=game.waveId;NT.hit=false}
   if(carDone())return;const u=carUnl(),id=CAR_ORD[u];if(SPOT.id!==id||evoOk(id))return;const r=evoReq(id),V=ntLiveV();
   if(!NT.hit&&V>=r.D){NT.hit=true;ntCardShow(2800,true)}else if(NT.el&&NT.el.classList.contains('on'))ntCardFill(NT.el.classList.contains('pop'))}catch(_){}},400);
 /* 2) the end card */
-function ntUnl(unl){if(!unl||!unl.length)return '';let car='',nw='',pills=[];
+function ntUnl(unl){if(!unl||!unl.length)return '';let car='',nw='',endNext='',pills=[];
   unl.forEach(t=>{t=String(t);
     if(/^CAREER · /.test(t)&&game.carD){const d=game.carD,id=d.id,n=carCnt(id),ok=evoOk(id),done=ok&&n>=CAR_N;
+      const ci=carIdx(id),next=ci>=0?CAR_ORD[ci+1]:null;
+      if(ntTouchRide()&&next)endNext='<div class="ntNextRecap">'+ntFlag(next)+'<small>NEXT WAVE:</small><b>'+ntEsc(carName(next))+'</b></div>';
       car='<div class="ntCar'+(d.now||done?' pass':'')+'"><div class="ntH"><small>CAREER · '+ntEsc(carName(id))+'</small><b>'+(done?'WAVE COMPLETE ✓':d.now?'PASSED ✓':ok?'PASSED · '+n+'/3 RIDES':'NOT YET')+'</b></div><div class="ntRow">'
         +(ok&&!d.now?ntChips(id):ntChip('SCORE',d.fin.toFixed(1)+' / '+evoReq(id).S.toFixed(1),d.fin>=evoReq(id).S-1e-9?'ok':'no')+ntChip('MOVES',d.V+' / '+evoReq(id).D,d.V>=evoReq(id).D?'ok':'no')+ntDots(n))+'</div></div>';return}
     const m=t.match(/^NEW SPOT UNLOCKED · (.+)$/);
     if(m){const o=SPOTS.find(q=>(q.full||q.name)===m[1]);if(o){nw+='<div class="ntNew">'+ntFlag(o.id)+'<div><small>NEW WAVE UNLOCKED</small><b>'+ntEsc(o.full||o.name)+'</b><em>'+ntEsc(o.loc||'')+'</em></div><span class="ntGo">OPEN ✓</span></div>';return}}
     const k=/^NEW BOARD/.test(t)?'B':/^LEVEL UP/.test(t)?'▲':/^TROPHY/.test(t)?'★':/^NEW SURFER/.test(t)?'S':/^NEW SPOT/.test(t)?'W':'+';
     pills.push('<span class="ntP"><i>'+k+'</i>'+ntEsc(t)+'</span>')});
-  return '<div class="unl2">'+nw+car+(pills.length?'<div class="ntPills">'+pills.join('')+'</div>':'')+'</div>'}
+  return '<div class="unl2">'+nw+car+(nw?'':endNext)+(pills.length?'<div class="ntPills">'+pills.join('')+'</div>':'')+'</div>'}
 /* 3) the wave map */
 function ntReqHTML(o){try{if(!o||o.soon||!o.req||!o.req.car)return '';const i=carIdx(o.id),u=carUnl(),p=CAR_ORD[i-1];
   if(i!==u+1)return '<div class="ntReq"><small>&#128274; OPENS AFTER '+ntEsc(carName(p))+'</small></div>';
