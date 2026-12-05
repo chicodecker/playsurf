@@ -14701,6 +14701,22 @@ const QL=[[2.4,true,0],[2.4,false,0],[2.1,false,0],[1.8,false,0],[1.56,false,0],
 const QCOARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),QKEY='playsurf_q2';
 const QMIN=QCOARSE?6:(devicePixelRatio>=1.5?4:6);   /* perf1204 (the user: "fluir perfeitamente") one more step allowed (1.56x) when 1.8x cannot hold 60 a second */   /* 2026-11-17 (c) the wave and the surfer are never drawn softer than this (1.3x on a sharp computer screen, 1x otherwise): a soft picture under crisp lettering looked broken. Past it, the frame rate gives way instead */
 let qLite=false,qCalKey='',qCalRun=false;
+/* Keep controls and motion intact. A cut in 3D pixel cost is preferable to a
+   60→30 cadence step, but only on a repeatable pattern, once per live wave. */
+let psPaceWave=-1,psPaceStreak=0,psPaceScaled=false;
+function psPaceBudget(inRide,T,late,n){
+  if(game.waveId!==psPaceWave){psPaceWave=game.waveId;psPaceStreak=0;psPaceScaled=false}
+  if(!inRide||T>20||T<8||psPaceScaled||n<28){psPaceStreak=0;return false}
+  psPaceStreak=late>=4&&late/n>=.065?psPaceStreak+1:0;
+  if(psPaceStreak<2)return false;
+  const r=renderer.getPixelRatio(),cap=Math.min(6,qFloor);
+  if(r<=1.21||qLevel>=cap)return false;
+  let l=qLevel;
+  while(l<cap&&Math.min(QBASE,QL[l][0])>r*.85)l++;
+  if(Math.min(QBASE,QL[l][0])>=r*.94)return false;
+  psPaceScaled=true;setQuality(l);qSave();return true
+}
+
 /* 2026-11-17 (d) before a new wave (another spot, day or night, or window size) the game measures this machine on the wave itself, under a short LOADING card:
    from the sharpest level down, a few frames each, timed to the end of the graphics chip's work, and keeps the sharpest one that draws in 15 ms (60 a second with room to spare) */
 function warmNew(){const W=warmNew.W||(warmNew.W=new WeakSet());   /* perf1204: draw once, under the LOADING card, every mesh never drawn before */
@@ -14738,11 +14754,12 @@ function qStepDown(n){const l0=qLevel;let ok=false;n=n||1;for(let l=l0+1;l<=qFlo
 function autoQuality(ms,T,nMin){if(window.__qHold)return;if(ms>250||document.visibilityState!=='visible'||TR.on||performance.now()<qQuiet){qBuf.length=0;qWin=0;return}   /* a wave starting or a cut between waves is not the machine being slow */
   const inRide=game.state==='ride'&&!game.attract&&!game.replay,frozen=!game.attract&&(game.state==='ride'||game.state==='end'||!!game.replay);   /* perf 2026-11-19: the end of the ride and its replay keep the picture too. The replay used to try a sharper level every second and a half: each step re-sized every render target (a 40-140 ms freeze) and could reach the heaviest level, so the replay stuttered while the player watched it */
   qBuf.push(ms);qWin+=ms;if(qWin<(qProbe?(inRide?1300:2000):(inRide?1000:1500)))return;   /* in a ride it decides within a second */
-  qBuf.sort((a,b)=>a-b);const k=Math.max(1,Math.floor(qBuf.length*0.9));let sum=0;for(let i=0;i<k;i++)sum+=qBuf[i];const avg=sum/k;qBuf.length=0;qWin=0;   // the slowest 10% (a wave starting, a burst of spray) would make every judgement noisy
+  const paceN=qBuf.length,paceLate=qBuf.reduce((n,x)=>n+(x>Math.max(T+4,T*1.35)?1:0),0);qBuf.sort((a,b)=>a-b);const k=Math.max(1,Math.floor(qBuf.length*0.9));let sum=0;for(let i=0;i<k;i++)sum+=qBuf[i];const avg=sum/k;qBuf.length=0;qWin=0;   // the slowest 10% (a wave starting, a burst of spray) would make every judgement noisy
   if(qWarm>0){qWarm--;return}                                // the first seconds compile shaders and fill buffers
   if(qFloorT>0&&--qFloorT===0)qFloor=QL.length-1;            // every ~30 s, allow one more try at going lower
   if(qLock&&--qLockT<=0){qLock=false;qBack=3;qCool=3}   /* the lock on going sharper wears off after about a minute: the picture no longer only ever gets softer the longer one plays */
   const slow=avg>T*1.10;
+  if(!qProbe&&psPaceBudget(inRide,T,paceLate,paceN)){qRB=0;return}
   if(qProbe){const p=qProbe;qProbe=null;                    // the last step down: did it actually buy anything?
     if(slow&&avg>p.avg*0.96){const r=renderer.getPixelRatio()/p.pr;   /* 2026-11-17 not yet, but on a 60 Hz screen a frame that went from 30 ms to 22 ms still shows as 33: one step proves nothing. It keeps going down until over half the pixels are gone, and only then decides */
       if(r*r>0.45&&qLevel<qFloor&&qStepDown(avg>T*1.45?2:1)){qProbe=p;qCool=qBack;qUp=0;qSave();return}
