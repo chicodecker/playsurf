@@ -15070,5 +15070,156 @@ html body[data-wz="-1"]:not(.riding) #menu.panel .wz{padding-inline:0}
 }
 
 </style>
+<style id="psLondonSystem">
+/* London visual system. Only skin/layout; game, scene, control positions and input stay intact. */
+body {
+  --ps-lon-ice:#f1faff; --ps-lon-muted:#bdd2e1; --ps-lon-rim:#94bfd654;
+  --ps-lon-focus:#d7f6ff; --ps-lon-amber:#ffd29b;
+  --ps-lon-glass:linear-gradient(166deg,#6eaccc27 0%,transparent 38%),linear-gradient(128deg,#26495ce8,#132e43e8 81%);
+  --ps-lon-action:radial-gradient(ellipse at 9% 0%,#8de1ed39,transparent 71%),linear-gradient(118deg,#2c687e,#214b69 84%);
+  --ps-lon-hover:radial-gradient(ellipse at 8% 0%,#9ee7f74b,transparent 75%),linear-gradient(118deg,#347c91,#205674 84%);
+  --ps-lon-selected:linear-gradient(150deg,#2c6076,#183a52);
+  --ps-lon-card:linear-gradient(151deg,#19374de8,#0b2032f2 79%);
+  --ps-lon-overlay:radial-gradient(ellipse at 18% 0%,#64abc224,transparent 61%),linear-gradient(150deg,#102a42f8,#081827fb 76%);
+  --ps-lon-dim:radial-gradient(ellipse 75% 90% at 50% 24%,#153b545c,#030d1bdc);
+  --ps-lon-lip:inset 0 1px 0 #e7f7ff26,inset 0 -1px 0 #a6deff13,0 4px 12px #020d1738;
+  --ps-lon-surface-shadow:inset 0 1px 0 #e5f5ff1c,0 16px 42px #020d1a69;
+}
+/* One family of glass, with quieter disabled controls and semantic highlights. */
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,#pick,#gm,#spPop,#music,#tTop,#hud,#rep,#rotate,#fsSwipe,#ulHome,#psBootFail,.rkWrap) :is(.pbtn,.wcBtn,.rkC,.rkGo,.rkL,.psGlobeSelect,.gmGo,.gmB,.gmGrid button,.gmBoards button,.gmSurf button,.tlNav button,.wcSt button,.wcOpts button,.tod button,.svTabs button,.ptCount button,.ptNums button,.rkTabs button,.lyc,.qkX,.wmBack,.wmzW,.wmzP,.wmzM,.wlSkip,.ptSt,.spNo,.spGo,#spX,#gmX,#gmSvX,#tlSkip,#mMute,#mPrev,#mPlay,#mNext,#repSpeed,#ogBtn,#fsX,#psBootRetry):not(:disabled):not([aria-disabled=true]):not(.lock):not(.off) {
+  color:var(--ps-lon-ice);-webkit-text-fill-color:currentColor;
+  background:var(--ps-lon-fill,var(--ps-lon-glass))!important;
+  border:1px solid var(--ps-lon-stroke,var(--ps-lon-rim));border-top-color:var(--ps-lon-stroke,#d5efff88);
+  box-shadow:var(--ps-lon-lip);text-shadow:0 1px 2px #03142580;
+  filter:none;transition:background-color .17s,border-color .17s,box-shadow .17s,color .17s;
+}
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,#pick,#gm,#spPop,#music,#rep,#rotate,#ulHome,#psBootFail,.rkWrap) :is(.pbtn,.wcBtn,.rkGo,.gmGo,.psGlobeSelect,.spGo,#psBootRetry) {border-radius:11px}
+html body :is(#goPlay,#wzNext3,#wzNext4,#wzNext5,#ptGo,#eNext,#gmGo,#gmBdGo,#chAgain,#wcEnter,#wcStart,#wcNext,#wcGo,#spGo,#psBootRetry,.psGlobeSelect,.rkGo) {--ps-lon-fill:var(--ps-lon-action);--ps-lon-stroke:#a6e2ef8c}
+html body :is(#menu,#party,#wct,#gm,#end,#wavePick,#ulHome,.rkWrap) :is(.pbtn,.wcBtn,.gmB,.gmGrid button,.gmBoards button,.gmSurf button,.tod button,.svTabs button,.ptCount button,.ptNums button,.wcSt button,.wcOpts button,.rkTabs button,.lyc,#ogBtn):is(.sel,.on,.pk,[aria-pressed=true],[aria-checked=true]):not(.lock) {--ps-lon-fill:var(--ps-lon-selected);--ps-lon-stroke:#a8e7f2ab}
+@media (hover:hover) and (pointer:fine) {
+  html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,#pick,#gm,#spPop,#music,#rep,#rotate,#fsSwipe,#ulHome,#psBootFail,.rkWrap) :is(button,.spGo):hover:not(:disabled):not([aria-disabled=true]):not(.lock):not(.off):not(.wdot):not(.psPlanetPin) {--ps-lon-fill:var(--ps-lon-hover);--ps-lon-stroke:#bdeeffd1}
+}
+html body :is(button,.spGo):focus-visible:not(:disabled):not([aria-disabled=true]) {outline:2px solid var(--ps-lon-focus);outline-offset:3px}
+html body :is(#menu,#party,#wct,#gm,#wavePick,#rep,.rkWrap) button:active:not(:disabled):not([aria-disabled=true]):not(.lock):not(.wdot):not(.psPlanetPin) {--ps-lon-fill:var(--ps-lon-selected);--ps-lon-stroke:#d0f3fbbf}
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,#pick,#gm,.rkWrap) :is(.pbtn,.wcBtn,.rkGo,.gmGo,.ptCount button,.wcSt button):is(:disabled,[aria-disabled=true],.lock) {background:#162a3a!important;border-color:#7292a443;color:#9badb9;box-shadow:none}
+html body #rep #repSpeed[data-rate="super"] {--ps-lon-stroke:#ffcd9d99;--ps-lon-fill:linear-gradient(140deg,#4a3945,#222638);color:#ffe8d2}
+/* The logo retains its own lighting. Scale the deck to the viewport, not the artwork. */
+html body[data-wz="-1"]:not(.riding) #menu.panel:has(.wzS.hm.on) {
+  padding-left:max(clamp(24px,7.25vw,154px),env(safe-area-inset-left));padding-right:max(5vw,env(safe-area-inset-right));
+}
+html body[data-wz="-1"] .wzS.hm .hmIn {width:clamp(274px,30vw,455px);max-width:100%}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id] {border-radius:14px;box-shadow:var(--ps-lon-lip)}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id] .hmI {box-shadow:none;background:none}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]:not(#hmPlay){--ps-deck-bg:var(--ps-lon-glass)}
+html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay{--ps-deck-bg:var(--ps-lon-action)}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]:is(:focus-visible,:active){--ps-deck-bg:var(--ps-lon-hover)}
+@media (hover:hover) and (pointer:fine) {html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]:hover{--ps-deck-bg:var(--ps-lon-hover)}}
+html body :is(.wzH,.ptHead h3,.wcHdT b,#pkT,.gmHead b,.tlMove b,.rkHd b) {color:var(--ps-lon-ice);text-wrap:balance}
+html body :is(.wzNote,.wpSub,.ptLead,.gmLab,.rkSub,.tlDesc) {color:var(--ps-lon-muted)}
+html body #menu:not(.off) .wzS:not(.hm) .wzH {
+  padding:clamp(8px,1.35vh,16px) clamp(10px,1.9vw,22px);border-radius:12px;
+  border:1px solid #a6d8ee42;border-top-color:#c5eafb6b;box-shadow:inset 0 1px 0 #e1f4ff11;
+  line-height:1.04;overflow-wrap:anywhere;
+}
+html body[data-wz="3"] #menu:not(.off) .wzS[data-s="3"] .wzH {padding:5px 12px;border-radius:8px}
+html body #menu :is(.tutCard,.wzSet,.wzHelp,.wzNote):not(p):not(small) {border-color:var(--ps-lon-rim)}
+html body :is(#party,#manual,#tutL,#trophies,#wavePick,#champ,#gm,#pick,#spPop):not(.off) {background-image:var(--ps-lon-dim)}
+html body :is(#party .ptBox,#manual .mnBox,#tutL .tlBox,#trophies .trBox,#champ .chBox,#wavePick .wpBox,#gm .gmCard,#pick .pkBox,#spPop .spBox) {
+  color:var(--ps-lon-ice);border:1px solid var(--ps-lon-rim);
+  border-top-color:#caecfb7a;border-radius:clamp(14px,1.6vw,22px);box-shadow:var(--ps-lon-surface-shadow);box-sizing:border-box;
+}
+html body :is(#gm .gmCard,#pick .pkBox,#spPop .spBox){background:var(--ps-lon-overlay)}
+html body :is(#party .ptBox,#manual .mnBox,#tutL .tlBox,#trophies .trBox,#champ .chBox) {
+  background:linear-gradient(165deg,#10293bc9,#0b2236f5 44%,#081a2b),var(--ps-v2-hero) center top/cover no-repeat;
+}
+html body :is(#party .ptHead,#manual .ptHead,#gm .gmHead,#wct .wcHd) {border-color:#a6cde65c}
+html body #wct {--wc-line:var(--ps-lon-rim);--wc-card:var(--ps-lon-card);background:var(--ps-lon-overlay)}
+html body #wct .wcHd {padding:clamp(9px,1.5vh,16px) clamp(9px,1.4vw,16px);border:1px solid #a8d7f051;border-radius:12px;box-shadow:var(--ps-lon-lip)}
+html body :is(#wct .wcPg,#trophies .trBox,#manual .mnBox,#party .ptBox,#gm .gmCard,#tutL .tlBox,#end .esSide) {overscroll-behavior:contain}
+html body :is(#party .ptRow,#party .ptRules span,#manual .mnIt,#manual .mnRow,#tutL .tlKey,#trophies .trItem,#wct .wcCard,#wct .wcCel,#wct .wcHrF,#wct .wcSide,#end .rkWrap,#end .esLv:not(.up),#end .esSt,#champ .chPod>div,#menu .tutCard) {
+  background:var(--ps-lon-card);border-color:#8ebdd549;box-shadow:inset 0 1px 0 #ceeefe15;
+}
+html body #party .ptList {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+html body :is(#party .ptList,#wct .wcPg) :is(input,select) {border-color:var(--ps-lon-rim);background-color:#10283c;color:var(--ps-lon-ice)}
+html body :is(#party,#wct) :is(input,select):focus-visible {outline:2px solid var(--ps-lon-focus);outline-offset:2px}
+html body .psGlobeOnly .wmInfo.psGlobeTip {
+  background:var(--ps-lon-overlay);border-color:#96cae184;border-top-color:#ccefff99;border-radius:13px;
+  box-shadow:var(--ps-lon-surface-shadow);
+}
+html body .psGlobeOnly .psGlobeTip b{color:var(--ps-lon-ice);font-weight:850}
+html body .psGlobeOnly .wmPlanet {box-shadow:0 16px 56px #020c1790}
+html body #end.es4 :is(.esSt,.esLv:not(.up)) {background:var(--ps-lon-card);border-color:var(--ps-lon-rim);border-radius:12px}
+html body #end.es4 h2 {padding:5px 9px;border:1px solid #a5cee341}
+html body #end.es4 :is(.esSt small,.esLv small) {color:var(--ps-lon-muted);opacity:1;letter-spacing:.13em}
+html body #end.es4 .esSt i {color:var(--ps-lon-muted);opacity:1}
+html body #end.es4 .esSt b {font-variant-numeric:tabular-nums}
+html body #end.es4 .ntCar {border-color:var(--ps-lon-rim);border-radius:12px}
+html body #end.es4 .rkBtn {border-color:var(--ps-lon-rim)}
+/* In play, quiet instrumentation instead of opaque overlays. No changes to visibility or hit geometry. */
+html body :is(#waveBox,#camBox,#gmBtn,#gmHomeQ,#pause,#jcard,#ptTag,#wctTag,#music) {
+  background-color:#102538dd;border-color:#b6dfef55;color:var(--ps-lon-ice);box-shadow:var(--ps-lon-lip)
+}
+html body #hud :is(#score,#speed) {background:linear-gradient(150deg,#193c56cc,#081d31bd);border-left:1px solid #c8effc92;border-radius:9px}
+html body #hud small {color:#dae9f1;opacity:1}
+html body #touch .tb:not(:active) {background-image:linear-gradient(169deg,#d4f4ff2e,#10304705 55%,#6ab0cc29);border-color:#d6f1fc77;box-shadow:inset 0 1px 0 #ecf8ff31,0 2px 6px #04142266}
+html body #touch #stick {background-image:radial-gradient(circle,#20425933,#1e455d5e 68%,#afd5e73b 98%);border-color:#c6e8f480}
+html body #touch #stick i {background:linear-gradient(164deg,#dcf3fdc2,#9acae3a8 40%,#5f91a9bb);box-shadow:inset 0 1px 0 #f7fcff99,0 2px 10px #03122555}
+@media (orientation:portrait) and (max-width:900px) {
+  html body[data-wz="-1"]:not(.riding) #menu.panel:has(.wzS.hm.on){
+    background:linear-gradient(180deg,#07182405 18%,#091c3457 45%,#07192dea 74%,#081726 100%),#142d43 url("heroes-v2/01-home.webp") 70% 1%/auto 74% no-repeat;
+    padding-left:max(6vw,env(safe-area-inset-left));padding-right:max(6vw,env(safe-area-inset-right));
+  }
+  html body[data-wz="-1"] .wzS.hm .hmIn{width:min(100%,420px)}
+  html body[data-wz="-1"] .wzS.hm .hmBrandRow{max-width:min(100%,410px);margin-inline:auto}
+  html body[data-wz="-1"] .wzS.hm.on .hmCards,html body.touch[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards{margin-top:clamp(35px,8.5svh,78px)}
+  html body #menu:not(.off) .wzS:not(.hm) .wzH {font-size:clamp(23px,6.1vw,38px)}
+  html body #party .ptRules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body #party .ptRules span{min-width:0}
+  html body #party .ptList{grid-template-columns:minmax(0,1fr)}
+  html body .psGlobeOnly .wmInfo.psGlobeTip .psGlobeSelect{min-height:44px}
+}
+@media (orientation:landscape) and (max-height:540px) {
+  html body[data-wz="-1"] .wzS.hm .hmIn{width:min(54vw,420px)}
+  html body[data-wz="-1"] .wzS.hm .hmBrandRow{max-width:clamp(165px,27vw,260px)}
+  html body[data-wz="-1"]:not(.riding) .wzS.hm .hmCards {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px;margin-top:24px}
+  html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay{grid-column:1/-1;margin-bottom:0}
+  html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]{min-height:44px;padding:4px 9px;gap:7px;border-radius:9px}
+  html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id] .hmI{width:17px;height:17px;padding:1px}
+  html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id] .hmT b{font-size:clamp(10px,1.75vw,14px)}
+  html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay .hmT b{font-size:16px}
+}
+@media (pointer:coarse) {
+  html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,#pick,#gm) :is(.pbtn,.wcBtn,.psGlobeSelect,.gmGo):not(.lyc) {min-height:44px}
+  html body :is(#end.es4 .esSt,#end.es4 .esLv,#end.es4 .ntCar,#menu .tutCard,#gm .gmCard) {-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  html body :is(.hmC,.pbtn,.wcBtn,.gmGo,.psGlobeSelect,#repSpeed,.tb) {transition:none!important}
+  html body :is(.hmC,.pbtn,.wcBtn,.gmGo,.psGlobeSelect)::before,html body :is(.hmC,.pbtn,.wcBtn,.gmGo,.psGlobeSelect)::after {animation:none!important}
+}
+@media (forced-colors:active) {
+  html body :is(button,.spGo):focus-visible {outline-color:Highlight}
+  html body :is(.pbtn,.hmC,.gmGo,.psGlobeSelect,.wcBtn) {forced-color-adjust:auto}
+}
+html body .wzS.hm #qkPick :is(button.hmC[id],#qkX){--ps-deck-bg:var(--ps-lon-glass);--ps-menu-hover:var(--ps-lon-hover)}
+html body .wzS.hm #qkPick button.hmC[aria-pressed=true]{--ps-deck-bg:var(--ps-lon-selected)}
+html body :is(#camBtn.hb,#waveBtn.hb,#riderBtn.hb,#homeBtn.hb,#manBtn.hb) .hbI {
+ background:var(--ps-lon-selected);color:#e1f4fe;box-shadow:none
+}
+@media (orientation:portrait) and (max-width:900px) {
+  html body #party .ptRules {display:grid}
+  html body #party .ptRules span {border-radius:8px;justify-content:center;text-align:center;padding:5px 7px}
+}
+@media (orientation:landscape) and (max-height:540px){
+ html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button.hmC[id]{min-height:44px}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button#hmTour{grid-column:auto}
+}
+@media (orientation:portrait) and (max-width:560px){
+ html body.touch #party .ptBox{width:min(92vw,460px)}
+}
+@media (orientation:landscape) and (max-height:540px){
+ html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button#hmPlay{min-height:44px}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button#hmTour{grid-column:1/-1}
+}
+</style>
 </body>
 </html>
