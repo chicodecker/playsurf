@@ -1945,6 +1945,13 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
 .psGlobeOnly .wmPins>button.wdot::before{content:"";position:absolute;inset:-6px}
 .psGlobeOnly .wmPins>button.wdot:focus-visible{outline:2px solid #fff;outline-offset:4px;z-index:13}
 .psGlobeOnly .wmPins>button.wdot.gbk{pointer-events:none}
+.psGlobeOnly .wmPins>button.wdot::before{inset:-4px}
+.psGlobeOnly .wmPinLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.psGlobeOnly .wmPinLinks line{stroke:rgba(193,225,239,.36);stroke-width:.7;vector-effect:non-scaling-stroke}
+.psGlobeOnly .wmPins>button.wdot.on{z-index:6}
+.psGlobeOnly .wmPins>button.wdot:focus-visible{z-index:8}
+.psGlobeOnly .wmInfo{box-sizing:border-box;min-height:92px;max-height:92px;overflow:auto}
+@media (max-height:600px){.psGlobeOnly .wmInfo{min-height:63px;max-height:63px}}
 .psGlobeOnly .wmPlanet{pointer-events:auto}
 .psGlobeOnly .psPlanetPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b213b;color:#fff;border:1px solid #ffbc78;border-radius:30px;padding:5px 9px;pointer-events:auto;cursor:pointer;z-index:6;font:800 clamp(7px,1vw,10px)/1.1 var(--ps-f,system-ui);white-space:nowrap}
 .psGlobeOnly .psPlanetPin.lock{border-color:#ddd8;color:#ddd}
@@ -3201,13 +3208,13 @@ const colDmg=new Float32Array(NS),colFW=new Float32Array(NS),colDmgS=new Float32
    shoulder joining the intact face to the back of the wave. No transparency,
    fragment mask, independent front/back sheets or changes to the surf surface. */
 const tornColumns=new Float32Array(NS);
-const tearFront=NF+Math.floor(NQ*0.82),tearBack=R_BACK+5;
+const tearFront=NF+Math.floor(NQ*0.91),tearBack=R_BACK+3;
 function tearLoad(X,t,hits){
   let load=0;
   for(let n=hits.length-1;n>=0;n--){
     const h=hits[n],age=t-h.t;if(age>1.42)break;const a=age-(h.lag||0);if(a<0.035)continue;
     const d=Math.abs(X-h.X)/h.r;if(d>=1)continue;
-    const fade=sstep(0.035,0.17,a)*(1-sstep(0.40,1.22,a));
+    const fade=sstep(0.035,0.135,a)*(1-sstep(0.23,0.86,a));
     load=Math.max(load,h.k*(1-sstep(0.24,1,d))*fade);
   }
   return load;
@@ -3228,7 +3235,7 @@ function renderBoardTear(t,adv,hits){
     // A tightly rounded saddle sinks at the edge first; the broad back face remains visible.
     const u0=(NF+NQ-tearFront)/(tearBack-tearFront);
     const rough=0.96+0.04*Math.sin(10.7*X-3.9*t);
-    const depth=fSpan*clamp(a*1.35,0,1);
+    const depth=Math.min(fSpan*.76,.28+.14*sstep(.65,1.,a))*sstep(.18,.88,a);
     const blend=sstep(0.02,0.83,a);
     const gY=Math.max(fY,bY)+Math.max(0.025,fSpan-depth)*rough;
     const tipZ=PZ[b+NF+NQ],gz=lerp(tipZ,lerp(fZ,bZ,0.17),0.8);
@@ -3239,8 +3246,8 @@ function renderBoardTear(t,adv,hits){
       const z=u<=u0?lerp(fZ,gz,m):lerp(gz,bZ,m);
       const shape=sstep(0,0.10,u)*(1-sstep(0.89,1,u));
       const w=blend*shape;
-      gPos[k+1]=Math.min(PY[b+j],lerp(PY[b+j],y,w));
-      gPos[k+2]=lerp(PZ[b+j],z,w);
+      gPos[k+1]=PY[b+j]-clamp(PY[b+j]-y,0,.25+.16*sstep(.60,.92,a))*w;
+      gPos[k+2]=PZ[b+j]+clamp(z-PZ[b+j],-.24,.24)*w;
       // Thin, moving froth on the broken edge, not an opaque decal over the notch.
       const rim=shape*sstep(0.12,0.36,a)*(1-sstep(0.41,0.92,a))*(0.6+0.4*Math.sin(X*19+t*9+j*1.15)**2);
       const f=(b+j)*4+1;
@@ -10127,7 +10134,9 @@ function mapRender(root,sel){if(!root)return;const id=root.id;root.classList.add
     if(id==='spotMap'){const t=document.querySelector('.wzS[data-s="3"] .tod');if(t)root.querySelector('.wmSide').appendChild(t)}   /* DAY · SUNSET · NIGHT under the wave's card */
     mapWire(root)}
   root._sel=sel;root._hv=0;   /* (the continent open and the wave picked stay: the menu redraws this map whenever the wave behind it changes) */
-  root.querySelector('.wmPins').innerHTML=SPOTS.filter(o=>!o.planet).map(o=>{const [x,y]=wmXY(o.ll[0],o.ll[1]);return `<button type="button" class="wdot${spotOpen(o)?'':' lock'}${(t=>t?' '+t:'')(carTag(o))}" aria-label="${o.name}${spotOpen(o)?'':' · locked'}" aria-disabled="${!spotOpen(o)}" data-dot="${o.id}" data-ct="${wmCt(o)}" data-x="${x.toFixed(3)}" data-y="${y.toFixed(3)}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"></button>`}).join('');
+  const pinLayer=root.querySelector('.wmPins');
+  if(!pinLayer.querySelector('.wdot'))pinLayer.innerHTML=SPOTS.filter(o=>!o.planet).map(o=>{const [x,y]=wmXY(o.ll[0],o.ll[1]);return `<button type="button" class="wdot${spotOpen(o)?'':' lock'}${(t=>t?' '+t:'')(carTag(o))}" aria-label="${o.name}${spotOpen(o)?'':' · locked'}" aria-disabled="${!spotOpen(o)}" data-dot="${o.id}" data-ct="${wmCt(o)}" data-x="${x.toFixed(3)}" data-y="${y.toFixed(3)}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"></button>`}).join('');
+  pinLayer.querySelectorAll('.wdot').forEach(b=>{const o=wmSpot(b.dataset.dot),op=spotOpen(o);b.classList.toggle('lock',!op);b.classList.toggle('free',carTag(o)==='free');b.classList.toggle('start',carTag(o)==='start');b.setAttribute('aria-disabled',String(!op));b.setAttribute('aria-label',o.name+(op?'':' · locked'))});
   root.querySelectorAll('.wmCt,.wmPlB').forEach(b=>{const L=wmIn(b.dataset.ct),op=L.filter(spotOpen).length,sp=b.querySelector('span');if(sp)sp.textContent=carCtLine(L,1);b.classList.toggle('start',L.some(o=>carTag(o)==='start'));b.classList.toggle('lock',!op);b.hidden=!L.length});
   const planetPanel=root.querySelector('.wmPlanet');
   if(planetPanel&&!planetPanel.querySelector('.psPlanetPin')){
@@ -10166,7 +10175,7 @@ function mapInfo(root,o){const inf=root.querySelector('.wmInfo'),lab=root.queryS
   if(!o){root._hv=0;root.classList.toggle('wmPlH',root._ct==='pl');if(lab)lab.hidden=true;const ES=SPOTS.filter(q=>!q.planet),n=ES.length,op=ES.filter(spotOpen).length;inf.className='wmInfo idle';if(carUnl()===0){inf.className='wmInfo idle st';inf.innerHTML='<small>CAREER · START HERE</small><b>PLAYSURF POOL · BRAZIL</b><span>ALSO OPEN: ULUWATU, CAMPECHE, TRESTLES, ICELAND · THE REST AS YOU GO</span>';return}
     inf.innerHTML=`<small>${n} WAVES · 5 CONTINENTS · 1 PLANET · ${swWord()}</small><b>${root.id==='wpMap'?'WHERE NEXT?':'PICK A WAVE'}</b><span>${root._ct?(tch?'TAP A WAVE TO SEE WHERE IT BREAKS':'POINT AT A WAVE TO SEE WHERE IT BREAKS'):(tch?'TAP A CONTINENT TO SEE ITS WAVES':'POINT AT A CONTINENT TO SEE ITS WAVES')}</span>`;return}
   root._hv=o.id;root.classList.toggle('wmPlH',!!root._planetOpen||!!o.planet||root._ct==='pl');const op=spotOpen(o),ps=o.sub.split(' · '),what=o.what||ps.slice(1).join(' · ')||ps[0],pad=tch&&op&&root._pk===o.id,go=pad&&root.id!=='spotMap'&&!root.classList.contains('psGlobeOnly');
-  const d=root.querySelector(`.wdot[data-dot="${o.id}"]`);if(d){d.classList.add('on');d.parentNode.appendChild(d)}   /* (on top of its neighbours) */
+  const d=root.querySelector(`.wdot[data-dot="${o.id}"]`);if(d){d.classList.add('on');if(!root.classList.contains('psGlobeOnly'))d.parentNode.appendChild(d)}   /* (on top of its neighbours) */
   const r=root.querySelector(`.wrow[data-spot="${o.id}"]`);if(r)r.classList.add('hv');
   if(d&&lab){lab.hidden=false;lab.textContent=o.short||o.name;lab.style.left=d.style.left;lab.style.top=d.style.top;lab.classList.toggle('l',+d.dataset.x>62)}
   inf.className='wmInfo'+(pad?' go':'');inf.innerHTML=`<small>${o.loc}</small><b>${o.name}</b><span>${what}</span><u class="wmSw">${swTxt(o)}</u>`+(op?`<em>${o.coord||wmLL(o.ll[0],o.ll[1])}</em>${ntInfoHTML(o)||carInfo(o)}`:(ntReqHTML(o)||`<i class="req">&#128274; ${o.soon?'COMING SOON':reqText(o.req)}</i>`))+(go?`<button class="pbtn sm wmGo" type="button" data-spot="${o.id}">SURF HERE &#9654;&#xFE0E;</button>`:'')}
@@ -10180,42 +10189,58 @@ function pickWaveOnGlobe(root,o){
   if(!o||root._zoom||typeof root._pick!=='function')return false;
   if(spotOpen(o)){root._pk=o.id;root.querySelectorAll('.wdot.pk').forEach(p=>p.classList.remove('pk'));
     root.querySelector('.wdot[data-dot="'+o.id+'"]')?.classList.add('pk')}
-  mapInfo(root,o);root._pick(o);return true;
+  try{mapInfo(root,o)}catch(e){console.warn('wave details',e)}
+  root._pick(o);return true;
 }
-function mapWire(root){let pt='mouse',ht=0,down=null;
-  root.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}},true);
+function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
+  const targetAt=(e,limit)=>{
+    const b=e.target.closest('.wdot,.wmPlB,.psPlanetPin');
+    if(b&&!b.classList.contains('gbk'))return b;
+    let nearest=null,best=limit;
+    for(const p of root.querySelectorAll('.wdot:not(.gbk)')){
+      const r=p.getBoundingClientRect();
+      if(!r.width||!r.height||r.left+r.width<0||r.right>innerWidth)continue;
+      const d=Math.hypot(e.clientX-r.left-r.width*0.5,e.clientY-r.top-r.height*0.5);
+      if(d<best){best=d;nearest=p}
+    }
+    return nearest;
+  };
+  const activate=b=>{
+    if(!b||!b.isConnected||root._zoom||b.classList.contains('gbk'))return false;
+    if(b.classList.contains('wmPlB')){
+      root._planetOpen=!root._planetOpen;
+      root.classList.toggle('wmPlH',root._planetOpen);
+      root.querySelector('.wmPlanet')?.setAttribute('aria-hidden',String(!root._planetOpen));
+      return true;
+    }
+    return pickWaveOnGlobe(root,wmSpot(b.dataset.planetSpot||b.dataset.dot));
+  };
+  root.addEventListener('pointerdown',e=>{
+    if(!root.classList.contains('psGlobeOnly')||!e.isPrimary||e.button!==0||root._zoom||!e.target.closest('.wmBox')||e.target.closest('.wmzW,.wmzP,.wmzM'))return;
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,pin:targetAt(e,e.pointerType==='touch'?22:15)};
+  },true);
+  root.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)press=null},true);
+  root.addEventListener('pointerup',e=>{
+    if(!press||press.id!==e.pointerId)return;
+    const p=press;press=null;
+    const limit=e.pointerType==='touch'?11:8;
+    if(!p.pin||Math.hypot(e.clientX-p.x,e.clientY-p.y)>limit||performance.now()-(root._dragT||-500)<220)return;
+    if(activate(p.pin)){lastActivation=performance.now();e.preventDefault();e.stopImmediatePropagation()}
+  },true);
   root.addEventListener('focusin',e=>{if(!root.classList.contains('psGlobeOnly'))return;
+    // Never replace or reparent a focused marker. CSS raises it over its neighbors.
     const b=e.target.closest('.wdot');if(b&&!b.classList.contains('gbk'))mapInfo(root,wmSpot(b.dataset.dot))});
   root.addEventListener('click',e=>{
-    if(!root.classList.contains('psGlobeOnly'))return;
-    const box=e.target.closest('.wmBox');
-    if(!box)return;
+    if(!root.classList.contains('psGlobeOnly')||!e.target.closest('.wmBox'))return;
     if(e.target.closest('.wmzW')){
       if(root._planetOpen){root._planetOpen=false;root.classList.remove('wmPlH');root.querySelector('.wmPlanet')?.setAttribute('aria-hidden','true');mapInfo(root,null)}
       return;
     }
     if(e.target.closest('.wmzP,.wmzM'))return;
     e.preventDefault();e.stopImmediatePropagation();
-    if(root._zoom||(e.detail>0&&(performance.now()-(root._dragT||0)<300||(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8))))return;
-    const b=e.target.closest('.wdot,.wmPlB,.psPlanetPin');
-    if(b&&!b.classList.contains('gbk')){
-      if(b.classList.contains('wmPlB')){
-        root._planetOpen=!root._planetOpen;
-        root.classList.toggle('wmPlH',root._planetOpen);
-        root.querySelector('.wmPlanet')?.setAttribute('aria-hidden',String(!root._planetOpen));
-        return;
-      }
-      const o=wmSpot(b.dataset.planetSpot||b.dataset.dot);
-      pickWaveOnGlobe(root,o);return;
-    }
-    // Larger hit target for touch, but never selects a pin on the back of the globe.
-    let closest=null,d=e.sourceCapabilities?.firesTouchEvents?18:12;
-    for(const p of root.querySelectorAll('.wdot:not(.gbk)')){
-      const r=p.getBoundingClientRect();if(!r.width||!r.height)continue;
-      const delta=Math.hypot(e.clientX-r.left-r.width*.5,e.clientY-r.top-r.height*.5);
-      if(delta<d){d=delta;closest=p}
-    }
-    if(closest)pickWaveOnGlobe(root,wmSpot(closest.dataset.dot));
+    // Pointer gestures use pointerup. Native Enter/Space and assistive activation still use click.
+    if(e.detail===0)activate(e.target.closest('.wdot,.wmPlB,.psPlanetPin'));
+    else if(lastActivation&&performance.now()-lastActivation<500)return;
   },true);
   const near=(e,lim)=>{const P=root.querySelector('.wmPins'),R=P.getBoundingClientRect();let best=null,bd=lim*lim;P.querySelectorAll('.wdot').forEach(d=>{if(root._ct&&d.dataset.ct!==root._ct)return;const x=R.left+(+d.dataset.x)/100*R.width,y=R.top+(+d.dataset.y)/100*R.height,q=(x-e.clientX)**2+(y-e.clientY)**2;if(q<bd){bd=q;best=d}});return best?wmSpot(best.dataset.dot):null};
   const back=()=>mapInfo(root,root._pk?wmSpot(root._pk):null);
@@ -10420,7 +10445,7 @@ function glbInit(root){if(!root||root._glb||!root.dataset.built||!root._cam||!gl
   const up=e=>{if(!G.pts.has(e.pointerId))return;G.pts.delete(e.pointerId);const D=G.dr;if(D&&(D.on||D.pinch))root._dragT=performance.now();
     if(!G.pts.size){G.dr=null;box.classList.remove('drag');removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true)}
     else if(D&&D.pinch){const [p]=[...G.pts.values()];G.dr={x0:p[0],y0:p[1],lon:G.lon,lat:G.lat,on:1}}};
-  box.addEventListener('pointerdown',e=>{if(e.button>0||root._zoom||e.target.closest('button'))return;e.stopPropagation();G.pts.set(e.pointerId,[e.clientX,e.clientY]);
+  box.addEventListener('pointerdown',e=>{if(e.button>0||root._zoom||e.target.closest('button:not(.wdot)'))return;e.stopPropagation();G.pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(G.pts.size===1){G.dr={x0:e.clientX,y0:e.clientY,lon:G.lon,lat:G.lat,on:0};addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)}
     else{const [a,b]=[...G.pts.values()];G.dr={pinch:1,d0:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:G.zoom}}},true);
   box.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(root._zoom)return;const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*400:e.deltaY;
@@ -10449,7 +10474,45 @@ function glbStep(dt){for(const root of GLB_R){const G=root._glb;if(!G)continue;c
   const pins=root.querySelector('.wmPins');if(!pins)continue;const pr=pins.getBoundingClientRect(),cr=cv.getBoundingClientRect();if(!pr.width||!pr.height)continue;
   const put=(el,lat,lon,lim)=>{glbV(lat,lon,_glq).applyMatrix4(G.grp.matrixWorld);_gn.copy(G.cam.position).sub(_glq).normalize();const f=_glq.dot(_gn);if(f<lim){el.classList.add('gbk');if(el.matches('button.wdot'))el.tabIndex=-1;if(el.dataset.x!==undefined)el.dataset.x=el.dataset.y='-900';return}
     el.classList.remove('gbk');if(el.matches('button.wdot')&&el.tabIndex!==0)el.tabIndex=0;_glq.project(G.cam);const x=(cr.left+(_glq.x*.5+.5)*cr.width-pr.left)/pr.width*100,y=(cr.top+(-_glq.y*.5+.5)*cr.height-pr.top)/pr.height*100;el.style.left=x.toFixed(2)+'%';el.style.top=y.toFixed(2)+'%';if(el.dataset.x!==undefined){el.dataset.x=x.toFixed(3);el.dataset.y=y.toFixed(3)}};
-  pins.querySelectorAll('.wdot').forEach(d=>{const o=wmSpot(d.dataset.dot);if(o){put(d,o.ll[0],o.ll[1],.1);const nx=!!G.nx&&o===G.nx;if(d.classList.contains('nx')!==nx)d.classList.toggle('nx',nx);if(nx){let t=pins.querySelector('.gnx');if(!t){t=document.createElement('div');t.className='gnx';pins.appendChild(t)}t.textContent='NEXT ▸ '+(o.short||o.name);t.style.left=d.style.left;t.style.top=d.style.top;t.classList.toggle('gbk',d.classList.contains('gbk'))}}});if(!G.nx){const t=pins.querySelector('.gnx');if(t)t.remove()}
+  const projected=[];
+  pins.querySelectorAll('.wdot').forEach(d=>{
+    const o=wmSpot(d.dataset.dot);if(!o)return;
+    put(d,o.ll[0],o.ll[1],.10);d.classList.toggle('nx',!!G.nx&&o===G.nx);
+    if(d.classList.contains('gbk'))return;
+    const x=Number(d.dataset.x)*pr.width/100,y=Number(d.dataset.y)*pr.height/100;
+    if(x<-5||y<-5||x>pr.width+5||y>pr.height+5){d.classList.add('gbk');d.tabIndex=-1;return}
+    projected.push({d,o,ax:x,ay:y,x,y});
+  });
+  if(root.classList.contains('psGlobeOnly')){
+    projected.sort((a,b)=>a.o.id-b.o.id);
+    const gap=document.body.classList.contains('touch')?31:27;
+    for(let k=0;k<13;k++){
+      for(let i=0;i<projected.length;i++)for(let j=i+1;j<projected.length;j++){
+        const a=projected[i],b=projected[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+        if(d>=gap)continue;
+        if(d<.01){const z=(a.o.id*17+b.o.id*7)%12*.524;dx=Math.cos(z);dy=Math.sin(z);d=1}
+        const kq=(gap-d)*.51/d;
+        a.x-=dx*kq;a.y-=dy*kq;b.x+=dx*kq;b.y+=dy*kq;
+      }
+      for(const p of projected){p.x=clamp(p.x,12,pr.width-12);p.y=clamp(p.y,12,pr.height-12)}
+    }
+    let L=pins.querySelector('.wmPinLinks');
+    if(!L){L=document.createElementNS('http://www.w3.org/2000/svg','svg');L.classList.add('wmPinLinks');L.setAttribute('aria-hidden','true');pins.prepend(L)}
+    let n=0;
+    for(const q of projected){
+      const x=q.x/pr.width*100,y=q.y/pr.height*100;q.d.style.left=x.toFixed(2)+'%';q.d.style.top=y.toFixed(2)+'%';q.d.dataset.x=x.toFixed(3);q.d.dataset.y=y.toFixed(3);
+      if(Math.hypot(q.x-q.ax,q.y-q.ay)<7)continue;
+      let l=L.children[n++];if(!l){l=document.createElementNS('http://www.w3.org/2000/svg','line');L.appendChild(l)}
+      l.setAttribute('x1',(q.ax/pr.width*100)+'%');l.setAttribute('y1',(q.ay/pr.height*100)+'%');
+      l.setAttribute('x2',x+'%');l.setAttribute('y2',y+'%');
+    }
+    while(L.children.length>n)L.lastChild.remove();
+  }
+  const next=projected.find(p=>p.o===G.nx),nn=pins.querySelector('.gnx');
+  if(next){let t=nn;if(!t){t=document.createElement('div');t.className='gnx';pins.appendChild(t)}
+    t.textContent='NEXT ▸ '+(next.o.short||next.o.name);t.style.left=next.d.style.left;t.style.top=next.d.style.top;t.classList.remove('gbk');
+  }else if(nn)nn.remove();
+
   root.querySelectorAll('.wmCt').forEach(b=>{const c=wmCtOf(b.dataset.ct);if(c&&c.at)put(b,c.at[0],c.at[1],.3)});
   if((G.fr++)%3===0)wmzLabels(root)}}
 {const _mrG=mapRender;mapRender=function(root){const r=_mrG.apply(this,arguments);try{glbInit(root)}catch(e){console.warn('globe',e)}return r}}
@@ -10626,7 +10689,7 @@ function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())re
   {const w=att?'':(!SPOT.planet&&SPOT.id!==1&&SPOT.id!==23&&SPOT.id!==2&&SPOT.id!==8&&SPOT.id!==10&&SPOT.id!==13&&Math.random()<(SPOT.id===22?0.45:0.28)?(Math.random()<0.5?'shower':'rain'):'');if(w!==(game.wx||'')){game.wx=w;setTOD(game.tod||0,false)}}   /* now and then a ride comes with rain, sometimes a sun shower with a rainbow */
   try{window.__qHold=false;if(!game.attract){setQuality(qNextWave());qFloor=QL.length-1}   /* every wave starts at its own level, set before it is seen; the menu screen behind it is drawn at whatever this machine holds (it used to be forced to the top level, which even a fast laptop could not keep up with) */}catch(e){}if(!att)try{qCalStart()}catch(e){}if(!att)try{const rt0=renderer.getRenderTarget();renderer.setRenderTarget(composer.readBuffer);renderer.compile(scene,camera);renderer.setRenderTarget(rt0);for(const q of renderer.info.programs)if(q.getUniforms)q.getUniforms()}catch(e){}   /* q1125 freeze: and linked now, at the cut, not on first draw in the ride */   /* 2026-11-17 built for the off-screen picture the game really draws into: built for the screen (as it was) they were a different set, and the real ones were still being made the first time each thing showed up in the ride */   /* every shader the wave will use is built now, under the cut between waves, not in its first seconds */   /* the start screen renders sharp; the game goes back to the automatic quality */document.body.classList.toggle('attract',game.attract);sf.rh=null;sf.rhLock=false;sf.rhHold=0;game.rhK=0;
   game.state='ride';game.waveAge=0;camInit=false;lastShot='';camShotT=9;camBlend=0;if(!att){const mb_=document.body.classList.contains('touch');setCam(mb_?3:1);game.camPicked=false;game.mDir=mb_}else game.mDir=false;   /* 2026-12-03 (the user) on the phone every wave starts on JET SKI, the side camera cutting in now and then */   /* 2026-11-20 every wave starts on the SIDE camera, whichever one was picked last */   /* 2026-11-19 QA: every wave starts with its own opening shot, cut clean (the camera used to glide in from where the last replay left it, the surfer off the frame for the first half second) */
-  game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
+  game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.boardLipStroke=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
   game.xOff=rnd(1500);game.endKind='';game.slowT=0;game.replay=null;game.hl=false;game.showCard=null;game.waveId=(game.waveId||0)+1;game.rec=[];game.marks=[];jet.on=false;jet.n=0;jet.next=0.6;
   Object.assign(sf,{ko:null,belly:false,standT:0,pmS:0,pmN:0,pmT:-9,pumpK:0,airPumps:[],airLift:1,layAt:-9,layT:0,glideT:0,laySplash:false,bsHit:0,bsRec:0,blendT:0,foamAt:-9,fV:0,hit:0,flip:0,layT:0,cov:0,fFoam:false,tubeShot:false,camDir:1,tt:null,slip:0,slipHold:0,slipMax:0,s:17,V:CP,th:-0.3,rail:0,steer:0,lamG:0,om:0,mode:'ride',visible:true,lam:0,h:0,spin:0,spinVis:0,tube:0,tubeMin:9,pivot:0,introT:2.1,autoTube:0,lipK:0.6,lipO:-1,crestT:0,upT:0,dnT:0,lastTop:-9,cb:null,burst:0,splashed:false,airShot:null,fallAt:0,openT:1.9,openC:0,openCam:true,openTube:false,endCl:false,claimV:0,celebN:'',exV:0,exT:0,exLand:false,straight:false,ffU:0,ffArm:0,ffDrop:0,ffDec:0,wobT:0,koVy:0,koDive:0,snapRet:0,pivPrev:0});
   buildWave(game.t);sampleSurf(sf.s,0,S);sf.p=0.99*S.top;wake.length=0;
@@ -12210,16 +12273,17 @@ function captureBoardLip(strength,impact=false){
   if(best>clamp(top*0.045,0.085,0.235))return clear();
   const t=game.t,adv=CP*t+game.xOff,X=x+adv,w=game.waveId,L=game.boardLipContact;
   const fast=sstep(4.4,12.5,sf.V),press=clamp(0.47+0.38*fast+(impact?0.13:0)+0.15*(strength||0),0.47,1);
-  const radius=clamp(0.41+0.16*fast+0.12*Math.abs(co),0.41,0.69);
+  const radius=clamp(.32+.10*fast+.07*Math.abs(co),.32,.48);
   const list=game.boardLipHits||(game.boardLipHits=[]);
-  if(L&&L.w===w&&Math.abs(X-L.X)<0.19&&t-L.t<0.12)return true;
+  let stroke=game.boardLipStroke;
+  if(!stroke||stroke.w!==w||t-stroke.last>.20)stroke=game.boardLipStroke={w,x0:X,last:t,n:0};
+  stroke.last=t;
+  if(stroke.n>=3||Math.abs(X-stroke.x0)>.68||(L&&L.w===w&&Math.abs(X-L.X)<.25&&t-L.t<.16))return true;
+  stroke.n++;
   sampleSurf(x,clamp(p,top-0.06,top+0.06),_lbS);
   const i=Math.round(colIndex(x)),k=i*NV+NF+NQ,lip=clamp((_lbS.L-top)*0.12,0,0.32);
   const height=lerp(_lbS.pos.y,PY[k],lip),z=lerp(_lbS.pos.z,PZ[k],lip);
   const h={X,t,k:press,r:radius,y:height,z,fx:co,fz:_lbS.ts.z*co+_lbS.tp.z*si,nz:_lbS.n.z,v:fast,w,lag:clamp(0.028+(contactAlong+tail)/(sf.V||1)*0.70,0.034,0.13)};
-  if(L&&L.w===w&&t-L.t<=0.09&&Math.abs(X-L.X)<0.82&&Math.abs(X-L.X)>0.34){
-    list.push({...h,X:(L.X+X)*0.5,t:(L.t+t)*0.5,y:(L.y+height)*0.5,z:(L.z+z)*0.5,join:true});
-  }
   list.push(h);
   if(list.length>700)list.splice(0,list.length-700);
   game.boardLipContact=h;
@@ -12848,7 +12912,7 @@ function angVel(q0,q1,dt,out){_tbQ.copy(q1).multiply(_tbQ2.copy(q0).invert());if
 function extrapQ(q,w,te,out){const a=w.length()*te;if(a<1e-6)return out.copy(q);return out.setFromAxisAngle(_tbA.copy(w).normalize(),a).multiply(q)}   /* q carried on at angular velocity w for an effective time te */
 const _rcA=new V3(),_rcB=new V3(),_rcU=new V3(),_rcX=new V3();
 function riderCut(){const U=waveMat.uniforms,on=sf.visible&&riderG.visible&&boardG.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float');
-  if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();waveMat.stencilWrite=curMat.stencilWrite=!!on;U.uRR.value=0;return}   /* (the outline cut replaces the capsule) */
+  if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();const rimAttack=!game.inTube&&(game.boardLipStroke&&game.t-game.boardLipStroke.last<.42||sf.p>(S.top||1)*.87&&!!(sf.cv||sf.pivot>0||sf.bsHit||sf.c360));waveMat.stencilWrite=curMat.stencilWrite=!!on&&!rimAttack;U.uRR.value=0;return}   /* (the outline cut replaces the capsule) */
   if(!on){U.uRR.value=0;return}const sc=Math.abs(riderG.scale.x)||1;_rcU.set(0,1,0).applyQuaternion(boardG.quaternion);_rcX.set(1,0,0).applyQuaternion(boardG.quaternion);
   U.uRA.value.copy(boardG.position).addScaledVector(_rcU,0.18*sc);U.uRU.value.copy(_rcU);
   if(RIG.on&&RIG.b&&RIG.b.head&&RIG.b.head.bone){(RIG.kid&&RIG.kHead?_rcB.setFromMatrixPosition(RIG.kHead.matrixWorld):_rcB.setFromMatrixPosition(RIG.b.head.bone.matrixWorld))}else _rcB.copy(boardG.position).addScaledVector(_rcU,1.45*sc);
