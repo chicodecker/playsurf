@@ -8253,6 +8253,9 @@ function poseRider0(time,dt){
    const ml=(w,ax,ay,az,ar)=>{if(w<=0)return;if(w>1)w=1;_b.set(ax,ay,az).normalize().multiplyScalar(ar).add(J.shF);J.hFt.lerp(_b,w)};
    ml(heelI*cv*(1-tray)*0.55,0.62,-0.66,0.30,0.46);ml(tray*0.85,0.45,-0.55,-0.70,0.50);ml(Math.max(A.impact,rev)*0.7,0.78,-0.56,-0.30,0.47);ml(cl,0.50,0.55,-0.25,0.50);
    J.hFt.y+=n1*0.6+pump;
+   if(typeof BODIES!=='undefined'&&!BODIES.act&&!RIG.kid){const q=(1-tray)*(1-Math.min(1,Math.max(A.impact,rev)))*(1-tub)*(1-Math.min(1,cl))*(1-air)*(1-pr);   /* pa1205 THE PRO's arms, refined */
+    if(q>0.01){J.hFt.addScaledVector(J.front,0.05*q);J.hFt.y-=0.02*q;_d.subVectors(J.hFt,J.chest);_d.y=0;if(_d.lengthSq()>1e-6){_d.normalize();J.hFt.addScaledVector(_d,0.025*q)}
+     J.hBt.y-=0.03*q;J.hBt.lerp(J.hipB,0.08*q);J.hBt.addScaledVector(J.front,-0.02*q)}}
    {const live=(1-Math.min(1,cl))*(1-air)*(1-pr)*(1-tub*0.7)*(1-Math.min(1,Math.abs(lay))),tq=(A.armQ=damp(A.armQ||0,sstep(1.0,4.2,Math.abs(sf.om||0)),ARMS.q,dt))*live;   /* arms that ride: in a hard turn the trail arm lifts and swings out for balance and the lead arm reaches into the turn; cruising, small balance movements */
     J.hBt.y+=0.11*tq+0.016*Math.sin(time*1.6+1.0)*live;_d.subVectors(J.shB,J.shF);_d.y=0;if(_d.lengthSq()>1e-6){_d.normalize();J.hBt.addScaledVector(_d,0.07*tq)}
     J.hFt.addScaledVector(J.front,0.09*tq);J.hFt.y+=0.05*tq+0.012*Math.sin(time*1.9)*live}}
