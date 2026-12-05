@@ -10968,6 +10968,11 @@ function wpFit(){const m=document.getElementById('wpMap');if(!m||!m.dataset.buil
 addEventListener('resize',()=>{const r=document.getElementById('wpMap');if(r&&r.dataset.built&&!document.getElementById('wavePick').classList.contains('off'))wpFit()});
 /* the wave's card under the map, its dot lit and named on the map, its line in the list lit: o = null for the card at rest */
 function mapPt(){return /^pt(?:-|$)/i.test(document.documentElement.lang||'en')}
+/* Preview and gameplay share the nominal drop scale (same 2.4 m baseline
+   as the wave geometry). Apply the minimum to the physics multiplier. */
+const WAVE_DROP_METRES=2.4,MIN_WAVE_METRES=7*.3048;
+function swellForSpot(o,k){return Math.max(Number(k)||1,MIN_WAVE_METRES/(WAVE_DROP_METRES*((o&&o.hK)||1)))}
+function swellHeight(o,k){return WAVE_DROP_METRES*((o&&o.hK)||1)*swellForSpot(o,k)}
 function globeForecast(root,o){
   // The same spot keeps its simulated conditions through repaint, hover and reopening.
   const slot=Math.floor(Date.now()/14400000);
@@ -10975,8 +10980,8 @@ function globeForecast(root,o){
   if(root._forecast.items.has(o.id))return root._forecast.items.get(o.id);
   const seed=(Math.imul((o.id|0)+19,0x9e3779b1)^Math.imul(slot,0x85ebca6b))>>>0;
   const mix=n=>{n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296};
-  const k=.90+.28*mix(seed),r=mix(seed^0x5bd1e995),q=r<.16?0:r<.51?1:r<.82?2:3;
-  const h=4.3*(o.hK||1)*k,v={k,q,h};
+  const k=swellForSpot(o,.90+.28*mix(seed)),r=mix(seed^0x5bd1e995),q=r<.16?0:r<.51?1:r<.82?2:3;
+  const h=swellHeight(o,k),v={k,q,h};
   root._forecast.items.set(o.id,v);return v;
 }
 function globeInfo(root,o,inf,lab){
@@ -10988,16 +10993,22 @@ function globeInfo(root,o,inf,lab){
   if(anchor)anchor.classList.add('on');
   inf.className='wmInfo psGlobeTip'+(tap?' psTapCard':'');inf.hidden=false;
   // Metres in Portuguese; imperial rounding in the English game.
-  const show=pt?(v=>v.toFixed(1).replace('.',',')):(v=>Math.round(v*3.28084));
+  const show=v=>Math.round(v/.3048);
   const q=(pt?['Ruim','Bom','Muito bom','Excelente']:['Poor','Good','Very good','Excellent'])[fc.q];
-  const sz=show(fc.h)+'–'+show(fc.h*1.3)+' '+(pt?'m':'ft');
-  inf.innerHTML='<small></small><b></b><span class="psGlobeFacts"><strong></strong><strong class="psGlobeQuality" data-q="'+fc.q+'"></strong></span>'+
+  const sz=show(fc.h)+'–'+show(fc.h*1.3)+' '+(pt?'pés':'ft');
+  inf.innerHTML='<div class="psWaveCardInner"><div class="psWaveTh"><img alt="" width="192" height="116" decoding="async"></div><div class="psWaveCardText"><small></small><b></b><span class="psGlobeFacts"><span class="psWaveFact"><span class="psWaveSizeLabel"></span><strong class="psWaveSize"></strong></span><span class="psWaveFact"><span class="psWaveShapeLabel"></span><strong class="psGlobeQuality" data-q="'+fc.q+'"></strong></span></span></div></div>'+
    (open?(tap?'<button class="psGlobeSelect" type="button">'+(pt?'SURFAR AGORA':'GO SURF')+'</button>':''):
    '<i class="req">'+(pt?'BLOQUEADA':'LOCKED')+'</i>');
   inf.querySelector('small').textContent=(pt?'CONDIÇÕES DO JOGO':'IN-GAME CONDITIONS')+' · '+o.loc;
   inf.querySelector('b').textContent=o.name;
-  inf.querySelector('.psGlobeFacts strong').textContent=sz;
+  inf.querySelector('.psWaveSizeLabel').textContent=pt?'Tamanho do mar':'Wave size';
+  inf.querySelector('.psWaveShapeLabel').textContent=pt?'Formação':'Wave shape';
+  inf.querySelector('.psWaveSize').textContent=sz;
   inf.querySelector('.psGlobeQuality').textContent=q;
+  const thumb=inf.querySelector('.psWaveTh img');
+  thumb.addEventListener('error',()=>{thumb.hidden=true},{once:true});
+  if(Number.isInteger(o.id)&&o.id>=1&&o.id<=24)thumb.src='wave-thumbs/'+o.id+'.jpg';
+  else thumb.hidden=true;
   if(!open){const lock=inf.querySelector('.req');lock.textContent+=' · '+(o.soon?(pt?'Em breve':'Coming soon'):reqText(o.req))}
   if(anchor&&!tap){
     const box=inf.parentElement.getBoundingClientRect(),pin=anchor.getBoundingClientRect(),w=inf.offsetWidth,h=inf.offsetHeight;
@@ -11589,10 +11600,10 @@ function hbAt(a){if(a<=game.waveDur){let gr=0;for(const C of SEC)if(C.fol){const
   const u=a-game.waveDur;return (1-0.30*sstep(1.5,10,u))*(1+0.06*Math.sin(a*2.7)*(1-sstep(7,11,u)))}
 function swPick(){const SW=[1,1.14,0.9,1.07,0.94,1.18,0.97,1.1];game.swI=((game.swI===undefined?Math.floor(Math.random()*SW.length):game.swI)+1)%SW.length;return SW[game.swI]*(0.97+0.06*Math.random())}
 function swNow(){if(!game.swNext)game.swNext=swPick();return game.swNext}   /* the next wave's swell, picked ahead so the wave choice can show it */
-function swTxt(o){const ft=4.3*((o&&o.hK)||1)*swNow()*3.28;return 'SWELL '+Math.round(ft)+'–'+Math.round(ft*1.3)+' FT'}
+function swTxt(o){const ft=swellHeight(o,swNow())/.3048;return 'SWELL '+Math.round(ft)+'–'+Math.round(ft*1.3)+' FT'}
 function swWord(){const k=swNow();return k>=1.08?'BIG SWELL TODAY':k<=0.95?'CLEAN SWELL TODAY':'SOLID SWELL TODAY'}
 function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())return;if(!att&&PARTY.on){if(PARTY.done){champShow();return}const p=ptCur();if(p){setLycra(p.lyc);if(STANCE!==p.st)setMirror(p.st)}setTimeout(ptTurnShow,150)}   /* party: the next surfer's jersey and name */
-  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=game.mapSwell?.id===SPOT.id?game.mapSwell.k:swNow();game.mapSwell=null;game.swNext=swPick()}else game.swK=1;   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18?1:SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
+  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=swellForSpot(SPOT,game.mapSwell?.id===SPOT.id?game.mapSwell.k:swNow());game.mapSwell=null;game.swNext=swPick()}else game.swK=swellForSpot(SPOT,1);   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18?1:SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
   if(!att&&typeof setLycra==='function'){const L=['red','blue','yellow','black'];game.lycI=((game.lycI===undefined?Math.max(0,L.indexOf(PROG.lyc||'red')):game.lycI)+1)%L.length;setLycra(L[game.lycI]);if(localOn())localApply()}if(!att&&WC.on)wcRide();
   if(!att)try{musTheo()}catch(e){}   /* Theo's own songs on his waves */   /* (THE LOCAL always in his faded olive) */   /* a different jersey every wave */
   {const w=att?'':(!SPOT.planet&&SPOT.id!==1&&SPOT.id!==23&&SPOT.id!==2&&SPOT.id!==8&&SPOT.id!==10&&SPOT.id!==13&&Math.random()<(SPOT.id===22?0.45:0.28)?(Math.random()<0.5?'shower':'rain'):'');if(w!==(game.wx||'')){game.wx=w;setTOD(game.tod||0,false)}}   /* now and then a ride comes with rain, sometimes a sun shower with a rainbow */
@@ -15422,6 +15433,62 @@ html body #hud #score {border-left-color:#ffa87697}
 html body #touch .tb:active {border-color:var(--ps-mark-focus)}
 @media (forced-colors:active) {
  html body :is(.pbtn,.hmC,.gmGo,.wcBtn,.psGlobeSelect,#repSpeed,.spGo,.gmB):focus-visible {outline-color:Highlight}
+}
+</style>
+<style id="psGlobeWaveCard">
+html body .psGlobeOnly .wmInfo.psGlobeTip {
+ width:min(298px,calc(100% - 24px));padding:10px 11px;
+ border-top-color:#f9c5988c;scrollbar-width:thin;
+}
+html body .psGlobeOnly .psGlobeTip .psWaveCardInner {
+ display:grid;grid-template-columns:clamp(64px,11vw,92px) minmax(0,1fr);gap:10px;align-items:start;
+}
+html body .psGlobeOnly .psGlobeTip .psWaveCardText {min-width:0}
+html body .psGlobeOnly .psGlobeTip .psWaveTh {
+ width:100%;aspect-ratio:1.55;border-radius:8px;overflow:hidden;
+ box-sizing:border-box;border:1px solid #d5edf972;
+ background:radial-gradient(ellipse at 38% 36%,#2c6076,#162d41 70%);
+}
+html body .psGlobeOnly .psGlobeTip .psWaveTh img{
+ width:100%;height:100%;object-fit:cover;display:block;
+}
+html body .psGlobeOnly .psGlobeTip .psWaveTh img[hidden]{display:none}
+html body .psGlobeOnly .psGlobeTip .psWaveCardText small{
+ font:700 8px/1.28 var(--ps-f);letter-spacing:.065em;opacity:1;display:block;overflow-wrap:anywhere
+}
+html body .psGlobeOnly .psGlobeTip .psWaveCardText b{
+ font:750 clamp(13px,1.3vw,16px)/1.13 var(--ps-f);margin:3px 0 6px;
+ color:#f0f9ff;text-wrap:pretty;overflow-wrap:anywhere;
+}
+html body .psGlobeOnly .psGlobeTip .psGlobeFacts{display:flex;flex-wrap:wrap;gap:6px 11px;align-items:flex-start}
+html body .psGlobeOnly .psGlobeTip .psWaveFact{display:grid;grid-template-rows:auto minmax(17px,auto);gap:2px;max-width:100%}
+html body .psGlobeOnly .psGlobeTip .psWaveFact>span{
+ color:#c8ddeb;font:650 8px/1.15 var(--ps-f);letter-spacing:.035em;
+}
+html body .psGlobeOnly .psGlobeTip .psWaveFact>strong {
+ box-sizing:border-box;color:#f1faff;letter-spacing:0;font:750 11px/1.2 var(--ps-f);
+ padding:2px 6px;border-radius:5px;width:max-content;max-width:100%;text-align:left;
+}
+html body .psGlobeOnly .psGlobeTip .psWaveSize{padding-left:0!important;font-variant-numeric:tabular-nums}
+html body .psGlobeOnly .psGlobeTip .psGlobeSelect{min-height:44px;margin-top:8px}
+html body .psGlobeOnly .psGlobeTip .req{display:block;margin-top:7px;line-height:1.25}
+@media (orientation:portrait) and (max-width:600px){
+ html body.touch #spotMap.psGlobeOnly .wmInfo.psGlobeTip,
+ html body #spotMap.psGlobeOnly .wmInfo.psGlobeTip.psTapCard{
+  bottom:54px;width:min(298px,calc(100% - 18px));
+ }
+ html body .psGlobeOnly .psGlobeTip .psWaveCardInner {gap:8px;grid-template-columns:min(24vw,80px) minmax(0,1fr)}
+}
+@media (orientation:landscape) and (max-height:540px){
+ html body .psGlobeOnly .wmInfo.psGlobeTip{padding:7px 9px;width:min(274px,calc(100% - 18px))}
+ html body.touch .psGlobeOnly .wmInfo.psGlobeTip,
+ html body .psGlobeOnly .wmInfo.psGlobeTip.psTapCard {
+  left:auto;right:9px;bottom:9px;transform:none;
+ }
+}
+/* Stance and destination can be chosen in portrait; actual play still rotates. */
+@media (orientation:portrait){
+ html body.touch:is([data-wz="2"],[data-wz="3"]):not(.riding):not(.psRotateStart) #rotate{display:none}
 }
 </style>
 </body>
