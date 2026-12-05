@@ -263,7 +263,7 @@ body.touch .thelp{display:block}
 @media (max-height:560px){.rtLogo{width:min(44vw,190px);margin-bottom:14px}.rtArt{width:min(36vw,150px)}.rtTxt{margin-top:10px}.rtTxt b{font-size:30px}}
 #ld{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:auto;transition:opacity .6s}   /* the black splash: only the logo and a loading bar, before the first screen */
 #ld.off{opacity:0;pointer-events:none}.ldLine{margin:4px 0 0;max-width:min(86vw,560px);text-align:center;font:900 clamp(15px,2.1vw,24px)/1.2 var(--ps-f);font-style:italic;letter-spacing:.02em;text-transform:none;color:#fff;opacity:.95;text-shadow:0 2px 14px rgba(0,0,0,.5);animation:ldLineIn .6s cubic-bezier(.2,.9,.2,1) both}@keyframes ldLineIn{from{opacity:0;transform:translateY(8px)}to{opacity:.95;transform:none}}#qCal .ldLine{font-size:clamp(14px,1.8vw,20px)}#ld img{width:min(58vw,520px);height:auto;filter:drop-shadow(0 6px 26px rgba(255,79,158,.28))}
-@media (orientation:portrait){body.touch:is(.psRotateStart,.riding,:not([data-wz="-1"])) #rotate{display:flex}body.touch #psAd{display:none!important}}
+@media (orientation:portrait){body.touch #psAd{display:none!important}}
 /* full screen: a button like a video player's, on phones and tablets; on iPhone Safari (no full screen for pages) a swipe up hides the browser bars */
 #fsBtn{position:absolute;top:calc(var(--bar,5.5vh) + 10px);right:max(14px,env(safe-area-inset-right,0px));z-index:60;width:42px;height:42px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.32);display:none;align-items:center;justify-content:center;padding:0;pointer-events:auto;cursor:pointer}
 #fsBtn svg,#tFull svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -2315,7 +2315,7 @@ body #ld {z-index:2147483600;background:radial-gradient(ellipse at 50% 49%,#1939
   obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','aria-hidden','data-wz']});
 })();
 </script>
-  <div id="rotate" role="dialog" aria-modal="true" aria-label="Turn your phone sideways"><div class="rtBox"><img class="rtLogo" src="playsurf-logo-glass.webp?v=1" alt="PlaySurf" width="1026" height="163"><svg class="rtArt" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="rtG" x1="0" x2="1"><stop offset="0" stop-color="#e3368f"/><stop offset=".48" stop-color="#f75a78"/><stop offset="1" stop-color="#ffab3d"/></linearGradient><linearGradient id="rtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21507f"/><stop offset="1" stop-color="#0b1e3c"/></linearGradient><clipPath id="rtC"><rect x="-27" y="-53" width="54" height="106" rx="8"/></clipPath></defs><path class="rtArc" d="M56 -58A80 80 0 0 0 -56 -58"/><path class="rtHd" d="M-46.3 -60.4L-56 -58L-53.3 -67.6"/><g class="rtPh"><rect x="-34" y="-61" width="68" height="122" rx="14" fill="#0a1630" stroke="#fff" stroke-width="3"/><rect x="-27" y="-53" width="54" height="106" rx="8" fill="url(#rtS)"/><g clip-path="url(#rtC)"><g transform="rotate(90)"><path d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9V27H-53Z" fill="rgba(111,230,255,.16)"/><path class="rtWv" d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9" fill="none" stroke="url(#rtG)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="-14" cy="-2" rx="6" ry="1.8" fill="#fff" transform="rotate(-28 -14 -2)"/><circle cx="-13" cy="-8.5" r="2.6" fill="#ffd23a"/></g></g><rect x="-7" y="-58.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".5"/></g></svg><div class="rtTxt"><i>LANDSCAPE MODE</i><b>TURN YOUR PHONE</b><p>PlaySurf is played sideways. Rotate your phone to paddle out.</p><button id="psRotateBack" class="qkX" type="button">BACK</button></div></div></div>
+  <div id="rotate" role="dialog" aria-modal="true" aria-label="Landscape mode" tabindex="-1"><div class="rtBox"><img class="rtLogo" src="playsurf-logo-glass.webp?v=1" alt="PlaySurf" width="1026" height="163"><svg class="rtArt" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="rtG" x1="0" x2="1"><stop offset="0" stop-color="#e3368f"/><stop offset=".48" stop-color="#f75a78"/><stop offset="1" stop-color="#ffab3d"/></linearGradient><linearGradient id="rtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21507f"/><stop offset="1" stop-color="#0b1e3c"/></linearGradient><clipPath id="rtC"><rect x="-27" y="-53" width="54" height="106" rx="8"/></clipPath></defs><path class="rtArc" d="M56 -58A80 80 0 0 0 -56 -58"/><path class="rtHd" d="M-46.3 -60.4L-56 -58L-53.3 -67.6"/><g class="rtPh"><rect x="-34" y="-61" width="68" height="122" rx="14" fill="#0a1630" stroke="#fff" stroke-width="3"/><rect x="-27" y="-53" width="54" height="106" rx="8" fill="url(#rtS)"/><g clip-path="url(#rtC)"><g transform="rotate(90)"><path d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9V27H-53Z" fill="rgba(111,230,255,.16)"/><path class="rtWv" d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9" fill="none" stroke="url(#rtG)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="-14" cy="-2" rx="6" ry="1.8" fill="#fff" transform="rotate(-28 -14 -2)"/><circle cx="-13" cy="-8.5" r="2.6" fill="#ffd23a"/></g></g><rect x="-7" y="-58.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".5"/></g></svg><div class="rtTxt"><i>Landscape mode</i><b class="rtStartTitle">Turn your phone</b><b class="rtResumeTitle">Turn to keep surfing</b><p class="rtStart">Turn your phone sideways to paddle out.</p><p class="rtResume">Your wave is paused. Turn sideways to pick up where you left off.</p><button id="psRotateBack" class="qkX" type="button">Back</button></div></div></div>
   <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div id="fsSwipe"><div class="fsHand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div><b>SWIPE UP TO HIDE THE BROWSER BAR</b><span>REAL FULL SCREEN ON IPHONE: SHARE &#9656;&#xFE0E; ADD TO HOME SCREEN, THEN OPEN PLAYSURF FROM THE ICON</span><button id="fsX" aria-label="Close">&#10005;</button></div>
   <div id="rep"><span>REPLAY</span><button type="button" id="repSpeed" hidden title="Change playback speed" aria-label="Replay speed: Auto. Activate for Super Slow Motion, 0.2 times.">SPEED · AUTO</button></div>
@@ -10046,8 +10046,14 @@ $('homeBtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.bl
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('goDesk').addEventListener('click',e=>{e.stopPropagation();setTouch(false);wzGo(2)});
 /* touch: a stick for the wall on the left; on the right a big SNAP under the thumb and the other tricks on two arcs round it; they press what the keyboard does */
-const TOUCH={on:false,x:0,y:0,id:null};const TB={dn:0,up:0,bk:0,st:0,fl:0,cv:0,oc:0};   /* trick buttons held right now */
-addEventListener('blur',()=>{TB.dn=TB.up=TB.bk=TB.st=TB.cv=TB.oc=0});
+const TOUCH={on:false,x:0,y:0,id:null},psTouchCancels=new Set();let psTouchEpoch=0;const TB={dn:0,up:0,bk:0,st:0,fl:0,cv:0,oc:0};   /* trick buttons held right now */
+function psResetMobileInputs(){
+ ++psTouchEpoch;
+ for(const fn of psTouchCancels)fn();
+ for(const k in TB)TB[k]=0;
+ keys.Space=false;
+}
+addEventListener('blur',psResetMobileInputs);
 const isTouchDev=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches||(navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches)}catch(e){return false}})();
 function setTouch(on){document.body.classList.toggle('touch',!!on);try{localStorage.setItem('playsurf_touch',on?'1':'0')}catch(e){}
   $('goMob').classList.toggle('wv',!on);$('goDesk').classList.toggle('wv',!!on);{const d=document.querySelector('.wzDots i[data-s="1"] span');if(d)d.textContent=' · '+(on?'MOBILE':'DESKTOP')}if(TUT&&WZ&&WZ.s===6)tutUI()}
@@ -10058,14 +10064,19 @@ function setTouch(on){document.body.classList.toggle('touch',!!on);try{localStor
  st.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();TOUCH.id=e.pointerId;try{st.setPointerCapture(e.pointerId)}catch(_){}initAudio();upd(e)});
  st.addEventListener('pointermove',e=>{if(e.pointerId===TOUCH.id)upd(e)});
  const end=e=>{if(e.pointerId!==TOUCH.id)return;TOUCH.id=null;TOUCH.on=false;TOUCH.x=TOUCH.y=0;kn.style.transform=''};
- st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end)}
+ st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end);
+ psTouchCancels.add(()=>{const id=TOUCH.id;TOUCH.id=null;TOUCH.on=false;TOUCH.x=TOUCH.y=0;kn.style.transform='';
+  if(id!==null)try{if(st.hasPointerCapture(id))st.releasePointerCapture(id)}catch(_){}});
+}
 {const key=(code,dn)=>dispatchEvent(new KeyboardEvent(dn?'keydown':'keyup',{code}));
  /* SNAP is ↓ (tap = snap, hold = tail throw); the trick buttons hold their input for at least a beat so a quick tap still lands the move */
  [['tSnap',{dn:1},0],['tAir','Space',0.6],['tRound',{bk:1},0.22],['tCarve',{cv:1},0.35],['tOpen',{oc:1},0.35],['tLay',{dn:1,st:1},0.6],['tBrake',{st:1},0]].forEach(([id,act,minT])=>{const b=$(id);let pid=null,t0=0;
    const press=on=>{if(typeof act==='string')key(act,on);else for(const k in act)TB[k]=Math.max(0,TB[k]+(on?1:-1))};
    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!==null)return;pid=e.pointerId;t0=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');initAudio();press(true)});
-   const up=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');const left=minT*1000-(performance.now()-t0);if(left>0)setTimeout(()=>press(false),left);else press(false)};
-   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
+   const up=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');const left=minT*1000-(performance.now()-t0);if(left>0){const ep=psTouchEpoch;setTimeout(()=>{if(ep===psTouchEpoch)press(false)},left)}else press(false)};
+   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+   psTouchCancels.add(()=>{const id=pid;pid=null;b.classList.remove('on');if(id!==null)try{if(b.hasPointerCapture(id))b.releasePointerCapture(id)}catch(_){}});
+ });
  $('tCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();camNext(1);$('tCam').textContent=CAMN[game.cam]});
  $('tPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();key('KeyP',true);key('KeyP',false)});
  $('tMan').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();manOpen()});
@@ -10083,7 +10094,7 @@ const standalone=(()=>{try{return !!navigator.standalone||matchMedia('(display-m
 function goFull(){try{const d=document.documentElement;if(isFS()||!FS.api||FS.req)return;FS.ours=true;FS.req=true;
   const rq=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen();
   if(rq&&rq.then)rq.then(()=>{FS.req=false;try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{FS.req=false;if(!isFS())FS.ours=false});setTimeout(()=>{FS.req=false},1500)}catch(_){FS.req=false;FS.ours=false}}   // full screen and landscape where the browser allows it
-function fsAuto(){const b=document.body;if(b.dataset.wz==='-1'&&!b.classList.contains('riding')&&!b.classList.contains('psRotateStart'))return;if(b.classList.contains('touch')&&landQ.matches&&!FS.out&&!standalone)goFull()}
+function fsAuto(){const b=document.body;if(!b.classList.contains('riding')&&!b.classList.contains('psRotateStart'))return;if(b.classList.contains('touch')&&landQ.matches&&!FS.out&&!standalone)goFull()}
 ['pointerup','touchend'].forEach(ev=>addEventListener(ev,e=>{if(ev==='pointerup'&&e.pointerType==='mouse')return;fsAuto()},{capture:true,passive:true}));
 {const onTurn=()=>{if(!landQ.matches)FS.out=false;else fsAuto()};if(landQ.addEventListener)landQ.addEventListener('change',onTurn);else if(landQ.addListener)landQ.addListener(onTurn)}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(isFS())return;if(FS.ours&&landQ.matches)FS.out=true;FS.ours=false;setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
@@ -10098,12 +10109,12 @@ function swUpdate(){if(!IOSW)return;const b=document.body,t=b.classList.contains
   document.documentElement.classList.toggle('fsScroll',t&&l);
   if(l){if(!SW.h0)SW.h0=innerHeight;if(innerHeight>SW.h0+12||(window.scrollY||0)>24){SW.done=true;SW.force=false}}else{SW.h0=0;SW.done=false}   /* the page moved or the screen grew: the swipe did what it can do on this iPhone */
   const bars=barsOn()&&!SW.done;if(!bars)SW.force=false;b.classList.toggle('isFS',l&&!bars);   // bars tucked away: as good as full screen
-  b.classList.toggle('swipeOn',t&&l&&bars&&(SW.force||(!SW.off&&!b.classList.contains('riding')&&b.dataset.wz!=='-1')))}
+  b.classList.toggle('swipeOn',t&&l&&bars&&SW.force)}
 if(IOSW){['resize','scroll','orientationchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(swUpdate,60),{passive:true}));setInterval(swUpdate,900);swUpdate()}
 function fsButton(e){if(e){e.stopPropagation();e.preventDefault()}FS.out=false;if(FS.api)goFull();else if(IOSW){SW.done=false;SW.h0=0;try{scrollTo(0,0)}catch(_){}SW.force=true;swUpdate()}}
 $('fsBtn').addEventListener('click',fsButton);$('tFull').addEventListener('click',fsButton);
 $('fsX').addEventListener('click',e=>{e.stopPropagation();SW.off=true;SW.force=false;swUpdate()});
-$('goMob').addEventListener('click',e=>{e.stopPropagation();setTouch(true);goFull();wzGo(2)});
+$('goMob').addEventListener('click',e=>{e.stopPropagation();setTouch(true);if(landQ.matches)goFull();wzGo(2)});
 try{const t=localStorage.getItem('playsurf_touch');setTouch(isTouchDev||t==='1')}catch(e){setTouch(isTouchDev)}   /* 2026-11-25 (the user) a phone always gets the touch controls and the touch guide, whatever was saved before */
 let STANCE=0;   /* the stance picked in the menu; the wave's direction follows it except where a spot fixes it */
 function setWaveDir(m){MIRROR=m?1:0;gradePass.uniforms.uFlip.value=MIRROR;ledMat.uniforms.uFlip.value=MIRROR;LYC.f.value=MIRROR;TXT.forEach(t=>txtFlip(t,MIRROR));setBack()}   /* which way the wave breaks on screen, without touching who the surfer is */
@@ -11210,7 +11221,7 @@ function wmzLabels(root){const c=root._cam,box=root.querySelector('.wmBox');if(!
     const okR=R[2]<W-4&&!hit(R,d),okL=L[0]>4&&!hit(L,d),useL=d._sx>W*.66?okL:!okR&&okL;
     if(useL){d.classList.add('lb','l');placed.push(L)}else if(okR){d.classList.add('lb');placed.push(R)}})}
 function wmzUi(root){const w=root.querySelector('.wmzW span'),h=root.querySelector('.wmzH'),tch=document.body.classList.contains('touch'),c=root._ct&&wmCtOf(root._ct);
-  if(w)w.textContent=c?c.t:'';if(h)h.textContent=root._ct&&root._ct!=='pl'?(tch?'TAP A WAVE · PINCH TO ZOOM':'CLICK A WAVE · SCROLL TO ZOOM · ESC FOR THE WORLD'):(tch?'TAP A CONTINENT · PINCH TO ZOOM':'CLICK A CONTINENT · SCROLL TO ZOOM · DRAG TO MOVE')}
+  if(w)w.textContent=c?c.t:'';if(h&&root.classList.contains('psGlobeOnly')){h.textContent=mapPt()?(tch?'Toque numa onda · use dois dedos para dar zoom':'Clique numa onda · role para dar zoom'):(tch?'Tap a wave · pinch to zoom':'Click a wave · scroll to zoom');return}if(h)h.textContent=root._ct&&root._ct!=='pl'?(tch?'TAP A WAVE · PINCH TO ZOOM':'CLICK A WAVE · SCROLL TO ZOOM · ESC FOR THE WORLD'):(tch?'TAP A CONTINENT · PINCH TO ZOOM':'CLICK A CONTINENT · SCROLL TO ZOOM · DRAG TO MOVE')}
 function wmzWorld(root){if(!root)return;if(root._glb)root._glb.man=0;if(root._ct)ctOpen(root,null);else wmzGo(root,{s:1,x:.5,y:.5},WMZ.dur);root._preview=0;mapInfo(root,null)}
 function wmzZoom(root,f,u,v,dur){if(root._glb){if(root.classList.contains('psGlobeOnly')){root._preview=0;mapInfo(root,null)}glbZoom(root,f);return}const c=root._goal&&root.classList.contains('mv')?root._goal:root._cam;if(!c)return;u=u==null?.5:u;v=v==null?.5:v;
   if(f<1&&c.s<=1.01){if(root._ct)wmzWorld(root);return}   /* zoomed all the way out: back to the world */
@@ -14800,6 +14811,17 @@ let tkErr=0,last=performance.now(),lastRaf=last,rafD=16.7,cadN=0,cadHold=4,cadBa
 const REC_KEYS=['ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
       REC_LERP=['tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
 let psFrameShown=false;
+/* Rotation is its own suspension, not a toggle of the user's pause setting. */
+let psRotateSuspended=false;
+function psRotationSync(){
+ const need=!landQ.matches&&game.state==='ride'&&!game.attract&&!game.replay&&!game.paused&&document.body.classList.contains('touch');
+ if(need===psRotateSuspended)return need;
+ psRotateSuspended=need;
+ document.body.classList.toggle('psRotateRide',need);
+ psResetMobileInputs();
+ if(need)try{$('rotate').focus({preventScroll:true})}catch(_){}
+ return need;
+}
 function frame(nowMs){
   requestAnimationFrame(frame);
   // display refresh = fastest callback spacing seen. A game frame runs once ~16 ms have passed (less half a refresh): on 120-240 Hz screens frames still
@@ -14810,7 +14832,7 @@ function frame(nowMs){
   const nMin=Math.max(1,Math.ceil(6.9/rafD-0.3));if(cadN<nMin)cadN=Math.max(nMin,Math.ceil((16.3-rafD*0.5)/rafD));   /* cadence = refreshes per frame: starts at ~60 fps and goes faster (up to ~144) while the screen keeps coming back early */
   const gate=cadN*rafD-rafD*0.5;if(nowMs-last<gate)return;
   const dtRaw=Math.max(0,(nowMs-last)/1000),dtR=Math.min(dtRaw,0.05);last=nowMs;prPend=true;
-  if(game.paused||window.__manual||innerWidth<16||qCalRun){return}
+  if(psRotationSync()||game.paused||window.__manual||innerWidth<16||qCalRun){return}
   autoQuality(dtRaw*1000,cadN*rafD,nMin);
   try{tick(dtR,true);tkErr=0;if(!psFrameShown){psFrameShown=true;window.psFirstBoot.frameOk()}}catch(e){if(++tkErr===1){console.error(e);try{window.dispatchEvent(new ErrorEvent('error',{message:'tick: '+((e&&e.message)||e)}))}catch(_){}}if(tkErr===30&&game.state==='ride'&&!game.attract)try{endRide('wipe')}catch(_){}}}   /* q1125 freeze: a frame that throws no longer freezes the picture for good: after half a second of them the ride ends (as a wipeout: no Full Ride bonus, XP boost or trophies for a crash) */
 const GSPD=0.885;   /* game speed: everything runs at about 88% of real time (2026-11-19 a touch slower again: smaller steps per frame read smoother) */
@@ -15490,6 +15512,97 @@ html body .psGlobeOnly .psGlobeTip .req{display:block;margin-top:7px;line-height
 @media (orientation:portrait){
  html body.touch:is([data-wz="2"],[data-wz="3"]):not(.riding):not(.psRotateStart) #rotate{display:none}
 }
+</style>
+<style id="psMobileOrientationV2">
+/* Rotation uses the same glass, type and three pigments as the London menus. */
+html body #rotate {
+ position:fixed;inset:0;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+ align-items:flex-start;justify-content:center;z-index:180;
+ padding:max(14px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+ background:radial-gradient(ellipse at 2% 2%,#4630487d,transparent 58%),radial-gradient(ellipse at 94% 19%,#5242384f,transparent 48%),linear-gradient(158deg,#13354c,#091b2b 59%,#071523);
+ color:var(--ps-lon-ice);
+}
+html body #rotate::before {height:2px;background:var(--ps-mark-spectrum);pointer-events:none}
+html body #rotate .rtBox {
+ position:relative;display:grid;justify-items:center;gap:clamp(9px,2.2svh,19px);margin:auto 0;
+ box-sizing:border-box;width:min(100%,386px);min-width:0;padding:clamp(15px,4.7vw,29px);
+ background:linear-gradient(150deg,#24475ddd,#10283aeb 66%,#153046f2);
+ border:1px solid #d5edf969;border-top-color:#ffd2af9c;border-bottom-color:#9ed4ef55;
+ border-radius:22px;box-shadow:0 16px 46px #020d1966,inset 0 1px 0 #e4f5ff1a;
+}
+html body #rotate .rtLogo {
+ display:block;width:min(78%,229px);min-width:0;height:auto;margin:0;
+ filter:drop-shadow(0 5px 12px #020d1980);
+}
+html body #rotate .rtArt {
+ width:clamp(100px,29svh,168px);height:auto;max-width:62%;overflow:visible;
+}
+html body #rotate .rtTxt {margin:0;gap:clamp(7px,1.3svh,12px);max-width:100%}
+html body #rotate .rtTxt i {
+ color:var(--ps-mark-ink);font:800 9px/1.2 var(--ps-f);letter-spacing:.14em;
+ text-transform:uppercase;background:#ffba5512;border:1px solid #ffba554c;border-radius:20px;padding:5px 8px;
+}
+html body #rotate .rtTxt b {
+ display:block;padding:0;color:var(--ps-lon-ice);background:none;-webkit-text-fill-color:currentColor;
+ font:740 clamp(23px,6.8vw,33px)/1.07 var(--ps-f);letter-spacing:-.03em;text-wrap:balance;
+}
+html body #rotate .rtTxt p {
+ color:#d5e8f4;opacity:1;max-width:29ch;font:540 clamp(12px,3.8vw,15px)/1.42 var(--ps-f);letter-spacing:0;text-wrap:pretty;
+}
+html body #rotate :is(.rtResume,.rtResumeTitle) {display:none}
+html body.psRotateRide #rotate :is(.rtResume,.rtResumeTitle){display:block}
+html body.psRotateRide #rotate :is(.rtStart,.rtStartTitle){display:none}
+html body #rotate #psRotateBack {
+ min-height:44px;min-width:120px;padding:0 17px;border-radius:12px;
+ border-color:#c5e7f985;background:var(--ps-lon-glass);font:650 13px/1 var(--ps-f);
+ box-shadow:var(--ps-lon-lip);color:var(--ps-lon-ice);
+}
+html body #rotate #psRotateBack:focus-visible {outline-color:var(--ps-mark-focus)}
+@media (orientation:portrait){
+ html body.touch:is(.psRotateStart,.psRotateRide) #rotate {display:flex}
+ html body.touch:is(.psRotateStart,.psRotateRide) :is(#ckB,#fsBtn,#fsSwipe){display:none!important}
+}
+@media (orientation:portrait) and (max-height:510px) {
+ html body #rotate .rtBox {gap:8px;padding:13px;border-radius:17px}
+ html body #rotate .rtArt {width:clamp(82px,26svh,121px)}
+ html body #rotate .rtTxt {gap:6px}
+}
+@media (prefers-reduced-motion:reduce){html body #rotate :is(.rtPh,.rtArc,.rtWv,.rtHd){animation:none}}
+/* Short screens keep the controls within safe areas without covering the wave. */
+html body.touch[data-wz="3"].canFS:not(.isFS) #menu .wzTop {padding-right:clamp(48px,8vw,56px)}
+html body.touch #fsBtn {width:44px;height:44px;right:max(12px,env(safe-area-inset-right))}
+html body.touch :is(#spotMap,#wpMap).psGlobeOnly .wmzH {
+ left:9px;right:53px;top:9px;bottom:auto;text-align:left;white-space:normal;
+ pointer-events:none;font:650 9px/1.2 var(--ps-f);letter-spacing:.045em;
+}
+html body.touch #spotMap.psGlobeOnly .wmSide .tod{left:9px;bottom:8px;gap:4px}
+html body.touch #spotMap.psGlobeOnly .wmSide .tod button{min-height:36px;padding:4px 8px}
+html body.touch :is(#spotMap,#wpMap).psGlobeOnly .wmPlB{right:7px;bottom:8px;min-height:36px}
+@media (max-width:470px){
+ html body.touch :is(#spotMap,#wpMap).psGlobeOnly .wmPlB span{display:none}
+ html body.touch :is(#spotMap,#wpMap).psGlobeOnly .wmPlB {padding-inline:7px;gap:5px}
+ html body.touch #menu .wzS:not(.hm) .pbtns:not(.surfBtns){max-width:100%}
+ html body.touch #menu :is(#svStage,#bdStage){max-width:100%;margin-inline:auto}
+ html body.touch #menu .wzS.hm.on #qkPick {max-width:100%;min-width:0}
+ html body.touch #menu .wzS.hm.on #qkPick .qkB {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;
+ }
+ html body.touch #menu .wzS.hm.on #qkPick .qkB button.hmC {
+  min-width:0!important;padding:8px!important;min-height:54px;width:100%;overflow-wrap:anywhere;
+ }
+ html body.touch #menu .wzS.hm.on #qkPick .qkB .hmT b {font:750 clamp(14px,4vw,18px)/1.12 var(--ps-f)!important;letter-spacing:0!important}
+ html body.touch #menu .wzS.hm.on #qkPick .qkB .hmT i {font-size:8px;white-space:normal}
+}
+@media (orientation:landscape) and (max-height:540px){
+ html body.touch :is(#spotMap,#wpMap).psGlobeOnly .psGlobeTip.psTapCard {bottom:49px;right:9px}
+ html body.touch #spotMap.psGlobeOnly .psGlobeTip.psTapCard {max-width:min(274px,48%)}
+ html body.touch #psQuickHint {max-width:min(48vw,340px);white-space:normal}
+}
+html body #rotate .rtBox>.psLogoMotion {width:min(78%,229px);justify-self:center;line-height:0}
+html body #rotate .rtBox>.psLogoMotion .rtLogo{width:100%;margin-inline:auto}
+html body #rotate .rtTxt :is(.rtResume,.rtResumeTitle) {display:none}
+html body.psRotateRide #rotate .rtTxt :is(.rtResume,.rtResumeTitle){display:block}
+html body.psRotateRide #rotate .rtTxt :is(.rtStart,.rtStartTitle){display:none}
 </style>
 </body>
 </html>
