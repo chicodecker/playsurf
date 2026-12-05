@@ -2438,6 +2438,260 @@ body #ld.psPremiere .psTag span:first-child{font:inherit;letter-spacing:inherit}
  body #ld.psPremiere .psLockup{width:min(43vw,660px)}
 }
 </style>
+<style id="psThreeTypeRoles">
+/* Three roles from the NOW SURFING strip: upright marker, bold italic name,
+   and tracked italic detail. One loaded variable face, no unrelated UI face. */
+body {
+  --ps-ui:var(--ps-f);
+  --ps-amber:#ffbb64;
+  --ps-salmon:#ffa084;
+  --ps-glass-btn:linear-gradient(163deg,#1b3237f5 0%,#10252beF 28%,#09161ff5 100%);
+  --ps-glass-hover:linear-gradient(157deg,#314c50 0%,#1b353c 45%,#10252e 100%);
+  --ps-action:linear-gradient(117deg,#ffe0a0 0%,#ffc168 53%,#ffa286 100%);
+  --ps-action-hover:linear-gradient(117deg,#fff0bc 0%,#ffd087 53%,#ffb09e 100%);
+  --ps-action-ink:#211a20;
+  --ps-glass-edge:#94b3b75c;
+  --ps-control-shadow:inset 0 1px 0 #f0fbff24,inset 0 -1px 0 #0006,0 4px 12px #0004;
+  --ps-action-shadow:inset 0 1px 0 #fff8,inset 0 -1px 0 #9d4d3e66,0 5px 17px #ff9a5e31,0 2px 5px #0005;
+}
+body button,body input,body select,body textarea {font-family:var(--ps-f)}
+body :is(#psBootFail,#psBootFail button,#psBootFail a){font-family:var(--ps-f)}
+body :is(.wzH,.qkH,#svName,#bdName,#psBootTitle),
+body :is(.trBox,.wcPg) h3,body #gm .gmHead b,body .gmBig .gmB b,
+body .wzS.hm .hmC .hmT b,body #hud b,html body #end.es4 :is(.nota,.esSt b) {
+  font-family:var(--ps-f);font-style:italic;font-weight:900;font-stretch:94%;letter-spacing:.045em;
+}
+body .wzS[data-s="3"] .wzH {letter-spacing:.036em}
+body :is(.hmNow,.wzS.hm .hmCards,.wzS.hm .qkPick) :is([id$="Sub"],.hmT i),
+body :is(.hmNow em,.wzSub,.svInfo,.bdInfo,#ldv p.ldLine),
+body #ld.psPremiere .psTag,body #gm .gmHead i {
+  font-family:var(--ps-f);font-style:italic;font-weight:700;font-stretch:100%;letter-spacing:.13em;
+}
+body :is(.psChip,.wzDots i,#hud small,#camBox b,#waveBox b,#gmBtn),
+body .wzS.hm .qkPick .qkH small,body #gm :is(.gmHead em,.gmLab),
+html body #end.es4 :is(h2,.nota small,.esSt small) {
+  font-family:var(--ps-f);font-style:normal;font-weight:800;font-stretch:100%;letter-spacing:.15em;
+}
+body :is(.hmNow small,.wzS.hm .qkPick .qkH small,#gm .gmHead em,#gm .gmLab){color:var(--ps-amber)}
+body .hmNow small{letter-spacing:.24em}
+body .hmNow b{font-style:italic;font-weight:900;font-stretch:100%;letter-spacing:.06em}
+body .hmNow em{letter-spacing:.18em;color:#edf6f4;opacity:1}
+body #ld.psPremiere .psTag{letter-spacing:.16em}
+body #ld.psPremiere .psTag span:first-child{font-style:inherit;font-weight:inherit}
+body #ld.psPremiere .psTag span:last-child{font-weight:900}
+body .wzH::before {width:clamp(25px,4vw,42px);height:2px;background:linear-gradient(90deg,var(--ps-salmon),var(--ps-amber));border-radius:4px}
+body .wzS.hm .hmCards{gap:clamp(7px,1.15vh,12px);margin-top:clamp(17px,4vh,38px)}
+body .wzS.hm .hmCards .hmC,body .wzS.hm #qkPick .hmC{
+  position:relative; isolation:isolate;
+  min-height:clamp(46px,8vh,65px);padding:clamp(8px,1.32vh,15px) clamp(10px,1.25vw,16px);
+  gap:clamp(7px,1vw,13px);overflow:hidden;
+  background:var(--ps-glass-btn);border:1px solid var(--ps-glass-edge);border-radius:11px;
+  box-shadow:var(--ps-control-shadow);color:#f4f9f7;
+  transition:background .18s,color .18s,border-color .18s,box-shadow .18s,translate .18s;
+}
+body .wzS.hm .hmCards .hmC:not(.hmPlay):hover,body .wzS.hm .hmCards .hmC:not(.hmPlay):focus-visible,
+body .wzS.hm #qkPick .hmC:hover {
+  background:var(--ps-glass-hover);border-color:#a5dce2a6;color:#fff;translate:0 -2px;
+}
+body .wzS.hm .hmCards .hmC:active,body .wzS.hm #qkPick .hmC:active{translate:0 1px}
+body .wzS.hm .hmCards .hmC .hmI {
+  box-sizing:content-box;flex:none;
+  padding:clamp(3px,.48vw,7px);border:1px solid #b5d7df38;border-radius:7px;
+  width:clamp(14px,1.6vw,21px);height:clamp(14px,1.6vw,21px);color:#b6e3e5;
+  background:#7eaeb41f;
+}
+body .wzS.hm :is(.hmCards,.qkB) .hmC .hmT{min-width:0;gap:3px}
+body .wzS.hm .hmCards .hmC .hmT b{font-size:clamp(11px,1.12vw,17px);line-height:1.05}
+body .wzS.hm .hmCards .hmC .hmT i{font-size:clamp(8px,.79vw,11px);line-height:1.2;letter-spacing:.098em;color:#d5e5e7}
+body .wzS.hm .hmCards #hmGuide{--ps-glass-btn:linear-gradient(152deg,#183137ee,#101e26ed)}
+body .wzS.hm .hmCards #hmGuide .hmI{color:#b5cad1}
+body .wzS.hm .hmCards .hmC.hmPlay{
+  margin:0;min-height:clamp(55px,9.2vh,74px);padding-inline:clamp(12px,1.5vw,21px);
+  background:var(--ps-action);color:var(--ps-action-ink);
+  border:1px solid #ffdfaa;border-radius:13px;box-shadow:var(--ps-action-shadow);
+}
+body .wzS.hm .hmCards .hmC.hmPlay:is(:hover,:focus-visible){
+  background:var(--ps-action-hover);border-color:#fff0c5;box-shadow:var(--ps-action-shadow),0 6px 24px #ff9a6351;color:#211a20;translate:0 -2px;
+}
+body .wzS.hm .hmCards .hmC.hmPlay .hmI{color:#37222a;background:#733b2b15;border-color:#5c312a3e;border-radius:8px}
+body .wzS.hm .hmCards .hmC.hmPlay .hmT b{
+  font-size:clamp(19px,2vw,30px);line-height:.98;letter-spacing:.065em;
+}
+body .wzS.hm .hmCards .hmC.hmPlay .hmT i{color:#503b38;font-weight:750;letter-spacing:.12em}
+body .wzS.hm .hmCards .hmC.hmPlay::after{
+  content:"";margin:0 4px 0 auto;width:9px;height:9px;flex:none;
+  border:solid #392728;border-width:2px 2px 0 0;rotate:45deg;transition:translate .18s;
+}
+body .wzS.hm .hmCards .hmC.hmPlay:hover::after{translate:3px 0}
+body .wzS.hm #qkPick .hmC[aria-pressed="true"]{
+  color:#ffe7b1;border-color:#ffc477;box-shadow:var(--ps-control-shadow),inset 3px 0 #ffc477;
+}
+body .wzS.hm #qkPick .hmC .hmT i{color:#d9e8e9}
+body :is(.pbtn,.gmGo,.qkX,.rkGo,.rkC,.trBtn,#psBootRetry, .wcBtn){
+  font-family:var(--ps-f);font-style:italic;font-weight:900;font-stretch:94%;letter-spacing:.075em;
+}
+body .wzS.hm .qkX,body .pbtn.wv,body :is(.tod,.svTabs) button,
+body #gm :is(.gmGrid,.gmBoards,.gmSurf) button,
+body #gm .gmBig .gmB,body :is(#camBox,#waveBox,#gmBtn,#gmHomeQ) {
+  background:var(--ps-glass-btn);border-color:var(--ps-glass-edge);border-radius:9px;
+  box-shadow:var(--ps-control-shadow);color:#eff9f8;
+}
+body .pbtn:not(.off):not(:disabled):not(.wv),body #gm .gmGo:not(:disabled),
+body :is(#psBootRetry,.rkGo,.rkC):not(.off):not(:disabled){
+  background:var(--ps-action)!important;color:var(--ps-action-ink)!important;border-color:#ffdb9a;
+  border-radius:9px;box-shadow:var(--ps-action-shadow);
+}
+body .pbtn:not(.off):not(:disabled):not(.wv):is(:hover,:focus-visible),
+body #gm .gmGo:not(:disabled):is(:hover,:focus-visible),
+body :is(#psBootRetry,.rkGo,.rkC):not(.off):not(:disabled):is(:hover,:focus-visible){
+  background:var(--ps-action-hover)!important;box-shadow:var(--ps-action-shadow);
+}
+body #gm .gmGo>svg{stroke:var(--ps-action-ink)!important;fill:var(--ps-action-ink)!important}
+body :is(.tod,.svTabs) button.on,body .pbtn.wv.pk{
+  border-color:#fcbe74;color:#ffe3af;background:linear-gradient(148deg,#443530,#2a252b);
+  box-shadow:var(--ps-control-shadow),inset 0 -2px #f6b765b0;
+}
+body :is(.pbtn.wv,.qkX):not(.off):not(:disabled):hover,
+body #gm :is(.gmGrid,.gmBoards,.gmSurf,.gmBig) button:not([disabled]):not(.off):hover{
+  border-color:#b1d9dd;background:var(--ps-glass-hover);color:#fff;
+}
+body :is(.pbtn,.hmC,.qkX,.rkGo,.rkC,#psBootRetry):focus-visible,
+body #gm button:focus-visible {outline:2px solid #fff;outline-offset:3px}
+@media (max-width:690px) and (min-height:541px), (orientation:portrait) and (max-width:900px){
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards{
+    margin-top:clamp(33px,25svh,205px);gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards .hmC{min-height:53px;padding:8px 9px;gap:6px}
+  body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards .hmC.hmPlay{min-height:56px;padding:9px 12px}
+  body .wzS.hm .hmCards .hmC .hmT b{font-size:clamp(10px,3.05vw,15px)}
+  body .wzS.hm .hmCards .hmC .hmT i{font-size:clamp(7.5px,2.18vw,10px);letter-spacing:.07em}
+  body .wzS.hm .hmCards .hmC.hmPlay .hmT b{font-size:clamp(19px,5.2vw,24px)}
+}
+@media (max-width:360px) and (orientation:portrait){
+  body .wzS.hm .hmCards .hmC .hmI{width:11px;height:11px;padding:3px}
+  body .wzS.hm .hmCards .hmC:not(.hmPlay) .hmT b{font-size:10px}
+}
+@media (max-height:540px) and (orientation:landscape){
+  body .wzS.hm .hmCards{margin-top:9px;gap:6px}
+  body .wzS.hm .hmCards .hmC{min-height:38px;padding:5px 8px}
+  body .wzS.hm .hmCards .hmC.hmPlay{min-height:41px;padding:6px 10px}
+  body .wzS.hm .hmCards .hmC .hmI{padding:3px}
+}
+@media (prefers-reduced-motion:reduce){
+  body .wzS.hm .hmCards .hmC,body .wzS.hm .hmCards .hmC::after,body .wzS.hm #qkPick .hmC{transition:none;translate:none}
+}
+/* Free Surf Now returns to the original PlaySurf sunset treatment. */
+body .wzS.hm .hmCards .hmC.hmPlay {
+  color:#fff;background:var(--ps-grad);border:1px solid #ffe3ecbd;border-radius:12px;
+  box-shadow:0 12px 29px #f75a784c,inset 0 1px 0 #fff8,inset 0 -1px 0 #630f3355;
+  animation:psClassicPlayIn .52s .08s both;
+}
+body .wzS.hm .hmCards .hmC.hmPlay:is(:hover,:focus-visible) {
+  color:#fff;background:var(--ps-grad);border-color:#fff;
+  box-shadow:0 16px 38px #f75a7873,inset 0 1px 0 #fff8;
+}
+body .wzS.hm .hmCards .hmC.hmPlay::before {
+  display:block;z-index:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,#fff4 50%,transparent 65%);
+}
+body .wzS.hm .hmCards .hmC.hmPlay:is(:hover,:focus-visible)::before{transform:translateX(120%)}
+body .wzS.hm .hmCards .hmC.hmPlay .hmI {
+  color:#fff;background:#6b123a23;border-color:#ffe8ed61;
+}
+body .wzS.hm .hmCards .hmC.hmPlay .hmT {
+  text-shadow:0 1px 2px #631136b8,0 0 12px #82163887;
+}
+body .wzS.hm .hmCards .hmC.hmPlay .hmT i{color:#fff}
+body .wzS.hm .hmCards .hmC.hmPlay::after{border-color:#fff}
+@keyframes psClassicPlayIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (min-width:761px) and (pointer:fine) and (orientation:landscape){
+  body .wzS.hm .hmCards .hmC.hmPlay {transform:skewX(-8deg);min-height:clamp(55px,9.8vh,86px)}
+  body .wzS.hm .hmCards .hmC.hmPlay>*{transform:skewX(8deg)}
+  body .wzS.hm .hmCards .hmC.hmPlay .hmT b{font-size:clamp(22px,2.3vw,35px)}
+}
+/* Always-on rim light with a slow optical pass. The mark stays lit even
+   when the pass is off-centre; smaller and reduced-motion views keep the rim. */
+body img[src*="playsurf-logo-glass.webp"],
+body #ld.psPremiere .psRipple img,body .wzS.hm .hmBrandRow .hmLogo img {
+  filter:drop-shadow(0 6px 20px #05141eae) drop-shadow(0 0 10px #9eeeff69);
+}
+body #ld.psPremiere .psRipple::after,
+body .wzS.hm .hmBrandRow>.hmLogo::after,
+body .psLogoMotion:not(:is(.hmLogo .psLogoMotion,.psRipple .psLogoMotion))::after{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  -webkit-mask:url("playsurf-logo-glass.webp?v=1") center/100% 100% no-repeat;
+  mask:url("playsurf-logo-glass.webp?v=1") center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 26%,#c2f8ff31 39%,#ffffff9c 50%,#ffe5c43a 58%,transparent 73%) 70% 0/217% 100% no-repeat;
+  opacity:.52;animation:psOpticalPass 7s ease-in-out infinite alternate;
+  mix-blend-mode:screen;
+}
+body .wzS.hm .hmBrandRow .hmShine{display:none}
+body :is(.psRipple,.hmLogo):has(.psRunning)::after,body .psLogoMotion.psRunning::after{opacity:0!important}
+@keyframes psOpticalPass{from{background-position:90% 0}to{background-position:10% 0}}
+/* Opening: a clean, centred lockup and a single full-bleed surf frame.
+   No labels, hints, progress graphics or button are added to the intro. */
+body #ld.psPremiere{
+  background:#071118;transition:opacity .52s ease;
+}
+body #ld.psPremiere::before{
+  background:var(--ps-opening-still) 58% 51%/cover no-repeat;
+  filter:saturate(.88) contrast(1.07);animation:psPremiereCamera 3.8s cubic-bezier(.18,.64,.24,1) both;
+}
+body #ld.psPremiere::after{
+  background:radial-gradient(ellipse 60% 53% at 49% 49%,#050e1bba 1%,#05121c6e 58%,transparent 100%),
+    linear-gradient(180deg,#06131cb3 0%,#05131e12 24%,#050b1a24 61%,#040d17d9 100%);
+}
+body #ld.psPremiere .psLockup{
+  position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);
+  width:min(58vw,765px);max-width:88vw;justify-items:center;gap:clamp(13px,3.5vh,32px);
+  text-align:center;
+}
+body #ld.psPremiere .psRipple{animation:psOpeningLock .64s .06s cubic-bezier(.22,.72,.25,1) both}
+body #ld.psPremiere .psTag {
+  width:100%;box-sizing:border-box;margin:0;padding:clamp(12px,1.9vh,20px) 0 0;
+  display:grid;justify-items:center;align-items:center;justify-content:center;gap:clamp(3px,.75vh,8px);
+  text-align:center;
+}
+body #ld.psPremiere .psTag::before{
+  background:var(--ps-grad);height:2px;width:clamp(20px,3.5vw,45px);border-radius:3px;opacity:.9;
+  left:50%;translate:-50% 0;transform-origin:center;animation:psStudioRule .45s .4s both;
+}
+body #ld.psPremiere .psTag span:first-child {
+  font-family:var(--ps-f);font-weight:750;font-style:italic;font-stretch:100%;
+  font-size:clamp(11px,1.24vw,18px);line-height:1.18;letter-spacing:.24em;color:#f1f6ff;
+  animation:psOpeningLock .56s .44s both;
+}
+body #ld.psPremiere .psTag span:last-child{
+  font-family:var(--ps-f);font-weight:900;font-style:italic;font-stretch:94%;
+  font-size:clamp(21px,3vw,43px);line-height:1.02;letter-spacing:.088em;padding:0 .12em .09em;
+  background:linear-gradient(110deg,#f1fbff 8%,#fff1e1 64%,#ffcd9c 96%);
+  color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;filter:drop-shadow(0 3px 10px #050d1cb3);
+  animation:psOpeningLock .56s .52s both;
+}
+@keyframes psOpeningLock{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes psPremiereCamera{from{opacity:.68;transform:scale(1.058)}to{opacity:1;transform:none}}
+@media(orientation:portrait){
+  body #ld.psPremiere .psLockup{top:42%;width:86vw;max-width:530px;gap:21px}
+  body #ld.psPremiere::before{background-position:58% 50%}
+  body #ld.psPremiere::after{
+    background:radial-gradient(ellipse 104% 35% at 50% 41%,#04121bae 15%,#05121b62 62%,transparent 100%),
+      linear-gradient(180deg,#06131c88,transparent 31%,#05121a22 64%,#040b15dd 100%);
+  }
+  body #ld.psPremiere .psTag span:first-child{font-size:clamp(10px,3.15vw,15px)}
+  body #ld.psPremiere .psTag span:last-child{font-size:clamp(20px,6.3vw,34px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body #ld.psPremiere .psLockup{top:46%;width:min(54vw,480px);gap:13px}
+  body #ld.psPremiere .psTag span:last-child{font-size:clamp(19px,3.15vw,30px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body .wzS.hm .hmCards .hmC.hmPlay,body #ld.psPremiere .psRipple,
+  body #ld.psPremiere .psTag span,body #ld.psPremiere::before,
+  body #ld.psPremiere .psTag::before{animation:none}
+  body .wzS.hm .hmBrandRow>.hmLogo::after,body #ld.psPremiere .psRipple::after,body .psLogoMotion::after{animation:none!important;display:block}
+}
+</style>
 <section id="psBootFail" role="dialog" aria-modal="true" aria-labelledby="psBootTitle" hidden>
   <div class="psBootBox"><img src="playsurf-logo-glass.webp?v=1" alt="PlaySurf" width="1026" height="163">
   <h2 id="psBootTitle">The wave couldn’t load</h2>
