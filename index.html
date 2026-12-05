@@ -199,10 +199,9 @@ body .wzS.hm .hmLogo img{width:min(34vw,560px,calc((100svh - 2*var(--bar,5.5vh) 
 #ulNext small{flex:0 0 auto;font:800 8.5px/1 var(--ps-f);letter-spacing:.22em;color:var(--ps-acc)}
 #ulNext b{min-width:0;overflow:hidden;text-overflow:ellipsis;font:900 12.5px/1.25 var(--ps-f);font-style:italic;letter-spacing:.04em}
 #ulNext em{flex:0 0 auto;font:900 9px/1 var(--ps-f);font-style:italic;letter-spacing:.1em;padding:6px 10px;border-radius:999px;background:var(--ps-grad);color:#fff}
-.wzS.hm .hmTag{letter-spacing:.34em}
 .wzS.hm .hmFeat span{letter-spacing:.14em;color:rgba(255,255,255,.84);font-size:clamp(9.5px,.78vw,12px)}
 @media (max-height:600px){.hmTick{display:none}}
-@media (max-height:540px){.wzS.hm .hmTag{letter-spacing:.28em}#ulHome.hmProg{margin-top:8px;padding:3px}#ulHome.hmProg #ogBtn{padding:5px 6px 5px 10px;font-size:8.5px;gap:6px}#ulHome.hmProg #ogBtn b{font-size:7.5px;padding:3px 6px}#ulHome.hmProg #ulNext{gap:7px;padding:0 4px 0 10px}#ulNext small{font-size:7px}#ulNext b{font-size:10px}#ulNext em{font-size:7.5px;padding:4px 7px}}
+@media (max-height:540px){#ulHome.hmProg{margin-top:8px;padding:3px}#ulHome.hmProg #ogBtn{padding:5px 6px 5px 10px;font-size:8.5px;gap:6px}#ulHome.hmProg #ogBtn b{font-size:7.5px;padding:3px 6px}#ulHome.hmProg #ulNext{gap:7px;padding:0 4px 0 10px}#ulNext small{font-size:7px}#ulNext b{font-size:10px}#ulNext em{font-size:7.5px;padding:4px 7px}}
 @media (max-width:760px) and (min-height:541px){#ulHome.hmProg{width:auto;border-radius:16px;flex-wrap:wrap;row-gap:6px}#ulHome.hmProg #ulNext{white-space:normal;flex-wrap:wrap}}
 body.attract[data-wz="-1"] #ulHome{display:flex}
 #ogBtn{font:800 12px/1 inherit;font-family:inherit;letter-spacing:.14em;color:#fff;background:rgba(10,18,48,.55);border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -673,7 +672,7 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
  function touch(){return document.body.classList.contains('touch')}
  window.psRank=function(o){var t2=[Math.round(Math.min(9.9,Math.max(0,+o.fin||0))*100)/100,0];   /* sw1205 one wave */var pts=Math.round(t2[0]*100),r={pts:pts,fin:o.fin,s1:t2[0],s2:t2[1],name:String(o.name||''),full:o.kind==='done',t:Date.now()},b=bests(),nb={};
   ['today','week','all'].forEach(function(k){if(!b[k]||pts>b[k].pts){b[k]=r;nb[k]=1}});put(KB,JSON.stringify(b));r.nb=nb;r.seen=0;last=r;if(!sb||pts>sb.pts){sb=r;sbSeen=false}if((nb.today||nb.all)&&on())shout(r);load()};
- function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();try{tkBuild()}catch(e){}return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();try{tkBuild()}catch(e){}}).catch(function(){data={};paint()})}
+ function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();}).catch(function(){data={};paint()})}
  function rkKey(v){v=String(v||'');try{v=v.normalize('NFKD')}catch(e){}return v.replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
  function rkUniq(L){var me=id(),sc={},sn={},out=[];L=(L||[]).filter(function(e){return e&&typeof e==='object'}).map(function(e){var o={};for(var k in e)o[k]=e[k];o.p=+o.p||0;return o});L.sort(function(a,b){return b.p-a.p||(b.me?1:0)-(a.me?1:0)});L.forEach(function(e){var c=String(e.c||''),n=rkKey(e.n);if((c&&sc[c])||(n&&sn[n]))return;if(c)sc[c]=1;if(n)sn[n]=1;if(me&&c===me)e.me=1;out.push(e)});return out}
  function list(t){var L=((data&&data[t])||[]).slice(),b=bests()[t];if(on()&&b)L.push({c:id(),n:clean(get(KN)),cc:get(KC),p:b.pts,w:b.name,s:(b.s1!=null?Number(b.s1).toFixed(2):''),me:1});return rkUniq(L)}
@@ -742,40 +741,16 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
   var out=document.getElementById('rkOut');if(out)out.onclick=function(){put(KO,'');edit=false;push({p:'rkx-CODE-'+Math.floor(Date.now()/6e4),t:'left'});paint()};
   if(joined&&!keep)setTimeout(function(){var k=document.getElementById('rkCont');if(k&&open)k.focus({preventScroll:true})},60)}
  function show(){var S=el();if(!leave&&last&&last===sb)sbSeen=true;open=true;edit=false;S.hidden=false;requestAnimationFrame(function(){S.classList.add('on')});paint();load()}
- function close(how){var S=document.getElementById('rkS');if(!S)return;open=false;S.classList.remove('on');setTimeout(function(){if(!open)S.hidden=true},300);try{document.activeElement&&document.activeElement.blur()}catch(e){}var lv=leave;leave=null;try{tkBuild()}catch(e){}if(lv){sbSeen=true;tab='all';try{(how==='stay'?lv.stay:lv.go)()}catch(e){}}}
+ function close(how){var S=document.getElementById('rkS');if(!S)return;open=false;S.classList.remove('on');setTimeout(function(){if(!open)S.hidden=true},300);try{document.activeElement&&document.activeElement.blur()}catch(e){}var lv=leave;leave=null;if(lv){sbSeen=true;tab='all';try{(how==='stay'?lv.stay:lv.go)()}catch(e){}}}
 /* 2026-12-02 (the user: "Faça essa tela entrar somente no momento em que o surfista estiver fechando, indo embora do jogo")
    the ranking comes up when he goes HOME, with the session's best wave, once per best wave; go() = on to the menu, stay() = KEEP SURFING */
  window.psRankLeave=function(go,stay){if(open)return false;tab='all';leave={go:go,stay:stay};show();return true};
 
-/* 2026-12-03 up-1203b (the user: "Faixa rolando") the WORLD RANKING TOP 36 crawling along the bottom */
- var tk=null,tkKey='';
- function tkEl(){if(tk)return tk;var U=document.getElementById('ui');if(!U)return null;if(!document.getElementById('rkTkCss')){var c=document.createElement('style');c.id='rkTkCss';c.textContent='#rkTk{position:absolute;left:12px;right:12px;bottom:max(4px,env(safe-area-inset-bottom));height:20px;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(4,10,26,.78),rgba(8,16,40,.62));border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 10.5px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;color:rgba(255,255,255,.92);pointer-events:none;opacity:0;transition:opacity .4s;contain:layout paint}#rkTk.on{opacity:1}#rkTk .tkB{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 9px;background:var(--ps-grad);color:#fff;font-weight:900;letter-spacing:.16em;white-space:nowrap}#rkTk .tkB small{font:900 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.14em;opacity:.85}#rkTk .tkV{position:relative;flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}#rkTk .tkT{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:rkTk var(--tkd,90s) linear infinite}#rkTk .tkT>span{display:inline-flex;align-items:center}#rkTk .tkI{display:inline-flex;align-items:center;gap:5px;padding:0 14px 0 0}#rkTk .tkI i{font-style:normal;opacity:.55}#rkTk .tkI.g1 i{color:#ffd76a;opacity:1}#rkTk .tkI.g2 i{color:#e9eef5;opacity:1}#rkTk .tkI.g3 i{color:#f0b07a;opacity:1}#rkTk .tkI u{text-decoration:none;font-style:normal;font-size:12px}#rkTk .tkI em{font-style:normal;color:#ffd27a}#rkTk .tkI.me{padding:2px 8px;margin-right:14px;border-radius:999px;background:linear-gradient(90deg,rgba(247,90,120,.75),rgba(255,171,61,.6))}#rkTk .tkI.me em{color:#fff}#rkTk .tkS{padding:0 14px 0 0;opacity:.35}@keyframes rkTk{to{transform:translateX(-50%)}}#rkTk.still .tkT{animation:none;left:12px}#rkTk .tkH{padding:0 12px 0 0;color:#7fe3ff;letter-spacing:.16em}@media (prefers-reduced-motion:reduce){#rkTk .tkT{animation-duration:calc(var(--tkd,90s)*2.5)}}@media (max-width:640px),(max-height:420px){#rkTk{height:18px;font-size:9.5px}#rkTk .tkB{padding:0 8px}#rkTk .tkB small{display:none}#rkTk .tkI u{font-size:11px}}';document.head.appendChild(c)}
-  tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<div class="tkB">&#127942;&#xFE0E; SINGLE WAVE RANKING</div><div class="tkV"><div class="tkT"></div></div>';var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
- var tkOld=null,tkOh=-1;
- function tkOldLoad(){var h=Math.floor(Date.now()/36e5);if(tkOh===h)return;tkOh=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){tkOld=(j&&j.all)||[];tkKey='';try{tkBuild()}catch(e){}}).catch(function(){tkOld=[]})}
- function tkBuild(){var T=tkEl();if(!T)return;tkOldLoad();var L=list('all'),top=L,mi=-1;L.forEach(function(e,i){if(e.me)mi=i});
-  var old=false?rkUniq(tkOld).sort(function(a,b){return (parseFloat(b.s)||0)-(parseFloat(a.s)||0)||b.p-a.p}).slice(0,36-Math.min(top.length,36)):[];
-  if(!top.length&&!old.length){T.dataset.n='0';tkPos();return}
-  var one='<span class="tkH">SINGLE WAVE RANKING</span>'+(top.length?top.map(function(e,i){return '<span class="tkI'+(i<3?' g'+(i+1):'')+(e.me?' me':'')+'"><i>'+(i+1)+'</i><u>'+flag(e.cc)+'</u>'+esc(e.n||'?')+(e.me?' · YOU':'')+' <em>'+fmt(e.p)+'</em></span>'}).join(''):'<span class="tkI">JUST STARTED · BE THE FIRST</span>');
-  if(false){var m=L[mi];one+='<span class="tkS">···</span><span class="tkI me"><i>'+(mi+1)+'</i><u>'+flag(m.cc)+'</u>'+esc(m.n||'?')+' · YOU <em>'+fmt(m.p)+'</em></span>'}
-  if(old.length){one+='<span class="tkS">◆</span><span class="tkH">BEST SINGLE WAVES</span>'+old.map(function(e,i){return '<span class="tkI'+(e.me?' me':'')+'"><i>'+(i+1)+'</i><u>'+flag(e.cc)+'</u>'+esc(e.n||'?')+(e.me?' · YOU':'')+' <em>'+esc(String(e.s||''))+'</em></span>'}).join('')}
-  one+='<span class="tkS">◆</span>';
-  if(one===tkKey&&T.dataset.n!=='0'){tkPos();return}tkKey=one;T.dataset.n=String(top.length+old.length);
-  var tr=T.querySelector('.tkT');tr.innerHTML='<span>'+one+'</span>';
-  var w=tr.firstChild.getBoundingClientRect().width||(top.length+old.length)*150,fit=w<=Math.max(170,innerWidth-200);
-  T.classList.toggle('still',fit);if(!fit)tr.innerHTML='<span>'+one+'</span><span>'+one+'</span>';
-  tr.style.setProperty('--tkd',Math.max(20,w/46).toFixed(1)+'s');tkPos()}
- function tkPos(){var T=tk;if(!T)return;var W=innerWidth,H=innerHeight,G=window.__g&&__g.game,menu=!G||G.attract||G.state==='menu',l=12,r=12,b=0,show=T.dataset.n&&T.dataset.n!=='0';
-  var tc=document.getElementById('touch'),st=document.getElementById('stick');
-  if(!menu&&tc&&st&&st.checkVisibility&&st.checkVisibility()){var sr=st.getBoundingClientRect();l=Math.max(l,Math.round(sr.right)+8);var mx=W;
-   tc.querySelectorAll(':scope > *').forEach(function(e){if(e===st||e.id==='tTop'||e.id==='tHint'||!e.checkVisibility())return;var q=e.getBoundingClientRect();if(q.bottom>H-30&&q.left>sr.right&&q.left<mx)mx=q.left});r=Math.max(r,Math.round(W-mx)+8)}
-  if(menu){var sn=document.getElementById('seoNav');if(sn&&sn.checkVisibility&&sn.checkVisibility({opacityProperty:true,visibilityProperty:true})){var nr=sn.getBoundingClientRect();if(nr.top>H*0.6)b=Math.round(H-nr.top)+2}}
-  ['music'].forEach(function(id){var e=document.getElementById(id);if(!e||!e.checkVisibility||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;var q=e.getBoundingClientRect(),y0=H-b-24;if(q.bottom<y0||q.top>H-b||q.width<2)return;if(q.left>W/2)r=Math.max(r,Math.round(W-q.left)+8);else l=Math.max(l,Math.round(q.right)+8)});
-  var th=document.getElementById('tHint');if(th&&th.classList.contains('on'))show=false;if(open)show=false;if(W-l-r<170)show=false;
-  T.style.left=l+'px';T.style.right=r+'px';T.style.bottom=b?b+'px':'';T.style.zIndex=menu?'1':'';T.classList.toggle('on',!!show)}
- addEventListener('resize',function(){tkKey='';try{tkBuild()}catch(e){tkPos()}});setInterval(function(){if(tk&&!document.hidden)tkPos()},700);
- setTimeout(function(){tkEl();load()},1200);setInterval(function(){if(!document.hidden)load()},36e5/4);
+ setTimeout(load,1200);setInterval(function(){if(!document.hidden)load()},36e5/4);
  window.psRankOpen=show;
+ document.addEventListener('DOMContentLoaded',function(){
+   document.getElementById('hmRank').onclick=function(){tab='all';show()};
+ });
  addEventListener('keydown',function(e){if(!open)return;var t=e.target,typing=t&&t.id==='rkN';if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close('stay');return}
   if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(typing){var j=document.getElementById('rkJoin');if(j&&!j.disabled)j.click();else{var c=document.getElementById('rkC');if(c)c.focus()}}else if(t&&t.tagName==='BUTTON')t.click();else close('go');return}
   e.stopImmediatePropagation()},true);
@@ -1183,8 +1158,7 @@ body:not(.touch) #spotMap{margin:0;min-width:0}
 .hmLogo{position:relative;display:inline-flex;align-items:flex-start;line-height:0;margin:0 0 0 -.6vw}
 .hmLogo img{display:block;width:min(58vw,940px,calc((100svh - 2*var(--bar,5.5vh) - 300px)*6.3));min-width:300px;height:auto;filter:drop-shadow(0 10px 30px rgba(4,12,34,.62));animation:hmLogo 1s cubic-bezier(.2,.9,.2,1) both}
 .hmLogo .psChip{position:absolute;left:100%;top:9%;margin-left:6px;font-size:clamp(8px,.78vw,11px)}
-.hmTag{display:flex;align-items:center;gap:16px;margin:clamp(8px,1.4vh,16px) 0 0 .4vw;font:800 clamp(10px,1.05vw,15px)/1 var(--ps-f);font-style:italic;letter-spacing:.6em;text-shadow:0 2px 12px rgba(0,0,0,.55);animation:hmFade .8s .15s both}
-.hmTag::after{content:'';flex:0 0 min(16vw,220px);height:2px;border-radius:2px;background:var(--ps-grad)}
+
 .hmPitch{max-width:min(620px,52vw);margin:clamp(10px,1.8vh,20px) 0 0 .4vw;font:600 clamp(13px,1.15vw,18px)/1.5 var(--ps-f);letter-spacing:.01em;color:rgba(236,242,255,.9);text-shadow:0 2px 14px rgba(0,0,0,.6);animation:hmFade .8s .25s both}
 .hmFeat{display:flex;flex-wrap:wrap;gap:clamp(14px,2vw,30px);margin:clamp(12px,2.2vh,24px) 0 0 .4vw;animation:hmFade .8s .32s both}
 .hmFeat span{display:flex;align-items:baseline;gap:8px;font:800 clamp(8.5px,.72vw,11px)/1 var(--ps-f);font-style:italic;letter-spacing:.24em;color:rgba(255,255,255,.72)}
@@ -1214,7 +1188,6 @@ body:not(.touch) #spotMap{margin:0;min-width:0}
 @media (min-width:1600px) and (min-height:900px){.hmIn{max-width:min(1100px,60vw)}.hmPitch{font-size:19px}}
 @media (max-height:540px){
   .hmIn{max-width:min(720px,70vw)}.hmLogo img{width:min(54vw,520px,calc((100svh - 2*var(--bar,5.5vh) - 150px)*6.3));min-width:220px}
-  .hmTag{margin-top:6px;font-size:8.5px;letter-spacing:.5em}.hmTag::after{flex-basis:90px}
   .hmPitch{margin-top:6px;font-size:10.5px;line-height:1.4;max-width:min(520px,62vw)}
   .hmFeat{display:none}
   .hmCards{margin-top:10px;gap:7px}.hmC{padding:7px 12px 7px 9px;gap:8px;border-radius:9px}.hmI{width:18px;height:18px}.hmC b{font-size:11px}.hmC i{font-size:6.5px;letter-spacing:.12em}
@@ -1652,7 +1625,6 @@ body.wcOn #gm .gmSurf button:not([data-s="pro"]):not([data-s="girl"]):not([data-
 .hmScr{background-size:cover;opacity:.5;mix-blend-mode:multiply;animation:hmFade .6s 1s both}
 .hmShine{background:linear-gradient(100deg,transparent 0,transparent 42%,rgba(255,255,255,.85) 48.5%,#fffbe8 50%,rgba(255,255,255,.85) 51.5%,transparent 58%,transparent 100%);background-size:280% 100%;background-repeat:no-repeat;background-position:120% 0;opacity:.8;animation:hmShine 5.2s 1.3s ease-in-out infinite}
 @keyframes hmShine{0%{background-position:120% 0}32%,100%{background-position:-20% 0}}
-.hmTag{font-size:clamp(9px,.9vw,13px)}
 .hmNow{display:inline-flex;align-items:center;gap:9px;margin:clamp(12px,2.2vh,22px) 0 0 .4vw;padding:6px 14px 6px 10px;border-radius:999px;background:rgba(4,12,26,.55);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;animation:hmFade .8s .38s both;max-width:100%;white-space:nowrap;overflow:hidden}
 .hmNow small{font:800 8.5px/1 var(--ps-f);letter-spacing:.24em;color:var(--ps-acc)}
 .hmNow b{font:900 13px/1 var(--ps-f);font-style:italic;letter-spacing:.06em}
@@ -1923,8 +1895,6 @@ html body #end #rkBtn{display:inline-flex;align-items:center;gap:9px;align-self:
 html body #end #rkBtn b{display:inline-flex;align-items:center;height:24px;margin:0;padding:0 11px;border-radius:999px;background:var(--ps-grad);color:#fff;font:900 10px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;box-shadow:0 0 10px rgba(247,90,120,.35)}
 html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ffb347;box-shadow:0 6px 22px rgba(247,90,120,.35);transform:translateY(-1px);outline:none}
 @media (max-height:540px){html body #end #rkBtn{height:24px;margin-top:5px;padding:0 3px 0 10px;gap:6px;font-size:8.5px;letter-spacing:.14em}html body #end #rkBtn b{height:18px;padding:0 8px;font-size:8px;letter-spacing:.08em}}
-/* 3) the wave map. On short screens the ranking ticker (up-1203b) sat on the info card's last line, so it waits on the HOME */
-@media (max-height:540px){body:has(.wzS.on:not(.hm)) #rkTk{opacity:0!important}}
 .wmInfo .ntReq{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
 .wmInfo .ntReq>small{font:800 9.5px/1 var(--ps-f);font-style:italic;letter-spacing:.18em;color:var(--ps-acc);margin-right:2px}
 .wmInfo .ntReq .ntC{display:inline-flex;position:static;margin:0;opacity:1;height:20px;padding:0 8px;gap:5px;font:800 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.16em;color:rgba(255,255,255,.88)}
@@ -1993,9 +1963,57 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
       <div class="psBrand"><div class="psMark"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><b class="psChip">BETA</b></div><span>REAL SURFING, UNREAL SURFERS</span></div>
       <div class="wzTop"><button id="wzBack" class="pbtn wv sm" aria-label="Back">&#9664;&#xFE0E; BACK</button>
         <button id="wzNx" class="pbtn" type="button" aria-label="Next step">NEXT &#9654;&#xFE0E;</button><div class="wzDots"><i data-s="2"><b>1</b><span> · STANCE</span></i><i data-s="3"><b>2</b><span> · WAVE</span></i><i data-s="4"><b>3</b><span> · SURFER</span></i><i data-s="5"><b>4</b><span> · BOARD</span></i></div></div>
+<style>
+.psTag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: .55em;
+  row-gap: .2em;
+  margin: .65em 0;
+  color: #f7fbff;
+  font: italic 900 clamp(11px, 1.3vw, 19px)/1.15 var(--ps-f, system-ui);
+  letter-spacing: .045em;
+}
+.psTag span { white-space: nowrap; }
+.psTag span:first-child { text-shadow: 0 2px 10px #001326; }
+.psTag span:last-child {
+  padding: .22em .43em .22em .3em;
+  border-radius: .13em;
+  color: #111126;
+  background: linear-gradient(100deg, #ff6097, #ffb454);
+  transform: skewX(-8deg);
+  box-shadow: 0 3px 13px #11112680;
+}
+.hm .psTag {
+  justify-content: flex-start;
+  margin: .48em 0 0;
+  font-size: clamp(13px, 1.75vw, 27px);
+}
+#hmRank {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(40px, calc(env(safe-area-inset-bottom) + 22px));
+  z-index: 2;
+  padding: 8px 12px;
+  color: #fff;
+  background: #09162be8;
+  border: 1px solid #ffffff45;
+  border-radius: 8px;
+  font: italic 800 11px/1.2 var(--ps-f, system-ui);
+  letter-spacing: .065em;
+  cursor: pointer;
+}
+#hmRank:hover, #hmRank:focus-visible { border-color: #ffb454; }
+#hmRank:focus-visible { outline: 2px solid #ffb454; outline-offset: 3px; }
+@media (max-width: 760px), (max-height: 540px) {
+  #hmRank { position: static; display: flex; gap: .45em; margin: 8px auto 0 0; }
+}
+</style>
       <section class="wzS hm" data-s="-1"><div class="hmIn">
         <div class="hmLogo"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><i class="hmShine" aria-hidden="true"></i><b class="psChip">BETA</b></div>
-        <p class="hmTag">REAL SURFING, UNREAL SURFERS</p>
+        <p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p>
         <style id="rc1202c">/* 2026-12-02 (the user) NOW SURFING in the bottom right corner, in line with the sound player (placed by hmNowPlace) */.hmNow.hmNowBR{position:fixed;margin:0;left:auto;top:auto;z-index:7}/* CHOOSE YOUR SURFER: the turning surfer on the right, where the surfer rides on the home */@media (min-width:640px){.wzS[data-s="4"].svB .svRow{flex-direction:row-reverse}}@media (min-width:640px) and (min-height:541px){.wzS[data-s="4"].svB .svStage{height:clamp(220px,42vh,380px)}}/* the CAREER reminder on the first waves */#toast div.carNag{white-space:normal;max-width:min(88vw,760px);text-align:center;line-height:1.35;animation-duration:4.6s}#toast div.carNag small{display:block;font-size:10px;letter-spacing:.24em;color:var(--ps-acc);opacity:.95;margin-bottom:3px}</style><div class="hmNow" id="hmNow"><i class="hmLive" aria-hidden="true"></i><small>NOW SURFING</small><b id="hmNowN"></b><em id="hmNowL"></em></div>
         <!-- 2026-11-25 (the user) PLAY NOW --><div id="qkPick" class="qkPick" role="group" aria-labelledby="qkH"><p class="qkH" id="qkH"><small>FREE SURF NOW · PLAYSURF POOL</small>WHICH FOOT GOES FORWARD?</p><div class="qkB"><button id="qkL" class="hmC" type="button" aria-pressed="true"><span class="hmT"><b>REGULAR</b><i>LEFT FOOT FORWARD</i></span></button><button id="qkR" class="hmC" type="button" aria-pressed="false"><span class="hmT"><b>GOOFY</b><i>RIGHT FOOT FORWARD</i></span></button></div><button id="qkStart" class="qkStart" type="button">ENTER THE WAVE <span aria-hidden="true">›</span></button><button id="qkX" class="qkX" type="button">&#9664;&#xFE0E; BACK</button></div><div class="hmCards"><button id="hmPlay" class="hmC hmPlay" type="button" style="--d:0s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9.5v29a2 2 0 0 0 3 1.7l23.5-14.5a2 2 0 0 0 0-3.4L18 7.8a2 2 0 0 0-3 1.7z"/></svg><span class="hmT"><b>FREE SURF NOW</b><i>PLAYSURF POOL · NO TUTORIAL REQUIRED</i></span></button>
           <button id="hmFree" class="hmC" type="button" style="--d:0s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30c4-11 13-18 23-18 6 0 10 3 11 7-4-2-9-1-11 3s0 9 4 11"/><path d="M4 38c4 0 5-3 9-3s5 3 9 3 5-3 9-3 5 3 9 3 5-3 6-3"/></svg><span class="hmT"><b>CAREER</b><i id="hmCarSub">START AT THE POOL · 5 WAVES OPEN</i></span></button>
@@ -2003,7 +2021,9 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
           <button id="hmTour" class="hmC" type="button" style="--d:.06s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 7h18v8c0 7-4 12-9 13-5-1-9-6-9-13z"/><path d="M15 10H9c0 6 3 9 7 10M33 10h6c0 6-3 9-7 10M24 28v7M17 41h14M19 35h10v6H19z"/></svg><span class="hmT"><b>WORLD CHAMPIONSHIP TOUR</b><i id="hmTourSub">36 SURFERS · 10 STOPS · ONE WORLD TITLE</i></span><span class="hmProg" id="hmProg"></span></button>
           <button id="hmGuide" class="hmC" type="button" style="--d:.12s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 10.5A4.5 4.5 0 0 1 13.5 6H39v30H13.5A4.5 4.5 0 0 0 9 40.5z"/><path d="M9 40.5A4.5 4.5 0 0 0 13.5 45H39v-9M17 15h14M17 22h9"/></svg><span class="hmT"><b>MANEUVER GUIDE</b><i>EVERY MOVE, ONE AT A TIME</i></span></button>
         </div>
-      </div></section>
+      </div>
+      <button id="hmRank" type="button" aria-haspopup="dialog"><span aria-hidden="true">&#127942;&#xFE0E;</span> SINGLE WAVE RANKING</button>
+      </section>
       <section class="wzS" data-s="0"><h2 class="wzH">HOW DO YOU WANT TO SURF?</h2>
         <div class="pbtns mdBtns"><button id="goSolo" class="pbtn big wv">SOLO<i>ONE SURFER · YOUR OWN SESSION</i></button><button id="goParty" class="pbtn big wv">PARTY SURF<i>2–6 FRIENDS · ONE DEVICE · TAKE TURNS</i></button></div></section>
       <section class="wzS" data-s="1"><h2 class="wzH">HOW DO YOU PLAY?</h2>
@@ -2069,8 +2089,8 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
   <div id="tutL" class="off" role="dialog" aria-modal="true" aria-label="The main moves"><div class="tlBox">
     <div class="tlTop"><small>YOUR FIRST WAVE · THE MAIN MOVES</small><span id="tlPad" class="tlPad" style="display:none">A NEXT · B BACK · START SKIP</span><button id="tlSkip" type="button">SKIP &#9656;&#xFE0E;</button></div>
     <div class="tlRow"><div class="tlArt"><svg id="tlSvg" viewBox="0 0 320 180" aria-hidden="true"></svg><video id="tlVid" muted playsinline loop preload="auto" aria-hidden="true"></video><span class="tlRep" id="tlRepL">&#9679; REPLAY · SIDE CAM</span></div><div class="tlTxt"><i id="tlN">1 / 7</i><b id="tlT">SNAP</b><div id="tlKey" class="tlKey"><small id="tlKw">PRESS</small><kbd id="tlKb">&#8595;</kbd><em id="tlKx"></em></div><p id="tlD"></p></div></div>
-    <div class="tlBar"><u id="tlU"></u></div><div class="tlNav"><button id="tlPrev" type="button">&#8249; BACK</button><span id="tlDots" class="tlDots"></span><button id="tlNext" type="button">NEXT MOVE &#8250;</button></div><span class="tlLd">LOADING THE WAVE</span></div></div>
-  <script>/* 2026-11-22 the concept lines on every loading screen, never the same twice in a row */window.PSLINES=["Everybody surfs here.", "No one sits on the beach.", "The lineup is wide open.", "Paddle out. Whoever you are.", "Born to surf. Or hatched. Or built.", "Same ocean. Different legends.", "Even the dragon waits his turn.", "Dragons drop in. Moms get barreled.", "The goblin got a 9.5. What's your excuse?", "Your mom just landed an air.", "Surfing: now open to all species.", "Every coast. Every creature. One stoke.", "From Pipeline to another planet.", "The world's waves. The world's weirdest lineup.", "Wherever it breaks, somebody's riding it.", "Paddle out with the whole world.", "Drop in. Everybody's invited.", "There's always room on the wave.", "Find your wave. Bring your friends. All of them.", "Pros. Moms. Dragons. Everybody surfs.", "If it can stand, it can surf.", "Real waves. Unreal surfers.", "Everybody surfs. Bring everybody."];window.psLine=function(){const a=window.PSLINES;let i=Math.floor(Math.random()*a.length);if(i===window.psLine.last)i=(i+1)%a.length;window.psLine.last=i;return a[i]};window.psLineSet=function(el){if(el)el.textContent=window.psLine()};</script><div id="ld"><p class="ldLine" id="ldLine"></p><div class="psMark"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><b class="psChip">BETA</b></div><i><u id="ldU"></u></i><b>LOADING</b></div>
+    <p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p><div class="tlBar"><u id="tlU"></u></div><div class="tlNav"><button id="tlPrev" type="button">&#8249; BACK</button><span id="tlDots" class="tlDots"></span><button id="tlNext" type="button">NEXT MOVE &#8250;</button></div><span class="tlLd">LOADING THE WAVE</span></div></div>
+  <script>/* 2026-11-22 the concept lines on every loading screen, never the same twice in a row */window.PSLINES=["Everybody surfs here.", "No one sits on the beach.", "The lineup is wide open.", "Paddle out. Whoever you are.", "Born to surf. Or hatched. Or built.", "Same ocean. Different legends.", "Even the dragon waits his turn.", "Dragons drop in. Moms get barreled.", "The goblin got a 9.5. What's your excuse?", "Your mom just landed an air.", "Surfing: now open to all species.", "Every coast. Every creature. One stoke.", "From Pipeline to another planet.", "The world's waves. The world's weirdest lineup.", "Wherever it breaks, somebody's riding it.", "Paddle out with the whole world.", "Drop in. Everybody's invited.", "There's always room on the wave.", "Find your wave. Bring your friends. All of them.", "Pros. Moms. Dragons. Everybody surfs.", "If it can stand, it can surf.", "Real waves. Unreal surfers.", "Everybody surfs. Bring everybody."];window.psLine=function(){const a=window.PSLINES;let i=Math.floor(Math.random()*a.length);if(i===window.psLine.last)i=(i+1)%a.length;window.psLine.last=i;return a[i]};window.psLineSet=function(el){if(el)el.textContent=window.psLine()};</script><div id="ld"><p class="ldLine" id="ldLine"></p><div class="psMark"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p><i><u id="ldU"></u></i><b>LOADING</b></div>
   <div id="rotate" role="dialog" aria-modal="true" aria-label="Turn your phone sideways"><div class="rtBox"><img class="rtLogo" src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><svg class="rtArt" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="rtG" x1="0" x2="1"><stop offset="0" stop-color="#e3368f"/><stop offset=".48" stop-color="#f75a78"/><stop offset="1" stop-color="#ffab3d"/></linearGradient><linearGradient id="rtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21507f"/><stop offset="1" stop-color="#0b1e3c"/></linearGradient><clipPath id="rtC"><rect x="-27" y="-53" width="54" height="106" rx="8"/></clipPath></defs><path class="rtArc" d="M56 -58A80 80 0 0 0 -56 -58"/><path class="rtHd" d="M-46.3 -60.4L-56 -58L-53.3 -67.6"/><g class="rtPh"><rect x="-34" y="-61" width="68" height="122" rx="14" fill="#0a1630" stroke="#fff" stroke-width="3"/><rect x="-27" y="-53" width="54" height="106" rx="8" fill="url(#rtS)"/><g clip-path="url(#rtC)"><g transform="rotate(90)"><path d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9V27H-53Z" fill="rgba(111,230,255,.16)"/><path class="rtWv" d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9" fill="none" stroke="url(#rtG)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="-14" cy="-2" rx="6" ry="1.8" fill="#fff" transform="rotate(-28 -14 -2)"/><circle cx="-13" cy="-8.5" r="2.6" fill="#ffd23a"/></g></g><rect x="-7" y="-58.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".5"/></g></svg><div class="rtTxt"><i>LANDSCAPE MODE</i><b>TURN YOUR PHONE</b><p>PlaySurf is played sideways. Rotate your phone to paddle out.</p><button id="psRotateBack" class="qkX" type="button">BACK</button></div></div></div>
   <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div id="fsSwipe"><div class="fsHand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div><b>SWIPE UP TO HIDE THE BROWSER BAR</b><span>REAL FULL SCREEN ON IPHONE: SHARE &#9656;&#xFE0E; ADD TO HOME SCREEN, THEN OPEN PLAYSURF FROM THE ICON</span><button id="fsX" aria-label="Close">&#10005;</button></div>
@@ -6367,7 +6387,7 @@ function bvShow(on){const cv=document.getElementById('bdView');BV.on=!!on&&!!cv;
     BV.r.render(BV.s,BV.c)};
   BV.raf=requestAnimationFrame(loop)}
 /* 2026-11-19 quick loading screens: the heavy preparation (a 3D body is ~0.2-0.5 s of work) runs behind a short veil in the gaps, never in the middle of a wave */
-const LD={el:null};function ldEl(){if(LD.el)return LD.el;const d=document.createElement('div');d.id='ldv';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="ldBox"><p class="ldLine"></p><div class="ldWave"></div><b class="ldTxt">LOADING</b><div class="ldBar"><span></span></div></div>';document.body.appendChild(d);return LD.el=d}
+const LD={el:null};function ldEl(){if(LD.el)return LD.el;const d=document.createElement('div');d.id='ldv';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="ldBox"><p class="ldLine"></p><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p><div class="ldWave"></div><b class="ldTxt">LOADING</b><div class="ldBar"><span></span></div></div>';document.body.appendChild(d);return LD.el=d}
 const ldYield=()=>new Promise(r=>setTimeout(r,16));
 async function ldRun(txt,steps,minMs){const el=ldEl(),bar=el.querySelector('.ldBar span');el.querySelector('.ldTxt').textContent=txt;{const p=el.querySelector('.ldLine');if(p){psLineSet(p);p.style.animation='none';void p.offsetWidth;p.style.animation=''}}bar.style.width='0%';el.classList.add('on');const t0=performance.now();await ldYield();await ldYield();   /* the veil is up before the work starts */
   for(let i=0;i<steps.length;i++){try{await steps[i]()}catch(e){console.warn('loading:',e)}bar.style.width=Math.round((i+1)/steps.length*100)+'%';await ldYield()}
