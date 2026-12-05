@@ -13091,6 +13091,8 @@ function fsSnapReturn(rel,forward){
   return forward ? [-0.28+0.38*sstep(0.65,0.2,rel),5.2]
                  : [lerp(-1.52,-0.43,sstep(0.39,0.15,rel)),4.9];
 }
+// Only the finish of a power carve on short faces needs a tighter recovery.
+function pcSmallFace(top){return 1-sstep(2.55,3.35,top)}
 function stepRide(dt){
   const mk=clamp(sf.V/8.5,0.5,1.1)*0.9,mkT=clamp(sf.V/8.5,0.62,1.08)*0.9;   /* every move another 10% slower */   /* maneuver tempo: the turn rate follows the speed he comes in with, as if the rail held one radius */
   if(game.npReq&&sf.mode==='ride'&&game.state==='ride'){const rl=sf.p/Math.max(S.top,0.5),vu=sf.V*Math.sin(sf.th);if(game.waveAge-game.npReq>0.6)game.npReq=0;else if(rl>0.5&&vu>1.0&&!sf.rh){game.npReq=0;sampleSurf(sf.s,sf.p,S);launchAir(Math.max(vu*1.1,5.6),input);sf.alley=false;sf.vh*=1.14;sf.airDur=2*sf.vh/(GA*(sf.airLift||1));sf.np=true;sf.npDir=-1;mvSplash(38,S.pos,1.35);return}}   // nose pick air revo: off the lip nose first, the tail kicked out in a fan of spray
@@ -13185,6 +13187,13 @@ function stepRide(dt){
       if(piv&&rel>0.75&&Math.sin(sf.th)>0.1)rate*=1.6;
     }
   }
+  const pc=sf.cv,pcSmall=pc&&pc.op&&pc.ph===2&&!game.inTube?pcSmallFace(top):0;
+  if(pcSmall>0&&pc.t2>=0.075&&sf.p<0.24*top&&(Math.sin(sf.th)<0.2||pc.baseExit))pc.baseExit=true;
+  if(pcSmall>0&&pc.baseExit){
+    // Head back onto the lower face, then flatten out as the board regains it.
+    thT=lerp(thT,lerp(0.47,0.12,sstep(0.03,0.28,sf.p/top)),pcSmall);
+    rate=Math.max(rate,(6.6+2.4*pcSmall)*Math.max(mk,0.80));
+  }
   let d=wrapPi(thT-sf.th);
   if(fsSnapOut&&piv&&sf.th>0&&thT<0&&d>0)d-=2*PI;
   if(sf.cv&&sf.cv.ph===1&&d>0.5&&!(sf.cv.op&&Math.cos(sf.th)<=-0.6))d-=2*PI;   // the carve always goes round by the bottom
@@ -13275,9 +13284,12 @@ function stepRide(dt){
       while(C.sp>=1){C.sp--;const b=rnd(0.35,0.95),sp=C.op?rnd(7.5,11):rnd(6.5,8.5),up=C.op?rnd(3.6,6.2):rnd(2.6,4.0),lump=Math.random()<(C.op?0.32:0.16),fa=C.op?rnd(-1.0,1.0):0,fc=Math.cos(fa),fs=Math.sin(fa);
         emit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,(lump?rnd(0.9,1.4):rnd(0.5,0.9))*(C.op?1.25:1),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined);if(Math.random()<0.32)emit(S.pos.x-hx*b,S.pos.y-hy*b+0.05,S.pos.z-hz*b,((ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3)*0.95,((oy*fc+hy*fs)*sp+S.n.y*up+1.2)*0.95,((oz*fc+hz*fs)*sp+S.n.z*up)*0.95,rnd(1.0,1.6),rnd(0.06,0.1),rnd(0.14,0.30),0.9,9.8,0.22,3)}}
     if(!C.shot&&C.t1>0.24){C.shot=true;const pt=C.op?1300+sf.V*65:1000+sf.V*60;C.pt=pt;reqShot(C.op?'Power Carve':'Carve',pt,0);A.impact=Math.max(A.impact||0,0.25)}
-    if(C.op?((ct<-0.80&&st<0)||C.t1>1.7||sf.s<2.2):((ct<-0.3&&st<0)||C.t1>1.3)){C.ph=2;C.t2=0;A.impact=Math.max(A.impact||0,0.3);if(!C.op&&(C.hold||0)>0.6){C.fz=0.4;mvSplash(16,S.pos,1.0);A.impact=Math.max(A.impact||0,0.45)}}}   /* (the power carve runs on back toward the curl a little before it closes) */
+    if(C.op?((ct<-0.80&&st<0)||C.t1>1.7||sf.s<2.2||(pcSmallFace(top)>0.42&&!game.inTube&&C.t1>0.26&&sf.p<0.27*top&&st< -0.5)):((ct<-0.3&&st<0)||C.t1>1.3)){C.ph=2;C.t2=0;A.impact=Math.max(A.impact||0,0.3);if(!C.op&&(C.hold||0)>0.6){C.fz=0.4;mvSplash(16,S.pos,1.0);A.impact=Math.max(A.impact||0,0.45)}}}   /* (the power carve runs on back toward the curl a little before it closes) */
   if(sf.cv&&sf.cv.ph===2&&sf.cv.fz>0){const C=sf.cv;C.fz=Math.max(0,C.fz-dt);sf.burst=Math.max(sf.burst||0,2.6);C.fsp=(C.fsp||0)+(C.op?760:520)*dt*moveFanVolume(sf,game);const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;while(C.fsp>=1){C.fsp--;const b=rnd(0.35,0.95),sp=rnd(7,10.5),up=rnd(3.2,5.6),fa=rnd(-0.9,0.9),fc=Math.cos(fa),fs=Math.sin(fa),lump=Math.random()<0.25;emit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,lump?rnd(0.9,1.4):rnd(0.5,0.9),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined)}}   /* 2026-12-02 (the user: "se apertar mais tempo, ele joga um pouco mais no final, como se desse uma ultima forçada") the button still held at the finish: one last push throws another fan of water */
-  if(sf.cv&&sf.cv.ph===2){const C=sf.cv;sf.burst=Math.max(sf.burst,1.3*sstep(0.4,0.1,C.t2));if(C.t2>(C.op?(Math.cos(sf.th)<0.2?1.5:1.0):0.5)||(!window.__cpOff&&C.op&&C.t2>0.45&&sf.p<0.15*(S.top||1))){const pt=C.pt||1000+sf.V*60;const op=sf.cv.op;sf.cv=null;sf.rhLock=true;sf.rhHold=now+0.9;sf.lastTop=now;sf.cb=null;sf.upT=0;award(op?'Power Carve':'Carve',pt)}}
+  if(sf.cv&&sf.cv.ph===2){const C=sf.cv;sf.burst=Math.max(sf.burst,1.3*sstep(0.4,0.1,C.t2));const shortExit=C.op&&!game.inTube&&pcSmallFace(top)>0.25&&C.baseExit;
+    const finish=shortExit?(C.t2>0.27&&ct>0.72&&st>0.08&&sf.p>0.055*top||C.t2>1.40&&ct>0.55&&st>=0||C.t2>2.05):
+      (C.t2>(C.op?(Math.cos(sf.th)<0.2?1.5:1.0):0.5)||(!window.__cpOff&&C.op&&C.t2>0.45&&sf.p<0.15*(S.top||1)));
+    if(finish){const pt=C.pt||1000+sf.V*60;const op=sf.cv.op;sf.cv=null;sf.rhLock=true;sf.rhHold=now+0.9;sf.lastTop=now;sf.cb=null;sf.upT=0;award(op?'Power Carve':'Carve',pt)}}
   if(sf.c360&&!sf.c360.up){sf.burst=Math.max(sf.burst,1.5);sf.c360.sp=(sf.c360.sp||0)+dt;if(sf.c360.sp>0.08){sf.c360.sp=0;mvSplash(8*moveFanVolume(sf,game),S.pos,1.0)}}
   if(sf.bsHit&&sf.pivot<=0){sf.bsHit=0;sf.bsRec=0.75}sf.bsRec=Math.max(0,(sf.bsRec||0)-dt);   /* after the backside hit: the recovery, low and on the back foot */{const mv=((sf.rh&&sf.rh.ph===1)||sf.bsHit?sstep(0.34,0.06,sf.pivot):sf.c360&&!sf.c360.up?0.42:1)*(sf.pivot>0?0.85:1);   /* and he travels less through it: no surge of speed in the move */   /* the 360 turns at the top of the wave, almost on the spot */   // the rebound pivots on the foam before it drops
    sf.s+=(sf.V*ct*mv-CP*(0.62+0.38*Math.max(0,ct)))*dt;{const dpp=sf.V*st*mv*dt;sf.p+=dpp>0&&!(sf.pivot>0)?dpp*clamp((top-0.02-sf.p)/0.10,0.3,1):(dpp>0&&sf.mode==='ride'?Math.max(0,Math.min(dpp,Math.max(0.62*top,top-0.22-0.05*top)-sf.p)):dpp)}   /* snap1204 through the snap's pivot the board no longer carries on up over the lip */}   /* full speed up the face all the way to the lip (where the hit happens); only the last hand's breadth eases off, so nothing flies over the top */
