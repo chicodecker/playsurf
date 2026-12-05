@@ -1956,6 +1956,49 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
 .psGlobeOnly .psPlanetPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b213b;color:#fff;border:1px solid #ffbc78;border-radius:30px;padding:5px 9px;pointer-events:auto;cursor:pointer;z-index:6;font:800 clamp(7px,1vw,10px)/1.1 var(--ps-f,system-ui);white-space:nowrap}
 .psGlobeOnly .psPlanetPin.lock{border-color:#ddd8;color:#ddd}
 .psGlobeOnly .psPlanetPin:focus-visible{outline:2px solid #ffbc78;outline-offset:2px}
+
+/* Full page wave selection; the map itself owns the available space. */
+html body[data-wz="3"] #menu.panel{
+ padding:max(calc(var(--bar,5.5vh) + 8px),env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(calc(var(--bar,5.5vh) + 6px),env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+ justify-content:flex-start;background:#071421;overflow:hidden;box-sizing:border-box
+}
+html body[data-wz="3"] #menu .wz{width:100%;max-width:none;height:100%;display:flex;flex-direction:column;min-height:0;box-sizing:border-box}
+html body[data-wz="3"] #menu .wzTop{flex:0 0 auto;padding-inline:clamp(3px,1.1vw,18px)}
+html body[data-wz="3"] #menu .wzS[data-s="3"].on{display:flex;flex-direction:column;flex:1 1 auto;width:100%;min-width:0;min-height:0;gap:6px}
+html body[data-wz="3"] #menu .wzS[data-s="3"] .wzH{margin:5px clamp(3px,1.1vw,18px) 2px!important;font-size:clamp(20px,3.4vw,46px);flex:0 0 auto}
+html body[data-wz="3"] #spotMap.psGlobeOnly{display:block;flex:1 1 auto;min-height:0;width:100%;margin:0}
+#spotMap.psGlobeOnly .wmSide,#wpMap.psGlobeOnly .wmSide{position:relative;display:block;width:100%;height:100%;min-height:0}
+#spotMap.psGlobeOnly .wmBox,#wpMap.psGlobeOnly .wmBox{width:100%;height:100%;padding:0;border-radius:clamp(8px,1.2vw,18px)}
+#spotMap.psGlobeOnly .wmCam,#spotMap.psGlobeOnly .wmIn,#wpMap.psGlobeOnly .wmCam,#wpMap.psGlobeOnly .wmIn{width:100%;height:100%;aspect-ratio:auto}
+#spotMap.psGlobeOnly .wmPins,#wpMap.psGlobeOnly .wmPins{inset:0}
+#spotMap.psGlobeOnly .wmSide .tod{position:absolute!important;left:12px;bottom:12px;top:auto;right:auto;z-index:7;gap:5px;flex-direction:row}
+#wavePick:not(.off) .wpBox:has(#wpMap.psGlobeOnly){display:flex;flex-direction:column;width:min(96vw,1600px);max-width:none!important;height:calc(100svh - 2*var(--bar,5.5vh) - 18px);min-height:0;box-sizing:border-box}
+#wpMap.psGlobeOnly{width:100%;min-height:0;flex:1 1 auto;margin:5px 0}
+#wpMap.psGlobeOnly+.pbtn{align-self:flex-start;flex:0 0 auto}
+.psGlobeOnly .wmInfo[hidden]{display:none!important}
+.psGlobeOnly .wmInfo.psGlobeTip{
+ position:absolute;left:var(--tip-x,12px);top:var(--tip-y,46px);z-index:15;width:min(245px,calc(100% - 24px));min-height:0;max-height:none;
+ padding:10px 13px 11px;border:1px solid #83bbd168;border-radius:11px;background:#0c2133f5;color:#e8f5ff;pointer-events:none;box-shadow:0 8px 24px #020b17bb
+}
+.psGlobeOnly .psGlobeTip::before{display:none}
+.psGlobeOnly .psGlobeTip small{padding:0;color:#a9d5e8;letter-spacing:.09em}
+.psGlobeOnly .psGlobeTip b{margin:3px 0 6px;font-size:17px;text-wrap:balance}
+.psGlobeOnly .psGlobeTip .psGlobeFacts{display:flex;flex-wrap:wrap;gap:5px;align-items:center;letter-spacing:.04em}
+.psGlobeOnly .psGlobeTip .psGlobeQuality{border-radius:99px;padding:2px 7px;background:#375367;color:#e8f5ff}
+.psGlobeOnly .psGlobeTip .psGlobeQuality[data-q="0"]{background:#663d52}
+.psGlobeOnly .psGlobeTip .psGlobeQuality[data-q="2"]{background:#216754}
+.psGlobeOnly .psGlobeTip .psGlobeQuality[data-q="3"]{background:#77541f;color:#fff4ce}
+.psGlobeOnly .psGlobeTip .req{font-size:9px;letter-spacing:.04em;line-height:1.3}
+.psGlobeOnly .psGlobeTip .psGlobeSelect{pointer-events:auto;margin-top:8px;min-height:38px;width:100%;border:1px solid #acd6ea78;border-radius:7px;background:#1d536d;color:#fff;font:800 12px/1 var(--ps-f);cursor:pointer}
+.psGlobeOnly .psGlobeTip .psGlobeSelect:focus-visible{outline:2px solid white;outline-offset:2px}
+body.touch .psGlobeOnly .wmInfo.psGlobeTip,.psGlobeOnly .wmInfo.psGlobeTip.psTapCard{
+ left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:min(265px,calc(100% - 24px))
+}
+@media (max-height:540px){
+ .psGlobeOnly .wmInfo.psGlobeTip{padding:5px 9px 6px}
+ .psGlobeOnly .psGlobeTip b{margin:2px 0 4px;font-size:14px}
+ .psGlobeOnly .psGlobeTip .psGlobeSelect{min-height:31px;margin-top:4px}
+}
 </style><style id="cm1203">/* 2026-12-03 (the user) the open waves stand out: a bigger gold dot that pulses, the name on a gold pill, the list rows in gold */.wdot.free{width:12px!important;height:12px!important;margin:-6px 0 0 -6px!important;background:#fff!important;box-shadow:0 0 0 2.5px #ffd23a,0 0 16px 5px rgba(255,210,58,.75)!important;z-index:2}.wdot.free::after{content:''!important;position:absolute;inset:-7px;border-radius:50%;border:2px solid #ffd23a;animation:wmPulse 1.9s ease-out infinite;opacity:0}.wmz .wdot.free>b{background:#ffd23a!important;color:#0b1520!important;text-shadow:none!important;box-shadow:0 4px 12px rgba(0,0,0,.45)}.wmz .wdot.free[data-dot="11"]>b{left:auto;right:calc(100% + 7px)}.wmz .wdot.free[data-dot="6"]>b{opacity:0!important;visibility:hidden!important}.wmz .wdot.free[data-dot="6"].on>b,.wmz .wdot.free[data-dot="6"].pk>b{opacity:1!important;visibility:visible!important}.wrow.free{border:1px solid rgba(255,210,58,.75)!important;background:linear-gradient(90deg,rgba(255,210,58,.16),rgba(255,210,58,.03))!important}.wrow.free i.carT.fr{box-shadow:0 0 10px rgba(255,210,58,.6)}</style>
 </head>
 <body>
@@ -9945,7 +9988,7 @@ function setMirror(m){STANCE=m?1:0;MIRROR=m?1:0;riderG.scale.set(1,1,1);kidApply
   $('goLeft').classList.toggle('sel',!MIRROR);$('goRight').classList.toggle('sel',!!MIRROR);try{localStorage.setItem('playsurf_wave',MIRROR?'R':'L')}catch(e){}}
 $('goLeft').addEventListener('click',e=>{e.stopPropagation();setMirror(0);e.currentTarget.blur();if(document.body.classList.contains('touch'))goFull();wzGo(3)});$('goRight').addEventListener('click',e=>{e.stopPropagation();setMirror(1);e.currentTarget.blur();if(document.body.classList.contains('touch'))goFull();wzGo(3)});
 var WZ={s:1};
-function wzGo(n){try{SVG.from=WZ.s}catch(_){}if(WC.pick&&n<4&&n!==-1){WC.pick=false;wzGo(-1);wcHub();return}WZ.s=n===0?0:n===-1?-1:clamp(n,2,5);document.body.dataset.wz=WZ.s;try{wcCast()}catch(_){}try{if(WZ.s===3&&SVG.from!==3){const m=document.getElementById('spotMap');if(m){m._ct=null;m._pk=0}}}catch(_){}try{if(typeof boardLook==='function'&&game.attract)boardLook()}catch(_){}{const t=document.querySelector('.wzTop');if(t)t.style.visibility=WZ.s<0?'hidden':''}   /* the device is detected on its own and the jersey changes by itself: stance, wave, board, surf */   /* 1 device, 2 stance, 3 wave, 4 board, 5 jersey, 6 turns */if(typeof adBreakNext==='function')adBreakNext(WZ.s);document.querySelectorAll('.wzS').forEach(e=>e.classList.toggle('on',+e.dataset.s===WZ.s));
+function wzGo(n){try{SVG.from=WZ.s}catch(_){}if(WC.pick&&n<4&&n!==-1){WC.pick=false;wzGo(-1);wcHub();return}WZ.s=n===0?0:n===-1?-1:clamp(n,2,5);document.body.dataset.wz=WZ.s;try{wcCast()}catch(_){}try{if(WZ.s===3&&SVG.from!==3){const m=document.getElementById('spotMap');if(m){m._ct=null;m._pk=0;m._preview=0}}}catch(_){}try{if(typeof boardLook==='function'&&game.attract)boardLook()}catch(_){}{const t=document.querySelector('.wzTop');if(t)t.style.visibility=WZ.s<0?'hidden':''}   /* the device is detected on its own and the jersey changes by itself: stance, wave, board, surf */   /* 1 device, 2 stance, 3 wave, 4 board, 5 jersey, 6 turns */if(typeof adBreakNext==='function')adBreakNext(WZ.s);document.querySelectorAll('.wzS').forEach(e=>e.classList.toggle('on',+e.dataset.s===WZ.s));
   document.querySelectorAll('.wzDots i').forEach(e=>{const k=+e.dataset.s;e.classList.toggle('on',k===WZ.s);e.classList.toggle('done',k<WZ.s)});
   $('wzBack').style.display=WZ.s>=2||WZ.s===0?'':'none';if(WZ.s===-1)hmUpd();   /* gone, not just hidden, so the step names line up with the logo and title */if(WZ.s===3||WZ.s===5)progUI();if(WZ.s===4){chUI();try{ulDeco()}catch(_){}}if(WZ.s===3){requestAnimationFrame(mapFit);setTimeout(mapFit,520)}if(WZ.s===6)tutUI();bvShow(WZ.s===5);try{if(WZ.s===4)svPrep();else svShow(false)}catch(e){}wzpClear()}
 /* 2026-11-20 CHOOSE YOUR WAVE: the map and the wave's card in the title's column, the list of waves beside them, as big as the screen allows */
@@ -10777,7 +10820,7 @@ function mapRender(root,sel){if(!root)return;const id=root.id;root.classList.add
   if(planetPanel){planetPanel.setAttribute('aria-hidden',String(!root._planetOpen));planetPanel.querySelectorAll('.psPlanetPin').forEach(b=>{
     const o=wmSpot(b.dataset.planetSpot),op=spotOpen(o);b.classList.toggle('lock',!op);b.setAttribute('aria-label',o.name+(op?'':' · locked'));
   })}
-  if(root._pk){const d=root.querySelector(`.wdot[data-dot="${root._pk}"]`);if(d)d.classList.add('pk')}ctOpen(root,root._ct||null,true);mapInfo(root,root._pk?wmSpot(root._pk):null);mapLayout(root);setTimeout(()=>mapLayout(root),60)}
+  if(root._pk){const d=root.querySelector(`.wdot[data-dot="${root._pk}"]`);if(d)d.classList.add('pk')}ctOpen(root,root._ct||null,true);mapInfo(root,root._preview?wmSpot(root._preview):null);mapLayout(root);setTimeout(()=>mapLayout(root),60)}
 /* the list beside the map: the continents, or one continent's waves (k = null for the continents) */
 function ctOpen(root,k,quiet){if(!root)return;if(k&&!wmCtOf(k))k=null;root._ct=k;root.dataset.ct=k||'';const L=root.querySelector('.wmList');if(!L)return;if(root.classList.contains('psGlobeOnly')){L.replaceChildren();return}
   root.querySelectorAll('.wmHi').forEach(g=>g.classList.toggle('on',g.dataset.ct===k));root.querySelectorAll('.wmCt,.wmPlB').forEach(b=>b.classList.toggle('on',b.dataset.ct===k));root.querySelectorAll('.wdot').forEach(d=>d.classList.toggle('dim',!!k&&d.dataset.ct!==k));root.classList.toggle('wmPlH',!!root._planetOpen||k==='pl');
@@ -10798,9 +10841,49 @@ function wpFit(){const m=document.getElementById('wpMap');if(!m||!m.dataset.buil
   let H=Math.max(170,innerHeight-hd-(innerHeight<=540?30:96));for(let k=0;k<3;k++){const z=mapSize(m,Math.min(bw,1180),H,H,0);m.style.setProperty('--cg',z.cg+'px');const ex=box?Math.max(box.scrollHeight-box.clientHeight,box.offsetHeight-(innerHeight-12)):0;if(ex<=1||H<=150)break;H=Math.max(150,H-ex-4)}}   /* (shrunk until the box fits the screen) */
 addEventListener('resize',()=>{const r=document.getElementById('wpMap');if(r&&r.dataset.built&&!document.getElementById('wavePick').classList.contains('off'))wpFit()});
 /* the wave's card under the map, its dot lit and named on the map, its line in the list lit: o = null for the card at rest */
+function mapPt(){return /^pt(?:-|$)/i.test(document.documentElement.lang||'en')}
+function globeForecast(root,o){
+  // The same spot keeps its simulated conditions through repaint, hover and reopening.
+  const slot=Math.floor(Date.now()/14400000);
+  if(!root._forecast||root._forecast.slot!==slot)root._forecast={slot,items:new Map()};
+  if(root._forecast.items.has(o.id))return root._forecast.items.get(o.id);
+  const seed=(Math.imul((o.id|0)+19,0x9e3779b1)^Math.imul(slot,0x85ebca6b))>>>0;
+  const mix=n=>{n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296};
+  const k=.90+.28*mix(seed),r=mix(seed^0x5bd1e995),q=r<.16?0:r<.51?1:r<.82?2:3;
+  const h=4.3*(o.hK||1)*k,v={k,q,h};
+  root._forecast.items.set(o.id,v);return v;
+}
+function globeInfo(root,o,inf,lab){
+  if(lab)lab.hidden=true;
+  root._hv=o?o.id:0;
+  if(!o){inf.hidden=true;inf.textContent='';return}
+  const pt=mapPt(),fc=globeForecast(root,o),open=spotOpen(o),tap=root._preview===o.id;
+  const anchor=root.querySelector('.wdot[data-dot="'+o.id+'"],.psPlanetPin[data-planet-spot="'+o.id+'"]');
+  if(anchor)anchor.classList.add('on');
+  inf.className='wmInfo psGlobeTip'+(tap?' psTapCard':'');inf.hidden=false;
+  // Metres in Portuguese; imperial rounding in the English game.
+  const show=pt?(v=>v.toFixed(1).replace('.',',')):(v=>Math.round(v*3.28084));
+  const q=(pt?['Ruim','Bom','Muito bom','Excelente']:['Poor','Good','Very good','Excellent'])[fc.q];
+  const sz=show(fc.h)+'–'+show(fc.h*1.3)+' '+(pt?'m':'ft');
+  inf.innerHTML='<small></small><b></b><span class="psGlobeFacts"><strong></strong><strong class="psGlobeQuality" data-q="'+fc.q+'"></strong></span>'+
+   (open?(tap?'<button class="psGlobeSelect" type="button">'+(pt?'SURFAR AQUI':'SURF HERE')+'</button>':''):
+   '<i class="req">'+(pt?'BLOQUEADA':'LOCKED')+'</i>');
+  inf.querySelector('small').textContent=(pt?'CONDIÇÕES DO JOGO':'IN-GAME CONDITIONS')+' · '+o.loc;
+  inf.querySelector('b').textContent=o.name;
+  inf.querySelector('.psGlobeFacts strong').textContent=sz;
+  inf.querySelector('.psGlobeQuality').textContent=q;
+  if(!open){const lock=inf.querySelector('.req');lock.textContent+=' · '+(o.soon?(pt?'Em breve':'Coming soon'):reqText(o.req))}
+  if(anchor&&!tap){
+    const box=inf.parentElement.getBoundingClientRect(),pin=anchor.getBoundingClientRect(),w=inf.offsetWidth,h=inf.offsetHeight;
+    let x=pin.right-box.left+12;if(x+w+8>box.width)x=pin.left-box.left-w-12;
+    let y=pin.top-box.top-h-9;if(y<38)y=pin.bottom-box.top+10;
+    inf.style.setProperty('--tip-x',clamp(x,7,Math.max(7,box.width-w-7))+'px');
+    inf.style.setProperty('--tip-y',clamp(y,7,Math.max(7,box.height-h-7))+'px');
+  }
+}
 function mapInfo(root,o){const inf=root.querySelector('.wmInfo'),lab=root.querySelector('.wmLab');if(!inf)return;const tch=document.body.classList.contains('touch');
   root.querySelectorAll('.wdot.on').forEach(d=>d.classList.remove('on'));root.querySelectorAll('.wrow.hv').forEach(b=>b.classList.remove('hv'));
-  if(!o&&root.classList.contains('psGlobeOnly')){root._hv=0;if(lab)lab.hidden=true;inf.className='wmInfo idle';inf.innerHTML='<small>EXPLORE THE GLOBE</small><b>PICK A WAVE</b><span>DRAG TO ROTATE · SELECT A WAVE PIN</span>';return}
+  if(root.classList.contains('psGlobeOnly')){globeInfo(root,o,inf,lab);return}
   if(!o){root._hv=0;root.classList.toggle('wmPlH',root._ct==='pl');if(lab)lab.hidden=true;const ES=SPOTS.filter(q=>!q.planet),n=ES.length,op=ES.filter(spotOpen).length;inf.className='wmInfo idle';if(carUnl()===0){inf.className='wmInfo idle st';inf.innerHTML='<small>CAREER · START HERE</small><b>PLAYSURF POOL · BRAZIL</b><span>ALSO OPEN: ULUWATU, CAMPECHE, TRESTLES, ICELAND · THE REST AS YOU GO</span>';return}
     inf.innerHTML=`<small>${n} WAVES · 5 CONTINENTS · 1 PLANET · ${swWord()}</small><b>${root.id==='wpMap'?'WHERE NEXT?':'PICK A WAVE'}</b><span>${root._ct?(tch?'TAP A WAVE TO SEE WHERE IT BREAKS':'POINT AT A WAVE TO SEE WHERE IT BREAKS'):(tch?'TAP A CONTINENT TO SEE ITS WAVES':'POINT AT A CONTINENT TO SEE ITS WAVES')}</span>`;return}
   root._hv=o.id;root.classList.toggle('wmPlH',!!root._planetOpen||!!o.planet||root._ct==='pl');const op=spotOpen(o),ps=o.sub.split(' · '),what=o.what||ps.slice(1).join(' · ')||ps[0],pad=tch&&op&&root._pk===o.id,go=pad&&root.id!=='spotMap'&&!root.classList.contains('psGlobeOnly');
@@ -10819,6 +10902,7 @@ function pickWaveOnGlobe(root,o){
   if(spotOpen(o)){root._pk=o.id;root.querySelectorAll('.wdot.pk').forEach(p=>p.classList.remove('pk'));
     root.querySelector('.wdot[data-dot="'+o.id+'"]')?.classList.add('pk')}
   try{mapInfo(root,o)}catch(e){console.warn('wave details',e)}
+  if(spotOpen(o))game.mapSwell={id:o.id,k:globeForecast(root,o).k};
   root._pick(o);return true;
 }
 function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
@@ -10834,7 +10918,7 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
     }
     return nearest;
   };
-  const activate=b=>{
+  const activate=(b,type)=>{
     if(!b||!b.isConnected||root._zoom||b.classList.contains('gbk'))return false;
     if(b.classList.contains('wmPlB')){
       root._planetOpen=!root._planetOpen;
@@ -10842,26 +10926,49 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
       root.querySelector('.wmPlanet')?.setAttribute('aria-hidden',String(!root._planetOpen));
       return true;
     }
-    return pickWaveOnGlobe(root,wmSpot(b.dataset.planetSpot||b.dataset.dot));
+    const o=wmSpot(b.dataset.planetSpot||b.dataset.dot);if(!o)return false;
+    if(type==='touch'){
+      if(root._preview!==o.id||!spotOpen(o)){root._preview=o.id;mapInfo(root,o);return true}
+      root._preview=0;
+    }
+    return pickWaveOnGlobe(root,o);
   };
   root.addEventListener('pointerdown',e=>{
-    if(!root.classList.contains('psGlobeOnly')||!e.isPrimary||e.button!==0||root._zoom||!e.target.closest('.wmBox')||e.target.closest('.wmzW,.wmzP,.wmzM'))return;
+    if(!root.classList.contains('psGlobeOnly')||!e.target.closest('.wmBox'))return;
+    if(!e.isPrimary){press=null;root._preview=0;mapInfo(root,null);return}
+    if(e.button!==0||root._zoom||e.target.closest('.wmzW,.wmzP,.wmzM'))return;
     press={id:e.pointerId,x:e.clientX,y:e.clientY,pin:targetAt(e,e.pointerType==='touch'?22:15)};
   },true);
   root.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)press=null},true);
+  root.addEventListener('pointermove',e=>{
+    if(!root.classList.contains('psGlobeOnly'))return;
+    if(press&&press.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){
+      root._preview=0;mapInfo(root,null);press=null;
+    }
+  },true);
   root.addEventListener('pointerup',e=>{
     if(!press||press.id!==e.pointerId)return;
     const p=press;press=null;
     const limit=e.pointerType==='touch'?11:8;
     if(!p.pin||Math.hypot(e.clientX-p.x,e.clientY-p.y)>limit||performance.now()-(root._dragT||-500)<220)return;
-    if(activate(p.pin)){lastActivation=performance.now();e.preventDefault();e.stopImmediatePropagation()}
+    if(activate(p.pin,e.pointerType)){lastActivation=performance.now();e.preventDefault();e.stopImmediatePropagation()}
   },true);
   root.addEventListener('focusin',e=>{if(!root.classList.contains('psGlobeOnly'))return;
-    // Never replace or reparent a focused marker. CSS raises it over its neighbors.
-    const b=e.target.closest('.wdot');if(b&&!b.classList.contains('gbk'))mapInfo(root,wmSpot(b.dataset.dot))});
+    const b=e.target.closest('.wdot,.psPlanetPin');if(b&&!b.classList.contains('gbk'))mapInfo(root,wmSpot(b.dataset.dot||b.dataset.planetSpot))});
+  root.addEventListener('focusout',e=>{
+    if(!root.classList.contains('psGlobeOnly')||root._preview||root._zoom)return;
+    if(e.target.closest('.wdot,.psPlanetPin')&&!e.relatedTarget?.closest('.wdot,.psPlanetPin'))mapInfo(root,null);
+  });
   root.addEventListener('click',e=>{
-    if(!root.classList.contains('psGlobeOnly')||!e.target.closest('.wmBox'))return;
+    if(!root.classList.contains('psGlobeOnly'))return;
+    if(e.target.closest('.psGlobeSelect')){
+      const o=root._preview&&wmSpot(root._preview);
+      if(o&&spotOpen(o)&&!root._zoom){root._preview=0;pickWaveOnGlobe(root,o)}
+      e.preventDefault();e.stopImmediatePropagation();return;
+    }
+    if(!e.target.closest('.wmBox'))return;
     if(e.target.closest('.wmzW')){
+      root._preview=0;mapInfo(root,null);
       if(root._planetOpen){root._planetOpen=false;root.classList.remove('wmPlH');root.querySelector('.wmPlanet')?.setAttribute('aria-hidden','true');mapInfo(root,null)}
       return;
     }
@@ -10872,7 +10979,7 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
     else if(lastActivation&&performance.now()-lastActivation<500)return;
   },true);
   const near=(e,lim)=>{const P=root.querySelector('.wmPins'),R=P.getBoundingClientRect();let best=null,bd=lim*lim;P.querySelectorAll('.wdot').forEach(d=>{if(root._ct&&d.dataset.ct!==root._ct)return;const x=R.left+(+d.dataset.x)/100*R.width,y=R.top+(+d.dataset.y)/100*R.height,q=(x-e.clientX)**2+(y-e.clientY)**2;if(q<bd){bd=q;best=d}});return best?wmSpot(best.dataset.dot):null};
-  const back=()=>mapInfo(root,root._pk?wmSpot(root._pk):null);
+  const back=()=>mapInfo(root,root._preview?wmSpot(root._preview):null);
   const pick=o=>{root._pk=o.id;root.querySelectorAll('.wrow.pk,.wdot.pk').forEach(x=>x.classList.remove('pk'));const r=root.querySelector(`.wrow[data-spot="${o.id}"]`),d=root.querySelector(`.wdot[data-dot="${o.id}"]`);if(r)r.classList.add('pk');if(d)d.classList.add('pk')};
   const unpick=()=>{root._pk=0;root.querySelectorAll('.wrow.pk,.wdot.pk').forEach(x=>x.classList.remove('pk'));if(root.id==='spotMap'&&typeof wzpClear==='function')wzpClear()};
   const go=o=>{if(root._pick)root._pick(o)};
@@ -10887,7 +10994,10 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
   root.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||root.classList.contains('psGlobeOnly'))return;const b=e.target.closest('.wrow');if(b){if(root._hv!==+b.dataset.spot)mapInfo(root,wmSpot(b.dataset.spot));return}
     const z=ctAt(e.target);if(!z)return;if(z.classList.contains('wct')){root.querySelectorAll('.wmHi').forEach(g=>g.classList.toggle('pv',g.dataset.ct===z.dataset.ct));return}   /* a continent's line in the list: its coast lights up */
     ctSoon(z.getAttribute('data-ct'))});   /* on the map, a continent (its land, its name, the planet): its waves open beside */
-  root.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const bx=e.target.closest('.wmBox');if(!bx)return;const o=near(e,14);bx.classList.toggle('pt',!!o);if(o){if(root._hv!==o.id)mapInfo(root,o)}else if(root._hv&&root._hv!==root._pk)back()});
+  root.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const bx=e.target.closest('.wmBox');if(!bx)return;const pin=root.classList.contains('psGlobeOnly')&&targetAt(e,13);
+    const o=root.classList.contains('psGlobeOnly')?(pin&&wmSpot(pin.dataset.dot||pin.dataset.planetSpot)):near(e,14);
+    if(root._zoom||press&&!pin||performance.now()-(root._dragT||-500)<220)return;
+    bx.classList.toggle('pt',!!o);if(o){if(root._hv!==o.id)mapInfo(root,o)}else if(root._hv&&(root.classList.contains('psGlobeOnly')||root._hv!==root._pk))back()});
   root.querySelector('.wmList').addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;back();root.querySelectorAll('.wmHi.pv').forEach(g=>g.classList.remove('pv'))});
   root.querySelector('.wmBox').addEventListener('pointerleave',e=>{clearTimeout(ht);if(e.pointerType!=='touch')back()});
   root.addEventListener('focusin',e=>{const b=e.target.closest('.wrow');if(b)mapInfo(root,wmSpot(b.dataset.spot))});
@@ -10944,8 +11054,8 @@ function wmzLabels(root){const c=root._cam,box=root.querySelector('.wmBox');if(!
     if(useL){d.classList.add('lb','l');placed.push(L)}else if(okR){d.classList.add('lb');placed.push(R)}})}
 function wmzUi(root){const w=root.querySelector('.wmzW span'),h=root.querySelector('.wmzH'),tch=document.body.classList.contains('touch'),c=root._ct&&wmCtOf(root._ct);
   if(w)w.textContent=c?c.t:'';if(h)h.textContent=root._ct&&root._ct!=='pl'?(tch?'TAP A WAVE · PINCH TO ZOOM':'CLICK A WAVE · SCROLL TO ZOOM · ESC FOR THE WORLD'):(tch?'TAP A CONTINENT · PINCH TO ZOOM':'CLICK A CONTINENT · SCROLL TO ZOOM · DRAG TO MOVE')}
-function wmzWorld(root){if(!root)return;if(root._ct)ctOpen(root,null);else wmzGo(root,{s:1,x:.5,y:.5},WMZ.dur);mapInfo(root,root._pk?wmSpot(root._pk):null)}
-function wmzZoom(root,f,u,v,dur){if(root._glb){glbZoom(root,f);return}const c=root._goal&&root.classList.contains('mv')?root._goal:root._cam;if(!c)return;u=u==null?.5:u;v=v==null?.5:v;
+function wmzWorld(root){if(!root)return;if(root._ct)ctOpen(root,null);else wmzGo(root,{s:1,x:.5,y:.5},WMZ.dur);root._preview=0;mapInfo(root,null)}
+function wmzZoom(root,f,u,v,dur){if(root._glb){if(root.classList.contains('psGlobeOnly')){root._preview=0;mapInfo(root,null)}glbZoom(root,f);return}const c=root._goal&&root.classList.contains('mv')?root._goal:root._cam;if(!c)return;u=u==null?.5:u;v=v==null?.5:v;
   if(f<1&&c.s<=1.01){if(root._ct)wmzWorld(root);return}   /* zoomed all the way out: back to the world */
   const s=Math.max(1,Math.min(WMZ.max,c.s*f)),mx=c.x+(u-.5)/c.s,my=c.y+(v-.5)/c.s;wmzGo(root,{s,x:mx-(u-.5)/s,y:my-(v-.5)/s},dur==null?220:dur)}
 function wmzHov(root,k){if(root._glb&&k==null&&root._glb.hovK&&!root._ct)k=root._glb.hovK;root.querySelectorAll('.wmHi').forEach(g=>g.classList.toggle('pv',!!k&&g.dataset.ct===k));root.querySelectorAll('.wmCt').forEach(b=>b.classList.toggle('hv',!!k&&b.dataset.ct===k))}
@@ -11077,7 +11187,7 @@ function glbInit(root){if(!root||root._glb||!root.dataset.built||!root._cam||!gl
   box.addEventListener('pointerdown',e=>{if(e.button>0||root._zoom||e.target.closest('button:not(.wdot)'))return;e.stopPropagation();G.pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(G.pts.size===1){G.dr={x0:e.clientX,y0:e.clientY,lon:G.lon,lat:G.lat,on:0};addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)}
     else{const [a,b]=[...G.pts.values()];G.dr={pinch:1,d0:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:G.zoom}}},true);
-  box.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(root._zoom)return;const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*400:e.deltaY;
+  box.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(root._zoom)return;if(root.classList.contains('psGlobeOnly')){root._preview=0;mapInfo(root,null)}const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*400:e.deltaY;
     if(d>0&&G.tZoom<=.87&&root._ct){if(!root._wq||performance.now()-root._wq>450){root._wq=performance.now();wmzWorld(root)}return}
     G.tZoom=clamp(G.tZoom*Math.exp(-clamp(d,-300,300)*.0022),.85,3.2);G.man=performance.now()},{passive:false,capture:true});
   if(!GLB.loop){GLB.loop=1;let t0=performance.now();const L=()=>{const t=performance.now(),dt=Math.min(.05,(t-t0)/1000);t0=t;try{for(const r of GLB_R)if(r._glb)r._glb.mat.uniforms.tm.value+=dt;glbStep(dt)}catch(e){console.warn('globe',e)}requestAnimationFrame(L)};requestAnimationFrame(L)}}
@@ -11091,7 +11201,7 @@ function glbZoom(root,f){const G=root._glb;if(!G)return;if(f<1&&G.tZoom<=.87&&ro
 const _glq=new THREE.Vector3(),_gn=new THREE.Vector3();
 function glbNext(){try{const C=PROG.car||{},op=SPOTS.filter(o=>!o.soon&&!o.planet&&(typeof spotOpen!=='function'||spotOpen(o)));if(!op.length)return null;if(typeof carDone==='function'&&!carDone()){const id=CAR_ORD[carUnl()],o=op.find(x=>x.id===id);if(o&&(+C[id]||0)<CAR_N)return o}let b=null,bs=1e9;op.forEach(o=>{const n=+C[o.id]||0,ix=CAR_ORD.indexOf(o.id),sc=n*100-(ix<0?0:ix);if(sc<bs){bs=sc;b=o}});return b}catch(e){return null}}   /* gl1205 the newest wave open, surfed least */
 function glbStep(dt){for(const root of GLB_R){const G=root._glb;if(!G)continue;const cv=G.cv,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!root.isConnected)continue;
-  if(w!==G.w||h!==G.h){G.w=w;G.h=h;G.R.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
+  if(w!==G.w||h!==G.h){G.w=w;G.h=h;G.R.setSize(w,h,false);G.cam.aspect=w/h;G.cam.fov=root.classList.contains('psGlobeOnly')?2*Math.atan(Math.tan(15*DEG)*Math.max(1,h/w))/DEG:30;G.cam.updateProjectionMatrix()}
   const now=performance.now(),man=now-G.man<4000,k=root._ct&&root._ct!=='pl'?root._ct:null,wv=k?((!G.over&&root._hv)||root._pk||0):0,key=(k||'')+'|'+wv;
   if(key!==G.key&&!root._zoom){G.key=key;if(k){const c=glbCt(root,k);let la=c.lat,lo=c.lon,z=c.z;const o=wv&&wmSpot(wv);if(o&&!o.planet&&wmCt(o)===k){la=lerp(la,o.ll[0],.6);lo=lo+glbAng(o.ll[1]-lo)*.6;z*=1.12}G.tLat=la;G.tLon=G.lon+glbAng(lo-G.lon);G.tZoom=z;G.man=0}else{G.tZoom=1}}
   if((G.fr%30)===0)G.nx=glbNext();if(!root.classList.contains('psGlobeOnly')&&!k&&!man&&!G.dr&&!root._zoom){if(G.nx&&!G.over){G.tLon=G.lon+glbAng(G.nx.ll[1]+18-G.lon);G.tLat+=(clamp(G.nx.ll[0],-40,55)-G.tLat)*Math.min(1,dt*.8)}else{G.tLon-=(G.over?2.2:8)*dt;G.tLat+=(14-G.tLat)*Math.min(1,dt*.8)}}   /* gl1205 at rest the globe turns to the next wave */   /* at rest the world turns, slower under the pointer */
@@ -11165,7 +11275,7 @@ $('end').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e
 function toMenu(){if(WC.on){wcMenu();return}startAttract();wzGo(3)}   /* back to the start screen: pick a spot or a board you just opened */
 /* change wave in the middle of a ride: the wave pauses, pick a spot, a new wave starts there */
 let wpPaused=false;
-function wpOpen(){if(game.attract||game.state==='menu')return;{const m=$('wpMap');if(m){m._ct=null;m._pk=0}}mapRender($('wpMap'),SPOT.id);
+function wpOpen(){if(game.attract||game.state==='menu')return;{const m=$('wpMap');if(m){m._ct=null;m._pk=0;m._preview=0}}mapRender($('wpMap'),SPOT.id);
   $('wavePick').classList.remove('off');setTimeout(wpFit,30);if(game.state==='ride'&&!game.paused){game.paused=true;wpPaused=true}}
 function wpClose(){$('wavePick').classList.add('off');if(wpPaused){wpPaused=false;game.paused=false;$('pause').style.display='none'}}
 $('waveBtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();wpOpen()});
@@ -11312,7 +11422,7 @@ function swNow(){if(!game.swNext)game.swNext=swPick();return game.swNext}   /* t
 function swTxt(o){const ft=4.3*((o&&o.hK)||1)*swNow()*3.28;return 'SWELL '+Math.round(ft)+'–'+Math.round(ft*1.3)+' FT'}
 function swWord(){const k=swNow();return k>=1.08?'BIG SWELL TODAY':k<=0.95?'CLEAN SWELL TODAY':'SOLID SWELL TODAY'}
 function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())return;if(!att&&PARTY.on){if(PARTY.done){champShow();return}const p=ptCur();if(p){setLycra(p.lyc);if(STANCE!==p.st)setMirror(p.st)}setTimeout(ptTurnShow,150)}   /* party: the next surfer's jersey and name */
-  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=swNow();game.swNext=swPick()}else game.swK=1;   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18?1:SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
+  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=game.mapSwell?.id===SPOT.id?game.mapSwell.k:swNow();game.mapSwell=null;game.swNext=swPick()}else game.swK=1;   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18?1:SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
   if(!att&&typeof setLycra==='function'){const L=['red','blue','yellow','black'];game.lycI=((game.lycI===undefined?Math.max(0,L.indexOf(PROG.lyc||'red')):game.lycI)+1)%L.length;setLycra(L[game.lycI]);if(localOn())localApply()}if(!att&&WC.on)wcRide();
   if(!att)try{musTheo()}catch(e){}   /* Theo's own songs on his waves */   /* (THE LOCAL always in his faded olive) */   /* a different jersey every wave */
   {const w=att?'':(!SPOT.planet&&SPOT.id!==1&&SPOT.id!==23&&SPOT.id!==2&&SPOT.id!==8&&SPOT.id!==10&&SPOT.id!==13&&Math.random()<(SPOT.id===22?0.45:0.28)?(Math.random()<0.5?'shower':'rain'):'');if(w!==(game.wx||'')){game.wx=w;setTOD(game.tod||0,false)}}   /* now and then a ride comes with rain, sometimes a sun shower with a rainbow */
