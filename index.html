@@ -371,7 +371,16 @@ h1,.wzH,#pop .p b,#hud b,.tutCard b,#end .nota,.pkBox b,.wpBox h3,.spBox h3,#pau
 #fsSwipe b{font-weight:800;font-style:italic;font-stretch:104%;letter-spacing:.2em}
 #end .nota small{font-weight:700;font-style:italic;font-stretch:112%;letter-spacing:.3em}
 #muteBtn{left:auto;right:max(3vw,env(safe-area-inset-right,0px))}#muteBtn{display:none!important}#mMute{display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0!important;border-right:1px solid rgba(255,255,255,.18)!important;margin-right:2px}#mMute svg{width:18px;height:18px;display:block}#mMute.off{color:var(--ps-acc)!important;opacity:1!important}   /* the mute switch: a speaker icon at the head of the music player */body:not(.riding) #waveBtn{display:none!important}body:not(.riding) #muteBtn{bottom:calc(var(--bar,5.5vh) + 1.5vh)}   /* CHANGE WAVE only while surfing; on the menus the sound switch drops into its corner */#keys{bottom:calc(var(--bar,5.5vh) + 2vh + 64px)}   /* the sound switch stacks over CHANGE WAVE on the right, away from the menu column and the score card */
-#rep{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--bar,5.5vh) + 2.2vh + 10px);font-size:18px}   /* REPLAY sits top centre, under the wave bar, clear of the music player */
+#rep{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--bar,5.5vh) + 2.2vh + 10px);font-size:18px}
+#rep{display:flex;align-items:center;gap:clamp(6px,1.05vw,14px);font-size:clamp(10px,1.35vw,18px);letter-spacing:.26em;white-space:nowrap;z-index:4;pointer-events:none}
+#rep:before{flex:none;width:7px;height:7px;margin-right:0}
+#repSpeed{pointer-events:auto;appearance:none;min-height:44px;min-width:114px;padding:0 10px;border:1px solid rgba(255,255,255,.39);border-radius:999px;background:rgba(7,21,32,.9);color:#fff;font:800 clamp(9px,1.12vw,12px)/1 var(--ps-f,system-ui);letter-spacing:.075em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#repSpeed[hidden]{display:none!important}
+#repSpeed[data-rate="super"]{border-color:#ffbd79;color:#ffe5c7;background:#352231}
+#repSpeed:focus-visible{outline:2px solid #ffbd79;outline-offset:3px}
+@media (hover:hover){#repSpeed:hover{border-color:#ffbd79}}
+@media (prefers-reduced-motion:reduce){#rep{transition:none}#rep:before{animation:none}}
+   /* REPLAY sits top centre, under the wave bar, clear of the music player */
 /* phones in landscape: compact menu, card and HUD (last, so it wins over the rules above) */
 @media (max-height:540px){
   .psBrand{display:none}.wz:has(.wzS[data-s="2"].on) .psBrand,.wz:has(.wzS[data-s="0"].on) .psBrand{display:flex;margin-bottom:4px;gap:3px}.wz:has(.wzS[data-s="2"].on) .psBrand img,.wz:has(.wzS[data-s="0"].on) .psBrand img{width:min(36vw,300px)}.wz:has(.wzS[data-s="2"].on) .psBrand span,.wz:has(.wzS[data-s="0"].on) .psBrand span{font-size:8px}
@@ -2309,7 +2318,7 @@ body #ld {z-index:2147483600;background:radial-gradient(ellipse at 50% 49%,#1939
   <div id="rotate" role="dialog" aria-modal="true" aria-label="Turn your phone sideways"><div class="rtBox"><img class="rtLogo" src="playsurf-logo-glass.webp?v=1" alt="PlaySurf" width="1026" height="163"><svg class="rtArt" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="rtG" x1="0" x2="1"><stop offset="0" stop-color="#e3368f"/><stop offset=".48" stop-color="#f75a78"/><stop offset="1" stop-color="#ffab3d"/></linearGradient><linearGradient id="rtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21507f"/><stop offset="1" stop-color="#0b1e3c"/></linearGradient><clipPath id="rtC"><rect x="-27" y="-53" width="54" height="106" rx="8"/></clipPath></defs><path class="rtArc" d="M56 -58A80 80 0 0 0 -56 -58"/><path class="rtHd" d="M-46.3 -60.4L-56 -58L-53.3 -67.6"/><g class="rtPh"><rect x="-34" y="-61" width="68" height="122" rx="14" fill="#0a1630" stroke="#fff" stroke-width="3"/><rect x="-27" y="-53" width="54" height="106" rx="8" fill="url(#rtS)"/><g clip-path="url(#rtC)"><g transform="rotate(90)"><path d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9V27H-53Z" fill="rgba(111,230,255,.16)"/><path class="rtWv" d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9" fill="none" stroke="url(#rtG)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="-14" cy="-2" rx="6" ry="1.8" fill="#fff" transform="rotate(-28 -14 -2)"/><circle cx="-13" cy="-8.5" r="2.6" fill="#ffd23a"/></g></g><rect x="-7" y="-58.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".5"/></g></svg><div class="rtTxt"><i>LANDSCAPE MODE</i><b>TURN YOUR PHONE</b><p>PlaySurf is played sideways. Rotate your phone to paddle out.</p><button id="psRotateBack" class="qkX" type="button">BACK</button></div></div></div>
   <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div id="fsSwipe"><div class="fsHand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div><b>SWIPE UP TO HIDE THE BROWSER BAR</b><span>REAL FULL SCREEN ON IPHONE: SHARE &#9656;&#xFE0E; ADD TO HOME SCREEN, THEN OPEN PLAYSURF FROM THE ICON</span><button id="fsX" aria-label="Close">&#10005;</button></div>
-  <div id="rep">REPLAY</div>
+  <div id="rep"><span>REPLAY</span><button type="button" id="repSpeed" hidden title="Change playback speed" aria-label="Replay speed: Auto. Activate for Super Slow Motion, 0.2 times.">SPEED · AUTO</button></div>
   <div id="music"><button id="mMute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4l5-4.2v14l-5-4.2h-4z" fill="currentColor"/><path d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.6 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="mPrev" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.2v14H6zM19.5 5.3v13.4L9.6 12z" fill="currentColor"/></svg></button><img id="mCov" alt="" width="36" height="36" decoding="async"><div class="mInfo"><small><span class="mEq" aria-hidden="true"><i></i><i></i><i></i></span>NOW PLAYING</small><b id="mTitle"></b><span id="mBand"></span><span id="mBar" aria-hidden="true"><i id="mProg"></i></span></div><button id="mPlay" aria-label="Pause music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button><button id="mNext" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4.5 5.3v13.4L14.4 12z" fill="currentColor"/></svg></button></div>
   <div id="pause">PAUSED</div>
   <div id="err"></div>
@@ -3887,9 +3896,10 @@ function renderBoardTear(t,adv,hits){
       gPos[k+1]=PY[b+j]-clamp(PY[b+j]-y,0,.25+.16*sstep(.60,.92,a))*w;
       gPos[k+2]=PZ[b+j]+clamp(z-PZ[b+j],-.24,.24)*w;
       // Thin, moving froth on the broken edge, not an opaque decal over the notch.
-      const rim=shape*sstep(0.12,0.36,a)*(1-sstep(0.41,0.92,a))*(0.6+0.4*Math.sin(X*19+t*9+j*1.15)**2);
+      const fray=.5+.5*Math.sin(X*11.4-t*6.2+j*.76)*Math.sin(X*4.8+t*4.1-j*.47);
+      const rim=shape*sstep(0.12,0.39,a)*(1-sstep(0.43,0.97,a))*sstep(.28,.79,fray);
       const f=(b+j)*4+1;
-      gInf[f]=Math.max(gInf[f],0.33*rim);
+      gInf[f]=Math.max(gInf[f],0.18*rim);
     }
   }
   for(let i=Math.max(0,lo-1);i<=Math.min(NS-1,hi+1);i++){
@@ -3906,7 +3916,24 @@ function renderBoardTear(t,adv,hits){
 
 /* where he hits the lip it comes apart: the top of the wall is knocked down and torn ragged, the curtain stops throwing and the whole patch turns to white water,
    then the wave pulls it back together over a second or two. game.lipHits holds where (alongshore) and when */
-function lipDamage(i,d,X,t){const b=i*NV,sp=colDmgS[i]||0,jt=NF+NQ,j0=NF+Math.floor(NQ*(0.74-0.30*sp)),D=Math.min(1,d*1.3);const fo=(k,u)=>{const n=0.62+0.38*Math.sin(k*1.73+X*2.3+t*5.1)*Math.sin(k*0.61-X*3.1+t*3.7);gInf[k*4+1]=Math.max(gInf[k*4+1],D*u*n*0.95);gInf[k*4+2]*=1-0.45*D*u};for(let j=j0;j<=jt;j++)fo(b+j,sstep(0,1,(j-j0)/Math.max(1,jt-j0)));for(let r=R_CUR;r<R_BACK;r++)fo(b+r,1)}   /* 2026-12-02 (the user) the wave keeps its shape where the board went through the lip: no cut, no hole, only white water, wider and lower as it spreads */
+function lipDamage(i,d,X,t){
+  const b=i*NV,sp=colDmgS[i]||0,jt=NF+NQ,q0=.79-.27*sp,j0=NF+Math.floor(NQ*q0);
+  const D=.18*sstep(.015,.86,d);
+  const a1=6.2*X-3.7*t,a2=3.3*X+4.8*t;
+  for(let j=j0;j<=jt;j++){
+    const q=(j-NF)/NQ,u=sstep(q0,.93,q);
+    const lace=sstep(.24,.78,.5+.5*fsin(a1+j*.61)*fsin(a2-j*.47));
+    const f=(b+j)*4+1;
+    gInf[f]=Math.max(gInf[f],D*u*lace);
+  }
+  // Flecks, not a painted white panel: the existing airborne foam supplies the bulk.
+  for(let r=R_CUR;r<R_BACK;r++){
+    const q=(r-R_CUR)/Math.max(1,R_BACK-R_CUR-1);
+    const lace=sstep(.24,.78,.5+.5*fsin(a1+r*.72)*fsin(a2-r*.53));
+    const f=(b+r)*4+1;
+    gInf[f]=Math.max(gInf[f],D*(1-sstep(.12,.85,q))*lace);
+  }
+}
 
 const SQ=new Float32Array(NQ+1),PQ=new Float32Array(NQ+1);for(let j=0;j<=NQ;j++){const q=j/NQ;SQ[j]=Math.sin(PI*q);PQ[j]=0.35*q+0.65*Math.pow(q,2.2)}
 /* 2026-11-17 everything in the wave's profile that depends only on the place up the face (not on the wave) is worked out once, here: the profile is built ~300 times a frame */
@@ -4891,6 +4918,10 @@ function addMovingFoam(dt,pw){
     }
   }
 }
+function sectionWhitewater(i){
+  if(colAEnd[i]>=2.64||colEnd[i]>.74)return 0;
+  return sstep(.43,.90,Math.min(colSecF[i],colFoam[i]))*(1-sstep(2.25,2.64,colAEnd[i]));
+}
 function emitWave(dt){
   const pw=game.Hbase*(qLevel>=7?0.55:qLevel>=5?0.78:1)*(qLite?0.7:1);   /* 2026-11-17 on the lower picture levels the wave's own mist and white water are thinned out as well (the spray off the board is not): they are big soft sprites drawn over each other, the heaviest thing left for a slow graphics chip */
   addMovingFoam(dt,pw);
@@ -4966,18 +4997,35 @@ function emitWave(dt){
   accSkirt+=950*dt*pw;   /* a low skirt of mist spreading forward off the foot of the white water: the foam wider at the bottom */
   while(accSkirt>=1){accSkirt--;const s=rnd(-6,62),i=Math.round(colIndex(Math.max(s,0.05))),fo=s<0.3?0.9:Math.max(colFoam[i],colFW[i]);if(Math.random()>fo)continue;const k=i*NV+NF+Math.floor(rnd(0,0.22)*NQ);
     emit(s,rnd(0.05,0.5),PZ[k]+rnd(0.3,3.6),-CP*rnd(0.3,0.6),rnd(0.1,0.7),rnd(1.3,3.6),rnd(1.2,2.2),0.5,rnd(1.6,3.0),rnd(0.07,0.10)*(W2F?0.45:1),0.2,0.9)}
+  // Existing section budget: its upper roll folds down into the lower advancing whitewater.
+  const sectionFoamLite=QCOARSE||qLite||pThin||qLevel>=5;
   // crumbling sections in the middle of the wave: white water tumbling down the face from the roll, spray puffing off its top and blown back
   accSecF+=2300*dt*pw;
   while(accSecF>=1){accSecF--;const s=rnd(3,64),i=Math.round(colIndex(s)),fv=Math.max(colSecF[i],colFoam[i]-0.5*colEnd[i]);if(fv<0.22||Math.random()>fv)continue;const fk=sstep(0.22,0.8,fv);   /* a section still forming throws a few small pieces, not lone white discs */   // the end-of-wave white water stays low: hardly any cascade
-    const q=rnd(0.38,0.60),j0=Math.min(NQ-1,Math.floor(q*NQ)),k=i*NV+NF+j0,tz=PZ[k+1]-PZ[k],ty=PY[k+1]-PY[k],tl=Math.hypot(tz,ty)||1,nz=ty/tl,ny=-tz/tl,dn=rnd(1.0,2.6),out=rnd(0.05,0.35);
+    const section=sectionWhitewater(i);
+    const q=section>0?rnd(.58,.84):rnd(.38,.60),j0=Math.min(NQ-1,Math.floor(q*NQ)),k=i*NV+NF+j0,tz=PZ[k+1]-PZ[k],ty=PY[k+1]-PY[k],tl=Math.hypot(tz,ty)||1,nz=ty/tl,ny=-tz/tl,dn=rnd(1.0,2.6),out=rnd(0.05,0.35);
+    if(section>0){
+      if(gInf[4*k+1]<.40||sectionFoamLite&&Math.random()<.32)continue;
+      const sz=(.55+.51*section)*rnd(.72,1.22)*clamp(Math.sqrt(colH[i])*.68,.7,1.45);
+      emit(s+rnd(-.35,.35),PY[k]+rnd(.07,.30),PZ[k]+nz*out,-CP*rnd(.68,.93),-Math.max(.65,Math.abs(ty/tl)*dn),.65+Math.abs(tz/tl)*dn,
+           rnd(.48,.78),sz,sz*rnd(1.48,1.96),.31+.15*section,3.5,1.0,5);
+      continue;
+    }
     if(Math.random()<0.88){const ez=1-0.35*colEnd[i];emit(s+rnd(-0.3,0.3),PY[k]+ny*out,PZ[k]+nz*out,-rnd(2.6,3.8),-ty/tl*dn+ny*0.4,-tz/tl*dn+nz*0.4,rnd(0.5,0.9),rnd(0.7,1.1)*(0.3+0.7*fk)*ez,rnd(1.2,2.0)*(0.3+0.7*fk)*ez,rnd(0.30,0.40)*(0.55+0.45*fk),2.6,1.2,1)}   // tumbling down the face off the roll, one white mass moving with the section
     else emit(s,PY[k]+ny*0.4,PZ[k]+nz*0.4,-CP*rnd(0.3,0.5),rnd(1.0,2.6),rnd(-1.4,0),rnd(0.4,0.8),0.06,rnd(0.12,0.26),rnd(0.32,0.45),9,0.4)}   // a little spray off the top
   // foam sections: the front of the roll keeps breaking — low lumps of white water rolling out ahead of it, plus the droplets it throws
-  accCloud+=240*dt*pw;
-  while(accCloud>=1){accCloud--;const s=rnd(1,66),i=Math.round(colIndex(s)),fv=colSecF[i];if(fv<0.3||Math.random()>fv)continue;const fk=sstep(0.3,0.85,fv);
-    const q=rnd(0.20,0.42),k=i*NV+NF+Math.floor(q*NQ);
-    emit(s+rnd(-0.4,0.4),PY[k]+rnd(0,0.25),PZ[k]+rnd(0.1,0.5),-rnd(2.6,3.8),rnd(0.3,1.2),rnd(0.6,1.6),rnd(0.6,1.0),rnd(0.67,1.01)*(0.3+0.7*fk),rnd(1.26,2.05)*(0.3+0.7*fk),rnd(0.33,0.43)*(0.55+0.45*fk),3.0,1.1,1);
-    if(Math.random()<0.35)emit(s+rnd(-0.4,0.4),PY[k]+rnd(0.1,0.4),PZ[k]+rnd(0.2,0.6),-rnd(2,4),rnd(1.5,3.5),rnd(0.5,2.0),rnd(0.4,0.8),0.05,rnd(0.10,0.20),rnd(0.35,0.5),9.5,0.3)}
+  accCloud=Math.min(sectionFoamLite?9:17,accCloud+(sectionFoamLite?290:540)*dt*pw);
+  while(accCloud>=1){
+    accCloud--;
+    const s=rnd(1,66),i=Math.round(colIndex(s)),section=sectionWhitewater(i);if(section<=0)continue;
+    const prev=Math.max(0,i-3),front=sstep(.03,.35,colSecF[i]-colSecF[prev]);
+    if(Math.random()>(.43+.47*section)*(.70+.30*front))continue;
+    const q=rnd(.23,.47),k=i*NV+NF+Math.floor(q*NQ);if(gInf[4*k+1]<.37)continue;
+    const h=clamp(Math.sqrt(colH[i])*.68,.74,1.53),bob=.5+.5*fsin(s*.86+game.t*2.55);
+    const sz=h*rnd(.86,1.27)*(.76+.24*section);
+    emit(s+rnd(-.42,.42),PY[k]+h*(.28+.44*bob+.24*front),PZ[k]+h*rnd(.30,.78),-CP*rnd(.66,.94),
+         rnd(.38,.96)+bob*.55,1.0+rnd(.2,1.25),rnd(.69,1.06),sz,sz*rnd(1.6,2.06),.37+.14*section,2.65,.85,5);
+  }
   accWW+=2600*dt*pw;
   while(accWW>=1){accWW--;const u=Math.random(),s=0.8-u*u*26,i=Math.round(colIndex(s)),h=colH[i],near=sstep(-5,0.5,s);
     const q=Math.random(),k=i*NV+NF+Math.floor(q*NQ);
@@ -11394,7 +11442,31 @@ function spHide(){$('spPop').classList.add('off')}
 document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=6&&$('spPop').classList.contains('off'))spShow()});
 $('spX').addEventListener('click',e=>{e.stopPropagation();spHide()});$('spNo').addEventListener('click',e=>{e.stopPropagation();spHide()});
 $('spPop').addEventListener('click',e=>{if(e.target.id==='spPop')spHide()});$('spGo').addEventListener('click',e=>{e.stopPropagation();setTimeout(spHide,300)});
-addEventListener('pointerdown',()=>{if(game.state==='end'&&game.hl&&game.showCard)game.showCard()});
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#repSpeed')&&game.state==='end'&&game.hl&&game.showCard)game.showCard()});
+const replaySpeedBtn=$('repSpeed');
+const RP_SPEEDS=[
+  {key:'auto',label:'SPEED · AUTO',spoken:'Auto (original highlight slow motion)',value:null},
+  {key:'super',label:'SUPER SLOW · 0.2×',spoken:'Super Slow Motion, 0.2 times',value:.2},
+  {key:'normal',label:'NORMAL · 1×',spoken:'Normal, 1 time',value:1}
+];
+function replaySelectedRate(rp,original){return RP_SPEEDS[rp.speedMode||0].value??original}
+function replaySpeedSync(active){
+  replaySpeedBtn.hidden=!active;
+  if(!active)return;
+  const n=game.replay.speedMode||0,o=RP_SPEEDS[n];
+  if(replaySpeedBtn.dataset.rate===o.key)return;
+  replaySpeedBtn.dataset.rate=o.key;
+  replaySpeedBtn.textContent=o.label;
+  replaySpeedBtn.setAttribute('aria-label','Replay speed: '+o.spoken+'. Activate for '+RP_SPEEDS[(n+1)%RP_SPEEDS.length].spoken+'.');
+}
+replaySpeedBtn.addEventListener('click',()=>{if(!game.replay||game.attract||game.state!=='end')return;
+  const rp=game.replay;rp.speedMode=((rp.speedMode||0)+1)%RP_SPEEDS.length;replaySpeedSync(true);
+});
+replaySpeedBtn.addEventListener('keydown',e=>{
+  // Preserve native keyboard activation, without treating these as retry/skip shortcuts.
+  if(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')e.stopPropagation();
+});
+
 /* what to do right now: a small line at the bottom of the ride with the move that fits this moment and what to press for it */
 const TIPS={cur:'',cand:'',n:0,ix:{}};
 function tipTick(){const el=$('tip');if(!el)return;const t=document.body.classList.contains('touch');let k='';
@@ -14783,7 +14855,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);ree
     if(rp.clips){if(rp.rt>=rp.clips[rp.ci].b){if(++rp.ci>=rp.clips.length){if(game.showCard)game.showCard();else{rp.clips=null;rp.rt=R[0].age;rp.i=0}}else{rp.rt=rp.clips[rp.ci].a;rp.i=0;wake.length=0;camInit=false;A.hF.init=false;A.hB.init=false}}}
     else for(const m of game.marks)if(rp.rt>m-1.2&&rp.rt<m+0.5)rate=0.33;
     if(rp.clips){const c=rp.clips[rp.ci];rate=Math.abs(rp.rt-c.sc)<c.sw?c.slow:0.8}
-    rp.rate=damp(rp.rate,rate,rp.clips?7:5,dtR);dt=dtR*rp.rate*GSPD;rp.rt+=dt;game.endT+=dtR;
+    rp.rate=damp(rp.rate,replaySelectedRate(rp,rate),rp.clips?7:5,dtR);dt=dtR*rp.rate*GSPD;rp.rt+=dt;game.endT+=dtR;
     if(rp.rt>=R[R.length-1].age){rp.rt=R[0].age;rp.i=0;wake.length=0;camInit=false;A.hF.init=false;A.hB.init=false}
     while(rp.i<R.length-2&&R[rp.i+1].age<=rp.rt)rp.i++;
     const f=R[rp.i],g=R[rp.i+1],a=f.sf.mode===g.sf.mode?clamp((rp.rt-f.age)/Math.max(g.age-f.age,1e-5),0,1):0;
@@ -14873,7 +14945,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);ree
   if(hudAcc>0.08){hudAcc=0;document.body.classList.toggle('riding',game.state==='ride'&&!game.attract&&!game.replay);document.body.classList.toggle('gmShow',(game.state==='ride'||game.state==='end')&&!game.attract);tipTick();
     if(game.pts!==hudPts){hudPts=game.pts;elScore.textContent=game.pts.toLocaleString('en-US')}{const v=Math.round(sf.V*3.6*GSPD);if(v!==hudSpd){hudSpd=v;elSpeed.textContent=v}}   /* 2026-11-17 the page is only touched when a number really changed */
     {const c=game.combo>1&&game.waveAge-game.comboT<5.5?'COMBO ×'+(1+0.25*Math.min(game.combo-1,6)):'';if(c!==hudCmb){hudCmb=c;elCombo.textContent=c}}
-    $('rep').classList.toggle('on',!!game.replay&&!game.attract);
+    const replayVisible=!!game.replay&&!game.attract&&game.state==='end';$('rep').classList.toggle('on',!!game.replay&&!game.attract);replaySpeedSync(replayVisible);
     elTube.classList.toggle('on',!!(game.inTube&&sf.tube>0.3&&!game.replay&&game.state==='ride'));{const v=sf.tube.toFixed(1);if(v!==hudTube){hudTube=v;elTubeB.textContent=v+'s'}}
     {const b=clamp(1-game.waveAge/game.waveDur,0,1).toFixed(3);if(b!==hudBar){hudBar=b;elBar.style.transform=`scaleX(${b})`}}}
 }
@@ -14893,5 +14965,110 @@ requestAnimationFrame(frame);
 </script>
 <div id="ckB" role="dialog" aria-label="Cookies" hidden style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99;max-width:560px;margin:0 auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,34,.96);color:#e8ecf8;font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45)"><p style="margin:0 0 10px">PlaySurf uses Google Ads cookies to measure our ads and show more relevant ones. You choose. <a href="/privacy" style="color:#ffb347">Privacy</a></p><div style="display:flex;gap:8px;justify-content:flex-end"><button id="ckN" type="button" style="font:700 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#e8ecf8;cursor:pointer">Decline</button><button id="ckY" type="button" style="font:700 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 14px;border-radius:8px;border:0;background:#ffab3d;color:#0e1838;cursor:pointer">Accept</button></div></div>
 <script>(function(){var B=document.getElementById('ckB');if(!B)return;var v=null;try{v=localStorage.getItem('ps_consent')}catch(e){}if(v==='granted'&&window.psLoadAds)psLoadAds();if(v==='granted'||v==='denied')return;B.hidden=false;function set(g){try{localStorage.setItem('ps_consent',g?'granted':'denied')}catch(e){}if(g&&window.gtag)gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(g&&window.psLoadAds)psLoadAds();B.hidden=true}document.getElementById('ckY').onclick=function(){set(true)};document.getElementById('ckN').onclick=function(){set(false)}})();</script>
+<style id="psHeroLiquidV2">
+/* PlaySurf · London glass system. Decorative artwork never intercepts input. */
+body {
+ --ps-v2-glass:linear-gradient(145deg,#4773858c,#21495dd9 65%,#234a60c9);
+ --ps-v2-primary:radial-gradient(ellipse 100% 150% at 6% 0%,#79dae970,transparent 74%),linear-gradient(115deg,#3d8295dc,#22637fce);
+ --ps-v2-hot:linear-gradient(110deg,#266f8a,#194764);
+ --ps-v2-rim:#b3dced69;
+ --ps-v2-shadow:inset 0 1px 0 #d7f2fa28,0 5px 16px #03111b37;
+ --ps-v2-panel:linear-gradient(155deg,#102e42ed,#091c2df2);
+}
+html body[data-wz="-1"] #menu.panel:has(.wzS.hm.on) {
+ background:linear-gradient(90deg,#06162226,#06152106 47%,transparent 65%),linear-gradient(0deg,#07131d57,transparent 26%),#102536 url("heroes-v2/01-home.webp") center / cover no-repeat;
+}
+html body[data-wz="-1"] #menu.panel .wz {padding-inline:max(7.25vw,env(safe-area-inset-left))}
+html body[data-wz="-1"] .wzS.hm .hmIn {width:min(39vw,392px);max-width:100%}
+html body[data-wz="-1"] .wzS.hm .hmBrandRow {width:100%;position:relative;translate:none;margin:0}
+html body[data-wz="-1"] .wzS.hm .hmBrandRow .hmLogo {width:100%;max-width:100%}
+html body[data-wz="-1"] .wzS.hm .hmBrandRow>.psChip {position:absolute;right:0;left:auto;top:auto;bottom:-7px;translate:0 100%;margin:0;border-radius:6px;color:#d1e8f8;background:#62a1cb27;border-color:#b9ddf650}
+html body[data-wz="-1"] .wzS.hm .hmCards {grid-template-columns:minmax(0,1fr);width:100%;gap:10px;margin-top:clamp(27px,5.7vh,51px)}
+html body[data-wz="-1"] .wzS.hm .hmIn.qk .hmCards{display:none}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id] {
+ grid-column:auto;min-height:clamp(43px,6.7vh,60px);padding:8px 20px;gap:15px;border-radius:17px;transform:none;overflow:hidden;isolation:isolate;
+}
+html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay {min-height:clamp(49px,7.55vh,68px);margin-bottom:4px;transform:none}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]>* {transform:none;translate:none}
+html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]::after {border-color:#e7f7ff;opacity:.8}
+html body[data-wz="-1"] .wzS.hm .hmCards .hmC .hmT b {font-size:clamp(12px,1.15vw,17px)}
+html body[data-wz="-1"] .wzS.hm .hmCards #hmPlay .hmT b {font-size:clamp(17px,1.5vw,22px)}
+html body[data-wz="-1"] .wzS.hm .hmCards .hmC .hmI {width:24px;height:24px;padding:2px;border:0;background:none;color:#e3f6ff}
+html body .wzS.hm .hmCards button.hmC[id] {--ps-deck-bg:var(--ps-v2-glass)}
+html body .wzS.hm .hmCards button#hmPlay {--ps-deck-bg:var(--ps-v2-primary)}
+html body .wzS.hm :is(.hmCards,#qkPick) :is(button.hmC[id],#qkX),
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,.rkWrap) :is(.pbtn,.wcBtn,.rkC,.rkGo,.rkL,.psGlobeSelect,.tlNav button,.wcSt button,.tod button,.svTabs button,.lyc):not(:disabled):not([aria-disabled=true]):not(.lock) {
+ background:var(--ps-deck-bg,var(--ps-v2-glass));border:1px solid var(--ps-v2-rim);border-top-color:#dcf4ff98;color:#f2fbff;-webkit-text-fill-color:currentColor;text-shadow:0 1px 2px #00101b65;box-shadow:var(--ps-v2-shadow);
+}
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,.rkWrap) :is(.pbtn,.wcBtn,.rkC,.rkGo,.rkL,.psGlobeSelect,.tlNav button,.wcSt button,.tod button,.svTabs button,.lyc):is(.sel,.on):not(:disabled):not([aria-disabled=true]):not(.lock){--ps-deck-bg:var(--ps-v2-primary);border-color:#9bdeec}
+html body .wzS.hm :is(.hmCards,#qkPick) :is(button.hmC[id],#qkX):is(:active,:focus-visible),
+html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,.rkWrap) :is(.pbtn,.wcBtn,.rkC,.rkGo,.rkL,.psGlobeSelect,.tlNav button,.wcSt button,.tod button,.svTabs button,.lyc):is(:active,:focus-visible):not(:disabled):not([aria-disabled=true]):not(.lock) {--ps-deck-bg:var(--ps-menu-hover,var(--ps-v2-hot));border-color:#a9e7f5}
+@media (hover:hover) and (pointer:fine) {
+ html body .wzS.hm :is(.hmCards,#qkPick) :is(button.hmC[id],#qkX):hover,
+ html body :is(#menu,#party,#manual,#wct,#tutL,#wavePick,#trophies,#end,#champ,.rkWrap) :is(.pbtn,.wcBtn,.rkC,.rkGo,.rkL,.psGlobeSelect,.tlNav button,.wcSt button,.tod button,.svTabs button,.lyc):hover:not(:disabled):not([aria-disabled=true]):not(.lock){--ps-deck-bg:var(--ps-menu-hover,var(--ps-v2-hot));border-color:#a9e7f5}
+ html body .wzS.hm .hmCards {backdrop-filter:blur(3px);border-radius:17px}
+}
+/* A small image plate for steps where the scene behind the menu is the real 3D model. */
+html body :is(.wzS[data-s="1"],.wzS[data-s="2"]){--ps-v2-hero:url("heroes-v2/04-controles-e-stance.webp")}
+html body .wzS[data-s="3"],html body #wavePick {--ps-v2-hero:url("heroes-v2/02-globo.webp")}
+html body .wzS[data-s="4"]{--ps-v2-hero:url("heroes-v2/03-surfista.webp")}
+html body .wzS[data-s="5"]{--ps-v2-hero:url("heroes-v2/05-prancha.webp")}
+html body :is(.wzS[data-s="6"],#manual,#tutL){--ps-v2-hero:url("heroes-v2/06-tutorial-e-manobras.webp")}
+html body :is(.wzS[data-s="0"],#party){--ps-v2-hero:url("heroes-v2/07-party-surf.webp")}
+html body .wzS[data-s="8"]{--ps-v2-hero:url("heroes-v2/11-lycra.webp")}
+html body :is(.wzS[data-s="4"],.wzS[data-s="5"]) .wzH,
+html body :is(.wzS[data-s="0"],.wzS[data-s="1"],.wzS[data-s="2"],.wzS[data-s="3"],.wzS[data-s="6"],.wzS[data-s="8"]) .wzH,
+html body #wavePick #wpT {background:linear-gradient(90deg,#0c2032ef 13%,#10223855),var(--ps-v2-hero) center 44%/cover no-repeat;border-block-end:1px solid #94c4dd47;border-radius:8px;padding:clamp(4px,1.1vh,12px) 12px;color:#eefaff;text-shadow:0 2px 6px #081120}
+html body #wavePick #wpT {margin-inline:0}
+html body[data-wz="3"] #menu.panel{background:linear-gradient(145deg,#071426,#102438)}
+html body #wavePick .wpBox{background:var(--ps-v2-panel);border-color:var(--ps-v2-rim)}
+html body #party .ptBox{--ps-v2-hero:url("heroes-v2/07-party-surf.webp")}
+html body #manual .mnBox,html body #tutL .tlBox{--ps-v2-hero:url("heroes-v2/06-tutorial-e-manobras.webp")}
+html body #trophies .trBox{--ps-v2-hero:url("heroes-v2/10-career.webp")}
+html body #wct{--wc-line:#bfdff249;--wc-card:var(--ps-v2-panel);--ps-v2-hero:url("heroes-v2/08-world-championship-tour.webp")}
+html body :is(#champ,#end){--ps-v2-hero:url("heroes-v2/09-resultados.webp")}
+html body :is(#wcRk,#wcEnd,#end:has(.rkHd),.rkWrap){--ps-v2-hero:url("heroes-v2/12-ranking.webp")}
+html body :is(#party .ptBox,#manual .mnBox,#tutL .tlBox,#trophies .trBox,#champ .chBox){
+ background:linear-gradient(165deg,#0b2136b8,#0a1e30f5 53%,#091a2a),var(--ps-v2-hero) center top/cover no-repeat;
+ border:1px solid var(--ps-v2-rim);box-shadow:0 18px 62px #020d168c;border-radius:15px
+}
+html body #end.es4 .ntCar{background:linear-gradient(90deg,#0c2032ef,#102238a8),url("heroes-v2/10-career.webp") center 44%/cover no-repeat;border-color:var(--ps-v2-rim)}
+html body :is(#wct .wcHd,#end.es4 h2,#end .rkHd){background:linear-gradient(90deg,#0c2032e8,#1022388a),var(--ps-v2-hero) center 44%/cover no-repeat;border-radius:8px}
+@media (orientation:portrait) and (max-width:900px) {
+ html body[data-wz="-1"] #menu.panel:has(.wzS.hm.on){background:linear-gradient(180deg,#0818280e 10%,#081a2d51 42%,#071728f0 75%,#061624 100%),#102536 url("heroes-v2/01-home.webp") 70% 4%/auto 72% no-repeat}
+ html body[data-wz="-1"] #menu.panel .wz {padding:clamp(65px,19svh,160px) max(7vw,env(safe-area-inset-left)) max(65px,env(safe-area-inset-bottom))}
+ html body[data-wz="-1"] .wzS.hm .hmIn {width:min(100%,420px);margin-inline:auto}
+ html body[data-wz="-1"] .wzS.hm .hmCards{margin-top:clamp(74px,17svh,152px);gap:8px}
+ html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]{padding:7px 13px;gap:9px;min-height:47px;border-radius:13px}
+ html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay{min-height:53px}
+ html body[data-wz="-1"] .wzS.hm .qkPick{margin-top:clamp(64px,14svh,122px)}
+}
+@media (orientation:landscape) and (max-height:540px) {
+ html body[data-wz="-1"] .wzS.hm .hmCards{margin-top:29px;gap:5px}
+ html body[data-wz="-1"] .wzS.hm .hmCards button.hmC[id]{min-height:34px;padding:4px 11px;border-radius:10px}
+ html body[data-wz="-1"] .wzS.hm .hmCards button#hmPlay{min-height:38px}
+}
+@media (forced-colors:active) {
+ html body .wzS.hm .hmCards button.hmC[id],html body #menu .pbtn {forced-color-adjust:auto}
+}
+/* The actual wizard wrapper has legacy width and mobile deck breakpoints. */
+html body[data-wz="-1"]:not(.riding) #menu.panel .wz {width:100%;max-width:none;box-sizing:border-box}
+html body[data-wz="-1"]:not(.riding) .wzS.hm .hmCards {grid-template-columns:minmax(0,1fr)}
+html body[data-wz="3"] #menu.panel:has(.wzS[data-s="3"].on){background:linear-gradient(145deg,#071426,#102438)}
+@media (orientation:portrait) and (max-width:900px){
+ html body.touch[data-wz="-1"]:not(.riding) #menu.panel .wz {padding:clamp(54px,13svh,127px) max(7vw,env(safe-area-inset-left)) max(65px,env(safe-area-inset-bottom))}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmBrandRow {translate:none}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards {grid-template-columns:minmax(0,1fr);gap:8px;margin-top:clamp(61px,13svh,113px)}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards button.hmC[id]{min-height:47px;padding:7px 13px}
+ html body.touch[data-wz="-1"]:not(.riding) .wzS.hm .hmCards button#hmPlay{min-height:53px}
+}
+html body[data-wz="-1"]:not(.riding) #menu.panel:has(.wzS.hm.on){padding-inline:max(7.25vw,env(safe-area-inset-left))}
+html body[data-wz="-1"]:not(.riding) #menu.panel .wz{padding-inline:0}
+@media (orientation:portrait) and (max-width:900px){
+ html body[data-wz="-1"]:not(.riding) #menu.panel:has(.wzS.hm.on){padding-inline:max(7vw,env(safe-area-inset-left))}
+ html body.touch[data-wz="-1"]:not(.riding) #menu.panel .wz{padding-inline:0}
+}
+
+</style>
 </body>
 </html>
