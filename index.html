@@ -2031,6 +2031,25 @@ body .wzS.hm .psLockup .hmLogo img, #ld .psLockup .psMark img {
 }
 .hm .psLockup .psTag { font-size: clamp(10px, 1.4vw, 22px); }
 #ld .psLockup { max-width: 88vw; margin-inline: auto; }
+/* Reserve a separate line for the build label. */
+body .psLockup :is(.hmLogo,.psMark) {display:inline-grid;grid-template-columns:minmax(0,1fr);row-gap:4px;justify-items:start}
+body .psLockup :is(.hmLogo,.psMark) > .psChip, body #ld .psLockup .psChip {position:static;inset:auto;grid-row:2;margin:0;transform:none;justify-self:end;line-height:1.2}
+/* Opening signature */
+.psLockup .psTag {gap:.13em;line-height:1;font-weight:900;letter-spacing:-.035em}
+.psLockup .psTag span:first-child {font-size:.8em;letter-spacing:.15em}
+.psLockup .psTag span:last-child {padding:.16em .5em .22em .34em;border-radius:0;clip-path:polygon(3% 0,100% 0,96% 100%,0 100%);background:linear-gradient(106deg,#ff699e,#ff9671 62%,#ffd078)}
+#psReveal {position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(ellipse at 50% 49%,#193951 0,#091727 38%,#030914 80%);animation:psCurtain 1.85s both}
+#psReveal .psLockup {width:max-content;max-width:90vw;justify-content:center;animation:psArrival .75s cubic-bezier(.16,.8,.25,1) both}
+#psReveal img {width:min(48vw,480px);height:auto;filter:drop-shadow(0 0 14px #59d9ff55)}
+#psReveal .psTag {font-size:clamp(10px,1.8vw,24px)}
+.psRipple {position:relative;display:inline-flex}
+.psRipple::after {content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,#bafaff 47%,transparent 60%) 120% 0/270% 100%;mask:url("playsurf-logo.webp?v=5") center/100% 100% no-repeat;pointer-events:none;animation:psGlint 2s ease-out both}
+.psRipple img {animation:psSwell 1.65s ease-in-out both;transform-origin:50% 72%}
+@keyframes psSwell {0%,100%{transform:none}40%{transform:skewX(-2deg) scaleY(1.055)}70%{transform:skewX(1deg) scaleY(.98)}}
+@keyframes psGlint {from{background-position:120% 0}to{background-position:-30% 0}}
+@keyframes psArrival {from{opacity:0;transform:translateY(9px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes psCurtain {0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#psReveal{display:none}.psRipple img,.psRipple::after{animation:none}}
 </style>
       <section class="wzS hm" data-s="-1"><div class="hmIn">
         <div class="psLockup"><div class="hmLogo"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><i class="hmShine" aria-hidden="true"></i><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p></div>
@@ -2204,6 +2223,24 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 if(window.__PSBOT){document.documentElement.classList.add('bot');throw new Error('PlaySurf: ?bot=1, the 3D game is not started')}
+/* Show the signature once, after the startup loader releases the home. */
+(function(){
+ const loader=document.getElementById('ld');
+ const home=document.querySelector('.hm .psLockup');
+ if(!loader||!home||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ function reveal(){
+   if(loader.isConnected && loader.getClientRects().length && getComputedStyle(loader).opacity!=='0' && getComputedStyle(loader).visibility!=='hidden')return;
+   observer.disconnect(); clearInterval(timer);
+   const intro=document.createElement('div');intro.id='psReveal';intro.setAttribute('aria-hidden','true');
+   const group=document.createElement('div');group.className='psLockup';
+   const wave=document.createElement('span');wave.className='psRipple';
+   wave.append(home.querySelector('img').cloneNode());group.append(wave,home.querySelector('.psTag').cloneNode(true));
+   intro.append(group);document.body.append(intro);
+   intro.onclick=()=>intro.remove();setTimeout(()=>intro.remove(),1900);
+ }
+ const observer=new MutationObserver(reveal);observer.observe(loader,{attributes:true});
+ const timer=setInterval(reveal,150);setTimeout(()=>{observer.disconnect();clearInterval(timer)},30000);
+})();
 /* a quick LOADING bar while the models and textures come down */
 {try{psLineSet(document.getElementById('ldLine'))}catch(e){}const ld=document.getElementById('ld'),u=document.getElementById('ldU');let done=false;const fin=()=>{if(done)return;done=true;if(u)u.style.width='100%';if(ld)setTimeout(()=>{ld.classList.add('off');setTimeout(()=>ld.remove(),800)},Math.max(350,1600-performance.now()))};   /* the splash stays at least ~1.6 s, the bar full for a moment before it fades */
  THREE.DefaultLoadingManager.onProgress=(url,n,t)=>{if(!done&&u)u.style.width=Math.max(4,Math.round(100*n/Math.max(t,1)))+'%'};THREE.DefaultLoadingManager.onLoad=()=>setTimeout(fin,200);setTimeout(fin,15000)}
