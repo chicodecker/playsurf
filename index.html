@@ -3660,6 +3660,19 @@ const waveDef={
        foamC+=uSpecC*fsp*pow(fsd,6.)*smoothstep(0.10,0.60,foamA)*(1.-occ)*(1.-0.7*uNight)*(1.-0.85*uDusk)*(1.-0.7*uRain)*df*1.6;}}   /* q1125 gfx: sunlit white water glitters in fine sparks (mip-filtered: far away they fade, never shimmer) */
 #endif
 #endif
+      /* Broken water has a cohesive body on every wave. Fill the long gaps
+         in established foam with rounded cells, not stripes from the water below. */
+      if(foamA>0.20){
+        float core=smoothstep(0.22,0.70,foamA);
+        vec2 cell=vec2((vP.x+uX)*0.36,vP.y*0.49+vP.z*0.31)+vec2(0.028,-0.18)*uTime;
+        float cellA=texture2D(uNoise,cell).a;
+        float cellB=texture2D(uNoise,cell*2.7+vec2(1.71,4.9)).b;
+        float mound=smoothstep(0.22,0.75,cellA*0.69+cellB*0.31);
+        float packed=core*(0.91+0.085*mound);
+        fm=max(fm,packed);
+        vec3 thick=uFoamB*min(lit+0.31,1.06)*(0.78+0.27*mound+0.10*bmp)*mix(1.,0.44,occ);
+        foamC=mix(foamC,thick,core*0.66);
+      }
       if(uPl>0.5){   /* 2026-11-21 KEPLER-452b */
         if(uPl<1.5){float cr=texture2D(uNoise,uv*0.055+w1*0.10+vec2(0.,uTime*0.010)).a,cr2=texture2D(uNoise,uv*0.17+w2*0.08).b;   /* lava */
           float crack=(1.-smoothstep(0.05,0.20,abs(cr-0.5)*2.))*0.85+(1.-smoothstep(0.04,0.14,abs(cr2-0.5)*2.))*0.55;
@@ -4029,12 +4042,12 @@ function emitWave(dt){
   accCloud+=240*dt*pw;
   while(accCloud>=1){accCloud--;const s=rnd(1,66),i=Math.round(colIndex(s)),fv=colSecF[i];if(fv<0.3||Math.random()>fv)continue;const fk=sstep(0.3,0.85,fv);
     const q=rnd(0.20,0.42),k=i*NV+NF+Math.floor(q*NQ);
-    emit(s+rnd(-0.4,0.4),PY[k]+rnd(0,0.25),PZ[k]+rnd(0.1,0.5),-rnd(2.6,3.8),rnd(0.3,1.2),rnd(0.6,1.6),rnd(0.6,1.0),rnd(0.6,0.9)*(0.3+0.7*fk),rnd(1.1,1.8)*(0.3+0.7*fk),rnd(0.30,0.40)*(0.55+0.45*fk),3.0,1.1,1);
+    emit(s+rnd(-0.4,0.4),PY[k]+rnd(0,0.25),PZ[k]+rnd(0.1,0.5),-rnd(2.6,3.8),rnd(0.3,1.2),rnd(0.6,1.6),rnd(0.6,1.0),rnd(0.67,1.01)*(0.3+0.7*fk),rnd(1.26,2.05)*(0.3+0.7*fk),rnd(0.33,0.43)*(0.55+0.45*fk),3.0,1.1,1);
     if(Math.random()<0.35)emit(s+rnd(-0.4,0.4),PY[k]+rnd(0.1,0.4),PZ[k]+rnd(0.2,0.6),-rnd(2,4),rnd(1.5,3.5),rnd(0.5,2.0),rnd(0.4,0.8),0.05,rnd(0.10,0.20),rnd(0.35,0.5),9.5,0.3)}
   accWW+=2600*dt*pw;
   while(accWW>=1){accWW--;const u=Math.random(),s=0.8-u*u*26,i=Math.round(colIndex(s)),h=colH[i],near=sstep(-5,0.5,s);
     const q=Math.random(),k=i*NV+NF+Math.floor(q*NQ);
-    emit(s,PY[k]+rnd(0,0.4),PZ[k]+rnd(-0.2,0.9),-CP*rnd(0.3,0.7),rnd(0.8,3.4)+near*rnd(0,5.5),rnd(1.4,4.4),rnd(0.55,1.2)+near*0.3,rnd(0.4,0.7),rnd(1.0,2.0)+near*0.6,rnd(0.26,0.36),6.0,0.85,1)}   /* fat, and carried forward with the wave */
+    emit(s,PY[k]+rnd(0,0.4),PZ[k]+rnd(-0.2,0.9),-CP*rnd(0.3,0.7),rnd(0.8,3.4)+near*rnd(0,5.5),rnd(1.4,4.4),rnd(0.61,1.29)+near*0.3,rnd(0.46,0.77),rnd(1.17,2.20)+near*0.62,rnd(0.28,0.38),6.0,0.85,1)}   /* fat, and carried forward with the wave */
   /* the end of the wave: the whole line boiling over as one rolling bore — foam tumbling over the top edge and mist torn off it, so the crest is never a clean line */
   accEndC+=1700*dt*pw;   /* the white water at the end stands big behind him till he goes down */
   while(accEndC>=1){accEndC--;const s=rnd(0.5,64),i=Math.round(colIndex(s)),ce=colEnd[i];if(ce<0.2||Math.random()>ce*(0.55+0.45*Math.sin(s*0.43+game.t*1.3)*Math.sin(s*0.13-game.t*0.7)+0.3))continue;
