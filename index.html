@@ -1966,10 +1966,9 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
 <style>
 .psTag {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  column-gap: .55em;
   row-gap: .2em;
   margin: .65em 0;
   color: #f7fbff;
@@ -1986,11 +1985,27 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
   transform: skewX(-8deg);
   box-shadow: 0 3px 13px #11112680;
 }
-.hm .psTag {
-  justify-content: flex-start;
-  margin: .48em 0 0;
-  font-size: clamp(13px, 1.75vw, 27px);
+.psLockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  max-width: 100%;
 }
+.psLockup > :is(.hmLogo, .psMark) { min-width: 0; }
+body .wzS.hm .psLockup .hmLogo img, #ld .psLockup .psMark img {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+.psLockup .psTag {
+  flex: none;
+  align-items: flex-start;
+  margin: 0;
+  white-space: nowrap;
+}
+.hm .psLockup .psTag { font-size: clamp(10px, 1.4vw, 22px); }
+#ld .psLockup { max-width: 88vw; margin-inline: auto; }
 #hmRank {
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
@@ -2012,8 +2027,7 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
 }
 </style>
       <section class="wzS hm" data-s="-1"><div class="hmIn">
-        <div class="hmLogo"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><i class="hmShine" aria-hidden="true"></i><b class="psChip">BETA</b></div>
-        <p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p>
+        <div class="psLockup"><div class="hmLogo"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><i class="hmShine" aria-hidden="true"></i><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p></div>
         <style id="rc1202c">/* 2026-12-02 (the user) NOW SURFING in the bottom right corner, in line with the sound player (placed by hmNowPlace) */.hmNow.hmNowBR{position:fixed;margin:0;left:auto;top:auto;z-index:7}/* CHOOSE YOUR SURFER: the turning surfer on the right, where the surfer rides on the home */@media (min-width:640px){.wzS[data-s="4"].svB .svRow{flex-direction:row-reverse}}@media (min-width:640px) and (min-height:541px){.wzS[data-s="4"].svB .svStage{height:clamp(220px,42vh,380px)}}/* the CAREER reminder on the first waves */#toast div.carNag{white-space:normal;max-width:min(88vw,760px);text-align:center;line-height:1.35;animation-duration:4.6s}#toast div.carNag small{display:block;font-size:10px;letter-spacing:.24em;color:var(--ps-acc);opacity:.95;margin-bottom:3px}</style><div class="hmNow" id="hmNow"><i class="hmLive" aria-hidden="true"></i><small>NOW SURFING</small><b id="hmNowN"></b><em id="hmNowL"></em></div>
         <!-- 2026-11-25 (the user) PLAY NOW --><div id="qkPick" class="qkPick" role="group" aria-labelledby="qkH"><p class="qkH" id="qkH"><small>FREE SURF NOW · PLAYSURF POOL</small>WHICH FOOT GOES FORWARD?</p><div class="qkB"><button id="qkL" class="hmC" type="button" aria-pressed="true"><span class="hmT"><b>REGULAR</b><i>LEFT FOOT FORWARD</i></span></button><button id="qkR" class="hmC" type="button" aria-pressed="false"><span class="hmT"><b>GOOFY</b><i>RIGHT FOOT FORWARD</i></span></button></div><button id="qkStart" class="qkStart" type="button">ENTER THE WAVE <span aria-hidden="true">›</span></button><button id="qkX" class="qkX" type="button">&#9664;&#xFE0E; BACK</button></div><div class="hmCards"><button id="hmPlay" class="hmC hmPlay" type="button" style="--d:0s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9.5v29a2 2 0 0 0 3 1.7l23.5-14.5a2 2 0 0 0 0-3.4L18 7.8a2 2 0 0 0-3 1.7z"/></svg><span class="hmT"><b>FREE SURF NOW</b><i>PLAYSURF POOL · NO TUTORIAL REQUIRED</i></span></button>
           <button id="hmFree" class="hmC" type="button" style="--d:0s"><svg class="hmI" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30c4-11 13-18 23-18 6 0 10 3 11 7-4-2-9-1-11 3s0 9 4 11"/><path d="M4 38c4 0 5-3 9-3s5 3 9 3 5-3 9-3 5 3 9 3 5-3 6-3"/></svg><span class="hmT"><b>CAREER</b><i id="hmCarSub">START AT THE POOL · 5 WAVES OPEN</i></span></button>
@@ -2090,7 +2104,7 @@ html body #end #rkBtn:hover,html body #end #rkBtn:focus-visible{border-color:#ff
     <div class="tlTop"><small>YOUR FIRST WAVE · THE MAIN MOVES</small><span id="tlPad" class="tlPad" style="display:none">A NEXT · B BACK · START SKIP</span><button id="tlSkip" type="button">SKIP &#9656;&#xFE0E;</button></div>
     <div class="tlRow"><div class="tlArt"><svg id="tlSvg" viewBox="0 0 320 180" aria-hidden="true"></svg><video id="tlVid" muted playsinline loop preload="auto" aria-hidden="true"></video><span class="tlRep" id="tlRepL">&#9679; REPLAY · SIDE CAM</span></div><div class="tlTxt"><i id="tlN">1 / 7</i><b id="tlT">SNAP</b><div id="tlKey" class="tlKey"><small id="tlKw">PRESS</small><kbd id="tlKb">&#8595;</kbd><em id="tlKx"></em></div><p id="tlD"></p></div></div>
     <p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p><div class="tlBar"><u id="tlU"></u></div><div class="tlNav"><button id="tlPrev" type="button">&#8249; BACK</button><span id="tlDots" class="tlDots"></span><button id="tlNext" type="button">NEXT MOVE &#8250;</button></div><span class="tlLd">LOADING THE WAVE</span></div></div>
-  <script>/* 2026-11-22 the concept lines on every loading screen, never the same twice in a row */window.PSLINES=["Everybody surfs here.", "No one sits on the beach.", "The lineup is wide open.", "Paddle out. Whoever you are.", "Born to surf. Or hatched. Or built.", "Same ocean. Different legends.", "Even the dragon waits his turn.", "Dragons drop in. Moms get barreled.", "The goblin got a 9.5. What's your excuse?", "Your mom just landed an air.", "Surfing: now open to all species.", "Every coast. Every creature. One stoke.", "From Pipeline to another planet.", "The world's waves. The world's weirdest lineup.", "Wherever it breaks, somebody's riding it.", "Paddle out with the whole world.", "Drop in. Everybody's invited.", "There's always room on the wave.", "Find your wave. Bring your friends. All of them.", "Pros. Moms. Dragons. Everybody surfs.", "If it can stand, it can surf.", "Real waves. Unreal surfers.", "Everybody surfs. Bring everybody."];window.psLine=function(){const a=window.PSLINES;let i=Math.floor(Math.random()*a.length);if(i===window.psLine.last)i=(i+1)%a.length;window.psLine.last=i;return a[i]};window.psLineSet=function(el){if(el)el.textContent=window.psLine()};</script><div id="ld"><p class="ldLine" id="ldLine"></p><div class="psMark"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p><i><u id="ldU"></u></i><b>LOADING</b></div>
+  <script>/* 2026-11-22 the concept lines on every loading screen, never the same twice in a row */window.PSLINES=["Everybody surfs here.", "No one sits on the beach.", "The lineup is wide open.", "Paddle out. Whoever you are.", "Born to surf. Or hatched. Or built.", "Same ocean. Different legends.", "Even the dragon waits his turn.", "Dragons drop in. Moms get barreled.", "The goblin got a 9.5. What's your excuse?", "Your mom just landed an air.", "Surfing: now open to all species.", "Every coast. Every creature. One stoke.", "From Pipeline to another planet.", "The world's waves. The world's weirdest lineup.", "Wherever it breaks, somebody's riding it.", "Paddle out with the whole world.", "Drop in. Everybody's invited.", "There's always room on the wave.", "Find your wave. Bring your friends. All of them.", "Pros. Moms. Dragons. Everybody surfs.", "If it can stand, it can surf.", "Real waves. Unreal surfers.", "Everybody surfs. Bring everybody."];window.psLine=function(){const a=window.PSLINES;let i=Math.floor(Math.random()*a.length);if(i===window.psLine.last)i=(i+1)%a.length;window.psLine.last=i;return a[i]};window.psLineSet=function(el){if(el)el.textContent=window.psLine()};</script><div id="ld"><p class="ldLine" id="ldLine"></p><div class="psLockup"><div class="psMark"><img src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><b class="psChip">BETA</b></div><p class="psTag"><span>REAL SURFING,</span> <span>UNREAL SURFERS</span></p></div><i><u id="ldU"></u></i><b>LOADING</b></div>
   <div id="rotate" role="dialog" aria-modal="true" aria-label="Turn your phone sideways"><div class="rtBox"><img class="rtLogo" src="playsurf-logo.webp?v=5" alt="PlaySurf" width="1026" height="163"><svg class="rtArt" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="rtG" x1="0" x2="1"><stop offset="0" stop-color="#e3368f"/><stop offset=".48" stop-color="#f75a78"/><stop offset="1" stop-color="#ffab3d"/></linearGradient><linearGradient id="rtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21507f"/><stop offset="1" stop-color="#0b1e3c"/></linearGradient><clipPath id="rtC"><rect x="-27" y="-53" width="54" height="106" rx="8"/></clipPath></defs><path class="rtArc" d="M56 -58A80 80 0 0 0 -56 -58"/><path class="rtHd" d="M-46.3 -60.4L-56 -58L-53.3 -67.6"/><g class="rtPh"><rect x="-34" y="-61" width="68" height="122" rx="14" fill="#0a1630" stroke="#fff" stroke-width="3"/><rect x="-27" y="-53" width="54" height="106" rx="8" fill="url(#rtS)"/><g clip-path="url(#rtC)"><g transform="rotate(90)"><path d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9V27H-53Z" fill="rgba(111,230,255,.16)"/><path class="rtWv" d="M-53 9C-38 9-30 4-20 -3C-10 -10 2 -15 10 -9C4 -10 0 -6 1 -1C3 7 16 10 53 9" fill="none" stroke="url(#rtG)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="-14" cy="-2" rx="6" ry="1.8" fill="#fff" transform="rotate(-28 -14 -2)"/><circle cx="-13" cy="-8.5" r="2.6" fill="#ffd23a"/></g></g><rect x="-7" y="-58.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".5"/></g></svg><div class="rtTxt"><i>LANDSCAPE MODE</i><b>TURN YOUR PHONE</b><p>PlaySurf is played sideways. Rotate your phone to paddle out.</p><button id="psRotateBack" class="qkX" type="button">BACK</button></div></div></div>
   <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div id="fsSwipe"><div class="fsHand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div><b>SWIPE UP TO HIDE THE BROWSER BAR</b><span>REAL FULL SCREEN ON IPHONE: SHARE &#9656;&#xFE0E; ADD TO HOME SCREEN, THEN OPEN PLAYSURF FROM THE ICON</span><button id="fsX" aria-label="Close">&#10005;</button></div>
