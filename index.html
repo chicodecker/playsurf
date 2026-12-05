@@ -15332,5 +15332,97 @@ html body[data-wz="-1"] .wzS.hm.on .hmCards button.hmC[id]:is(:focus-visible,:ac
  html body #party .ptBtns :is(#ptBack,#ptGo){min-width:0;padding:9px 5px;font:650 clamp(11px,3.55vw,15px)/1.15 var(--ps-f)}
 }
 </style>
+<style id="psWaveMarkTheme">
+/* The three pigments from the original PlaySurf wave mark. Keep marine glass
+   behind text; use the warm spectrum on the edges, progress and current action. */
+body {
+ --ps-mark-pink:#ff4f9e;--ps-mark-coral:#ff795e;--ps-mark-gold:#ffba55;
+ --ps-mark-ink:#ffdfbd;--ps-mark-focus:#ffd5ab;
+ --ps-mark-spectrum:linear-gradient(100deg,var(--ps-mark-pink),var(--ps-mark-coral) 51%,var(--ps-mark-gold));
+ --ps-mark-edge:linear-gradient(100deg,#ff4f9ec4,#ff89657a 50%,#ffba558f);
+ --ps-mark-faint:linear-gradient(100deg,#ff4f9e29,#ff896519 52%,#ffba5526);
+ --ps-mark-action:radial-gradient(ellipse at 92% -16%,#ffba552b,transparent 65%),radial-gradient(ellipse at -4% 110%,#ff4f9e25,transparent 62%),linear-gradient(125deg,#2c5e74,#1e455e 82%);
+ --ps-mark-hot:radial-gradient(ellipse at 92% 0%,#ffba5545,transparent 65%),radial-gradient(ellipse at 0% 100%,#ff4f9e3b,transparent 72%),linear-gradient(125deg,#3b6577,#285770 82%);
+ --ps-mark-on:radial-gradient(ellipse at 0% 100%,#ff4f9e22,transparent 78%),linear-gradient(150deg,#2a5369,#254359 76%);
+ --ps-lon-selected:var(--ps-mark-on);
+ --ps-lon-action:var(--ps-mark-action);
+}
+/* Brand line on actual headings (never floats on top of a button or the globe). */
+html body #menu:not(.off) .wzS:not(.hm) .wzH,
+html body :is(#wavePick #wpT,#wct .wcHd,#end.es4 h2,#end .rkHd,#party .ptHead,#manual .ptHead,#gm .gmHead,#tutL .tlTop,#pick #pkT,#champ #chT,#trophies .trBox>h3,#spPop .spBox>h3) {
+ --ps-mark-headwidth:clamp(34px,10vw,128px);
+ background-image:var(--ps-mark-edge),var(--ps-mark-title-bg,none);
+ background-size:var(--ps-mark-headwidth) 2px,cover;
+ background-position:0 100%,center 44%;
+ background-repeat:no-repeat;
+}
+html body #menu:not(.off) .wzS:not(.hm) .wzH,
+html body :is(#wavePick #wpT,#wct .wcHd,#end .rkHd,#end.es4 h2) {
+ --ps-mark-title-bg:linear-gradient(90deg,#0c2032ef 13%,#10223871);
+ background-image:var(--ps-mark-edge),var(--ps-mark-title-bg),var(--ps-v2-hero,none);
+ background-size:var(--ps-mark-headwidth) 2px,cover,cover;
+ background-position:2px 100%,center 44%,center 44%;
+}
+html body :is(#party .ptHead,#manual .ptHead,#gm .gmHead,#tutL .tlTop,#pick #pkT,#champ #chT,#trophies .trBox>h3,#spPop .spBox>h3) {
+ box-shadow:inset 0 -1px 0 #f7bd962b;
+}
+html body :is(#party .ptHead,#manual .ptHead,#gm .gmHead,#tutL .tlTop) {
+ padding-bottom:clamp(5px,1.05vh,10px);
+}
+html body :is(#champ #chT,#trophies .trBox>h3,#spPop .spBox>h3,#pick #pkT) {background-position:center 100%;padding-bottom:6px}
+html body :is(#party .ptHead small,#manual .ptHead small,#gm .gmHead em,#gm .gmLab,#tutL .tlTop small,#trophies #trSub,#champ .chJ,#wct .wcHdT small,#wct .wcHdR,#end.es4 .esSpot,#end .rkHd small,#wavePick .wpSub,.psGlobeOnly .psGlobeTip small,.wzS.hm #qkPick .qkH small,.hmNow small) {color:var(--ps-mark-ink)}
+html body :is(#party,#manual) .ptHead h3 {
+ color:#f0f9ff;-webkit-text-fill-color:currentColor;background:none
+}
+html body :is(#party,#manual,#gm,#tutL,#wct,#trophies,#wavePick,#end,#champ,#pick,#spPop) :is(.ptIco,.tlKey,.wcHdR,.esSpot,.ptNt small,.gmHead em){border-color:#f6c49156}
+html body :is(#party,#manual) .ptIco {background:var(--ps-mark-action);box-shadow:inset 0 1px 0 #ffe2cc54,0 6px 16px #091a2b3d;color:#ffe1cc}
+html body #end.es4 .ntCar{border-top-color:#f7c1987d}
+html body :is(#gm .gmCard,#pick .pkBox,#spPop .spBox,#champ .chBox,#trophies .trBox,#party .ptBox,#manual .mnBox,#tutL .tlBox,#wavePick .wpBox,.psGlobeOnly .wmInfo.psGlobeTip) {
+ border-top-color:#f9c59873;
+}
+html body #wct[data-pg] {background:radial-gradient(ellipse at 6% 0%,#ff4f9e0c,transparent 44%),radial-gradient(ellipse at 94% 0%,#ffba550c,transparent 42%),var(--ps-lon-overlay)}
+/* Home buttons keep the approved London blue glass, with one warm caustic at the rim. */
+html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button.hmC:not(#hmPlay){
+ --ps-london-deck:linear-gradient(145deg,#6fa3ba40,#29526a59 48%,#3e708747);
+}
+html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button#hmPlay {
+ --ps-london-deck:var(--ps-mark-edge) 17px 100%/calc(100% - 34px) 2px no-repeat,radial-gradient(ellipse at 92% 0%,#ffba5527,transparent 53%),radial-gradient(ellipse 100% 150% at 6% 0%,#79dae96e,transparent 74%),linear-gradient(115deg,#448f9fbd,#2565828c);
+ border-bottom-color:#ffd0a17a
+}
+html body[data-wz="-1"] .wzS.hm.on .hmCards button#hmPlay :is(.hmI,.hmArrow){color:#ffe6ce}
+html body[data-wz="-1"] .wzS.hm.on .hmBrandRow>.psChip {color:var(--ps-mark-ink);border-color:#ffc18a61}
+@media (hover:hover) and (pointer:fine) {
+ html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button.hmC[id]:hover{--ps-london-deck:var(--ps-mark-hot);border-color:#ffcc9cbd}
+}
+html body[data-wz="-1"]:not(.riding) .wzS.hm.on .hmCards button.hmC[id]:is(:focus-visible,:active){--ps-london-deck:var(--ps-mark-hot);border-color:#ffcc9cbd}
+/* Current action and selections: warm edges, not solid orange fills. */
+html body :is(#goPlay,#wzNext3,#wzNext4,#wzNext5,#ptGo,#eNext,#gmGo,#gmBdGo,#chAgain,#wcEnter,#wcStart,#wcNext,#wcGo,#spGo,#psBootRetry,.psGlobeSelect,.rkGo):not(:disabled):not([aria-disabled=true]):not(.lock) {--ps-lon-stroke:#f9ca9f9e}
+html body :is(#menu,#party,#wct,#gm,#end,#wavePick,.rkWrap) :is(.pbtn,.wcBtn,.gmB,.gmGrid button,.gmBoards button,.gmSurf button,.tod button,.svTabs button,.ptCount button,.ptNums button,.wcSt button,.wcOpts button,.rkTabs button):is(.sel,.on,.pk,[aria-pressed=true],[aria-checked=true]):not(:disabled):not([aria-disabled=true]):not(.lock) {
+ --ps-lon-stroke:#ffc38caa;--ps-lon-fill:var(--ps-mark-on);
+}
+html body #qkPick button.hmC[aria-pressed=true] {--ps-deck-bg:var(--ps-mark-on);border-color:#ffc38caa;box-shadow:inset 3px 0 var(--ps-mark-coral),var(--ps-lon-lip)}
+html body :is(.pbtn,.hmC,.gmGo,.wcBtn,.psGlobeSelect,#repSpeed,.spGo,.gmB):focus-visible:not(:disabled):not([aria-disabled=true]) {outline-color:var(--ps-mark-focus)}
+html body #menu .wzDots i.on {color:var(--ps-mark-ink);border-image:var(--ps-mark-spectrum) 1}
+html body :is(#menu .tutDots,.tlDots) i.on {background:var(--ps-mark-spectrum)}
+/* Map condition colors and padlock semantics stay intact. Only the card and the
+   highlighted destination pick up the brand; no extra map layer or hit target. */
+html body .psGlobeOnly .wmInfo.psGlobeTip {
+ background:radial-gradient(ellipse at 100% 0%,#ffba5514,transparent 48%),var(--ps-lon-overlay);
+}
+html body .psGlobeOnly .psPlanetPin:not(.lock):focus-visible {outline-color:var(--ps-mark-focus)}
+/* A small thread of color on motion overlays. Leave the wave and every control's
+   position alone, and don't introduce a live blur over WebGL. */
+html body :is(#end .esLv,#end .prg,.ntCar) .xpbar i {background:var(--ps-mark-spectrum)}
+html body #wavebar i {background:var(--ps-mark-spectrum)}
+html body #rep.on::before{background:var(--ps-mark-coral)}
+html body #rep #repSpeed[data-rate="super"] {
+ --ps-lon-stroke:#ffbd8bba;--ps-lon-fill:linear-gradient(135deg,#543048,#3a3442);color:#ffe5cb
+}
+html body #hud #score {border-left-color:#ffa87697}
+html body #touch .tb:active {border-color:var(--ps-mark-focus)}
+@media (forced-colors:active) {
+ html body :is(.pbtn,.hmC,.gmGo,.wcBtn,.psGlobeSelect,#repSpeed,.spGo,.gmB):focus-visible {outline-color:Highlight}
+}
+</style>
 </body>
 </html>
