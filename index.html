@@ -13702,10 +13702,11 @@ function boardSpray(){return boardSpray__w5emw.apply(this,arguments)}var boardSp
 /* Water is left behind by the board. Each row remembers where it was actually
    thrown off the rail; the fan is never reattached to the board's new heading. */
 const RAIL_FAN_W=17,RAIL_FAN_ROWS=40,WATER_G=9.15;
-const MOVE_FAN_VOLUME=1.5;
+const MOVE_FAN_VOLUME=2.0;
 function moveFanVolume(f,game){
   if(f.mode!=='ride'||game.inTube||f.rh||f.layT>0)return 1;
-  return f.cv||f.c360||f.pivot>0||(f.tt&&f.tt.ph===0)?MOVE_FAN_VOLUME:1;
+  if(f.cv||f.pivot>0||(f.tt&&f.tt.ph===0))return MOVE_FAN_VOLUME;
+  return f.c360?1.5:1;
 }
 const railSheetPos=new Float32Array(RAIL_FAN_W*RAIL_FAN_ROWS*3);
 const railSheetFlow=new Float32Array(RAIL_FAN_W*RAIL_FAN_ROWS*4);
