@@ -4235,7 +4235,10 @@ vec3 psFoamRelief(vec3 white,float crown,float warmth){
   vec3 recess=mix(vec3(.62,.66,.70),vec3(.72,.69,.65),warmth);
   return white*mix(recess,vec3(1.045,1.039,1.026),crown);
 }`;
+// Optional study: the default shader path stays identical and incurs no added GPU work.
+const cinemaWave=(()=>{try{return new URLSearchParams(location.search).get('ondas')==='cinema'}catch(_){return false}})();
 const waveDef={
+  defines:cinemaWave?{CINEMA_WAVE:1}:{},
   uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uPl:PLU,uNoise:{value:noiseTex},uTime:{value:0},uX:{value:0},uPool:{value:new THREE.Vector4(62,0.866,0.5,0)},
     uWDk:{value:0},uRefT:{value:new V3(1,1,1)},uWA:{value:new V3},uWB:{value:new V3},uG1:{value:new V3},uG2:{value:new V3},uFl:{value:new V3},uFlL:{value:new V3},uSpecC:{value:new V3},uFoamA:{value:new V3},uFoamB:{value:new V3},uFlK:{value:1},uReef:{value:0},uShd:{value:new THREE.Vector4(0,0,1,0)},uShdK:{value:0},uRA:{value:new V3(0,-99,0)},uRB:{value:new V3(0,-99,0)},uBA:{value:new V3(0,-99,0)},uBB:{value:new V3(0,-99,0)},uBR:{value:0.11},uRR:{value:0},uRU:{value:new V3(0,1,0)},uRK:{value:(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)?99:0.5}catch(e){return 0.5}})()},uRip:{value:ripTex},uFace:{value:new THREE.Vector4(1,1,1,1)},uFoamT:{value:foamTex},uHzC:{value:scene.fog.color},uScn:{value:new THREE.Vector4(1,1,1,0)},uScnH:{value:new THREE.Vector4(0.5,0.5,0.5,1)},uW2:{value:0},uW2S:{value:1}},
   vertexShader:`attribute vec4 aInfo;varying vec3 vP;varying vec3 vN;varying vec4 vI;
@@ -4575,6 +4578,25 @@ const waveDef={
 #ifdef SKIN
       {float lw=dot(col,vec3(0.2126,0.7152,0.0722));col=mix(vec3(lw),col,mix(1.,uScnH.w-0.14,uScn.w))*mix(vec3(1.),uScn.rgb,uScn.w);col=mix(col,uScnH.rgb*1.15,0.08*uScn.w);foamC*=mix(vec3(1.),uScn.rgb,0.4*uScn.w);}   /* 1121 the water takes the tone of the wave's painted scenery: as saturated as the picture, tinted by its mean colour, a touch of its haze */
 #endif
+#ifdef CINEMA_WAVE
+      if(uPl<.5){
+        float wet=1.-.70*smoothstep(.12,.9,uRain),day=1.-.88*smoothstep(.08,.86,uNight);
+        float clean=(1.-smoothstep(.16,.68,foamA))*(1.-.69*occ);
+        float ledge=smoothstep(.22,.83,sss),glass=smoothstep(.22,.83,thin)*(.38+.62*back);
+        // Rich trough and translucent, backlit crest; preserve spot shading and the whitewater shape.
+        vec3 deep=col*vec3(.60,.88,1.11)+vec3(.004,.014,.032);
+        vec3 top=col*vec3(.76,1.14,1.05)+vec3(.008,.104,.092)*glass;
+        col=mix(col,mix(deep,top,ledge),.70*clean*(.50+.5*day));
+        // Long, broken bands follow the moving wave instead of a fixed highlight painted over it.
+        float stripe=.5+.5*sin(uv.y*.54+uv.x*.038+uTime*.42+r1.b*4.+lv*1.8);
+        float broken=smoothstep(.46,.78,stripe)*smoothstep(.24,.72,r1.b*.74+lv*.26);
+        float golden=(.18+.56*max(uDawn,uDusk))*(.30+.70*day)*wet;
+        float specB=smoothstep(.82,.994,sd)*broken*(.4+.60*fres);
+        col+=vec3(1.,.73,.43)*golden*clean*(.74*specB+.36*glass*ledge*broken);
+        float sideGlow=smoothstep(.68,.97,sss)*(.18+.70*back)*golden*(1.-.65*occ);
+        foamC=mix(foamC,foamC*vec3(1.10,1.025,.88),min(.53,sideGlow));
+      }
+#endif
       col=mix(col,foamC,fm);
       vec3 fogC=skyC(normalize(vec3(-V.x,0.03,-V.z)));
 #ifdef SKIN
@@ -4585,7 +4607,7 @@ const waveDef={
       if(any(isnan(col))||any(isinf(col)))col=fogC;
       gl_FragColor=vec4(col,1.);}`,
   side:THREE.DoubleSide};
-const waveMat=new THREE.ShaderMaterial(waveDef),curMat=new THREE.ShaderMaterial({...waveDef,defines:{CURTAIN:1}});
+const waveMat=new THREE.ShaderMaterial(waveDef),curMat=new THREE.ShaderMaterial({...waveDef,defines:{...waveDef.defines,CURTAIN:1}});
 const waveMesh=new THREE.Mesh(waveGeo,[waveMat,curMat]);waveMesh.frustumCulled=false;scene.add(waveMesh);[waveMat,curMat].forEach(m=>{m.stencilWrite=false;m.stencilRef=1;m.stencilFunc=THREE.NotEqualStencilFunc;m.stencilWriteMask=0;m.stencilFuncMask=0xff;m.stencilFail=THREE.KeepStencilOp;m.stencilZFail=THREE.KeepStencilOp;m.stencilZPass=THREE.KeepStencilOp});function rStenOff(G,own){G.traverse(o=>{if(!o.isMesh&&!o.isSkinnedMesh&&!o.isLine)return;if(o.renderOrder===-5)o.renderOrder=0;if(own)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;m.stencilWrite=false;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.KeepStencilOp;if(m.userData)delete m.userData.rSten})})}   /* q1125 vanish: a copy for someone else is drawn and occluded as a normal mesh */
 const RSTEN={on:!(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)}catch(e){return false}})(),n:0};function rStenMark(){const GS=[riderG,boardG];try{for(const k in BODIES){const B=BODIES[k];if(B&&B.prop&&B.prop.G)GS.push(B.prop.G)}}catch(e){}   /* q1125 vanish: the hand props ride outside riderG */
   for(const G of GS)G.traverse(o=>{if((!o.isMesh&&!o.isSkinnedMesh&&!o.isLine)||(o.userData&&o.userData.xr))return;o.renderOrder=-5;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.userData.rSten)return;m.userData.rSten=1;m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;m.stencilWriteMask=0xff})})}   /* 2026-11-21 (the user: the bugs round the surfers) the water's cut is the surfer's own outline: he and the board mark the stencil, the wave skips those pixels */
@@ -4636,8 +4658,10 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands=0){if(btSpray&&!gr
   if(RIDEP&&!grIn&&window.__wd!==0){const r2=RIDEP===2;if(grR()<(r2?0.88:0.5))return;vy*=r2?0.45:0.7;s0*=0.72;s1*=0.72;al*=r2?0.4:0.5}   /* wd1206: the trail off the board is discreet, half as high */
   if(FANP&&!grIn&&window.__gr!==0&&fd===0){s0*=0.7;s1*=0.7}   /* wd1206: smaller drops in the fan */
   if((FANP||(RIDEP&&window.__gm!==0&&grR()<0.5))&&!grIn&&window.__gr!==0&&(fd===0||fd===1||(fd===2&&window.__gm!==0&&grR()<0.5))){   /* md1206: halfway */grIn=1;   /* gm1206b: streaks too */   /* gm1206: the riding water is grains too */try{if(grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands)){grIn=0;return}}finally{grIn=0}}
+  // Coarse legacy glass beads used to read as hail: render the maneuver ones as fine rising/falling drops.
+  if((FANP||throwFan)&&!grIn&&fd===3){fd=4;s0=Math.min(s0,.014);s1=Math.min(s1,.015);al*=.77;lands=1}
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
-  pFan[i]=window.__gr!==0?FANP:0;pY0[i]=y;pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
+  pFan[i]=window.__gr!==0?(FANP||(throwFan?1:0)):0;pY0[i]=y;pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
   pLand[i]=lands;
   if(lands){
     // Run the established ballistic arc faster, rather than expiring visible drops in the air.
@@ -4672,12 +4696,13 @@ function mvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd=0,lands=0){
 function grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands){
   const lite=QCOARSE||qLite||pThin||qLevel>=5,sz=Math.max(s0,s1),big=fd===1;
   const fan=FANP&&!btSpray;
-  const nb=fan?(big?(lite?4:11):(lite?2:6)):RIDEP&&!FANP?(big?(lite?2:3):(lite?1:2)):big?(lite?3:9):(lite?1:4);   /* md1206 */   /* gm1206: more grains in the fan; a few in the trail */   /* mv1206b: many more grains */
-  for(let k=0;k<nb;k++){const r=grR(),j=0.86+0.26*grR(),sp=big?0.9:0.55,bs=(0.007+0.0135*r*r)*(big?1:0.85)*(fan?.94:1);   /* md1206 */   /* gm1206: smaller grains */   /* fx1206: smaller grains */   /* wd1206: smaller grains */   /* mv1206b: much smaller grains */
+  const nb=fan?(big?(lite?5:13):(lite?3:8)):RIDEP&&!FANP?(big?(lite?2:3):(lite?1:2)):big?(lite?3:9):(lite?1:4);   /* md1206 */   /* gm1206: more grains in the fan; a few in the trail */   /* mv1206b: many more grains */
+  for(let k=0;k<nb;k++){const r=grR(),j=0.86+0.26*grR(),sp=big?0.9:0.55,bs=fan?(.0049+.0101*r*r)*(big?1:.86):(.007+.0135*r*r)*(big?1:.85);   /* md1206 */   /* gm1206: smaller grains */   /* fx1206: smaller grains */   /* wd1206: smaller grains */   /* mv1206b: much smaller grains */
     emit(x+(grR()-0.5)*sz*0.55,y+(grR()-0.5)*sz*0.35,z+(grR()-0.5)*sz*0.55,vx*j+(grR()-0.5)*sp,vy*j+(grR()-0.5)*sp*0.7,vz*j+(grR()-0.5)*sp,
       life*(0.85+0.35*grR()),bs,bs*(0.85+0.2*grR()),0.26+0.30*grR(),   /* mv1206b: see-through grains */Math.max(8.4,grav),Math.min(0.5,drag*0.7+0.06),4,fan?1:(k<2?lands:0))}
   if(grR()<(big?0.24:0.12)){const ms=Math.max(0.28,sz*0.9);   /* fx1206: fewer, smaller mist puffs */   /* mist: slow, spreading, fading */
     emit(x,y,z,vx*0.5,vy*0.4+0.3,vz*0.5,Math.min(1.3,life*1.1+0.2),ms,ms*1.7,Math.min(0.18,al*0.4+0.05),1.4,1.9,0,0)}
+  if(fan&&big)return true; // no coarse parent bead after atomization
   if(big)return grR()>0.1;if(window.__gm!==0)return fd===2||grR()<0.4;   /* md1206 */   /* gm1206b: the sheet becomes grains */   /* fx1206: even less foam in the fan */   /* mv1206b: less foam, more grains */   /* most lumps of foam become water; about a third stay as foam */
   return false}
 // Thrown water keeps the original fan and particle sizes, but survives until impact.
@@ -4743,21 +4768,21 @@ partGeo.setAttribute('aSA',new THREE.BufferAttribute(pSA,2).setUsage(THREE.Dynam
 partGeo.setAttribute('aV',new THREE.BufferAttribute(pV,3).setUsage(THREE.DynamicDrawUsage));   /* the velocity: the fan's streaks are drawn along it */
 {const sd=new Float32Array(PN*2);for(let i=0;i<PN*2;i++)sd[i]=Math.random();partGeo.setAttribute('aSeed',new THREE.BufferAttribute(sd,2))}
 const partMat=new THREE.ShaderMaterial({
-  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uFoamB:waveMat.uniforms.uFoamB,uPl:waveMat.uniforms.uPl,uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uFanPull:{value:3.2},uFanAl:{value:0.64},uFanClr:{value:0.72}},
+  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uFoamB:waveMat.uniforms.uFoamB,uPl:waveMat.uniforms.uPl,uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uFanPull:{value:3.2},uFanAl:{value:0.64},uFanClr:{value:0.72},uRainFan:RAIN,uNightFan:TOD},
   vertexShader:`attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;uniform float uFanPull;uniform float uFanAl;uniform float uFanClr;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;varying float vG;
-varying float vSz;varying float vFoamMound;
+varying float vSz;varying float vFoamMound,vFan;
     void main(){vec4 mv=viewMatrix*vec4(position,1.);float fanP=step(90.,aSA.y),sy=aSA.y-100.*fanP,mz0=mv.z;if(fanP>0.5){float Lm=length(mv.xyz);mv.xyz*=max(0.45,1.-uFanPull/max(Lm,0.1));}gl_Position=projectionMatrix*mv;mv.z=mz0;vS=aSeed;   /* gr1206: the surfer's water is never hidden by the wave in front of it */
 
-vSz=aSA.x;vFoamMound=step(12.,sy)*(1.-step(15.,sy));
+vFan=fanP;vSz=aSA.x;vFoamMound=step(12.,sy)*(1.-step(15.,sy));
 
       float ps=aSA.x*uScale/max(-mv.z,0.3);vG=step(35.,sy);vW=step(25.,sy)*(1.-vG);vK=step(15.,sy)*(1.-step(25.,sy));vF=step(5.,sy)*(1.-step(15.,sy));vA=(sy-10.*vF-2.5*vFoamMound-20.*vK-30.*vW-40.*vG)*mix(min(1.,ps*0.5),smoothstep(0.08,1.35,ps),vG)*mix(mix(1.,0.25,smoothstep(0.5,1.6,aSA.x)),1.,max(vF,vW))*smoothstep(2.2+3.8*uRep,9.0+9.0*uRep,-mv.z)*mix(0.15,1.,smoothstep(uRZ-1.6,uRZ+0.1,-mv.z))*(1.-uRep*0.85*smoothstep(90.,260.,ps)*smoothstep(0.9,2.0,aSA.x));   /* 2026-11-18 replay cameras come in close: big soft puffs near the lens fade out instead of standing in the air as white clouds */
       {vec3 ca=uRP-cameraPosition;float L=length(ca);vec3 cd=ca/max(L,1e-3);float tq=dot(position-cameraPosition,cd);vec3 qp=position-cameraPosition-cd*tq;float rd=length(qp),near=1.-smoothstep(1.2+0.6*aSA.x,2.4+1.0*aSA.x,rd);vA*=1.-0.985*near*max(smoothstep(L+0.8,L-0.3,tq),uFanClr*step(90.,aSA.y)*smoothstep(L+4.5,L+2.8,tq))*step(0.,tq);   /* mv1206: the fan, drawn over the wave, also clears around him */}   /* 2026-11-18 spray and white water between the camera and the surfer fade out around him: he is never lost in a cloud (only the water itself may cover him, in the barrel or when he goes down) */vA*=mix(1.,uFanAl,fanP);   /* tr1206: the fan 20% more see-through */
-gl_PointSize=mix(clamp(ps,0.,mix(380.-150.*uRep,64.,vW)),clamp(ps,1.0,mix(5.0,2.6,fanP)),vG);   /* mv1206b: fine grains */if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
+gl_PointSize=mix(clamp(ps,0.,mix(380.-150.*uRep,64.,vW)),clamp(ps,1.0,mix(5.0,1.94,fanP)),vG);   /* mv1206b: fine grains */if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
       vStr=0.;vDir=vec2(uW2>0.5?0.:1.,0.);if(vG<0.5&&(vK+vW>0.5||uW2>0.5)){vec4 p1=projectionMatrix*viewMatrix*vec4(position+aV*0.06,1.);vec2 d=(p1.xy/p1.w-gl_Position.xy/gl_Position.w)*vec2(uAsp,1.);float dl=length(d);vDir=dl>1e-5?vec2(d.x,-d.y)/dl:vec2(1.,0.);}
       if(uW2>0.5&&vK+vW<0.5)vStr=1.-smoothstep(0.25,0.6,aSA.x);   /* up-1203d POOL: the small drops and bits of white water drawn out along their flight, the bigger the rounder */
       vec3 V=normalize(cameraPosition-position);vB=pow(clamp(dot(V,-uSun)*.5+.5,0.,1.),3.);}`,
-  fragmentShader:`precision highp float;uniform sampler2D uNoise;uniform vec3 uTint;uniform vec3 uWd;uniform vec3 uWl,uFoamB;uniform float uW2,uPl;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;varying float vG;
-varying float vSz;varying float vFoamMound;
+  fragmentShader:`precision highp float;uniform sampler2D uNoise;uniform vec3 uTint;uniform vec3 uWd;uniform vec3 uWl,uFoamB;uniform float uW2,uPl,uRainFan,uNightFan;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;varying float vG;
+varying float vSz;varying float vFoamMound,vFan;
     ${FOAM_WHITE_GLSL}
     void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;
       if(vG>0.5){
@@ -4766,7 +4791,10 @@ varying float vSz;varying float vFoamMound;
         vec2 spot=g-vec2(-0.21,-0.31);float glint=1.-smoothstep(0.035,0.34,dot(spot,spot));
         float pk=fract(sin(dot(vS,vec2(12.9898,78.233)))*43758.5453),wh=step(0.25,pk);   /* md1206: a quarter water-coloured */   /* gm1206: half the grains white and see-through, half the colour of the water */
         vec3 water=mix(clamp(uWl*0.62+vec3(0.20,0.34,0.40),0.,1.),vec3(0.98,0.97,0.94),mix(0.10+0.16*glint,0.62+0.30*vB+0.10*glint,wh));
-        gl_FragColor=vec4(water*uTint,core*min(0.78,vA*(1.30+0.52*glint))*mix(0.78,0.62,wh));return;
+        float wet=vFan*smoothstep(.13,.79,uRainFan)*(1.-smoothstep(.14,.62,uNightFan));
+        float edge=smoothstep(.12,.72,d2)*(1.-.76*glint);
+        vec3 grain=mix(water*uTint,vec3(.49,.59,.65),wet*(.065+.48*edge));
+        gl_FragColor=vec4(grain,core*min(0.78,vA*(1.30+0.52*glint))*mix(0.78,0.62,wh)*(1.+wet*.14*edge));return;
       }
       if(vK>0.5){float al=dot(c,vDir),ac=dot(c,vec2(-vDir.y,vDir.x));   /* 2026-11-18 a streak of the water fan: a thin sheet of water drawn out along its flight, in fine parallel strands with gaps between them */
         if(abs(al)>=0.5||abs(ac)>=0.3)discard;   /* perf 2026-11-19: outside its strip the streak is fully clear (sh = 0): skip the texture reads there */
@@ -4997,10 +5025,11 @@ function plumeTick(dt){const on=qLevel<6&&!(qLevel>=5&&qLite)&&!SPOT.planet;   /
       plP[o*3]=s-u*u*0.9;plP[o*3+1]=y0-0.18+Hk*(1-(1-u)*(1-u));plP[o*3+2]=z0+0.15-Bk*u;
       plA[o*2]=u;plA[o*2+1]=st}}
   plumeGeo.attributes.position.needsUpdate=true;plumeGeo.attributes.aPl.needsUpdate=true}
+const WAVE_FOAM_AMOUNT=1.30;
 let accMovingFoam=0;
 function addMovingFoam(dt,pw){
   const lite=QCOARSE||qLite||pThin||qLevel>=5;
-  accMovingFoam=Math.min(lite?18:35,accMovingFoam+(lite?150:302)*Math.min(dt,.033)*Math.min(1.4,pw));
+  accMovingFoam=Math.min((lite?18:35)*WAVE_FOAM_AMOUNT,accMovingFoam+(lite?150:302)*WAVE_FOAM_AMOUNT*Math.min(dt,.033)*Math.min(1.4,pw));
   while(accMovingFoam>=1){
     accMovingFoam--;
     const r=mvRand(),u=mvRand(),local=r<.75;
@@ -5147,7 +5176,7 @@ function emitWave(dt){
     if(Math.random()<0.88){const ez=1-0.35*colEnd[i];emit(s+rnd(-0.3,0.3),PY[k]+ny*out,PZ[k]+nz*out,-rnd(2.6,3.8),-ty/tl*dn+ny*0.4,-tz/tl*dn+nz*0.4,rnd(0.5,0.9),rnd(0.7,1.1)*(0.3+0.7*fk)*ez,rnd(1.2,2.0)*(0.3+0.7*fk)*ez,rnd(0.30,0.40)*(0.55+0.45*fk),2.6,1.2,1)}   // tumbling down the face off the roll, one white mass moving with the section
     else emit(s,PY[k]+ny*0.4,PZ[k]+nz*0.4,-CP*rnd(0.3,0.5),rnd(1.0,2.6),rnd(-1.4,0),rnd(0.4,0.8),0.06,rnd(0.12,0.26),rnd(0.32,0.45),9,0.4)}   // a little spray off the top
   // foam sections: the front of the roll keeps breaking — low lumps of white water rolling out ahead of it, plus the droplets it throws
-  accCloud=Math.min(sectionFoamLite?9:17,accCloud+(sectionFoamLite?290:540)*dt*pw);
+  accCloud=Math.min((sectionFoamLite?9:17)*WAVE_FOAM_AMOUNT,accCloud+(sectionFoamLite?290:540)*WAVE_FOAM_AMOUNT*dt*pw);
   while(accCloud>=1){
     accCloud--;
     const s=rnd(1,66),i=Math.round(colIndex(s)),section=sectionWhitewater(i);if(section<=0)continue;
