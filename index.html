@@ -15389,48 +15389,56 @@ function reelCut(){const ids=SPOTS.filter(o=>!o.soon&&!o.planet).map(o=>o.id);if
 /* 2026-11-18 the surfer is never lost: where the wave itself stands between him and the camera (the curl of a foam section, the lip from outside the barrel,
    a rail under the face) he shows through the water as a soft water-tinted shape. The wave is drawn first; the surfer marks the stencil where he is seen;
    the shape is drawn only where he is hidden behind something and not behind his own body */
-const XR={on:1,done:new WeakSet(),pairs:[],t:0,mat:null,deck:null,mine:new WeakSet(),k:0,bk:0,hid:0,fo:0,bh:0,bf:0,oT:0,shot:'',wid:-1,P:new V3(),D:new V3(),B:new V3()};
+const XR={on:1,done:new WeakSet(),pairs:[],t:0,mat:null,deck:null,mine:new WeakSet(),k:0,bk:0,hid:0,fo:0,bh:0,bf:0,dh:0,df:0,oT:0,shot:'',wid:-1,P:new V3(),D:new V3(),B:new V3()};
 const XR_KEYS=['head','chest','pel','knF','knB'],XR_DECK=[-.70,0,.70];
 /* Return foam at the first water cross-section between this point and the
    current camera. Ignore the water directly under the board or hand. */
-function xrRay(P,c){
+function xrRay(P,c,start=.5,step=.2,range=14){
   const D=XR.D.subVectors(c,P),L=D.length();if(L<.8)return -1;D.multiplyScalar(1/L);
-  for(let t=.5,T=Math.min(L-.3,14);t<T;t+=.2){
+  for(let t=start,T=Math.min(L-.3,range);t<T;t+=step){
     const i=Math.round(colIndex(P.x+D.x*t));if(i>=0&&i<NS&&wIns(i,P.y+D.y*t,P.z+D.z*t))return Math.max(colFoam[i],colSecF[i],colEnd[i]);
   }
   return -1;
 }
-function xrOcc(){
-  const c=camera.position;let n=0,h=0,f=0,bh=0,bf=0,bc=false;
+function xrOcc(rim=false){
+  const c=camera.position;let n=0,h=0,f=0,bh=0,bf=0,dh=0,df=0,bc=false;
   for(const k of XR_KEYS){if(J[k]){n++;const q=xrRay(gW(XR.P.copy(J[k])),c);if(q>=0){h++;f+=q}}}
   if(boardG.visible){
     const L=Math.min(1.3,((boardG.userData.look&&boardG.userData.look.L)||1.84)*.48);
     for(const x of XR_DECK){XR.B.set(x*L,.075,0).applyQuaternion(boardG.quaternion).add(boardG.position);const q=xrRay(XR.B,c);
-      if(q>=0){if(x===0)bc=true;bh++;bf+=q}}
+      if(q>=0){if(x===0)bc=true;bh++;bf+=q}
+      // Wider coverage along the deck only during contact. A very near surface under the board is not a hit.
+      const short=rim&&q<0?xrRay(XR.B,c,.17,.115,.5):q;
+      if(short>=0){dh++;df+=short}}
   }
   XR.hid=n?h/n:0;XR.fo=h?f/h:0;
-  XR.bh=bc?bh:0;XR.bf=bh?bf/bh:0;
+  XR.bh=bc?bh:0;XR.bf=bh?bf/bh:0;XR.dh=dh;XR.df=dh?df/dh:0;
 }
 function xrMaterial(cut){
   const m=new THREE.MeshBasicMaterial({color:0xaee9e1,side:cut<0?THREE.DoubleSide:THREE.FrontSide,transparent:true,opacity:0,depthWrite:false,depthFunc:THREE.GreaterDepth,fog:false,stencilWrite:cut>=0,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp,visible:false});
-  m.onBeforeCompile=sh=>{sh.uniforms.uXBP={value:XR.bp};sh.uniforms.uXBN={value:XR.bn};sh.uniforms.uXCut=cut<0?{value:cut}:XR.bodyCut;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;').replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.)).xyz;\n{vec4 xq=projectionMatrix*vec4(mvPosition.xy,min(mvPosition.z+0.5,-0.05),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}');
+  m.onBeforeCompile=sh=>{sh.uniforms.uXBP={value:XR.bp};sh.uniforms.uXBN={value:XR.bn};sh.uniforms.uXBias=cut<0?XR.deckBias:{value:.5};sh.uniforms.uXCut=cut<0?{value:cut}:XR.bodyCut;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;uniform float uXBias;').replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.)).xyz;\n{vec4 xq=projectionMatrix*vec4(mvPosition.xy,min(mvPosition.z+uXBias,-0.05),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;uniform vec3 uXBP,uXBN;uniform float uXCut;').replace('void main() {','void main() {\n  if(dot(vXW-uXBP,uXBN)<uXCut)discard;')};
   return m;
 }
 function xrayTick(dt){
-  if(!XR.mat){XR.bp=new V3();XR.bn=new V3(0,1,0);XR.bodyCut={value:.03};XR.mat=xrMaterial(.03);XR.deck=xrMaterial(-.045);waveMesh.renderOrder=-2}
+  if(!XR.mat){XR.bp=new V3();XR.bn=new V3(0,1,0);XR.bodyCut={value:.03};XR.deckBias={value:.5};XR.mat=xrMaterial(.03);XR.deck=xrMaterial(-.045);waveMesh.renderOrder=-2}
   const m=sf.mode,ride=sf.visible&&riderG.visible&&boardG.visible&&(m==='ride'||m==='air'||m==='float');
-  const candidate=XR.on&&ride&&(game.inTube||sf.tubeK>.3||S.aEnd>3&&m==='ride'||rimVisibilityContact());
+  const rim=ride&&rimVisibilityContact();
+  const candidate=XR.on&&ride&&(game.inTube||sf.tubeK>.3||S.aEnd>3&&m==='ride'||rim);
   const shotChanged=XR.shot!==lastShot||XR.wid!==game.waveId;
   if(shotChanged){XR.shot=lastShot;XR.wid=game.waveId;XR.oT=0;XR.k=XR.bk=0}
   XR.oT-=dt;
-  if(candidate){if(XR.oT<=0){XR.oT=.05;xrOcc()}}
-  else{XR.oT=0;XR.hid=XR.fo=XR.bh=XR.bf=0;XR.k=XR.bk=0}
+  if(candidate){if(XR.oT<=0){XR.oT=rim?.028:.05;xrOcc(rim)}}
+  else{XR.oT=0;XR.hid=XR.fo=XR.bh=XR.bf=XR.dh=XR.df=0;XR.k=XR.bk=0}
   const upright=candidate?clamp(1-A.prone,0,1):0;
   const xk=upright*sstep(.7,.95,XR.hid)*(1-sstep(.30,.60,XR.fo));
-  const bk=upright*(XR.bh===3?1:0)*(1-sstep(.22,.54,XR.bf));
-  XR.k=damp(XR.k,xk,xk>XR.k?7:17,dt);XR.bk=damp(XR.bk,bk,bk>XR.bk?9:18,dt);
+  const fullDeck=XR.bh===3;
+  const partialDeck=rim&&!fullDeck&&XR.dh>0;
+  const bk=upright*(fullDeck?1-sstep(.22,.54,XR.bf):partialDeck?(.50+.12*(XR.dh-1))*(1-sstep(.16,.47,XR.df)):0);
+  // Only the clipped piece becomes readable through clear water; the visible part keeps its real material.
+  if(fullDeck)XR.deckBias.value=.5;else if(partialDeck)XR.deckBias.value=.12;
+  XR.k=damp(XR.k,xk,xk>XR.k?7:17,dt);XR.bk=damp(XR.bk,bk,bk>XR.bk?(partialDeck?17:9):18,dt);
   const paired=XR.bh===3&&XR.hid>=.8&&XR.bf<.54&&XR.fo<.6;
   XR.bodyCut.value=paired?-.09:.03;
   /* For a fully covered pose the opaque meshes still marked the stencil;
