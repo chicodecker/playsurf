@@ -4542,11 +4542,11 @@ function lipPenNow(){if(sf.mode==='float')return 1;if(sf.mode!=='ride')return 0;
 function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands=0){if(pThin&&(++pSkip%5)<2)return;
   if((FANP||RIDEP)&&!grIn&&window.__fx!==0){const cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1,ux=cx/cl,uz=cz/cl,vc=vx*ux+vz*uz;if(vc>0){vx-=0.7*vc*ux;vz-=0.7*vc*uz}   /* fx1206: no water shot out toward the camera, in front of the wave */
     if(FANP){vx*=0.8;vy*=0.8;vz*=0.8}   /* fx1206: the fan flies 20% less far */
-    else if(RIDEP===1){const bt=sf.p<0.4*(S.top||1);if(bt&&window.__gm!==0&&grR()<0.4)return;   /* gm1206: 40% less water in the bottom turn */if(fd===1||fd===5){vy*=0.45;s0*=0.7;s1*=0.7;al*=0.7}else if(bt&&vy>0)vy*=1.3}}   /* fx1206: the trail is a mark on the water; a little rises in the bottom turn */
+    else if(RIDEP===1){const bt=sf.p<0.4*(S.top||1);if(bt&&window.__gm!==0&&grR()<0.2)return;   /* md1206: -20% */   /* gm1206: 40% less water in the bottom turn */if(fd===1||fd===5){vy*=0.45;s0*=0.7;s1*=0.7;al*=0.7}else if(bt&&vy>0)vy*=1.3}}   /* fx1206: the trail is a mark on the water; a little rises in the bottom turn */
   if(RIDEP&&!grIn&&POSTMV>0&&window.__gm!==0){if(grR()<0.8)return;vy*=0.5}   /* gm1206c: little water between the maneuver and the next bottom turn */
   if(RIDEP&&!grIn&&window.__wd!==0){const r2=RIDEP===2;if(grR()<(r2?0.88:0.5))return;vy*=r2?0.45:0.7;s0*=0.72;s1*=0.72;al*=r2?0.4:0.5}   /* wd1206: the trail off the board is discreet, half as high */
   if(FANP&&!grIn&&window.__gr!==0&&fd===0){s0*=0.7;s1*=0.7}   /* wd1206: smaller drops in the fan */
-  if((FANP||(RIDEP&&window.__gm!==0))&&!grIn&&window.__gr!==0&&(fd===0||fd===1||(fd===2&&window.__gm!==0))){grIn=1;   /* gm1206b: streaks too */   /* gm1206: the riding water is grains too */try{if(grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands)){grIn=0;return}}finally{grIn=0}}
+  if((FANP||(RIDEP&&window.__gm!==0&&grR()<0.5))&&!grIn&&window.__gr!==0&&(fd===0||fd===1||(fd===2&&window.__gm!==0&&grR()<0.5))){   /* md1206: halfway */grIn=1;   /* gm1206b: streaks too */   /* gm1206: the riding water is grains too */try{if(grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands)){grIn=0;return}}finally{grIn=0}}
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
   pFan[i]=window.__gr!==0?FANP:0;pY0[i]=y;pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
   pLand[i]=lands;
@@ -4574,13 +4574,13 @@ function mvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd=0,lands=0){
 /* gr1206: the surfer's water as grains of water, less foam; part of it breaks into mist that spreads and fades. Returns true when the original drop is replaced. */
 function grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands){
   const lite=QCOARSE||qLite||pThin||qLevel>=5,sz=Math.max(s0,s1),big=fd===1;
-  const nb=RIDEP&&!FANP?(big?(lite?2:4):(lite?1:2)):big?(lite?4:10):(lite?2:5);   /* gm1206: more grains in the fan; a few in the trail */   /* mv1206b: many more grains */
-  for(let k=0;k<nb;k++){const r=grR(),j=0.86+0.26*grR(),sp=big?0.9:0.55,bs=(0.006+0.012*r*r)*(big?1:0.85);   /* gm1206: smaller grains */   /* fx1206: smaller grains */   /* wd1206: smaller grains */   /* mv1206b: much smaller grains */
+  const nb=RIDEP&&!FANP?(big?(lite?2:3):(lite?1:2)):big?(lite?3:9):(lite?1:4);   /* md1206 */   /* gm1206: more grains in the fan; a few in the trail */   /* mv1206b: many more grains */
+  for(let k=0;k<nb;k++){const r=grR(),j=0.86+0.26*grR(),sp=big?0.9:0.55,bs=(0.007+0.0135*r*r)*(big?1:0.85);   /* md1206 */   /* gm1206: smaller grains */   /* fx1206: smaller grains */   /* wd1206: smaller grains */   /* mv1206b: much smaller grains */
     emit(x+(grR()-0.5)*sz*0.55,y+(grR()-0.5)*sz*0.35,z+(grR()-0.5)*sz*0.55,vx*j+(grR()-0.5)*sp,vy*j+(grR()-0.5)*sp*0.7,vz*j+(grR()-0.5)*sp,
       life*(0.85+0.35*grR()),bs,bs*(0.85+0.2*grR()),0.26+0.30*grR(),   /* mv1206b: see-through grains */Math.max(8.4,grav),Math.min(0.5,drag*0.7+0.06),4,k<2?lands:0)}
   if(grR()<(big?0.24:0.12)){const ms=Math.max(0.28,sz*0.9);   /* fx1206: fewer, smaller mist puffs */   /* mist: slow, spreading, fading */
     emit(x,y,z,vx*0.5,vy*0.4+0.3,vz*0.5,Math.min(1.3,life*1.1+0.2),ms,ms*1.7,Math.min(0.18,al*0.4+0.05),1.4,1.9,0,0)}
-  if(big)return grR()>0.1;if(window.__gm!==0)return fd===2||grR()<0.75;   /* gm1206b: the sheet becomes grains */   /* fx1206: even less foam in the fan */   /* mv1206b: less foam, more grains */   /* most lumps of foam become water; about a third stay as foam */
+  if(big)return grR()>0.1;if(window.__gm!==0)return fd===2||grR()<0.4;   /* md1206 */   /* gm1206b: the sheet becomes grains */   /* fx1206: even less foam in the fan */   /* mv1206b: less foam, more grains */   /* most lumps of foam become water; about a third stay as foam */
   return false}
 // Thrown water keeps the original fan and particle sizes, but survives until impact.
 function fanFallLife(y,vy,gravity,drag){
@@ -4645,7 +4645,7 @@ partGeo.setAttribute('aSA',new THREE.BufferAttribute(pSA,2).setUsage(THREE.Dynam
 partGeo.setAttribute('aV',new THREE.BufferAttribute(pV,3).setUsage(THREE.DynamicDrawUsage));   /* the velocity: the fan's streaks are drawn along it */
 {const sd=new Float32Array(PN*2);for(let i=0;i<PN*2;i++)sd[i]=Math.random();partGeo.setAttribute('aSeed',new THREE.BufferAttribute(sd,2))}
 const partMat=new THREE.ShaderMaterial({
-  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uFoamB:waveMat.uniforms.uFoamB,uPl:waveMat.uniforms.uPl,uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uFanPull:{value:3.2},uFanAl:{value:0.64},uFanClr:{value:0.85}},
+  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uFoamB:waveMat.uniforms.uFoamB,uPl:waveMat.uniforms.uPl,uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uFanPull:{value:3.2},uFanAl:{value:0.64},uFanClr:{value:0.72}},
   vertexShader:`attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;uniform float uFanPull;uniform float uFanAl;uniform float uFanClr;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;varying float vG;
 varying float vSz;varying float vFoamMound;
     void main(){vec4 mv=viewMatrix*vec4(position,1.);float fanP=step(90.,aSA.y),sy=aSA.y-100.*fanP,mz0=mv.z;if(fanP>0.5){float Lm=length(mv.xyz);mv.xyz*=max(0.45,1.-uFanPull/max(Lm,0.1));}gl_Position=projectionMatrix*mv;mv.z=mz0;vS=aSeed;   /* gr1206: the surfer's water is never hidden by the wave in front of it */
@@ -4666,7 +4666,7 @@ varying float vSz;varying float vFoamMound;
         vec2 g=2.*c;float d2=dot(g,g);if(d2>=1.)discard;
         float core=1.-smoothstep(0.23,0.98,d2);
         vec2 spot=g-vec2(-0.21,-0.31);float glint=1.-smoothstep(0.035,0.34,dot(spot,spot));
-        float pk=fract(sin(dot(vS,vec2(12.9898,78.233)))*43758.5453),wh=step(0.48,pk);   /* gm1206: half the grains white and see-through, half the colour of the water */
+        float pk=fract(sin(dot(vS,vec2(12.9898,78.233)))*43758.5453),wh=step(0.25,pk);   /* md1206: a quarter water-coloured */   /* gm1206: half the grains white and see-through, half the colour of the water */
         vec3 water=mix(clamp(uWl*0.62+vec3(0.20,0.34,0.40),0.,1.),vec3(0.98,0.97,0.94),mix(0.10+0.16*glint,0.62+0.30*vB+0.10*glint,wh));
         gl_FragColor=vec4(water*uTint,core*min(0.78,vA*(1.30+0.52*glint))*mix(0.78,0.62,wh));return;
       }
