@@ -4105,7 +4105,26 @@ function wOf(s,Lw){const a=4.3*WKT,b=10.2*WKT;if(s<=a)return 1;if(s<b)return ler
 // the whole wave turning to white water.
 const SEC=[{t0:9,c0:46,v:2.0,h:9.0,k:0,d:10,fol:1},{t0:25,c0:64,v:4.6,h:7.0,k:1},{t0:30.5,c0:44,v:2.0,h:6.5,k:0,d:4.5,fol:1},   /* the wall that stood up without breaking now throws: a barrel in the middle of the ride */
            {t0:39,c0:40,v:2.0,h:6.0,k:0,d:7,fol:1},{t0:47.5,c0:46,v:2.6,h:7.5,k:2},{t0:49.6,c0:40,v:2.0,h:6.5,k:0,d:3.6,fol:1}];   /* the tall wall near the end throws once more: a last short barrel before it all goes white */   /* about a minute, like the longest pool waves (45 s published, riders timing 50-60 s) */
-const END_FOAM=70;function endFoam(s,age){if(CLOSE_SPOTS.includes(SPOT.id)){const T=game.waveDur-2.6+0.006*Math.max(s,0);return age>T?sstep(T,T+1.3,age):0}   /* Pipeline: no white water running down the line; the whole wall goes white at once, right after it closes out */
+// A shoulder already breaking near the rider is the ramp. Add one only on an open finish
+// that has no scripted junction, rather than changing the rock, tube or closeout hazards.
+function armFinishJunction(){
+  const D=game.waveDur||60,age=game.waveAge;
+  if(game.lastRamp||game.attract||game.state!=='ride'||sf.mode!=='ride'||sf.straight||game.inTube||sf.tubeK>.22||sf.s<3||age<D-clamp(.24*D,2.7,4.6)||age>D-1.7)return;
+  if(CLOSE_SPOTS.includes(SPOT.id)||SEC.some(c=>c.k===2&&Math.abs(c.t0-age)<5.2)){game.lastRamp={native:1};return}
+  const direction=Math.cos(sf.th)<-.15?-1:1;
+  game.lastRamp={age,x:clamp(sf.s+direction*5.4,4,76),dir:direction,w:clamp(4.1+.6*(SPOT.hK||1),4.6,6.3)};
+}
+function finishJunction(s,age){
+  const J=game.lastRamp;if(!J||J.native||age<J.age||age>game.waveDur+.1)return 0;
+  const a=age-J.age,center=J.x-J.dir*(1.25*Math.min(2.7,a)),life=sstep(0,.62,a)*(1-sstep(game.waveDur-1.1,game.waveDur+.1,age));
+  const d=Math.abs(s-center)/J.w;return d<1?.72*life*(1-sstep(.02,1,d)):0;
+}
+const END_FOAM=70;
+function endFoam(s,age){
+  const extra=game.fin==='claim'&&Number.isFinite(game.finishS)?sstep(game.waveDur-.12,game.waveDur+.42,age)*(.94-.74*sstep(11,26,Math.abs(s-game.finishS))):0;
+  return Math.max(extra,ordinaryEndFoam(s,age));
+}
+function ordinaryEndFoam(s,age){if(CLOSE_SPOTS.includes(SPOT.id)){const T=game.waveDur-2.6+0.006*Math.max(s,0);return age>T?sstep(T,T+1.3,age):0}   /* Pipeline: no white water running down the line; the whole wall goes white at once, right after it closes out */
   const E=game.waveDur-clamp(game.waveDur*0.125,4,10);return age>E?sstep(-5,5,(age-E)*7.5-s):0}
 /* 2026-11-18 the closeout turns white as the block of lip lands and stays white to the end: the wall it collapses into is never seen clean again (it used to throw, show the clean wall again for a moment, then go to foam) */
 function wfK(s){const W=game.wf;if(!W)return 0;const age=game.t-W.t;if(age<0)return 0;const dx=(s+CP*game.t+game.xOff-W.X)/W.w;return Math.exp(-dx*dx)*sstep(0,0.45,age)}   /* 2026-12-01 (the user: a big volume of foam passes over him and drags him) the wave goes to white water where he fell */
@@ -4126,6 +4145,7 @@ function secAt(s,age){let v=0;secClose=0;secFoam=0;secJct=0;if(age<0)return 0;
     if(fK>0){const f=fK*sstep(0,1.6,t)*win*dK;if(f>secFoam)secFoam=f}
     if(C.k===0&&c>=3){const e=dK*sstep(0,C.drop?1.0:C.fol?4.0:1.4,t)*sstep(3,9,c)*sstep(0,0.24,u)*(1-sstep(0.72,1,u))*(1-C.m);if(e>v){v=e;secClose=sstep(0.10,0.32,u)*(1-sstep(0.46,0.80,u))}}   // long ramps: the wave changes shape gradually at both ends
     else if(C.k===2){const j=sstep(0,1.6,t)*Math.pow(Math.sin(PI*u),1.5);if(j>secJct)secJct=j}}
+  secJct=Math.max(secJct,finishJunction(s,age));
   return v}
 let PAE=0;   /* 1121 the smoothed lip angle of the column being built, for the curtain and the lip's thickness (drawing only) */
 const CESA=new Float32Array(NS),AES=new Float32Array(NS),CWA=new Float32Array(NS),CWS=new Float32Array(NS),CEA=new Float32Array(NS),CES=new Float32Array(NS),LANDK=new Float32Array(NS),LANDZ=new Float32Array(NS);
@@ -4133,7 +4153,7 @@ const GROW={w:1,h:1};   /* 2026-11-19 grow (Rosa Norte): a fat, soft wave at the
 let WPZ=0,WPH=1;   /* 2026-11-21 the pass: how far the whole wave has run on toward the beach, and how much height it has kept (see the pass in the tick) */
 function buildWave(t){
   WKT=clamp(0.78+0.30*SPOT.hK*(game.swK||1),1,2.4);   /* 1121g the hand-over from the barrel to the wall grows with the wave: a little longer than before on every wave, about twice as long at Nazare */
-  {const pu=game.passAt>=0&&game.secAge>game.passAt?game.secAge-game.passAt:0;const gk=game.passKind!=='wipe';WPZ=pu>0?(gk?(4+0.6*SPOT.hK)*(1-Math.exp(-pu/0.55)):(10+1.6*SPOT.hK)*1.6*(1-Math.exp(-pu/1.6))):0;WPH=pu>0?(gk?1-0.93*sstep(0.1,0.85,pu):1-0.8*sstep(0.6,2.2,pu)):1}   /* (the vaca has its own camera, which keeps out of the way; anything else (a gag, a kickout, the reef walk, a ride that ends on its feet) keeps its own camera low on the beach side, so there the white water runs over him and dies just past him, flattened before it gets there) */
+  {const pu=game.passAt>=0&&game.secAge>game.passAt?game.secAge-game.passAt:0;const gk=game.passKind!=='wipe',claim=game.passKind==='end'&&game.fin==='claim';WPZ=pu>0?(gk?(4+0.6*SPOT.hK)*(1-Math.exp(-pu/0.55)):(10+1.6*SPOT.hK)*1.6*(1-Math.exp(-pu/1.6))):0;WPH=pu>0?(claim?1-.54*sstep(.45,3.25,pu):gk?1-0.93*sstep(0.1,0.85,pu):1-0.8*sstep(0.6,2.2,pu)):1}   /* (the vaca has its own camera, which keeps out of the way; anything else (a gag, a kickout, the reef walk, a ride that ends on its feet) keeps its own camera low on the beach side, so there the white water runs over him and dies just past him, flattened before it gets there) */
   secUpdate(game.secAge);{const g=SPOT.grow?sstep(0.30*game.waveDur,0.85*game.waveDur,game.secAge):1;GROW.w=SPOT.grow?lerp(0.74,1.10,g):1;GROW.h=SPOT.grow?lerp(0.90,1.08,g):1}const adv=CP*t+game.xOff,rk=game.rhK||0;   // rk: during a roundhouse the curl stops throwing and piles up as foam, so there is a junction to hit
   /* the shape right at the curl (s = 0), worked out with the same rules as the open wall, so the barrel side behind it blends from exactly that: no step between the tube and the wave */
   let E0;{const s=0,cr=SPOT.crumble?1:0,ef=endFoam(0,game.secAge),sv=secAt(0,game.secAge),ck=closeK(0,game.secAge),fo=Math.max(secFoam,rk,0.45*secJct,0.85*ef,0.95*cr),e=Math.max(clamp(1+0.3/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose))*(1-fo)*(1-cr);
@@ -5012,8 +5032,8 @@ function sectionWhitewater(i){
 }
 // Final shore shot: a continuous, low whitewater front, swept toward the beach.
 function finalFoamShot(){
-  if(game.attract||game.replay||game.state!=='ride'||game.inTube||sf.mode==='gag'||sf.mode==='reef')return 0;
-  if(game.waveAge<(game.waveDur||60)-6.2||endFoam(sf.s,game.waveAge)<.55)return 0;
+  if(game.attract||game.replay||!(game.state==='ride'||game.state==='end'&&game.fin==='claim')||game.inTube||sf.mode==='gag'||sf.mode==='reef')return 0;
+  if(game.waveAge<(game.waveDur||60)-6.2||Math.max(endFoam(sf.s,game.waveAge),game.fin==='claim'?1:0)<.55)return 0;
   return sf.straight||sf.endCl||sf.mode==='wipe'?1:0;
 }
 let closeFoamAcc=0,closeFoamTick=0;
@@ -5025,7 +5045,7 @@ function emitShoreFinish(dt){
   while(closeFoamAcc>=1){closeFoamAcc--;const k0=++closeFoamTick;
     const u=(k0*.61803399)%1,v=(k0*.56984029)%1,a=(k0*.75487767)%1;
     const x=x0+(u-.5)*(6+6*asp),i=clamp(Math.round(colIndex(x)),0,NS-1);
-    if(colEnd[i]<.26)continue;
+    if(colEnd[i]<.26&&!(game.fin==='claim'&&colFoam[i]>.4))continue;
     const h=clamp(Math.sqrt(colH[i]||1),.75,2.2),scale=.68+.37*h;
     const j=i*NV+NF+Math.floor((.13+.51*v)*NQ),base=Math.max(.02,PY[j]);
     const scallop=.5+.5*Math.sin(x*.73+game.t*1.4),crest=a>.64,sz=scale*(.55+.65*v)*(.9+.22*scallop);
@@ -11888,7 +11908,7 @@ function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())re
   {const w=att?'':(!SPOT.planet&&SPOT.id!==1&&SPOT.id!==23&&SPOT.id!==2&&SPOT.id!==8&&SPOT.id!==10&&SPOT.id!==13&&Math.random()<(SPOT.id===22?0.45:0.28)?(Math.random()<0.5?'shower':'rain'):'');if(w!==(game.wx||'')){game.wx=w;setTOD(game.tod||0,false)}}   /* now and then a ride comes with rain, sometimes a sun shower with a rainbow */
   try{window.__qHold=false;if(!game.attract){setQuality(qNextWave());qFloor=QL.length-1}   /* every wave starts at its own level, set before it is seen; the menu screen behind it is drawn at whatever this machine holds (it used to be forced to the top level, which even a fast laptop could not keep up with) */}catch(e){}if(!att)try{qCalStart()}catch(e){}if(!att)try{const rt0=renderer.getRenderTarget();renderer.setRenderTarget(composer.readBuffer);renderer.compile(scene,camera);renderer.setRenderTarget(rt0);for(const q of renderer.info.programs)if(q.getUniforms)q.getUniforms()}catch(e){}   /* q1125 freeze: and linked now, at the cut, not on first draw in the ride */   /* 2026-11-17 built for the off-screen picture the game really draws into: built for the screen (as it was) they were a different set, and the real ones were still being made the first time each thing showed up in the ride */   /* every shader the wave will use is built now, under the cut between waves, not in its first seconds */   /* the start screen renders sharp; the game goes back to the automatic quality */document.body.classList.toggle('attract',game.attract);sf.rh=null;sf.rhLock=false;sf.rhHold=0;game.rhK=0;
   game.state='ride';game.waveAge=0;camInit=false;lastShot='';camShotT=9;camBlend=0;if(!att){const mb_=document.body.classList.contains('touch');setCam(mb_?3:1);game.camPicked=false;game.mDir=mb_}else game.mDir=false;   /* 2026-12-03 (the user) on the phone every wave starts on JET SKI, the side camera cutting in now and then */   /* 2026-11-20 every wave starts on the SIDE camera, whichever one was picked last */   /* 2026-11-19 QA: every wave starts with its own opening shot, cut clean (the camera used to glide in from where the last replay left it, the surfer off the frame for the first half second) */
-  game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.boardLipStroke=null;game.boardLipReturnPose=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
+  game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.boardLipStroke=null;game.boardLipReturnPose=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.lastRamp=null;game.finishS=null;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
   game.xOff=rnd(1500);game.endKind='';game.slowT=0;game.replay=null;game.hl=false;game.showCard=null;game.waveId=(game.waveId||0)+1;game.rec=[];game.marks=[];jet.on=false;jet.n=0;jet.next=0.6;
   Object.assign(sf,{ko:null,belly:false,standT:0,pmS:0,pmN:0,pmT:-9,pumpK:0,airPumps:[],airLift:1,layAt:-9,layT:0,glideT:0,laySplash:false,bsHit:0,bsRec:0,blendT:0,foamAt:-9,fV:0,hit:0,flip:0,layT:0,cov:0,fFoam:false,tubeShot:false,camDir:1,tt:null,fsSnapExit:0,tsSnap:null,tsDown:false,tsA:0,tsY:0,tsZ:0,slip:0,slipHold:0,slipMax:0,s:17,V:CP,th:-0.3,rail:0,steer:0,lamG:0,om:0,mode:'ride',visible:true,lam:0,h:0,spin:0,spinVis:0,tube:0,tubeMin:9,pivot:0,introT:2.1,autoTube:0,lipK:0.6,lipO:-1,crestT:0,upT:0,dnT:0,lastTop:-9,cb:null,burst:0,splashed:false,airShot:null,fallAt:0,openT:1.9,openC:0,openCam:true,openTube:false,endCl:false,claimV:0,celebN:'',exV:0,exT:0,exLand:false,straight:false,ffU:0,ffArm:0,ffDrop:0,ffDec:0,wobT:0,koVy:0,koDive:0,snapRet:0,pivPrev:0});
   buildWave(game.t);sampleSurf(sf.s,0,S);sf.p=0.99*S.top;wake.length=0;
@@ -12086,7 +12106,7 @@ function autoPilot(dt){AP.t-=dt;sampleSurf(sf.s,1e6,S_AP);const top=Math.max(S_A
   else if(AP.ph==='snap'){k='D';if(AP.t<=0){AP.ph='glide';AP.t=0.7}}
   AP.k=k;input.x=(k.includes('R')?1:0)-(k.includes('L')?1:0);input.y=(k.includes('U')?1:0)-(k.includes('D')?1:0);input.crouch=false;input.stall=false}
 
-function award(name,pts,small){if(/^(Snap|Tail Throw|Roundhouse|Cutback|Off the Lip|Vertical Hit|Carve|Power Carve|Layback|Floater|Long Floater|360|Tail Slide)/.test(name))if(!sprayFx(/^(Power Carve|Roundhouse|Vertical Hit|Tail Throw)/.test(name)))sfxPlay('spray',{vol:0.46,off:2.0+rnd(0,0.4),dur:0.6,rate:rnd(0.95,1.08),fo:0.3});   /* the rail throwing water */
+function award(name,pts,small){if(game.fin==='claim'&&name!=='Full Ride')return;if(/^(Snap|Tail Throw|Roundhouse|Cutback|Off the Lip|Vertical Hit|Carve|Power Carve|Layback|Floater|Long Floater|360|Tail Slide)/.test(name))if(!sprayFx(/^(Power Carve|Roundhouse|Vertical Hit|Tail Throw)/.test(name)))sfxPlay('spray',{vol:0.46,off:2.0+rnd(0,0.4),dur:0.6,rate:rnd(0.95,1.08),fo:0.3});   /* the rail throwing water */
   try{if(game.state==='ride')EXP.until=(game.waveAge||0)+1.9}catch(e){}   /* she smiles after it */
   if(SPOT.grow&&game.state==='ride'&&!game.attract&&/^(Cutback|Roundhouse)$/.test(name)){pts=Math.round(pts*1.5);name='Rosa '+name}   /* 2026-11-19 the cutback is Rosa's move: half as much again, and it says so */
   if(/Barrel|Air|Spit/.test(name)&&(SPOT.id===1||SPOT.id===2))sfxPlay('crowd',{vol:0.22,off:2,dur:3,fi:0.4,fo:1.2});   /* the stands, the warungs */
@@ -14415,7 +14435,7 @@ const _fl=new V3();function placeSurfer(dt,time){
      AT.bsh=bsK;if(bsK>0.5){const fw=R2&&R2.ph===1?sstep(0.35,0.05,sf.pivot):0;AT.gz=lerp(-0.45,0,fw);AT.crouch=Math.max(AT.crouch,0.80);AT.tw=lerp(AT.tw,0.35,0.8*(1-fw));AT.look=lerp(0.55,0,fw)}}   // coming off the snap his eyes go back down the line   // backside hit: folded over the toes, eyes down the face   // the head leads the turn a little and never looks back against the spin
     {const mv_=!!(sf.cv||sf.rh||sf.c360||sf.tt||sf.pivot>0)&&sf.mode==='ride',c_=Math.cos(sf.th);if(!mv_){sf.lkB=0;sf.lkF=0}else{if(c_<-0.1)sf.lkB=1;if(sf.lkB&&c_>0.2)sf.lkF=1;const cap_=sf.lkF?0.18:Math.max(0.25,1.35*sstep(0.35,-0.15,c_));if(Math.abs(AT.look||0)>cap_)AT.look=Math.sign(AT.look)*cap_;if(sf.lkF)AT.tw=lerp(AT.tw||0,0.75,0.6)}}   /* lk1205 looks back only while the board points back; once it comes round forward, eyes forward to the end */     AT.hip=clamp(0.28+(AT.tw-0.75)*0.5,-0.3,0.7);
     sf.claimT=Math.max(0,(sf.claimT||0)-dt);AT.claim=sf.claimT>0.05&&(sf.claimT<1.15||sf.endCl)&&ao<1.5&&!game.inTube&&!(sf.exV&&sf.exT<(sf.exV===1?0.56:sf.exV===11?0.84:0.68))?1:0;AT.claimV=sf.claimV||0;AT.clPh=sf.claimT>2.0?1:0;if(AT.claim){AT.crouch=Math.min(AT.crouch,0.36);AT.look=0.2}
-    AT.clE=sf.exV&&sf.exV!==3?Math.max(0,sf.exT-(sf.exV===1?0.56:sf.exV===11?0.84:0.68)):0;AT.hroll=0;AT.lean=0;AT.shrug=0;if(AT.claim&&sf.endCl)celebBody(AT.claimV,AT.clE);
+    AT.clE=sf.endCl&&game.fin==='claim'?Math.max(0,4.7-(sf.claimT||0)):sf.exV&&sf.exV!==3?Math.max(0,sf.exT-(sf.exV===1?0.56:sf.exV===11?0.84:0.68)):0;AT.hroll=0;AT.lean=0;AT.shrug=0;if(AT.claim&&sf.endCl)celebBody(AT.claimV,AT.clE);
     AT.rail=sf.lam/0.8;AT.lt=lt;AT.drag=Math.max(sstep(0.5,0.9,lt)*(game.inTube?1:sstep(0.35,0.6,cT)),input.stall&&lt>0.2?0.9:0,0.9*(A.tbk||0)*(input.x>0.3?0.4:1))*(1-A.prone)*(1-AT.claim);   // in the barrel his hand trails along the wall
     setShadow(S,bX,0.42,1);
   }else if(sf.mode==='air'){
@@ -15049,8 +15069,9 @@ function shot(kind,p,tk,ak){
     sampleSurf(sf.s,0,SCam);_bd.copy(SCam.tp).setY(0);
     if(_bd.lengthSq()<1e-4)_bd.set(0,0,1);
     _bd.normalize().negate();const h=clamp((S.H||2)*.45,.75,2.5);
-    cT1.copy(SCam.pos).addScaledVector(_bd,8+1.45*h);cT1.x=p.x;cT1.y=1.10+.30*h;
-    cT2.set(p.x,SCam.pos.y+.55+.26*h,SCam.pos.z);return 44;
+    const claim=game.fin==='claim';
+    cT1.copy(SCam.pos).addScaledVector(_bd,8+1.45*h+(claim?2:0));cT1.x=p.x;cT1.y=1.10+.30*h+(claim?.95:0);
+    cT2.set(p.x,claim?Math.max(SCam.pos.y+.55+.26*h,p.y+.85):SCam.pos.y+.55+.26*h,SCam.pos.z);return 44;
   }
   if(kind==='front'){sampleSurf(sf.s,0,SCam);_bd.copy(SCam.tp).setY(0);if(_bd.lengthSq()<1e-4)_bd.set(0,0,1);_bd.normalize().multiplyScalar(-1);   // square on to the wave from the beach: anchored to the base of the wave, so it does not zoom as he moves on the face
     cT1.copy(SCam.pos).addScaledVector(_bd,17);cT1.x=p.x;cT1.y=2.0;cT2.set(p.x,SCam.pos.y+2.2,SCam.pos.z);return 42}
@@ -15339,7 +15360,7 @@ function grab(){const c=renderer.domElement,zoom=1.2;let sw=c.width/zoom,sh=sw*9
 /* ───────────────────────── main loop ───────────────────────── */
 const elScore=$('score').querySelector('b'),elSpeed=$('speed').querySelector('b'),elCombo=$('combo'),elTube=$('tube'),elTubeB=elTube.querySelector('b'),elBar=$('wavebar').querySelector('i');
 let tkErr=0,last=performance.now(),lastRaf=last,rafD=16.7,cadN=0,cadHold=4,cadBack=6,prPend=false,prOk=0,prN=0,clockT=0,hudAcc=0,hudPts=-1,hudSpd=-1,hudCmb=null,hudTube='',hudBar='';
-const REC_KEYS=['ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
+const REC_KEYS=['straight','endCl','claimV','ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
       REC_LERP=['tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
 let psFrameShown=false;
 /* Rotation is its own suspension, not a toggle of the user's pause setting. */
@@ -15467,6 +15488,14 @@ function xrayTick(dt){
   const st=[];scene.traverse(o=>{if(o.userData&&o.userData.xr&&!XR.mine.has(o))st.push(o)});st.forEach(o=>o.parent&&o.parent.remove(o));}
   if(XR.mat.visible)for(const [o,gm] of XR.pairs){gm.visible=o.visible;gm.position.copy(o.position);gm.quaternion.copy(o.quaternion);gm.scale.copy(o.scale)}
 }
+function glideCelebration(dt){
+  // The judged ride is already locked; keep the surfer upright with the advancing bore.
+  sf.V=damp(sf.V,CP+3.4,2.8,dt);sf.th=damp(sf.th,-.72,4.5,dt);
+  sf.om=damp(sf.om,0,5,dt);sf.rail=damp(sf.rail,0,4,dt);sf.steer=damp(sf.steer,0,4,dt);
+  sf.s=Math.max(.8,sf.s+(sf.V*Math.cos(sf.th)-CP*.79)*dt);
+  sampleSurf(sf.s,0,S);
+  sf.p=damp(sf.p,Math.max(.19,S.top*.32),2.2,dt);sf.visible=true;
+}
 function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   clockT+=dtR;if(game.lipQ&&game.lipQ.length){const rX=sf.s+CP*game.t+game.xOff;for(let i=game.lipQ.length-1;i>=0;i--){const q=game.lipQ[i];if(game.waveAge>=q.at&&(rX-q.X>=0.7||game.waveAge>q.at+1.6)){game.lipQ.splice(i,1);const sH=q.X-CP*game.t-game.xOff;if((game.state==='ride'||game.attract)&&sH>0.3){lipBurst(q.k,sH);slugLip(q.k)}}}}   /* 1118o the lip comes apart only once the board has gone past that bit of it (0.7 m behind him), never ahead of him; if he never gets past it, it goes a moment later */if(RAINM.visible){RAINM.material.uniforms.uT.value=clockT;RAINM.material.uniforms.uC.value.copy(camera.position)}if(SNOW.pts.visible){SNOW.m.uniforms.uT.value=clockT;SNOW.m.uniforms.uC.value.copy(camera.position)}if(ULU.beams&&ULU.party&&ULU.party.visible)ULU.beams.forEach((b,i)=>{b.rotation.z=0.42*Math.sin(clockT*0.55+i*2.1);b.rotation.x=0.30*Math.sin(clockT*0.41+i*1.3)});   /* the club beams sweep slowly */readInput();if(game.attract&&game.state==='ride')autoPilot(dtR*game.ts*GSPD);
   let dt;const rp=game.replay;
@@ -15488,8 +15517,14 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     dt=dtR*game.ts*GSPD;game.t+=dt;
     if(game.state==='ride'&&game.attract&&game.waveAge>Math.min(game.waveDur-1,18))endRide('done');
     if(game.state==='ride'){game.waveAge+=dt;if(game.waveAge<=game.waveDur){let gr=0;for(const C of SEC)if(C.fol){const t=game.waveAge-C.t0;gr=Math.max(gr,sstep(-1,3,t)*(1-sstep(C.d,C.d+2.5,t)))}game.Hbase=hbAt(game.waveAge)}   // the set stands up bigger for the drop, and swells as each barrel forms   // the set wave: it stands up bigger for the drop
-      if(!sf.straight&&game.waveAge>game.waveDur-1.0&&sf.mode==='ride'){sf.straight=true;sf.rh=null;sf.cv=null;sf.tt=null;sf.stTh=null;sf.pivot=0;sf.c360=null;sf.ar=null}   // he turns to face the beach first
-      if(!sf.endCl&&game.waveAge>game.waveDur+0.2&&sf.mode==='ride'){sf.endCl=true;sf.exV=pickExit();   /* 2026-11-18 right at the very end of the wave, not before it */sf.exT=0;sf.exLand=false;   // the exit, a different one each wave
+      armFinishJunction();
+      const activeMove=!!(sf.cv||sf.tt||sf.rh||sf.c360||sf.pivot>.03||sf.tsSnap);
+      if(!sf.straight&&game.waveAge>game.waveDur-1.0&&sf.mode==='ride'&&(!activeMove||game.waveAge>game.waveDur+.4)){sf.straight=true;sf.rh=null;sf.cv=null;sf.tt=null;sf.stTh=null;sf.pivot=0;sf.c360=null;sf.ar=null}   // he turns to face the beach first
+      if(!game.attract&&!sf.endCl&&!game.fin&&sf.straight&&!game.inTube&&game.waveAge>game.waveDur+.2&&sf.mode==='ride'){
+        sf.endCl=true;sf.exV=0;sf.exT=0;sf.claimT=4.7;
+        const C=nextCeleb();sf.claimV=C.v;sf.celebN=C.n;
+        game.fin='claim';game.finAt=game.waveAge;game.finishS=sf.s;game.exPlan=null;
+      }else if(game.attract&&!sf.endCl&&game.waveAge>game.waveDur+0.2&&sf.mode==='ride'){sf.endCl=true;sf.exV=pickExit();   /* 2026-11-18 right at the very end of the wave, not before it */sf.exT=0;sf.exLand=false;   // the exit, a different one each wave
         if(sf.exV===3){sf.mode='kickout';sf.wT=0;sf.wPos.copy(sf.pos);sf.wQ.copy(boardG.quaternion);sampleSurf(sf.s,sf.p,S);sf.wVel.copy(S.tp).multiplyScalar(sf.V*Math.sin(sf.th)*0.7);sf.wVel.x+=sf.V*Math.cos(sf.th)-CP*0.6;sf.wVel.y=0;sf.splashed=false;sf.bSplash=false;sfxNoise(0.3,2200,0.2)}   // kicks the board up and steps off
         else if(sf.exV===6||sf.exV===7||sf.exV===9||sf.exV===10||sf.exV===14||sf.exV===15||sf.exV===16||sf.exV===17)koStart(sf.exV);
         else if(sf.exV===12){sf.standT=1;sf.claimT=0}   /* standing tall */
@@ -15501,7 +15536,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
       if(sf.exV===4&&sf.mode==='ride'&&game.waveAge>=sf.reefAt)reefStart();   // ollie or varial, then the celebration
       /* 2026-11-18 a wave that ends by closing its whole barrel (Greenbush, Pipeline, Cloud 9, Þorlákshöfn, Supertubos): when the block of lip comes down on him in the tube or low on the wall,
          most times it crushes him; now and then it leaves him a little door and spits him out of it */
-      if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&!game.closeFate&&CLOSE_SPOTS.includes(SPOT.id)){const ck=closeK(sf.s,game.secAge);
+      if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&!sf.endCl&&!game.closeFate&&CLOSE_SPOTS.includes(SPOT.id)){const ck=closeK(sf.s,game.secAge);
         if(ck>0.45){const top=Math.max(S.top||1,0.1),pipe=SPOT.id===3;if(game.inTube||(sf.tubeK||0)>0.35||sf.p<0.7*top||pipe){game.closeFate=Math.random()<(pipe?(game.inTube?0.15:0):0.3)?'door':'crush';   /* 2026-11-19 at Pipeline, still on the wall when it shuts down = the lip on his head, wherever he is on it (only from deep in the tube is there a small chance of the door) */
           if(game.closeFate==='crush'){game.fin='crush';game.finAt=game.waveAge;game.finale=1;sampleSurf(sf.s,sf.p,S);wipe();sf.wVel.set(-3.2,-0.8,3.2);sf.wSpin=6.5;const q=sf.pos;for(let i=0;i<170;i++)emit(q.x+rnd(-2.2,2.2),q.y+rnd(0,2.6),q.z+rnd(-1.8,1.4),rnd(-2,2)-CP*0.4,rnd(1.5,6.5),rnd(-1,3.6),rnd(0.9,1.8),rnd(0.6,1.0),rnd(2.2,3.9),0.45,3,1.2,1);sfxNoise(1.1,600,0.32);game.shake=Math.max(game.shake||0,0.6);try{whiteOut(1,0.05)}catch(e){}}   /* the lip lands on him: gone */
           else{sf.V=Math.max(sf.V,CP+6.8);sf.p=Math.max(sf.p,0.32*top);try{spitBlast(1)}catch(e){}award('Closeout Escape',900);sf.claimT=2.4;sf.claimV=0}}}   /* ...or the door: shot out of the closing tube in its spit */
@@ -15510,13 +15545,13 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
         const S3=game.nzS||(game.nzS=mkS());for(let k=0;k<46;k++){const ss=sf.s+2+k;sampleSurf(ss,1e6,S3);const q=S3.pos,n=8;for(let i=0;i<n;i++)emit(q.x+rnd(-1.5,1.5),q.y+rnd(-1,1.5),q.z+rnd(-1.5,1.5),rnd(-2.5,2.5)-CP*0.3,rnd(4,13),rnd(1,6),rnd(1.2,2.4),rnd(1.0,1.8),rnd(3.5,6.5),0.5,3.2,1.1,1)}
         game.shake=Math.max(game.shake||0,1.1);A.impact=Math.max(A.impact||0,0.6);try{whiteOut(1,0.06)}catch(e){}try{sfxNoise(1.6,320,0.42);sfxNoise(1.0,900,0.3)}catch(e){}if(!game.inTube)try{hudMsg('THE JUNCTION','nazaré shuts down')}catch(e){}}}
       /* the finale: the wave never just fades away. While the white water still stands big behind him it either swallows him, or he throws himself over it */
-      if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&sf.straight&&!game.fin){sf.V=Math.max(sf.V,CP+2.6);const q=sf.pos;if(Math.random()<dt*40)emit(q.x-rnd(0.8,2.5),q.y+rnd(0,1.2),q.z+rnd(-1.4,0.6),rnd(-1,1)-CP*0.3,rnd(0.5,2.2),rnd(1.5,3.5),rnd(0.8,1.4),rnd(0.5,0.8),rnd(1.6,2.8),0.36,2.5,1.2,1)}   /* the white water right behind him, shoving him toward the beach */
-      if(!game.attract&&!game.fin&&game.waveAge>game.waveDur+0.9&&sf.mode==='ride'){const r=Math.random(),P=game.exPlan;game.fin=P?(P.fin||'none'):r<0.4?'eat':r<0.7?'dive':'pop';game.finAt=game.waveAge;
+      if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&sf.straight&&(!game.fin||game.fin==='claim')){sf.V=Math.max(sf.V,CP+2.6);const q=sf.pos;if(Math.random()<dt*40)emit(q.x-rnd(0.8,2.5),q.y+rnd(0,1.2),q.z+rnd(-1.4,0.6),rnd(-1,1)-CP*0.3,rnd(0.5,2.2),rnd(1.5,3.5),rnd(0.8,1.4),rnd(0.5,0.8),rnd(1.6,2.8),0.36,2.5,1.2,1)}   /* the white water right behind him, shoving him toward the beach */
+      if(!game.attract&&!game.fin&&game.waveAge>game.waveDur+1.65&&sf.mode==='ride'&&game.inTube){const r=Math.random(),P=game.exPlan;game.fin=P?(P.fin||'none'):r<0.4?'eat':r<0.7?'dive':'pop';game.finAt=game.waveAge;
         if(game.fin==='pop'){const q=sf.pos;for(let i=0;i<120;i++)emit(q.x+rnd(-1.8,1.8),q.y+rnd(-0.2,2.2),q.z+rnd(-1.6,1.2),rnd(-1.2,1.2)-CP*0.3,rnd(0.6,3.8),rnd(0.8,3.4),rnd(0.9,1.7),rnd(0.6,1.0),rnd(2.0,3.6),0.45,2.6,1.2,1);sfxNoise(0.9,800,0.26)}   /* it rolls right over him... */
 
         if(game.fin==='eat')finEat(0);   /* it catches him from behind and rolls him over and over in it (finEat) */
         else if(game.fin!=='none'){finEat(0);if(sf.mode==='wipe'){sf.wVel.set(-0.6,3.0,0).addScaledVector(VC.W,-1.6);sf.wSpin=7}}}   /* 2026-11-21 he jumps up and throws himself back over the white water, and it takes him: the vaca, and he is gone (no more standing in the water for the judges) */   /* he jumps up and lays himself back over the white water */
-      if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
+      if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:game.fin==='claim'?2.55:(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
       if(game.waveAge>game.waveDur){game.Hbase=hbAt(game.waveAge);if(game.waveAge>game.waveDur+4.3&&(sf.mode==='ride'||sf.mode==='kickout'))endRide('done');if(sf.mode==='reef'&&sf.wT>4.6)endRide('done')}}
     else if(game.state==='end'){game.endT+=dtR;if(!game.replay){game.waveAge+=dt;game.Hbase=hbAt(game.waveAge)}}
   }
@@ -15528,7 +15563,8 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     const sub=Math.min(8,Math.max(1,Math.ceil(dt*MOVE*120-1e-6)))   /* q1125 fps: at 100+ fps one step per frame, the same ~6.5 ms step as at 60 fps (it was forced to two half-size steps) */,h=dt*MOVE/sub;   /* physics never steps more than 1/120 s: the same handling at 30 fps as at 144, no overshoot that rocks him side to side */
     for(let i=0;i<sub;i++){
       if(sf.mode!=='ride'){sf.rh=null;sf.cv=null}{const on=sf.rh||game.waveAge<(sf.rhHold||0);game.rhK=damp(game.rhK||0,on?1:0,on?2.4:0.9,h)}   // the foam stays piled up until he has ridden clear of it
-      if(sf.mode==='ride'){FANP=fanMv();RIDEP=FANP?0:(sf.tt||sf.rh?2:1);LIPHI=sf.p>0.55*(S.top||1)?1:0;POSTMV=FANP?0.8:Math.max(0,POSTMV-h);{const kc=!!(sf.cv||sf.cb);if(kc&&!KS_CV)try{carveFx(!!(sf.cv&&sf.cv.op)||sf.V>11)}catch(e){}KS_CV=kc;const kl=!!(sf.tt||sf.rh);if(!kl&&KS_LIP&&sf.mode==='ride')try{hitFx(0.9)}catch(e){}KS_LIP=kl;if(sf.mode==='ride'&&(KS_MODE==='air'||KS_MODE==='float'))try{hitFx(KS_MODE==='air'?1.15:0.85)}catch(e){}KS_MODE=sf.mode}try{stepRide(h)}   /* hit1206: the board back on the wave */finally{FANP=0;RIDEP=0}try{lipTrail()}catch(e){}}else if(sf.mode==='air')stepAir(h);else if(sf.mode==='float'){stepFloat(h);try{lipTrail()}catch(e){}}
+      if(sf.mode==='ride'&&sf.endCl&&game.fin==='claim'){glideCelebration(h)}
+      else if(sf.mode==='ride'){FANP=fanMv();RIDEP=FANP?0:(sf.tt||sf.rh?2:1);LIPHI=sf.p>0.55*(S.top||1)?1:0;POSTMV=FANP?0.8:Math.max(0,POSTMV-h);{const kc=!!(sf.cv||sf.cb);if(kc&&!KS_CV)try{carveFx(!!(sf.cv&&sf.cv.op)||sf.V>11)}catch(e){}KS_CV=kc;const kl=!!(sf.tt||sf.rh);if(!kl&&KS_LIP&&sf.mode==='ride')try{hitFx(0.9)}catch(e){}KS_LIP=kl;if(sf.mode==='ride'&&(KS_MODE==='air'||KS_MODE==='float'))try{hitFx(KS_MODE==='air'?1.15:0.85)}catch(e){}KS_MODE=sf.mode}try{stepRide(h)}   /* hit1206: the board back on the wave */finally{FANP=0;RIDEP=0}try{lipTrail()}catch(e){}}else if(sf.mode==='air')stepAir(h);else if(sf.mode==='float'){stepFloat(h);try{lipTrail()}catch(e){}}
       else if(sf.mode==='wipe'){sf.wT+=h;if(sf.wT>VC.end&&game.state==='ride')endRide(game.finale?'done':'wipe');if(sf.wT>40)sf.visible=false}   /* 2026-11-21 the ride ends once the vaca is over and he is up again, so the judges never cover it */
       else if(sf.mode==='kickout'){sf.wT+=h;if(sf.ko&&sf.wT>(sf.ko==='paint'?3.4:2.6)&&game.state==='ride'&&!game.attract)endRide('done')}
       else if(sf.mode==='reef'){sf.wT+=h;reefStep(h)}
