@@ -5349,7 +5349,84 @@ const campG=new THREE.Group();campG.visible=false;scene.add(campG);
     g.add(new THREE.Mesh(hg,new THREE.MeshStandardMaterial({color:k?0xffffff:0x1d3f73,roughness:0.4})));const ws=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.7,1.8),new THREE.MeshStandardMaterial({color:0x223344,roughness:0.2,metalness:0.3}));ws.position.set(0.3,0.75,0);g.add(ws);
     const wk=new THREE.Mesh(new THREE.PlaneGeometry(9,40),new THREE.MeshBasicMaterial({map:wT,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide}));wk.rotation.set(-PI/2,0,PI/2);wk.position.set(-22,-0.25,0);g.add(wk);
     campG.add(g);runs.push({g,x:cx+rnd(-200,200),z:cz+az*0.92+46+k*24,v:(k?-1:1)*rnd(11,15)})}
-  ULU.campFar={runs,x0:cx-ax*1.25,x1:cx+ax*1.25}}}
+  
+ /* sc1205 CAMPECHE, the championship beach: in front of the island, seen over the lip from behind the surfer, so the tall pieces carry it
+    (covered grandstands full of people, the judges' tower, the scoreboard, the stage truss and its banner, flags); a crowd on the sand and
+    in the water, some of them jumping; tents, umbrellas, restinga and palms; forest on the island and a forested ridge behind it. No real brands. */
+ {let q=90210;const qr=()=>(q=(q*16807)%2147483647)/2147483647,qs=(a,b)=>a+(b-a)*qr(),pick=a=>a[Math.floor(qr()*a.length)];
+  const SM=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85},o||{}));
+  const CT=(w,h,draw)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;TXT.push(t);txtFlip(t,MIRROR);return t};   /* the writing flips back when the screen is flipped */
+  const G=new THREE.Group();G.visible=false;scene.add(G);ULU.champG=G;const O=new THREE.Object3D(),CC=new THREE.Color();
+  const IM=(geo,mat,L,par)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,L.length));m.count=L.length;L.forEach((d,i)=>{O.position.set(d[0],d[1],d[2]);O.rotation.set(d[8]||0,d[3]||0,0);O.scale.set(d[4]||1,d[5]||1,d[6]||d[4]||1);O.updateMatrix();m.setMatrixAt(i,O.matrix);if(d[7]!==undefined)m.setColorAt(i,CC.set(d[7]))});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;(par||G).add(m);return m};
+  const BX=(w,h,d,x,y,z,mat,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);if(ry)m.rotation.y=ry;G.add(m);return m};
+  const Z0=-186,Z1=-302,X0=-780,X1=380;
+  const sY=z=>{const t=Math.min(1,Math.max(0,(Z0-z)/(Z0-Z1)));return -0.5+2.6*Math.pow(t,0.7)};
+  /* the sand: wet and dark at the water, pale and dry up the beach, a soft wash of foam along the edge */
+  {const g=new THREE.PlaneGeometry(X1-X0,Z0-Z1+16,100,18);g.rotateX(-PI/2);const p=g.attributes.position,cl=[],DRY=new THREE.Color(0xf1e6c8),WET=new THREE.Color(0xbba783);
+   for(let i=0;i<p.count;i++){const x=p.getX(i)+(X0+X1)/2,z=p.getZ(i)+(Z0+Z1)/2-6;p.setX(i,x);p.setZ(i,z);p.setY(i,sY(z)+0.12*Math.sin(x*0.07)*Math.sin(z*0.13));const t=Math.min(1,Math.max(0,(Z0-z)/16));CC.copy(WET).lerp(DRY,t).multiplyScalar(0.95+0.07*qr());cl.push(CC.r,CC.g,CC.b)}
+   g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();G.add(new THREE.Mesh(g,SM(0xffffff,{vertexColors:true,roughness:0.97})));
+   const fT=CT(512,32,(x,w,h)=>{for(let i=0;i<2600;i++){const yy=Math.random()*h;x.fillStyle='rgba(255,255,255,'+(0.2+0.7*(1-yy/h))+')';x.fillRect(Math.random()*w,yy,2+Math.random()*7,1+Math.random()*2)}});TXT.splice(TXT.indexOf(fT),1);fT.wrapS=THREE.RepeatWrapping;fT.offset.x=0;fT.repeat.set(12,1);
+   const f=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,7),new THREE.MeshBasicMaterial({map:fT,transparent:true,opacity:0.8,depthWrite:false}));f.rotation.x=-PI/2;f.position.set((X0+X1)/2,0.06,Z0+3.5);G.add(f)}
+  const people=[],fans=[],sk=[0xc68a62,0x8d5a3b,0xe2b48f,0x5e3b26,0xd9a27a,0xf0c9a6],sh=[0xffffff,0xe25a4c,0x2f6fd6,0xf2c230,0x1b1f24,0x3fbf9a,0xf28ac0,0xff7a2f,0x7a3fd6,0x2fb7e0,0xd0e84a,0xc0302a];
+  const man=(x,y,z,seat,mv)=>{const o=[x,y+(seat?0.42:0.82),z,sh[Math.floor(qr()*sh.length)],sk[Math.floor(qr()*sk.length)],qs(0,6.3),qs(4,7.5)];(mv?fans:people).push(o)};
+  /* two covered grandstands ("a geral"), ten steps each, full */
+  {const stM=SM(0xcfd2d4,{roughness:0.7,metalness:0.2}),L=[],roofs=[],posts=[],bnr=[];
+   [[-600,-250,70],[-360,-250,84],[-40,-250,84],[230,-250,70]].forEach(([xc,zc,w])=>{const b=sY(zc)-0.3;for(let k=0;k<18;k++){L.push([xc,b+(k+1)*0.55,zc-k*1.5,0,w,(k+1)*1.1,1.5]);for(let x=xc-w/2+0.7;x<xc+w/2-0.5;x+=1.0)if(qr()<0.82)man(x+qs(-0.12,0.12),b+(k+1)*1.1,zc-k*1.5+0.2,1,qr()<0.16)}
+    roofs.push([xc,b+27,zc-13,0,w+6,0.7,30,undefined,-0.12]);for(let x=xc-w/2;x<=xc+w/2+0.1;x+=w/6){posts.push([x,b+14.5,zc-27.5,0,0.4,29,0.4]);posts.push([x,b+12,zc+1.6,0,0.3,24,0.3])}
+    bnr.push([xc,b+0.7,zc+1.1,w])});
+   IM(new THREE.BoxGeometry(1,1,1),stM,L);IM(new THREE.BoxGeometry(1,1,1),SM(0xf7f7f4,{roughness:0.6}),roofs);IM(new THREE.CylinderGeometry(1,1,1,6),SM(0x9aa0a6,{metalness:0.5,roughness:0.4}),posts);
+   const bT=CT(1024,64,(x,w,h)=>{const cs=['#0b6fb8','#f2c230','#e25a4c','#13a37a'];for(let i=0;i<8;i++){x.fillStyle=cs[i%4];x.fillRect(i*w/8,0,w/8,h);x.fillStyle='#fff';x.font='bold 34px Arial';x.textAlign='center';x.fillText(i%2?'CAMPECHE':'PLAYSURF PRO',i*w/8+w/16,45)}});
+   bnr.forEach(([x,y,z,w])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,1.4),new THREE.MeshBasicMaterial({map:bT}));m.position.set(x,y,z);G.add(m)})}
+  /* the judges' tower: scaffold legs, a glazed cabin, flags over it */
+  {const sc=SM(0xb8bdc2,{metalness:0.6,roughness:0.35}),b=sY(-240);
+   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>BX(0.5,20,0.5,-200+a*4,b,-240+c*4,sc));for(let y=3;y<20;y+=3.4){BX(8.4,0.3,0.3,-200,b+y,-236,sc);BX(8.4,0.3,0.3,-200,b+y,-244,sc);BX(0.3,0.3,8.4,-196,b+y,-240,sc);BX(0.3,0.3,8.4,-204,b+y,-240,sc)}
+   BX(10,0.5,10,-200,b+20,-240,SM(0x6f767c));const cab=CT(256,128,(x,w,h)=>{x.fillStyle='#f4f4f2';x.fillRect(0,0,w,h);x.fillStyle='#22313d';x.fillRect(10,24,w-20,62);x.fillStyle='#2f6fd6';x.fillRect(0,h-26,w,26);x.fillStyle='#fff';x.font='bold 22px Arial';x.textAlign='center';x.fillText('JUDGES',w/2,h-6)});
+   const cm=SM(0xffffff,{map:cab,roughness:0.5});BX(8.6,5,8.6,-200,b+20.5,-240,[cm,cm,SM(0xf4f4f2),SM(0xf4f4f2),cm,cm]);BX(11,0.5,11,-200,b+25.5,-240,SM(0xe25a4c));
+   BX(0.2,8,0.2,-200,b+26,-240,sc)}
+  /* the scoreboard */
+  {const b=sY(-248),sc=SM(0x2b2f33,{metalness:0.5,roughness:0.4});[-9,9].forEach(x=>BX(0.9,17,0.9,-112+x,b,-248,sc));
+   const sbT=CT(512,256,(x,w,h)=>{x.fillStyle='#07090c';x.fillRect(0,0,w,h);x.fillStyle='#f2c230';x.font='bold 30px Arial';x.textAlign='center';x.fillText('SEMIFINAL  ·  HEAT 2',w/2,40);
+     [['#e25a4c','RED',15.43],['#2f6fd6','BLUE',13.87]].forEach(([c,n,v],i)=>{const y=80+i*80;x.fillStyle=c;x.fillRect(24,y,150,62);x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText(n,99,y+46);x.font='bold 56px Arial';x.fillText(v.toFixed(2),360,y+52)});x.fillStyle='#9fe0a0';x.font='bold 22px Arial';x.fillText('12:40 LEFT',w/2,h-12)});
+   const sm=new THREE.MeshBasicMaterial({map:sbT});BX(22,11,0.9,-112,b+16,-248,[sc,sc,sc,sc,sm,sc])}
+  /* the stage: platform, truss, banner, speaker stacks */
+  {const b=sY(-252),tr=SM(0xc9ced3,{metalness:0.7,roughness:0.3}),blk=SM(0x15171a,{roughness:0.6});BX(32,1.8,14,60,b,-252,SM(0x2a2d31));
+   [[-15,-6],[15,-6],[-15,6],[15,6]].forEach(([a,c])=>BX(0.8,21,0.8,60+a,b,-252+c,tr));BX(31,0.9,0.9,60,b+20.2,-246,tr);BX(31,0.9,0.9,60,b+20.2,-258,tr);BX(0.9,0.9,12,45,b+20.2,-252,tr);BX(0.9,0.9,12,75,b+20.2,-252,tr);
+   const stT=CT(1024,160,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#0b6fb8');g.addColorStop(1,'#13a37a');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 84px Arial';x.textAlign='center';x.fillText('PLAYSURF PRO · CAMPECHE',w/2,100);x.font='bold 30px Arial';x.fillStyle='#f2c230';x.fillText('FLORIPA · SANTA CATARINA',w/2,142)});
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(28,4.4),new THREE.MeshBasicMaterial({map:stT,side:THREE.DoubleSide}));m.position.set(60,b+17.4,-245.6);G.add(m);[[-17.5],[17.5]].forEach(([a])=>BX(2.6,6,2.6,60+a,b+1.8,-247,blk))}
+  /* an inflatable arch at the competitors' entrance */
+  {const a=new THREE.Mesh(new THREE.TorusGeometry(8,1.3,8,24,PI),SM(0xf2c230,{roughness:0.5}));a.position.set(-520,sY(-214),-214);G.add(a);const a2=new THREE.Mesh(new THREE.TorusGeometry(8,0.5,6,24,PI),SM(0x2f6fd6));a2.position.set(-520,sY(-214)+0.1,-212.9);G.add(a2)}
+  /* tents along the back */
+  {const W=[],R=[],tc=[0xffffff,0x2f6fd6,0xe25a4c,0xf2c230,0x13a37a,0xffffff];for(let x=-700;x<330;x+=qs(34,52)){if(Math.abs(x+600)<42||Math.abs(x+360)<48||Math.abs(x+40)<48||Math.abs(x-230)<42||Math.abs(x-60)<22)continue;const z=qs(-226,-234),b=sY(z),s=qs(5,7.5);W.push([x,b+1.3,z,0,s,2.6,s,0xf4f4f2]);R.push([x,b+2.6+s*0.3,z,PI/4,s*0.76,s*0.6,s*0.76,pick(tc)])}
+   IM(new THREE.BoxGeometry(1,1,1),SM(0xffffff),W);IM(new THREE.ConeGeometry(1,1,4),SM(0xffffff,{roughness:0.6}),R)}
+  /* feather flags that flap */
+  const FL=[];{const fg=new THREE.PlaneGeometry(1.4,5.2);fg.translate(0.7,0,0);const fm=[0x2f6fd6,0xe25a4c,0xf2c230,0x13a37a,0xffffff].map(c=>new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide,roughness:0.7})),pm=SM(0x3a3d40);
+   for(let i=0;i<34;i++){const x=-700+i*31+qs(-6,6),z=i%2?qs(-198,-206):qs(-272,-278),b=sY(z);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,8,4),pm);p.position.set(x,b+4,z);G.add(p);const f=new THREE.Mesh(fg,fm[i%5]);f.position.set(x,b+5.2,z);G.add(f);FL.push([f,qs(0,6),qs(-0.5,0.5)])}}
+  {const bra=CT(192,128,(x,w,h)=>{x.fillStyle='#1a9b3c';x.fillRect(0,0,w,h);x.fillStyle='#f6d21b';x.beginPath();x.moveTo(w/2,10);x.lineTo(w-14,h/2);x.lineTo(w/2,h-10);x.lineTo(14,h/2);x.fill();x.fillStyle='#1d3f8f';x.beginPath();x.arc(w/2,h/2,30,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(w/2,h/2+40,52,-2.3,-0.85);x.stroke()}),
+    evt=[['#0b6fb8','#fff'],['#e25a4c','#fff'],['#f2c230','#0b2b4a'],['#13a37a','#fff']].map(([a,b])=>CT(192,128,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;x.font='bold 34px Arial';x.textAlign='center';x.fillText('PLAYSURF',w/2,58);x.font='bold 24px Arial';x.fillText('PRO',w/2,92)}));
+   const fg=new THREE.PlaneGeometry(7,4.6,6,1);fg.translate(3.5,0,0);const pm=SM(0xd9dde0,{metalness:0.6,roughness:0.3});
+   for(let i=0;i<14;i++){const x=-720+i*82+qs(-8,8),z=-205-qr()*6,b=sY(z);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,30,6),pm);p.position.set(x,b+15,z);G.add(p);
+    const f=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:i%3===0?bra:evt[i%4],side:THREE.DoubleSide,roughness:0.7}));f.position.set(x,b+27.4,z);G.add(f);FL.push([f,qs(0,6),qs(-0.4,0.4)])}}
+  /* the crowd on the sand: thick at the water and in front of the grandstands, some in the water; umbrellas */
+  {const U=[];for(let i=0;i<1150;i++){const x=qs(-700,320),dz=Math.pow(qr(),1.7)*(qr()<0.25?58:30),z=Z0-1.5-dz;if(Math.abs(x+200)<7&&Math.abs(z+240)<7)continue;man(x,sY(z),z,0,qr()<0.22)}
+   for(let i=0;i<90;i++){const x=qs(-640,260),z=Z0+qs(1,8);man(x,-0.75,z,0,qr()<0.3)}
+   for(let i=0;i<60;i++){const x=qs(-740,340),z=qs(-216,-246),b=sY(z);U.push([x,b+2.3,z,0,1.8,0.8,1.8,pick([0xe64a3c,0xf2c230,0x2a8fd6,0xffffff,0x3fbf7f,0xff7ab0])])}
+   IM(new THREE.ConeGeometry(1,1,10,1,true),SM(0xffffff,{side:THREE.DoubleSide,roughness:0.8}),U)}
+  const bodyG=new THREE.CylinderGeometry(0.2,0.27,1.15,6),headG=new THREE.IcosahedronGeometry(0.19,0),pMat=SM(0xffffff,{roughness:0.8});
+  IM(bodyG,pMat,people.map(o=>[o[0],o[1],o[2],0,1,1,1,o[3]]));IM(headG,pMat,people.map(o=>[o[0],o[1]+0.8,o[2],0,1,1,1,o[4]]));
+  const fB=IM(bodyG,pMat,fans.map(o=>[o[0],o[1],o[2],0,1,1,1,o[3]])),fH=IM(headG,pMat,fans.map(o=>[o[0],o[1]+0.8,o[2],0,1,1,1,o[4]]));
+  /* restinga on the back of the beach, coconut palms */
+  {const S=[],T=[],C=[];for(let i=0;i<420;i++){const x=qs(X0,X1),z=qs(Z1-4,Z1+10),b=sY(Math.max(z,Z1)),s=qs(1.2,3.2);S.push([x,b+s*0.35,z,qs(0,6),s*1.4,s*0.7,s*1.2,pick([0x5f7d3a,0x6f8a42,0x4d6b33,0x83935a])])}
+   for(let i=0;i<22;i++){const x=qs(-740,340),z=qs(-292,-300),b=sY(z),h=qs(8,12);T.push([x,b+h/2,z,0,0.3,h,0.3]);for(let k=0;k<6;k++){const a=k*PI/3+qs(0,0.5);C.push([x+Math.cos(a)*1.9,b+h-0.3,z+Math.sin(a)*1.9,-a+PI/2,0.9,0.18,3.6,pick([0x3f7a2e,0x4f8a34]),0.35])}}
+   IM(new THREE.IcosahedronGeometry(1,1),SM(0xffffff,{flatShading:true}),S);IM(new THREE.CylinderGeometry(0.8,1,1,6),SM(0x7a6650),T);IM(new THREE.BoxGeometry(1,1,1),SM(0xffffff,{roughness:0.8}),C)}
+  /* the forested ridge behind (the Morro), rising behind the island */
+  {const g=new THREE.PlaneGeometry(2000,320,100,16);g.rotateX(-PI/2);const p=g.attributes.position,cl=[],F1=new THREE.Color(0x1f4019),F2=new THREE.Color(0x35602a),RK=new THREE.Color(0x857f74),L=[];
+   for(let i=0;i<p.count;i++){const x=p.getX(i)-250,z=p.getZ(i)-740,u=(x+250)/1000,v=(z+740)/160;const env=Math.max(0,1-v*v);const h=env*(46+30*Math.sin(u*3.1+1.2)+14*Math.sin(u*8.3+0.4)+6*Math.sin(u*21.7))+ (v<0?env*20:0);p.setX(i,x);p.setZ(i,z);p.setY(i,Math.max(-2,h-2));
+    CC.copy(F1).lerp(F2,0.5+0.5*Math.sin(x*0.05+z*0.07));if(Math.sin(x*0.13)*Math.sin(z*0.17)>0.82)CC.lerp(RK,0.6);cl.push(CC.r,CC.g,CC.b);if(h>5)for(let k=0;k<2;k++)L.push([x+qs(-10,10),h-2+3,z+qs(-10,10),qs(0,6),qs(6,11),qs(4,8),qs(6,11),pick([0x24481f,0x2f5a27,0x1e3d1b,0x3a6a2e,0x46702f])])}
+   g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();G.add(new THREE.Mesh(g,SM(0xffffff,{vertexColors:true,roughness:1})));IM(new THREE.IcosahedronGeometry(1,1),SM(0xffffff,{flatShading:true,roughness:0.95}),L)}
+  /* the fans jump and the flags flap */
+  ULU.champ=t=>{for(let i=0;i<fans.length;i++){const o=fans[i],j=Math.abs(Math.sin(t*o[6]*0.5+o[5]))*0.38;O.position.set(o[0],o[1]+j,o[2]);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();fB.setMatrixAt(i,O.matrix);O.position.y+=0.8;O.updateMatrix();fH.setMatrixAt(i,O.matrix)}fB.instanceMatrix.needsUpdate=true;fH.instanceMatrix.needsUpdate=true;
+   for(let i=0;i<FL.length;i++){const f=FL[i];f[0].rotation.y=f[2]+0.35*Math.sin(t*2.6+f[1])}}}
+ ULU.campFar={runs,x0:cx-ax*1.25,x1:cx+ax*1.25}}}
 /* ── three new coasts (2026-11-18): Matadeiro and Rosa Norte in Santa Catarina, Restaurants off Tavarua in Fiji. One small kit for all three:
    height-field land (Atlantic-forest canopy, granite where it is steep and at the waterline), granite boulders (rounded or broken, dark and wet
    at the foot) with froth working round them, tree crowns on the skyline, little houses, palms, boats ── */
@@ -6000,12 +6077,12 @@ function psxPalms(){if(!PSX.palms)envG.children.forEach(o=>{if(o.isInstancedMesh
   const stoneM=STD(0xffffff,{map:stone,roughness:0.9}),stoneT=STD(0xffffff,{map:stone.clone(),roughness:0.9});stoneT.map.repeat.set(1,4);stoneT.map.needsUpdate=true;
   const lead=STD(0x4f5e5b,{roughness:0.7,metalness:0.2}),honey=STD(0xc8ab78),gold=STD(0xd4af37,{metalness:0.8,roughness:0.3});
   /* the Palace of Westminster on the bank, the Victoria Tower at one end, the Central Tower, and at the river end the Elizabeth Tower, Big Ben */
-  const P=grp(G,300,-225,0.0,1.25);
+  const P=grp(G,300,-250,0.0,1.5);
   box(P,265,24,30,0,0,0,stoneM);box(P,262,7,22,0,24,0,lead);box(P,40,18,60,-60,0,22,stoneM);box(P,40,18,60,50,0,22,stoneM);
   {const L=[];for(let x=-128;x<=128;x+=6){L.push([x,27.5,15.5,PI/4,1,1]);L.push([x,27.5,-15.5,PI/4,1,1])}inst(P,new THREE.ConeGeometry(0.9,7,4),honey,L)}
   box(P,22,84,22,-128,0,0,stoneT);{[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{cyl(P,1.6,1.6,14,8,-128+a*10,84,b*10,honey);cone(P,1.9,6,8,-128+a*10,98,b*10,lead)})}
   cyl(P,0.25,0.25,16,6,-128,84,0,lead);{const f=new THREE.Mesh(new THREE.PlaneGeometry(7,4.2),STD(0xffffff,{map:flagUJ,side:THREE.DoubleSide}));f.position.set(-124.4,97,0);P.add(f)}
-  cyl(P,7,7,26,8,-8,24,0,stoneM);cone(P,7.2,30,8,-8,50,0,lead);
+  cyl(P,7,7,26,8,-8,24,0,stoneM);cyl(P,6.3,6.3,7,8,-8,50,0,stoneT);{const L=[];for(let i=0;i<8;i++){const a=i*PI/4+PI/8;L.push([-8+Math.cos(a)*6.6,52,Math.sin(a)*6.6,0,0.8,10,0,0,0.8])}inst(P,new THREE.ConeGeometry(1,1,4),honey,L)}cone(P,6.4,30,8,-8,57,0,lead);cyl(P,0.3,0.6,4,6,-8,87,0,gold);   /* sc1205 the lantern and its pinnacles */
   {const BB=grp(P,140,0,0);
    const clock=tex(128,128,(x,w,h)=>{x.fillStyle='#c4a46e';x.fillRect(0,0,w,h);x.fillStyle='#b8902f';x.fillRect(6,6,w-12,h-12);x.fillStyle='#efe9d6';x.beginPath();x.arc(64,64,50,0,7);x.fill();
      x.strokeStyle='#1d1d1d';x.lineWidth=4;x.beginPath();x.arc(64,64,50,0,7);x.stroke();x.lineWidth=3;for(let i=0;i<12;i++){const a=i*PI/6;x.beginPath();x.moveTo(64+Math.cos(a)*40,64+Math.sin(a)*40);x.lineTo(64+Math.cos(a)*47,64+Math.sin(a)*47);x.stroke()}
@@ -6014,12 +6091,12 @@ function psxPalms(){if(!PSX.palms)envG.children.forEach(o=>{if(o.isInstancedMesh
    box(BB,12,58,12,0,0,0,stoneT);add(BB,new THREE.BoxGeometry(14,13.5,14),[cM,cM,honey,honey,cM,cM],0,58+6.75,0);
    const bel=tex(64,64,(x,w,h)=>{x.fillStyle='#bfa06b';x.fillRect(0,0,w,h);x.fillStyle='#2a2a28';for(let i=0;i<3;i++){x.beginPath();x.moveTo(8+i*18,60);x.lineTo(8+i*18,24);x.arc(15+i*18,24,7,PI,0);x.lineTo(22+i*18,60);x.fill()}});
    box(BB,11,10,11,0,71.5,0,STD(0xffffff,{map:bel}));box(BB,12.4,1.2,12.4,0,81.5,0,honey);cone(BB,8.4,22,4,0,82.7,0,lead,PI/4);cyl(BB,0.5,0.8,3,6,0,104.7,0,gold);
-   {[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>cone(BB,1,7,4,a*6,81.5,b*6,lead))}}
+   {[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>cone(BB,1,7,4,a*6,81.5,b*6,lead))}{const L=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{L.push([a*7,72,b*7,0,0.7,8,0,0,0.7]);L.push([a*6.6,52,b*6.6,0,0.6,6,0,0,0.6])});for(let i=-4;i<=4;i+=2){L.push([i,56,6.3,0,0.35,4,0,0,0.35]);L.push([i,56,-6.3,0,0.35,4,0,0,0.35]);L.push([6.3,56,i,0,0.35,4,0,0,0.35]);L.push([-6.3,56,i,0,0.35,4,0,0,0.35])}inst(BB,new THREE.ConeGeometry(1,1,4),honey,L);box(BB,12.8,0.9,12.8,0,57.6,0,gold);box(BB,0.35,3.2,0.35,0,105,0,gold);box(BB,1.8,0.35,0.35,0,106.4,0,gold)}}   /* sc1205 */
   /* Westminster Bridge from Big Ben across the river: green iron, red buses on it */
-  {const B=grp(G,475,-170,0,1.25);box(B,26,2.6,250,0,6,0,STD(0x3c6a50,{roughness:0.6}));box(B,27,1.3,250,0,8.6,0,STD(0x2f5a42));for(let z=-100;z<=100;z+=40)box(B,22,6,3,0,0,z,STD(0x6d6a60));
+  {const B=grp(G,545,-150,0,1.25);box(B,26,2.6,250,0,6,0,STD(0x3c6a50,{roughness:0.6}));box(B,27,1.3,250,0,8.6,0,STD(0x2f5a42));for(let z=-100;z<=100;z+=40)box(B,22,6,3,0,0,z,STD(0x6d6a60));
    [[-6,-40],[5,10],[-6,62]].forEach(([x,z])=>{box(B,2.6,4.4,11,x,8.6,z,STD(0xc8102e,{roughness:0.5}));box(B,2.7,0.7,10.6,x,10.6,z,STD(0x1a1a1a,{roughness:0.3}));box(B,2.7,0.7,10.6,x,12.2,z,STD(0x1a1a1a,{roughness:0.3}))})}
   /* the London Eye on the far bank, turned to face down the river */
-  {const E=grp(G,330,300,PI-0.35),cy=74,R=60,wh=STD(0xf1f3f4,{roughness:0.4,metalness:0.35});
+  {const E=grp(G,-150,-390,0.28,1.15),cy=74,R=60,wh=STD(0xf1f3f4,{roughness:0.4,metalness:0.35});
    const W=new THREE.Group();W.position.y=cy;E.add(W);W.add(new THREE.Mesh(new THREE.TorusGeometry(R,0.9,8,140),wh));W.add(new THREE.Mesh(new THREE.TorusGeometry(R-5,0.55,6,140),wh));
    {const L=[];for(let i=0;i<48;i++){const a=i*2*PI/48;L.push([Math.cos(a)*R/2,Math.sin(a)*R/2,0,0,0.25,R-4,0,0,0.25]);L[L.length-1][7]=a-PI/2}inst(W,new THREE.CylinderGeometry(1,1,1,4),wh,L)}
    {const L=[];for(let i=0;i<32;i++){const a=i*2*PI/32;L.push([Math.cos(a)*(R+2.6),Math.sin(a)*(R+2.6),0,0,2.6,1.9,0,0,1.9])}inst(W,new THREE.SphereGeometry(1,10,8),STD(0xd6ecf4,{roughness:0.15,metalness:0.5}),L)}
@@ -6027,27 +6104,69 @@ function psxPalms(){if(!PSX.palms)envG.children.forEach(o=>{if(o.isInstancedMesh
    [[-1],[1]].forEach(([s])=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.2,cy*1.18,8),wh);leg.position.set(s*20,cy/2,-14);leg.rotation.z=s*0.27;leg.rotation.x=-0.18;E.add(leg)});
    box(E,70,3,30,0,0,-10,STD(0x8a8a86));}
   /* Tower Bridge downstream: two Gothic towers, the high walkways, the blue chains */
-  {const T=grp(G,760,-10,PI/2,1.15),tw=STD(0xbcab8a),sl=STD(0x48535e,{roughness:0.6}),bl=STD(0x86a9c4,{roughness:0.5,metalness:0.3});
+  {const T=grp(G,-460,-320,0.32,1.55),tw=STD(0xbcab8a),sl=STD(0x48535e,{roughness:0.6}),bl=STD(0x86a9c4,{roughness:0.5,metalness:0.3});
    [-32,32].forEach(x=>{box(T,16,56,13,x,0,0,tw);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{cyl(T,2.4,2.4,62,8,x+a*7,0,b*5.5,tw);cone(T,2.7,9,8,x+a*7,62,b*5.5,sl)});cone(T,10,12,4,x,56,0,sl,PI/4)});
    box(T,48,3.4,3,0,44,-3.6,bl);box(T,48,3.4,3,0,44,3.6,bl);box(T,200,2.2,12,0,9,0,STD(0x5f7d93));[-100,100].forEach(x=>{box(T,14,22,12,x,0,0,tw);cone(T,8,8,4,x,22,0,sl,PI/4)});
    [-1,1].forEach(s=>[-5.5,5.5].forEach(z=>{const c=new THREE.CatmullRomCurve3([new V3(s*32,34,z),new V3(s*55,20,z),new V3(s*80,16,z),new V3(s*100,22,z)]);T.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,0.7,6),bl))}))}
   /* St Paul's dome over the City */
-  {const S=grp(G,760,-430,0.2),pw=STD(0xd9d5c9);box(S,150,28,36,0,0,0,pw);box(S,36,28,92,0,0,0,pw);
+  {const S=grp(G,800,-480,0.2,1.6),pw=STD(0xd9d5c9);box(S,150,28,36,0,0,0,pw);box(S,36,28,92,0,0,0,pw);
    const col=tex(128,32,(x,w,h)=>{x.fillStyle='#dcd8cc';x.fillRect(0,0,w,h);x.fillStyle='#55534d';for(let i=0;i<w;i+=8)x.fillRect(i+2,6,3,h-10)},6,1);
    cyl(S,19,19,20,28,0,28,0,STD(0xffffff,{map:col}));cyl(S,17,17,4,28,0,48,0,pw);add(S,new THREE.SphereGeometry(17.5,28,14,0,2*PI,0,PI/2),STD(0x8d999b,{roughness:0.6,metalness:0.25}),0,52,0);
    cyl(S,2.8,3.2,12,10,0,69,0,pw);add(S,new THREE.SphereGeometry(1.7,10,8),gold,0,83,0);box(S,0.5,5,0.5,0,84,0,gold);
    [-1,1].forEach(s=>{box(S,11,40,11,-70,0,s*12,pw);cone(S,6,10,8,-70,40,s*12,STD(0x8d999b))})}
   /* the Shard, the Gherkin and the towers of the City */
-  {const glass=STD(0xa6bfd2,{roughness:0.15,metalness:0.7});const Sh=grp(G,1180,260,0.3);cone(Sh,30,300,4,0,0,0,glass,PI/4);[[3,0],[-2,2],[0,-3]].forEach(([a,b])=>cone(Sh,4,30,4,a,292,b,glass,PI/4))}
+  {const glass=STD(0xa6bfd2,{roughness:0.15,metalness:0.7});const Sh=grp(G,640,-640,0.3);cone(Sh,30,300,4,0,0,0,glass,PI/4);[[3,0],[-2,2],[0,-3]].forEach(([a,b])=>cone(Sh,4,30,4,a,292,b,glass,PI/4))}
   {const gk=tex(128,128,(x,w,h)=>{x.fillStyle='#2f4c63';x.fillRect(0,0,w,h);x.strokeStyle='#7d97a8';x.lineWidth=3;for(let i=-w;i<w*2;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i+w,h);x.stroke();x.beginPath();x.moveTo(i,h);x.lineTo(i+w,0);x.stroke()}},6,4);
-   const pts=[[0,0],[21,0],[26,40],[27.5,80],[25,118],[18,150],[8,172],[0,181]].map(([r,y])=>new THREE.Vector2(r,y));add(grp(G,1060,-360,0),new THREE.LatheGeometry(pts,28),STD(0xffffff,{map:gk,roughness:0.3,metalness:0.5}),0,0,0)}
-  blocks(G,1000,-300,26,170,40,120,[0x9aa6ad,0x7f8c94,0xb3bcc1,0x6e7e8a,0xc9c7bd],1,1);
+   const pts=[[0,0],[21,0],[26,40],[27.5,80],[25,118],[18,150],[8,172],[0,181]].map(([r,y])=>new THREE.Vector2(r,y));add(grp(G,470,-700,0),new THREE.LatheGeometry(pts,28),STD(0xffffff,{map:gk,roughness:0.3,metalness:0.5}),0,0,0)}
+  blocks(G,620,-660,26,200,50,150,[0x9aa6ad,0x7f8c94,0xb3bcc1,0x6e7e8a,0xc9c7bd],1,1);
   blocks(G,520,-330,60,260,12,34,[0xc9b48d,0xb7a27c,0x9e5a46,0xa86b52,0x8f8d86,0xd2c9b6]);
-  blocks(G,780,260,50,240,12,40,[0xc9b48d,0x9e5a46,0x8f8d86,0xd2c9b6,0xa2a7ab]);
-  blocks(G,200,480,40,260,10,28,[0x9e5a46,0xb7a27c,0x8f8d86,0xd2c9b6]);
+  blocks(G,-300,-560,50,260,24,60,[0xc9b48d,0x9e5a46,0x8f8d86,0xd2c9b6,0xa2a7ab]);
+  blocks(G,200,-600,40,300,24,56,[0x9e5a46,0xb7a27c,0x8f8d86,0xd2c9b6]);
   /* the embankments: a granite wall and plane trees along the river */
   {const wl=STD(0x8b8a84);box(G,900,4,6,560,0,-205,wl);box(G,900,4,6,560,0,190,wl);const L=[];for(let x=140;x<1000;x+=14){L.push([x,9,-212,0,rs(4,5.5),rs(5,6.5),0,0,rs(4,5.5)]);L.push([x+7,9,197,0,rs(4,5.5),rs(5,6.5),0,0,rs(4,5.5)])}inst(G,new THREE.IcosahedronGeometry(1,1),STD(0x4d6a38,{flatShading:true}),L);
    const T2=[];L.forEach(d=>T2.push([d[0],3.5,d[2],0,0.5,7,0,0,0.5]));inst(G,new THREE.CylinderGeometry(1,1,1,5),STD(0x5a4a3a),T2)}
+ }
+
+ /* sc1205 LONDON as the other waves have it: from behind the surfer only what stands over the lip shows, so a tall, dense skyline in the
+    sector behind the wave; Victorian brick and Portland stone along the river, glass towers in the City, cranes, a far hazy city; the
+    granite embankment with lamps, plane trees and people walking; river boats */
+ {const G=thmG;let q=4242;const qr=()=>(q=(q*16807)%2147483647)/2147483647,qs=(a,b)=>a+(b-a)*qr(),pick=a=>a[Math.floor(qr()*a.length)];
+  const fac=(base,win,frame,cols,rows,lit,rx,ry)=>tex(128,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);const cw=w/cols,rh=h/rows;for(let r=0;r<rows;r++){x.fillStyle=frame;x.fillRect(0,r*rh,w,Math.max(1,rh*0.14));for(let k=0;k<cols;k++){x.fillStyle=qr()<0.1?lit:win;x.fillRect(k*cw+cw*0.24,r*rh+rh*0.28,cw*0.52,rh*0.52)}}},rx||1,ry||1);
+  const roofM=STD(0x55585c,{roughness:0.9}),slate=STD(0x4a4f57,{roughness:0.8});
+  const T={brick:{m:STD(0xffffff,{map:fac('#9a5a44','#2d3238','#c9b8a0',5,7,'#d8c9a0'),roughness:0.9}),L:[]},
+   brick2:{m:STD(0xffffff,{map:fac('#b07a58','#30363c','#e3d6bf',6,8,'#e3d2a4'),roughness:0.9}),L:[]},
+   stone:{m:STD(0xffffff,{map:fac('#d9d2bf','#3b4148','#efe9da',6,9,'#e9dcae'),roughness:0.85}),L:[]},
+   modern:{m:STD(0xffffff,{map:fac('#b9bcbc','#4f6070','#d6d8d8',8,14,'#cfe0ea'),roughness:0.7}),L:[]},
+   glass:{m:STD(0xffffff,{map:fac('#7f9db3','#4c6a82','#a9c0cf',10,40,'#cfe3ee'),roughness:0.18,metalness:0.55}),L:[]},
+   glass2:{m:STD(0xffffff,{map:fac('#8aa7a0','#56766f','#b9cfc8',8,34,'#d6e8e2'),roughness:0.2,metalness:0.5}),L:[]}};
+  const avoid=[[300,-250,260,70],[-150,-390,80,40],[-460,-320,190,40],[800,-480,90,90],[640,-640,40,40],[470,-700,40,40]];
+  const free=(x,z)=>!avoid.some(([ax,az,rx,rz])=>Math.abs(x-ax)<rx&&Math.abs(z-az)<rz);
+  const pitched=[];
+  const put=(k,x,z,w,d,h,ry,pr)=>{if(!free(x,z))return;T[k].L.push([x,h/2,z,ry,w,h,0,0,d]);if(pr)pitched.push([x,h+h*0.06,z,ry+PI/4,w*0.72,h*0.12,0,0,d*0.72])};
+  for(let i=0;i<44;i++){const x=qs(-760,70),z=qs(-232,-300),h=qs(18,36);put(pick(['brick','brick2','stone']),x,z,qs(12,22),qs(12,18),h,qs(-0.1,0.1),1)}   /* along the river, left of the Palace */
+  for(let i=0;i<120;i++){const x=qs(-800,1000),z=qs(-320,-540),h=qs(24,70)*(qr()<0.1?1.6:1);put(pick(['brick','brick2','stone','stone','modern']),x,z,qs(16,34),qs(14,30),h,qs(-0.3,0.3),h<40&&qr()<0.5)}
+  for(let i=0;i<80;i++){const x=qs(-200,1000),z=qs(-340,-640),h=qs(45,110);put(pick(['stone','modern','glass','glass2','brick2']),x,z,qs(18,32),qs(16,30),h,qs(-0.3,0.3))}   /* a taller band behind the Palace */
+  for(let i=0;i<34;i++){const a=qs(0,2*PI),r=Math.sqrt(qr())*200,x=600+Math.cos(a)*r*1.3,z=-660+Math.sin(a)*r*0.7,h=qs(70,190);put(pick(['glass','glass2','modern']),x,z,qs(18,34),qs(18,34),h,qs(-0.4,0.4))}   /* the City */
+  for(let i=0;i<24;i++){const x=-760+qs(-150,150),z=-900+qs(-120,120),h=qs(90,210);put(pick(['glass','glass2']),x,z,qs(22,36),qs(22,36),h,qs(-0.2,0.2))}   /* the Docklands towers far down the river */
+  Object.values(T).forEach(t=>{if(t.L.length)inst(G,new THREE.BoxGeometry(1,1,1),[t.m,t.m,roofM,roofM,t.m,t.m],t.L)});
+  inst(G,new THREE.ConeGeometry(1,1,4),slate,pitched);
+  {const L=[];for(let i=0;i<190;i++){const h=qs(25,120);L.push([qs(-1600,1900),h/2,qs(-930,-1200),qs(-0.4,0.4),qs(24,60),h,0,0,qs(24,60),pick([0x9aa7b2,0x8e9ca8,0xa8b2ba,0x94a0a0])])}inst(G,new THREE.BoxGeometry(1,1,1),STD(0xffffff,{roughness:1}),L)}   /* the far city in the haze */
+  /* tower cranes over the City */
+  {const yel=STD(0xe8b520,{roughness:0.6}),wh2=STD(0xe9ecee,{roughness:0.6});[[520,-560,120,0.4,yel],[700,-740,150,2.1,wh2],[420,-760,110,1.2,yel],[-260,-600,95,2.7,wh2],[60,-560,85,0.9,yel]].forEach(([x,z,h,a,m])=>{const C=grp(G,x,z,a);box(C,2.4,h,2.4,0,0,0,m);box(C,70,1.8,1.8,14,h,0,m);box(C,6,3,3,-18,h-3,0,STD(0x666a6e));cone(C,1.6,6,4,0,h+1.8,0,m,PI/4);box(C,4,3.4,3,4,h-3.4,0,STD(0x30353a))})}
+  /* the embankment: granite wall, coping, lamp standards, plane trees, people walking along the river */
+  {const gr=tex(256,64,(x,w,h)=>{x.fillStyle='#8f8b82';x.fillRect(0,0,w,h);x.strokeStyle='#6f6b63';x.lineWidth=2;for(let r=0;r<4;r++){x.beginPath();x.moveTo(0,r*16);x.lineTo(w,r*16);x.stroke();for(let k=0;k<8;k++){const o=(r%2)*16;x.beginPath();x.moveTo(o+k*32,r*16);x.lineTo(o+k*32,r*16+16);x.stroke()}}},40,1);
+   box(G,1900,5,7,100,-1,-207,STD(0xffffff,{map:gr,roughness:0.95}));box(G,1900,0.8,8,100,4,-207,STD(0xb9b4a8));
+   const lp=[],gl=[],tr=[],tk=[],pp=[],ph=[];for(let x=-800;x<1000;x+=22){lp.push([x,7,-203.6,0,0.2,6,0,0,0.2]);gl.push([x,10.2,-203.6,0,0.55,0.55,0,0,0.55])}
+   for(let x=-800;x<140;x+=14){tr.push([x+qs(-2,2),10,-213,0,qs(4,5.5),qs(5,6.5),0,0,qs(4,5.5)]);tk.push([x,4.5,-213,0,0.5,7,0,0,0.5])}
+   const sk=[0xc68a62,0x8d5a3b,0xe2b48f,0x5e3b26,0xf0c9a6],cl=[0x1b1f24,0x2f3a52,0x7a1f2b,0x3c5a3a,0xbfb8a8,0x4b4f8a,0xd2a23a,0xe8e8e8];
+   for(let i=0;i<300;i++){const x=qs(-800,1000),z=qs(-210,-222);if(!free(x,z-30)&&x>80&&x<560)continue;pp.push([x,5.15,z,0,0.27,0.48,0,0,0.27,pick(cl)]);ph.push([x,5.95,z,0,0.19,0.21,0,0,0.19,pick(sk)])}
+   inst(G,new THREE.CylinderGeometry(1,1,1,6),STD(0x23282c,{roughness:0.5,metalness:0.4}),lp);inst(G,new THREE.SphereGeometry(1,10,8),STD(0xfff4d6,{emissive:0x6b5a34,roughness:0.3}),gl);
+   inst(G,new THREE.IcosahedronGeometry(1,1),STD(0x4d6a38,{flatShading:true}),tr);inst(G,new THREE.CylinderGeometry(1,1,1,5),STD(0x5a4a3a),tk);
+   inst(G,new THREE.CapsuleGeometry(1,1.6,3,6),STD(0xffffff,{roughness:0.8}),pp);inst(G,new THREE.SphereGeometry(1,8,6),STD(0xffffff,{roughness:0.7}),ph)}
+  /* boats on the river: glass-roofed sightseeing cruisers and a red tug */
+  {const hull=STD(0xf2f2ee,{roughness:0.5}),blue=STD(0x26405e,{roughness:0.6}),glz=STD(0x7d97a8,{roughness:0.1,metalness:0.6}),red=STD(0xb3262e,{roughness:0.5});
+   [[-520,-172,0],[-60,-186,PI],[690,-168,0],[230,-190,PI]].forEach(([x,z,a])=>{const Bt=grp(G,x,z,a);box(Bt,34,2.4,7,0,-0.6,0,hull);box(Bt,34.2,0.5,7.2,0,0.6,0,blue);box(Bt,26,2.6,5.6,-2,1.8,0,glz);box(Bt,26.4,0.3,6,-2,4.4,0,hull);cyl(Bt,0.15,0.15,3,4,12,1.8,0,blue)});
+   {const Tg=grp(G,420,-160,0.2);box(Tg,16,2.6,5,0,-0.8,0,red);box(Tg,6,3,4,-2,1.8,0,hull);cyl(Tg,0.7,0.7,3,8,1.5,4.8,0,STD(0x1d1d1d))}}
  }
  /* ── DUBAI: the Burj Al Arab on its island out in the Gulf, Downtown with the Burj Khalifa over everything, the Marina, the Museum of the Future, dunes ── */
  {const G=dxbG,glass=STD(0xbccbd6,{roughness:0.18,metalness:0.75}),white=STD(0xf4f6f8,{roughness:0.45}),sand=STD(0xd9b47e,{roughness:1});
@@ -14970,7 +15089,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);ree
   emitWave(dt);plumeTick(dt);boardSpray(dt);slugTick(dt);mk_('emit');updateJet(dt,clockT);updateParticles(dt);mk_('parts');updateWake(dt);mk_('wake');
   updateCamera(dt,clockT);if(WC.drone)wcCam(dtR);if(BOW.value>0&&game.bowT!==undefined&&(game.bowT-=dtR)<=0){game.bowT=undefined;camera.getWorldDirection(_bowF);const h=Math.hypot(_bowF.x,_bowF.z)||1,top=Math.asin(clamp(_bowF.y,-1,1))/DEG+camera.fov*0.40,E=clamp(42-top,12,41)*DEG;BOWC.value.set(_bowF.x/h*Math.cos(E),-Math.sin(E),_bowF.z/h*Math.cos(E))}   /* at each cut the rainbow is set where this shot sees sky, then it stays put in the world */
   /* the camera follows in game time: the same lag in slow motion and in replays, so he doesn't swing across the screen each time the speed changes */
-  updateEnv();updateNeon(dtR,clockT);if(uluG.visible&&ULU.foamT){ULU.foamT.offset.x=(clockT*0.012)%1;ULU.foamT.offset.y=0.04*Math.sin(clockT*0.9)}if(!game.replay){faunaTick(dtR,clockT);crowdTick(dtR,clockT)}droneTick(dtR,clockT);wcSite.tick(dtR,clockT);try{expTick(dtR)}catch(e){}boteTick(dtR,clockT);try{plTick(dtR,clockT)}catch(e){}amzTick(dtR,clockT);softBreakTick(dtR);girlHairTick(dtR);if(campG.visible&&ULU.campFoam)ULU.campFoam.offset.x=(clockT*0.01)%1;mk_('camenv');
+  updateEnv();updateNeon(dtR,clockT);if(uluG.visible&&ULU.foamT){ULU.foamT.offset.x=(clockT*0.012)%1;ULU.foamT.offset.y=0.04*Math.sin(clockT*0.9)}if(!game.replay){faunaTick(dtR,clockT);crowdTick(dtR,clockT)}droneTick(dtR,clockT);wcSite.tick(dtR,clockT);try{expTick(dtR)}catch(e){}boteTick(dtR,clockT);try{plTick(dtR,clockT)}catch(e){}amzTick(dtR,clockT);softBreakTick(dtR);girlHairTick(dtR);if(campG.visible&&ULU.campFoam)ULU.campFoam.offset.x=(clockT*0.01)%1;if(ULU.champG){const on=SPOT.id===6&&!game.attract;ULU.champG.visible=on;if(on){ULU.champG.position.copy(campG.position);ULU.champ(clockT)}}   /* sc1205 the championship beach rides with the island, shown over the painted band */mk_('camenv');
   waveMat.uniforms.uTime.value=game.t;waveMat.uniforms.uX.value=CP*game.t+game.xOff;riderCut();
   rlFrame();{const U=waveMat.uniforms,P=sf.pos,k=(P.y+1.3)/Math.max(SUN.y,0.2),fx=sf.f.x,fz=sf.f.z,l=Math.hypot(fx,fz)||1;U.uShd.value.set(P.x-SUN.x*k,P.z-SUN.z*k,fx/l,fz/l);   // the rider's shadow on the bottom
    U.uShdK.value=sf.visible&&game.state!=='menu'&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')?(1-0.85*TOD.value)*clamp(1-sf.h*0.2,0.4,1):0}skyMat.uniforms.uTime.value=clockT;
@@ -15155,6 +15274,81 @@ html body.psRotateRide #rotate .rtTxt :is(.rtStart,.rtStartTitle){display:none}
   color:#271633!important;-webkit-text-fill-color:#271633!important;text-shadow:none!important;
  }
 }
+</style>
+<style id="ag1206">
+/* ── PlaySurf liquid glass (ag1206) ── */
+html body{
+ --ag-glass:linear-gradient(162deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.09) 38%,rgba(255,255,255,.04) 62%,rgba(150,220,255,.10) 100%);
+ --ag-glass-hot:linear-gradient(162deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.16) 40%,rgba(255,255,255,.08) 64%,rgba(170,230,255,.16) 100%);
+ --ag-tint:rgba(10,32,52,.30);
+ --ag-edge:rgba(255,255,255,.42);
+ --ag-edge-hot:rgba(255,255,255,.78);
+ --ag-rim:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.18),inset 0 0 22px rgba(255,255,255,.07),0 22px 44px -18px rgba(0,10,28,.65),0 2px 6px rgba(0,10,28,.25);
+ --ag-rim-hot:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 26px rgba(255,255,255,.14),0 0 0 1px rgba(255,255,255,.12),0 26px 50px -16px rgba(0,10,28,.7),0 0 28px rgba(140,220,255,.28);
+ --ag-sun:linear-gradient(105deg,rgba(236,52,140,.78) 0%,rgba(250,96,110,.74) 48%,rgba(255,176,64,.78) 100%);
+ --ag-sun-hot:linear-gradient(105deg,rgba(246,70,155,.9) 0%,rgba(255,112,120,.88) 48%,rgba(255,190,80,.9) 100%);
+ --ag-blur:blur(22px) saturate(175%) brightness(1.06);
+}
+/* the scene stays bright behind the menus: only a soft shade where the text sits */
+html body #menu.panel,html body #menu.panel:has(.wzS.hm.on){background:linear-gradient(90deg,rgba(3,14,26,.62) 0%,rgba(3,14,26,.34) 30%,rgba(3,14,26,.08) 58%,transparent 78%),linear-gradient(0deg,rgba(3,12,22,.40),transparent 34%)!important}
+/* every button and card: clear glass with a lit top edge */
+html body :is(.hmC,.qkX,.pbtn,.wcBtn,.rkGo,.rkC,.rkL,.psGlobeSelect,#psRotateBack,#psBootRetry,#repSpeed,#gmX,#gmSvX,#tlPrev,#tlNext,#tlSkip,.wmBack,.wmzW,.wmzP,.wmzM,.wlSkip,.ptSt,.spNo,.hb,#fsBtn,#fsX,#camBox,#waveBox,#gmBtn,#gmHomeQ,
+ #gm .gmBig button,#gm .gmGrid button,#gm .gmBoards button,#gm .gmSurf button,.tod button,.svTabs button,.ptCount button,.ptNums button,.wcOpts button,.rkTabs button,.wmCt,.wlab){
+ background:var(--ag-glass),var(--ag-tint)!important;
+ -webkit-backdrop-filter:var(--ag-blur)!important;backdrop-filter:var(--ag-blur)!important;
+ border:1px solid var(--ag-edge)!important;border-radius:16px;
+ box-shadow:var(--ag-rim)!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ text-shadow:0 1px 10px rgba(0,20,40,.45);
+ transition:background .25s,box-shadow .25s,border-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)!important;
+}
+html body :is(.hmC,.qkX,.pbtn,.wcBtn,.rkGo,.rkC,.rkL,.psGlobeSelect,.wmBack,.wlSkip,.ptSt,#gm .gmBig button,#gm .gmGrid button,#gm .gmBoards button,#gm .gmSurf button) :is(b,i,small,span,em){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html body :is(.hmC,.pbtn,.wcBtn,.rkC,.psGlobeSelect) small,html body .hmC .hmT i{color:rgba(232,246,255,.82)!important;-webkit-text-fill-color:rgba(232,246,255,.82)!important}
+/* hover: the glass lights up, no flat colour */
+@media(hover:hover) and (pointer:fine){
+ html body :is(.hmC,.qkX,.pbtn,.wcBtn,.rkGo,.rkC,.rkL,.psGlobeSelect,#psRotateBack,#psBootRetry,#repSpeed,#gmX,#gmSvX,#tlPrev,#tlNext,#tlSkip,.wmBack,.wmzW,.wmzP,.wmzM,.wlSkip,.ptSt,.spNo,.hb,#fsBtn,#fsX,
+  #gm .gmBig button,#gm .gmGrid button,#gm .gmBoards button,#gm .gmSurf button,.tod button,.svTabs button,.ptCount button,.ptNums button,.wcOpts button,.rkTabs button,.wmCt):hover:not(:disabled):not([aria-disabled="true"]):not(.off):not(.lock){
+  background:var(--ag-glass-hot),rgba(20,60,90,.30)!important;border-color:var(--ag-edge-hot)!important;box-shadow:var(--ag-rim-hot)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;transform:translateY(-1px);
+ }
+ html body :is(.hmC,.qkX,.pbtn,.wcBtn,.rkGo,.rkC,.rkL,.psGlobeSelect,.wmBack,.wlSkip,.ptSt,#gm .gmBig button,#gm .gmGrid button,#gm .gmBoards button,#gm .gmSurf button,.tod button,.svTabs button,.ptCount button,.ptNums button,.wcOpts button,.rkTabs button):hover:not(:disabled) :is(b,i,small,span,em,svg){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 10px rgba(0,20,40,.45)!important}
+}
+/* the main call to action and the GO buttons: sunset glass (the logo's colours) */
+html body .wzS.hm .hmCards button#hmPlay,html body :is(.pbtn:not(.wv):not(.off),#psBootRetry,.rkGo):not(:disabled),html body #gm .gmGo:not(:disabled){
+ background:linear-gradient(170deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 46%,rgba(255,255,255,0) 60%),var(--ag-sun)!important;
+ border-color:rgba(255,226,200,.85)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 6px rgba(120,20,60,.25),inset 0 0 24px rgba(255,255,255,.12),0 24px 44px -16px rgba(140,20,70,.65),0 0 30px rgba(255,120,120,.25)!important;
+}
+@media(hover:hover) and (pointer:fine){
+ html body .wzS.hm .hmCards button#hmPlay:hover,html body :is(.pbtn:not(.wv):not(.off),#psBootRetry,.rkGo):not(:disabled):hover,html body #gm .gmGo:not(:disabled):hover{
+  background:linear-gradient(170deg,rgba(255,255,255,.46),rgba(255,255,255,.10) 46%,rgba(255,255,255,0) 60%),var(--ag-sun-hot)!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 28px rgba(255,255,255,.2),0 28px 52px -16px rgba(160,20,80,.75),0 0 40px rgba(255,140,120,.45)!important;
+ }
+}
+/* chosen: warm lit rim */
+html body :is(.tod,.svTabs,.ptCount,.ptNums,.wcOpts,.rkTabs) button.on,html body .pbtn.wv.pk,html body .wzS.hm #qkPick .hmC[aria-pressed=true],html body #gm :is(.gmGrid,.gmBoards,.gmSurf) button.on,html body .pbtn.on{
+ border-color:rgba(255,200,150,.95)!important;
+ box-shadow:var(--ag-rim),inset 0 0 0 1px rgba(255,170,120,.55),0 0 26px rgba(255,140,100,.38)!important;
+}
+/* panels and boxes: the same glass, a little deeper */
+html body :is(.mpBox,#mPlayer,.musicBox,.npBox,#nowSurf,.wmInfo,.mapInfo,.wmBox,.spBox,.tlBox,.rsBox,#champ .chBox,.gmPanel,.ptBox,.wcBox,.svBox,.rkBox,#trophy .box,.tip,.guideBox){
+ background:linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 40%,rgba(140,210,255,.07)),rgba(8,26,44,.38)!important;
+ -webkit-backdrop-filter:var(--ag-blur)!important;backdrop-filter:var(--ag-blur)!important;
+ border:1px solid rgba(255,255,255,.34)!important;border-radius:20px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 30px rgba(255,255,255,.05),0 30px 60px -24px rgba(0,8,24,.7)!important;
+}
+/* music player, NOW SURFING pill, ranking ticker: glass */
+html body #music,html body #hmNow,html body #rkTk.on{background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(140,210,255,.08)),rgba(8,26,44,.34)!important;-webkit-backdrop-filter:var(--ag-blur)!important;backdrop-filter:var(--ag-blur)!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 20px 40px -18px rgba(0,8,24,.7)!important}
+html body #music{border-radius:18px!important}html body #hmNow,html body #rkTk.on{border-radius:999px!important}
+/* BETA chip: a small glass pill */
+html body .psChip,html body .wzS.hm .hmBrandRow>.psChip{background:linear-gradient(165deg,rgba(255,255,255,.28),rgba(255,255,255,.06)),rgba(10,30,50,.35)!important;border:1px solid rgba(255,255,255,.5)!important;border-radius:999px!important;color:#fff!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important}
+/* step tabs: clear, the current one underlined with the sunset */
+html body .wzSteps b.on,html body .wzSteps .on{background:linear-gradient(90deg,#ec348c,#ffb040);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+/* the logo keeps its light (psLogoCrest sweeps), with a soft glow under it */
+html body .psMark img,html body .wzS.hm .hmLogo img{filter:drop-shadow(0 6px 22px rgba(0,30,60,.55)) drop-shadow(0 0 18px rgba(255,140,170,.18))!important}
+/* rotate-phone card: light type on the dark glass */
+html body #rotate .rtTxt b,html body #rotate .rtTxt i,html body #rotate .rtStartTitle,html body #rotate .rtResumeTitle{color:#f4f8fc!important;-webkit-text-fill-color:#f4f8fc!important;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+html body #rotate .rtTxt i{color:#ffd9a0!important;-webkit-text-fill-color:#ffd9a0!important;border-color:rgba(255,190,110,.45)!important}
 </style>
 </body>
 </html>
