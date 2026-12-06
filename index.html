@@ -11696,7 +11696,7 @@ function sfxPlay(k,o){const C=audio.ctx,b=audio.bufs&&audio.bufs[k];if(!C||!b||g
 function sfInit(){const C=audio.ctx;if(!C||audio.sfW)return;try{const n=C.sampleRate*2,w=C.createBuffer(1,n,C.sampleRate),d=w.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;audio.sfW=w;
   const L=Math.ceil(C.sampleRate*1.3),ir=C.createBuffer(2,L,C.sampleRate);for(let c=0;c<2;c++){const e=ir.getChannelData(c);for(let i=0;i<L;i++)e[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
   const cv=C.createConvolver();cv.buffer=ir;const rg=C.createGain();rg.gain.value=0.35;cv.connect(rg);rg.connect(audio.master);audio.sfRev=cv}catch(e){}}
-function sfOut(C,g,pan){let n=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}n.connect(audio.master);if(audio.sfRev)n.connect(audio.sfRev)}
+function sfOut(C,g,pan){{const b=C.createGain();b.gain.value=window.__vx==null?1.3:window.__vx;g.connect(b);g=b}   /* vx1206: maneuver sounds 30% louder */let n=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}n.connect(audio.master);if(audio.sfRev)n.connect(audio.sfRev)}
 function sprayFx(big){const C=audio.ctx;if(!C||!audio.sfW||game.attract)return false;const t=C.currentTime,k=big?1.25:1;
   {const s=C.createBufferSource();s.buffer=audio.sfW;const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=0.9;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2300,t+0.18);f.frequency.exponentialRampToValueAtTime(1200,t+0.5);
    const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.40*k,t+0.04);g.gain.exponentialRampToValueAtTime(0.001,t+0.55);s.connect(f);f.connect(g);sfOut(C,g,0);s.start(t,Math.random()*1.4,0.6)}   /* the rail ripping */
@@ -11926,7 +11926,7 @@ function autoPilot(dt){AP.t-=dt;sampleSurf(sf.s,1e6,S_AP);const top=Math.max(S_A
   else if(AP.ph==='snap'){k='D';if(AP.t<=0){AP.ph='glide';AP.t=0.7}}
   AP.k=k;input.x=(k.includes('R')?1:0)-(k.includes('L')?1:0);input.y=(k.includes('U')?1:0)-(k.includes('D')?1:0);input.crouch=false;input.stall=false}
 
-function award(name,pts,small){if(/^(Snap|Tail Throw|Roundhouse|Cutback|Off the Lip|Vertical Hit|Carve|Power Carve|Layback|Floater|Long Floater|360|Tail Slide)/.test(name))if(!sprayFx(/^(Power Carve|Roundhouse|Vertical Hit|Tail Throw)/.test(name)))sfxPlay('spray',{vol:0.4,off:2.0+rnd(0,0.4),dur:0.6,rate:rnd(0.95,1.08),fo:0.3});   /* the rail throwing water */
+function award(name,pts,small){if(/^(Snap|Tail Throw|Roundhouse|Cutback|Off the Lip|Vertical Hit|Carve|Power Carve|Layback|Floater|Long Floater|360|Tail Slide)/.test(name))if(!sprayFx(/^(Power Carve|Roundhouse|Vertical Hit|Tail Throw)/.test(name)))sfxPlay('spray',{vol:0.52,off:2.0+rnd(0,0.4),dur:0.6,rate:rnd(0.95,1.08),fo:0.3});   /* the rail throwing water */
   try{if(game.state==='ride')EXP.until=(game.waveAge||0)+1.9}catch(e){}   /* she smiles after it */
   if(SPOT.grow&&game.state==='ride'&&!game.attract&&/^(Cutback|Roundhouse)$/.test(name)){pts=Math.round(pts*1.5);name='Rosa '+name}   /* 2026-11-19 the cutback is Rosa's move: half as much again, and it says so */
   if(/Barrel|Air|Spit/.test(name)&&(SPOT.id===1||SPOT.id===2))sfxPlay('crowd',{vol:0.22,off:2,dur:3,fi:0.4,fo:1.2});   /* the stands, the warungs */
@@ -14868,8 +14868,8 @@ function shot(kind,p,tk,ak){
   if(kind==='sidec'){const f=shot('tele',p,tk,ak),k=lerp(0.7,1,tk);cT1.sub(cT2).multiplyScalar(k).add(cT2);return f}   /* cm1206 SIDE CLOSE: the SIDE, 30% closer (as it was in the barrel) */
   if(kind==='droc'){const f=shot('tele',p,tk,ak);if(tk>0.98)return f;const o1=shot.o1||(shot.o1=new V3());o1.copy(cT1);_bd.subVectors(cT1,cT2);_bd.y=0;_bd.normalize();
     const tx=cT2.x,ty=p.y+0.55,tz=cT2.z;cT2.set(lerp(p.x+0.5,tx,tk),lerp(ty,cT2.y,tk),lerp(p.z,tz,tk));
-    cT1.set(cT2.x+_bd.x*3.6,Math.max(p.y,0)+3.6,cT2.z+_bd.z*3.6);cT1.lerp(o1,tk);   /* cm1206 DRONE: up and close, ~5 m off, the same side as the SIDE */
-    return lerp(52,f,tk)}
+    {const dg=(window.__drD||1)*(MIRROR?-1:1),px=-_bd.z*dg,pz=_bd.x*dg;cT1.set(cT2.x+_bd.x*3.3+px*3.0,Math.max(p.y,0)+2.7,cT2.z+_bd.z*3.3+pz*3.0)}cT1.lerp(o1,tk);   /* dr1206: lower, on a diagonal */   /* cm1206 DRONE: up and close, ~5 m off, the same side as the SIDE */
+    return lerp(64,f,tk)}   /* dr1206: less zoom */
   if(kind==='tele'){cT1.set(p.x+lerp(15,6.5,tk)+ak*2,lerp(3.0+p.y*0.10,0.9,tk)-ak*0.3+(A.flC||0)*(1.2+0.35*Math.min(S.H||2,8)),lerp(25,S.z0+3.8,tk)+ak*2);
     cT2.set(p.x+lerp(1.6,0.4,tk),p.y+lerp(1.25,0.7,tk)+0.35*(A.flC||0)-ak*sf.h*0.45-(sf.openCam?1.1:0)*(1-tk),p.z*0.8);
     if(game.attract&&game.state!=='menu'){_bd.subVectors(cT2,cT1).cross(UPV).normalize().multiplyScalar(-3.6*(MIRROR?-1:1));cT1.add(_bd);cT2.add(_bd)}   /* behind the menu: framed so he rides on the right third, clear of the buttons */
