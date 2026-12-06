@@ -2205,7 +2205,7 @@ body #ld {z-index:2147483600;background:radial-gradient(ellipse at 50% 49%,#1939
   <div id="ulHome"><button id="ogBtn" type="button" aria-pressed="false" title="Open everything: every wave, surfer and board, until 31/12/2026">OPEN GAME <i class="ogU">UNTIL 31/12/2026</i><b>OFF</b></button><div id="ulNext" hidden></div></div>
   <div id="touch"><div id="stick"><i></i></div>
     <button class="tb" id="tSnap">SNAP<small>HOLD: TAIL THROW</small></button>
-    <button class="tb sm" id="tAir" style="--dx:0;--dy:1;--k:1">AIR</button><button class="tb sm big" id="tCarve" style="--dx:-.7071;--dy:.7071;--k:1">CARVE</button><button class="tb sm" id="tRound" style="--dx:-.7071;--dy:.7071;--k:2.44">CUT<br>BACK</button><button class="tb sm" id="tOpen" style="--dx:-1;--dy:0;--k:1.12">POWER<br>CARVE</button>
+    <button class="tb sm" id="tAir" style="--dx:0;--dy:1;--k:1">AIR</button><button class="tb sm big" id="tCarve" style="--dx:-.7071;--dy:.7071;--k:1">POWER<br>CARVE</button><button class="tb sm" id="tRound" style="--dx:-.7071;--dy:.7071;--k:2.44">CUT<br>BACK</button><button class="tb sm" id="tOpen" style="--dx:-1;--dy:0;--k:1.12">CARVE</button>
     <button class="tb sm" id="tLay" style="--dx:-.3;--dy:.954;--k:2.2">LAY<br>BACK</button><button class="tb sm" id="tBrake" style="--dx:-.954;--dy:.3;--k:2.2">BRAKE</button>
     <div id="tTop"><button class="tb" id="tHome" aria-label="Back to the main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.4v-5.2h3.2V20H18V9.6"/></svg></button><button class="tb" id="tMute" aria-label="Sound">&#128266;</button><button class="tb" id="tWave">WAVE</button><button class="tb" id="tCam">CAMERA</button><button class="tb" id="tMan" aria-label="Maneuver guide">GUIDE</button><button class="tb" id="tRider" aria-label="Change surfer">SURFER</button><button class="tb" id="tMenu" aria-label="Menu">&#9776; MENU</button><button class="tb" id="tPause">&#10074;&#10074;</button><button class="tb" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
     <div id="tHint">STICK: STEER · CARVE UP HIGH · SNAP AT THE TOP · AIR AT THE LIP</div></div>
@@ -10073,7 +10073,7 @@ addEventListener('keydown',e=>{
   if(e.code==='BracketRight'||e.code==='KeyT'){musicGo();musStep(1)}if(e.code==='BracketLeft'){musicGo();musStep(-1)}if(e.code==='KeyK')musPause();
   if(e.code==='KeyR'&&game.state==='end'&&!game.attract)startWave()});   /* R restarts only once the wave is over: while riding, R is the floater */
 addEventListener('keyup',e=>{keys[e.code]=false});
-const CAMN=['CHASE','SIDE','FRONT','JET SKI','JET SKI 2'],CAM_ORDER=[1,3,4,2,0];function camNext(d){const i=CAM_ORDER.indexOf(game.cam),n=CAM_ORDER.length;setCam(CAM_ORDER[((i<0?0:i)+d+n)%n])}   /* 2026-11-21 (the user) JET SKI 2, a little further off, right after JET SKI */   /* 2026-11-19 SIDE is the main view; JET SKI comes right after it */function setCam(i){game.mDir=false;game.cam=((i%CAMN.length)+CAMN.length)%CAMN.length;game.camPicked=true;$('camMode').textContent=CAMN[game.cam];{const n=document.getElementById('camBoxN');if(n)n.textContent=CAMN[game.cam]}const tc=$('tCam');if(tc&&tc.textContent!=='CAMERA')tc.textContent=CAMN[game.cam]}   /* 2026-11-18 a fourth camera: JET SKI */
+const CAMN=['CHASE','SIDE','FRONT','JET SKI','JET SKI 2','SIDE CLOSE','DRONE'],CAM_ORDER=[1,5,6,3,4,2,0];   /* cm1206 SIDE CLOSE + DRONE right after SIDE */function camNext(d){const i=CAM_ORDER.indexOf(game.cam),n=CAM_ORDER.length;setCam(CAM_ORDER[((i<0?0:i)+d+n)%n])}   /* 2026-11-21 (the user) JET SKI 2, a little further off, right after JET SKI */   /* 2026-11-19 SIDE is the main view; JET SKI comes right after it */function setCam(i){game.mDir=false;game.cam=((i%CAMN.length)+CAMN.length)%CAMN.length;game.camPicked=true;$('camMode').textContent=CAMN[game.cam];{const n=document.getElementById('camBoxN');if(n)n.textContent=CAMN[game.cam]}const tc=$('tCam');if(tc&&tc.textContent!=='CAMERA')tc.textContent=CAMN[game.cam]}   /* 2026-11-18 a fourth camera: JET SKI */
 {const cb=$('camBox');if(cb)cb.addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();camNext(1)});setTimeout(()=>{const n=$('camBoxN');if(n)n.textContent=CAMN[game.cam]||'SIDE';const k=$('camBoxK'),em=document.querySelector('#camBox .cbK em');if(document.body.classList.contains('touch')&&em)em.textContent='TAP TO CHANGE'},0);addEventListener('gamepadconnected',()=>{const k=$('camBoxK');if(k)k.textContent='Y'});addEventListener('keydown',e=>{if(e.code==='KeyC'){const k=$('camBoxK');if(k)k.textContent='C'}})}   /* (the box's key: C, or Y once a pad is in use) */
 $('camBtn').addEventListener('click',e=>{e.stopPropagation();camNext(1);e.target.blur()});
 $('manBtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();manOpen()});$('riderBtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();riderSwap()});
@@ -10162,7 +10162,7 @@ function setTouch(on){document.body.classList.toggle('touch',!!on);try{localStor
 }
 {const key=(code,dn)=>dispatchEvent(new KeyboardEvent(dn?'keydown':'keyup',{code}));
  /* SNAP is ↓ (tap = snap, hold = tail throw); the trick buttons hold their input for at least a beat so a quick tap still lands the move */
- [['tSnap',{dn:1},0],['tAir','Space',0.6],['tRound',{bk:1},0.22],['tCarve',{cv:1},0.35],['tOpen',{oc:1},0.35],['tLay',{dn:1,st:1},0.6],['tBrake',{st:1},0]].forEach(([id,act,minT])=>{const b=$(id);let pid=null,t0=0;
+ [['tSnap',{dn:1},0],['tAir','Space',0.6],['tRound',{bk:1},0.22],['tCarve',{oc:1},0.35],['tOpen',{cv:1},0.35],['tLay',{dn:1,st:1},0.6],['tBrake',{st:1},0]].forEach(([id,act,minT])=>{const b=$(id);let pid=null,t0=0;
    const press=on=>{if(typeof act==='string')key(act,on);else for(const k in act)TB[k]=Math.max(0,TB[k]+(on?1:-1))};
    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!==null)return;pid=e.pointerId;t0=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');initAudio();press(true)});
    const up=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');const left=minT*1000-(performance.now()-t0);if(left>0){const ep=psTouchEpoch;setTimeout(()=>{if(ep===psTouchEpoch)press(false)},left)}else press(false)};
@@ -14448,7 +14448,7 @@ function carveWater(dt){
   // Raise a buried rail's emission point only to the visible water surface.
   const miss=row.n.dot(row.pos)-row.n.dot(S.pos);
   row.pos.addScaledVector(row.n,clamp(.012-miss,0,.24));saveRailRow(row);
-  const rate=(lite?980+1770*force:1680+3650*force)*load;
+  const rate=(lite?980+1770*force:1680+3650*force)*load*(LQ.on?.22:1);
   accCarveWater=Math.min(lite?105:190,accCarveWater+rate*span);
   while(accCarveWater>=1){
     accCarveWater--;
@@ -14495,13 +14495,210 @@ function drawCarveFan(){
     const b=r*RAIL_FAN_W,a=Math.min(1,(rows-1-r)/2)*(r===0?.66:1);
     railSheetEnd.fill(a,b,b+RAIL_FAN_W);
   }
-  railSheet.visible=rows>=2;
+  railSheet.visible=rows>=2&&!LQ.on;
   railSheetGeo.setDrawRange(0,Math.max(0,rows-1)*(RAIL_FAN_W-1)*6);
   if(railSheet.visible){railSheetGeo.attributes.position.needsUpdate=true;railSheetGeo.attributes.flowData.needsUpdate=true;railSheetGeo.attributes.trailEdge.needsUpdate=true}
 }
+/* ── lq1206: o leque das manobras (up-1206b) ──
+   Uma lâmina de água jogada pela borda da rabeta. Cada linha (row) é a água que sai da borda num instante, com
+   a base (pos/frente/fora/cima) daquele instante; a lâmina liga as linhas umas às outras, então a raiz fica na
+   rabeta e o arco se abre conforme a prancha vira. As fibras correm ao longo de cada u (linhas de corrente). */
+const LQ={on:!(()=>{try{return /[?&]lq=0(&|$)/.test(location.search)}catch(e){return false}})(),act:0,I:0,kind:0,last:-9,side:0,seed:0x5eed1206};
+window.__LQ=LQ;LQ.ks=0;
+const LQ_W=26,LQ_R=72,LQ_G=9.4,LQ_DRAG=.55,LQ_ST=20;
+const lqPos=new Float32Array(LQ_W*LQ_R*3),lqFlow=new Float32Array(LQ_W*LQ_R*4),lqEdge=new Float32Array(LQ_W*LQ_R),lqIdx=new Uint16Array((LQ_R-1)*(LQ_W-1)*6);
+const lqGeo=new THREE.BufferGeometry();
+lqGeo.setAttribute('position',new THREE.BufferAttribute(lqPos,3).setUsage(THREE.DynamicDrawUsage));
+lqGeo.setAttribute('lqFlow',new THREE.BufferAttribute(lqFlow,4).setUsage(THREE.DynamicDrawUsage));
+lqGeo.setAttribute('lqEdge',new THREE.BufferAttribute(lqEdge,1).setUsage(THREE.DynamicDrawUsage));
+lqGeo.setIndex(new THREE.BufferAttribute(lqIdx,1).setUsage(THREE.DynamicDrawUsage));
+lqGeo.setDrawRange(0,0);
+const lqMat=new THREE.ShaderMaterial({
+ uniforms:{uN:{value:noiseTex},uS:{value:SUN},uG1:waveMat.uniforms.uG1,uG2:waveMat.uniforms.uG2,uWB:waveMat.uniforms.uWB,uFoamA:waveMat.uniforms.uFoamA,uFoamB:waveMat.uniforms.uFoamB,uFoamT:waveMat.uniforms.uFoamT},   /* the wave's own colours and foam: the fan is the same water */
+ vertexShader:`attribute vec4 lqFlow;attribute float lqEdge;varying vec4 vF;varying float vE;varying vec3 vW;
+ void main(){vF=lqFlow;vE=lqEdge;vW=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`precision highp float;uniform sampler2D uN,uFoamT;uniform vec3 uS,uG1,uG2,uWB,uFoamA,uFoamB;varying vec4 vF;varying float vE;varying vec3 vW;
+vec3 psWhitewater(vec3 bright){float y=dot(bright,vec3(.2126,.7152,.0722));return mix(bright,vec3(max(.87,y)),.76);}
+vec3 psFoamRelief(vec3 white,float crown){return white*mix(vec3(.62,.66,.70),vec3(1.045,1.039,1.026),crown);}
+void main(){
+  float u=vF.x,a=clamp(vF.y,0.,1.),pw=vF.z,sd=vF.w;
+  float wob=texture2D(uN,vec2(a*.27+sd*.13,u*.19+sd*.071)).b-.5;
+  float wu=u+wob*(.05+.14*a);
+  /* fibres along the flow */
+  float s1=texture2D(uN,vec2(wu*3.1+sd*.17,a*.09+sd*.05)).b;
+  float s2=texture2D(uN,vec2(wu*8.3+sd*.29,a*.19+sd*.11)).b;
+  float s3=texture2D(uN,vec2(wu*13.+sd*.41,a*.31+sd*.07)).b;
+  float st=clamp((s1*.48+s2*.32+s3*.20-.5)*2.9+.5,0.,1.);
+  float fil=smoothstep(.34,.80,st);
+  /* nervuras */
+  float rib=abs(fract(wu*5.+sd*.37+.35*s1)-.5)*2.;
+  float vein=1.-smoothstep(.0,.30+.25*(1.-a),rib);
+  /* the wave's own foam lace, stretched along the flow */
+  vec2 fuv=vec2(wu*1.6+sd*.23,a*.55+sd*.31);
+  vec4 fo=texture2D(uFoamT,fuv);
+  float bd=texture2D(uN,vec2(wu*6.5+sd*.2,a*2.8+sd*.3)).a;
+  float bd2=texture2D(uN,vec2(wu*15.+sd*.6,a*6.+sd*.1)).a;
+  float side=smoothstep(0.,.22,u)*smoothstep(0.,.12,1.-u)*(1.-.75*smoothstep(.35,.9,a)*(1.-smoothstep(.15,.45,u)));
+  float film=pow(1.-smoothstep(.0,.78,a),1.15);
+  float dash=smoothstep(.30,.62,texture2D(uN,vec2(wu*9.+sd*.7,a*4.2+sd*.4)).a+.65*(1.-a));   /* the strands break into dashes, then drops */
+  float strand=(fil*.85+vein*.55)*(1.-smoothstep(.50,.96,a))*dash;
+  float d=max(film*(.45+.55*fil+.3*vein),strand*(.55+.45*film));
+  float holes=smoothstep(.18,.62,bd+.55*(1.-a)-.25*(1.-side));
+  d*=mix(1.,holes,smoothstep(.15,.75,a));
+  float beads=smoothstep(.62,.9,bd2)*smoothstep(.35,.7,a)*(1.-smoothstep(.85,1.,a))*(.4+.6*fil);
+  float root=(1.-smoothstep(.0,.10,a))*side;
+  /* aerated (white) where the water is thick and churned: the root, the veins, the lace; the rest is clear wave water */
+  float aer=clamp(root*.95+smoothstep(.30,.85,d)*(.40+.60*fo.g)*(1.-.45*a)*(1.-.35*u)+vein*fil*.35*(1.-a),0.,1.);
+  float alpha=max(d*mix(.55,.86,aer)+beads*.45,root*.88);
+  alpha*=mix(side,1.,.25)*vE*smoothstep(0.,.01,a+.003)*(1.-smoothstep(.88,1.,a));
+  alpha=min(alpha*(.75+.35*pw),.88)*smoothstep(1.2,4.5,length(cameraPosition-vW));   /* never a sheet across the lens */
+  if(alpha<.012)discard;
+  vec3 nv=cross(dFdx(vW),dFdy(vW));
+  vec3 N=length(nv)>1e-6?normalize(nv):vec3(0.,1.,0.);
+  vec3 V=normalize(cameraPosition-vW);
+  if(dot(N,V)<0.)N=-N;
+  float back=pow(clamp(dot(V,-uS)*.5+.5,0.,1.),2.),fres=pow(1.-max(0.,dot(N,V)),2.);
+  /* clear water: the same light through the lip as on the wave (deep uG1 to luminous uG2), brighter against the sun */
+  float thin=clamp(1.-d*.8,0.,1.);
+  vec3 glow=mix(uG1,uG2,clamp(thin*1.1,0.,1.))*mix(vec3(1.),vec3(.70,1.10,.86),smoothstep(.02,.25,uG2.b-uG2.r))*(.55+1.25*back+.3*back*back);
+  glow/=1.+.25*max(max(glow.r,glow.g),glow.b);
+  vec3 clear=mix(uWB*.9+uG1*.35,glow,.75);
+  clear+=mix(uG2,vec3(1.),.4)*fil*(.10+.30*back);           /* the fibres catch the light */
+  /* white water: the wave's own foam colour and relief */
+  vec3 foam=psFoamRelief(psWhitewater(uFoamB*1.04),.35+.65*fo.b);
+  foam+=vec3(1.,.97,.9)*back*.12;
+  vec3 col=mix(clear,foam,aer);
+  col=mix(col,vec3(.90,.95,1.),.16+.08*fres);   /* the sky on the sheet: it reads lighter than the face behind it */
+  float glint=smoothstep(.80,.97,texture2D(uN,vec2(u*47.+sd*3.,a*9.+sd)).b)*(.35+.65*back);
+  col+=glint*.30;
+  gl_FragColor=vec4(col,alpha);
+ }`,
+ transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const lqMesh=new THREE.Mesh(lqGeo,lqMat);LQ.mesh=lqMesh;lqMesh.frustumCulled=false;lqMesh.visible=false;lqMesh.renderOrder=4;scene.add(lqMesh);
+const lqRows=Array.from({length:LQ_R},()=>({p:new V3(),f:new V3(),o:new V3(),u:new V3(),t:-9,k:0,life:.5,kind:0,sd:0}));
+let lqHead=0,lqCount=0,lqWave=-1;
+const lqTape=new Float32Array(2400*LQ_ST);let lqTapeN=0;
+const lqRR={p:new V3(),f:new V3(),o:new V3(),u:new V3(),t:0,k:0,life:.5,kind:0,sd:0};
+const lqFPrev=new V3(),lqOut=new V3(),lqFs=new V3(1,0,0),lqOs=new V3(0,0,1),lqTmp=new V3(),lqTmp2=new V3(),lqLat=new V3(),lqV=new V3(),lqUpW=new V3(0,1,0);
+function lqRand(){LQ.seed=(Math.imul(LQ.seed,1664525)+1013904223)>>>0;return LQ.seed/4294967296}
+/* the launch velocity of the water at u (0: low and flat out over the water, 1: high, near vertical) */
+function lqVel(r,u,out){
+  const sn=r.kind===1,a0=sn?.42:.10,a1=sn?1.52:1.36,ang=a0+(a1-a0)*u;
+  const spd=(sn?6.2:5.5)+(sn?2.6:3.1)*Math.min(r.k,1.3),sp=spd*(.80+.30*Math.sin(Math.PI*u))*(.96+.08*Math.sin(u*23.+r.sd*7.));
+  const c=Math.cos(ang),s=Math.sin(ang);
+  out.copy(r.o).multiplyScalar(c*sp).addScaledVector(r.u,s*sp).addScaledVector(r.f,-(.9+1.4*(1-u))*(sn?.6:1));
+  out.x-=CP*.28;
+  if(out.y>8.2)out.y=8.2;
+  return out;
+}
+function lqAt(r,u,t,out,vel){
+  lqVel(r,u,vel);
+  const T=(1-Math.exp(-LQ_DRAG*t))/LQ_DRAG;
+  out.copy(r.p).addScaledVector(r.f,(u-.5)*.30).addScaledVector(vel,T);out.y-=.5*LQ_G*t*t;
+  return out;
+}
+function lqSave(r){if(game.attract||lqTapeN>=2400)return;const k=lqTapeN++*LQ_ST;lqTape[k]=r.t;lqTape[k+1]=r.k;lqTape[k+2]=r.life;lqTape[k+3]=r.kind;lqTape[k+4]=r.sd;r.p.toArray(lqTape,k+5);r.f.toArray(lqTape,k+8);r.o.toArray(lqTape,k+11);r.u.toArray(lqTape,k+14)}
+function lqGet(j){const k=j*LQ_ST,r=lqRR;r.t=lqTape[k];r.k=lqTape[k+1];r.life=lqTape[k+2];r.kind=lqTape[k+3];r.sd=lqTape[k+4];r.p.fromArray(lqTape,k+5);r.f.fromArray(lqTape,k+8);r.o.fromArray(lqTape,k+11);r.u.fromArray(lqTape,k+14);return r}
+function lqDrive(dt){
+  LQ.act=0;LQ.I=0;
+  if(lqWave!==game.waveId){lqWave=game.waveId;lqCount=0;lqTapeN=0;LQ.last=-9;LQ.side=0}
+  if(!LQ.on||game.replay||game.attract&&false)return;
+  const t=game.t;if(t<LQ.last-.02){lqCount=0;LQ.last=-9}
+  const fNow=lqTmp.set(1,0,0).applyQuaternion(boardG.quaternion);
+  const ok=sf.visible&&sf.mode==='ride'&&!game.inTube&&!sf.belly&&!sf.ffU&&!BOARD.foil&&!BOARD.hover&&(sf.cov||0)<=.3&&!(sf.introT>0)&&(sf.V||0)>3.2;
+  /* outward: the heading turns toward the centre of the turn, the water is thrown the other way */
+  {const d=lqTmp2.copy(fNow).sub(lqFPrev);d.addScaledVector(S.n,-d.dot(S.n));const L=d.length();
+   if(L>1e-4&&dt>0){const w=Math.min(1,(L/dt)*.9);lqOut.lerp(d.multiplyScalar(-1/L),Math.min(1,w*14*dt+.08)).normalize()}
+   lqFPrev.copy(fNow)}
+  if(!ok)return;
+  const V=sf.V||0,C=sf.cv;let I=0,kind=0;
+  if(C){const L=carveRailLoad(C,V,sf.om);I=L*(C.op?1.18:.95)*(.72+.28*carveRailSpeed(C,V));if(C.ph===1)I=Math.max(I,.35*sstep(.0,.12,C.t1||0))}
+  if(sf.pivot>0||(sf.tt&&sf.tt.ph===0)){const pk=sf.pivot>0?sstep(0,.12,sf.pivot):.7;if(1.05*pk+.25>I){I=1.05*pk+.25;kind=1}}
+  const turn=Math.abs(sf.om||0)*V;if(!C&&kind===0)I=Math.max(I,sstep(10,22,turn)*.5);
+  I*=Math.max(.8,Math.min(1.25,BOARD.spr||1))*(1+.15*wcK());
+  if(I<.06){if(t-LQ.last>.15)LQ.side=0;return}
+  LQ.I=I;LQ.kind=kind;LQ.act=Math.min(.92,.35+.6*I);
+  const lite=QCOARSE||qLite||pThin||qLevel>=5,el=t-LQ.last;
+  if(el<(lite?.024:.0135))return;
+  const fresh=el>.10;
+  if(fresh){lqCount=0;LQ.sd=lqRand()*7.;LQ.life=kind?.56:.66+.14*Math.min(I,1)}   /* one move = one sheet: the same grain and the same life all along it (no ladder) */
+  if(kind&&LQ.life>.6)LQ.life=Math.max(.6,LQ.life-.004);
+  LQ.last=t;
+  const r=lqRows[lqHead];lqHead=(lqHead+1)%LQ_R;lqCount=Math.min(lqCount+1,LQ_R);
+  /* every row of a sheet eases from the last one (strength, heading, throw): rows never cross, no accordion/ladder */
+  const sk=fresh?1:1-Math.exp(-6*Math.min(el,.05)),sv=fresh?1:1-Math.exp(-9*Math.min(el,.05));
+  LQ.ks=fresh?Math.min(I,1.4):LQ.ks+(Math.min(I,1.4)-LQ.ks)*sk;
+  r.t=t;r.k=LQ.ks;r.kind=kind;r.sd=LQ.sd||0;r.life=LQ.life||.6;
+  if(fresh){lqFs.copy(fNow);lqOs.copy(lqOut)}else{lqFs.lerp(fNow,sv).normalize();lqOs.lerp(lqOut,sv).normalize()}
+  r.f.copy(lqFs);
+  r.u.copy(S.n).multiplyScalar(.45).addScaledVector(lqUpW,.85).normalize();
+  r.o.copy(lqOs).addScaledVector(r.u,-lqOs.dot(r.u));if(r.o.lengthSq()<.04)r.o.crossVectors(r.u,r.f);r.o.normalize();
+  /* the root: the tail, on the rail on the outside of the turn, raised to the water if buried */
+  lqLat.set(0,0,1).applyQuaternion(boardG.quaternion);{const dd=lqLat.dot(r.o);if(fresh||!LQ.sg||Math.abs(dd)>.35)LQ.sg=dd>=0?1:-1}const sg=LQ.sg;   /* (the rail side holds: no root jumping across the tail) */
+  r.p.set(-.40*(BOARD.L||1.86),.02,sg*(BOARD.W||.49)*.40).multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
+  {const miss=S.n.dot(r.p)-S.n.dot(S.pos);r.p.addScaledVector(S.n,clamp(.015-miss,0,.25))}
+  lqSave(r);
+  /* drops that leave with the sheet: they carry on after it has torn, tiny clear beads with a glint */
+  const span=Math.min(el,.05),nd=Math.round((lite?220:560)*r.k*span*(kind?1.35:1));
+  for(let i=0;i<nd;i++){
+    const q=lqRand(),u=q<.45?.55+.45*lqRand():lqRand(),j=.90+.22*lqRand();
+    lqVel(r,u,lqV);
+    const px=r.p.x+r.f.x*(u-.5)*.3,py=r.p.y+r.f.y*(u-.5)*.3+.02,pz=r.p.z+r.f.z*(u-.5)*.3;
+    const sz=.022+.05*Math.pow(lqRand(),2.2);
+    if(lqRand()<.22)emit(px,py,pz,lqV.x*j,lqV.y*j,lqV.z*j,.5+.3*lqRand(),.10+.16*lqRand(),.16+.20*lqRand(),.30+.18*lqRand(),LQ_G,.35,2,1);   /* a filament of the fan */
+    else emit(px,py,pz,lqV.x*j+(lqRand()-.5)*.7,lqV.y*j+(lqRand()-.5)*.5,lqV.z*j+(lqRand()-.5)*.7,.6+.4*lqRand(),sz,sz*.8,.55+.35*lqRand(),LQ_G,.22,3,1);
+  }
+}
+/* the torn edge: as the sheet thins it breaks into drops at its rim and its sides */
+function lqBreak(dt){
+  if(!LQ.on||game.replay||!lqCount||mapUp())return;
+  const lite=QCOARSE||qLite||pThin||qLevel>=5,t=game.t;
+  for(let j=0;j<lqCount;j++){
+    const r=lqRows[(lqHead-1-j+LQ_R)%LQ_R],age=t-r.t;if(age>1.2)break;
+    const a=age/r.life;if(a<.28||a>1.05)continue;
+    let n=(lite?20:60)*r.k*dt*(r.kind?1.3:1)*(.5+a);
+    while(n>0){if(n<1&&lqRand()>n)break;n--;
+      const e=lqRand(),u=e<.35?lqRand()*.12:e<.55?.9+.1*lqRand():.35+.65*lqRand();
+      lqAt(r,u,age,lqTmp,lqV);
+      const dec=Math.exp(-LQ_DRAG*age);lqV.multiplyScalar(dec);lqV.y-=LQ_G*age;
+      const sz=.018+.05*Math.pow(lqRand(),2.4);
+      emit(lqTmp.x+(lqRand()-.5)*.12,lqTmp.y+(lqRand()-.5)*.12,lqTmp.z+(lqRand()-.5)*.12,lqV.x+(lqRand()-.5)*.9,lqV.y+(lqRand()-.5)*.6,lqV.z+(lqRand()-.5)*.9,.45+.4*lqRand(),sz,sz*.8,.50+.35*lqRand(),LQ_G,.25,3,1);
+    }
+  }
+}
+function lqDraw(){
+  let rows=0,prevT=Infinity,q=0;
+  if(LQ.on&&!mapUp()){
+    const replay=game.replay;let count=lqCount;
+    if(replay){let lo=0,hi=lqTapeN;while(lo<hi){const mid=(lo+hi)>>1;if(lqTape[mid*LQ_ST]<=game.t)lo=mid+1;else hi=mid}count=lo}
+    let segStart=0;
+    for(let j=0;j<count&&rows<LQ_R;j++){
+      const r=replay?lqGet(count-1-j):lqRows[(lqHead-1-j+LQ_R)%LQ_R],age=game.t-r.t;
+      if(age<0)continue;if(age>r.life)break;   /* (rows of different lives never join out of order: no ladder)*/
+      const gap=rows&&prevT-r.t>.07;
+      if(gap){for(let i=0;i<LQ_W;i++)lqEdge[(rows-1)*LQ_W+i]*=.0;segStart=rows}
+      prevT=r.t;
+      const a=age/r.life;
+      for(let i=0;i<LQ_W;i++){
+        const u=i/(LQ_W-1),k=rows*LQ_W+i;
+        lqAt(r,u,age,lqTmp,lqV);
+        const rip=(Math.sin(u*29.+r.sd*17.3)+.55*Math.sin(u*63.+r.sd*29.1))*.06*age;   /* the same ripple on every row of a move: no facets between rows */
+        lqPos[k*3]=lqTmp.x+r.o.x*rip;lqPos[k*3+1]=lqTmp.y+r.o.y*rip;lqPos[k*3+2]=lqTmp.z+r.o.z*rip;
+        lqFlow[k*4]=u;lqFlow[k*4+1]=a;lqFlow[k*4+2]=Math.min(1,r.k*(r.kind?1.15:1));lqFlow[k*4+3]=r.sd;
+        lqEdge[k]=rows===segStart?.0:1.;
+      }
+      if(rows>segStart){for(let i=0;i<LQ_W-1;i++){const b=(rows-1)*LQ_W+i;lqIdx[q++]=b;lqIdx[q++]=b+1;lqIdx[q++]=b+LQ_W;lqIdx[q++]=b+1;lqIdx[q++]=b+LQ_W+1;lqIdx[q++]=b+LQ_W}}
+      rows++;
+    }
+    /* the newest row is the root at the rail: full strength; the oldest row fades (it is the torn rim) */
+    if(rows){for(let i=0;i<LQ_W;i++)lqEdge[i]=1;for(let i=0;i<LQ_W;i++)lqEdge[(rows-1)*LQ_W+i]*=.0}
+  }
+  lqMesh.visible=q>0;lqGeo.setDrawRange(0,q);
+  if(q){lqGeo.attributes.position.needsUpdate=true;lqGeo.attributes.lqFlow.needsUpdate=true;lqGeo.attributes.lqEdge.needsUpdate=true;lqGeo.index.needsUpdate=true}
+}
 function boardSpray__w5(dt){if(mapUp()){carveFanActive=0;return}   /* (no spray off an unseen board behind the wave map) */
   if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;accCarveWater=0;carveFanActive=0;return}
-  carveWater(dt);
+  carveWater(dt);try{lqDrive(dt);lqBreak(dt)}catch(e){}if(LQ.on)carveFanActive=Math.max(carveFanActive,LQ.act);   /* lq1206 */
   if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt*(1-.93*carveFanActive)*moveFanVolume(sf,game);if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
     while(accArc>=1){accArc--;const r=Math.random(),tx=sf.pos.x-sf.f.x*0.75,ty=sf.pos.y-sf.f.y*0.75+0.1,tz=sf.pos.z-sf.f.z*0.75,sp=(7+r*7)*(sf.cv.op?1.2:1),upv=(4.5+5.5*Math.random())*(sf.cv.op?1.3:1),sd=sf.cv.op?rnd(-0.75,0.75)*(7+r*7):0;
       landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.0,1.7),0.05,rnd(0.12,0.3)*(sf.cv.op?1.3:1),rnd(0.42,0.62),9.2,0.25);if(Math.random()<0.35)landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.2,1.9),rnd(0.06,0.1),rnd(0.14,0.28),0.9,9.6,0.2,3);
@@ -14625,6 +14822,11 @@ const camP=new V3(18,1.8,13),camL=new V3(4,1.6,0),cT1=new V3,cT2=new V3;let camB
 const REPLAY_SHOTS=['tele','drone'];   // replays cut between the side camera and a drone take: no chase cut on a move (2026-11-20)
 const SCam=mkS(),_bd=new V3(),_gf=new V3(),_gu=new V3(),_gfS=new V3(1,0,0),_guS=new V3(0,1,0),_gT=new V3();
 function shot(kind,p,tk,ak){
+  if(kind==='sidec'){const f=shot('tele',p,tk,ak),k=lerp(0.7,1,tk);cT1.sub(cT2).multiplyScalar(k).add(cT2);return f}   /* cm1206 SIDE CLOSE: the SIDE, 30% closer (as it was in the barrel) */
+  if(kind==='droc'){const f=shot('tele',p,tk,ak);if(tk>0.98)return f;const o1=shot.o1||(shot.o1=new V3());o1.copy(cT1);_bd.subVectors(cT1,cT2);_bd.y=0;_bd.normalize();
+    const tx=cT2.x,ty=p.y+0.55,tz=cT2.z;cT2.set(lerp(p.x+0.5,tx,tk),lerp(ty,cT2.y,tk),lerp(p.z,tz,tk));
+    cT1.set(cT2.x+_bd.x*3.6,Math.max(p.y,0)+3.6,cT2.z+_bd.z*3.6);cT1.lerp(o1,tk);   /* cm1206 DRONE: up and close, ~5 m off, the same side as the SIDE */
+    return lerp(52,f,tk)}
   if(kind==='tele'){cT1.set(p.x+lerp(15,6.5,tk)+ak*2,lerp(3.0+p.y*0.10,0.9,tk)-ak*0.3+(A.flC||0)*(1.2+0.35*Math.min(S.H||2,8)),lerp(25,S.z0+3.8,tk)+ak*2);
     cT2.set(p.x+lerp(1.6,0.4,tk),p.y+lerp(1.25,0.7,tk)+0.35*(A.flC||0)-ak*sf.h*0.45-(sf.openCam?1.1:0)*(1-tk),p.z*0.8);
     if(game.attract&&game.state!=='menu'){_bd.subVectors(cT2,cT1).cross(UPV).normalize().multiplyScalar(-3.6*(MIRROR?-1:1));cT1.add(_bd);cT2.add(_bd)}   /* behind the menu: framed so he rides on the right third, clear of the buttons */
@@ -14698,7 +14900,7 @@ function updateCamera(dt,time){
     else if(game.replay)kind=sf.mode==='gag'?'beach':game.inTube||sf.tubeK>0.5?'gopro'/* 2026-11-25 (the user) tube time is replayed from inside the barrel */:REPLAY_SHOTS[Math.floor(game.replay.rt/4.2)%REPLAY_SHOTS.length];
     else if(game.attract)kind=(WC.on&&!WC.pick)?(REEL.cam||'tele'):'jet';   /* behind the menu: the chase camera, or the side camera when he rides backside */   // start screen: two wide shots from far off, the whole wave and the place around it
     else{if(sf.openCam&&game.waveAge>2.5&&!(sf.openT>0)){sf.openCam=false;if(game.cam!==1)camInit=false}   // side view for the drop and the bottom turn, then the chase   // the opening is filmed from the side, until he is out of the barrel
-      {let base=['follow','tele','front','jet','jet2'][game.cam]||'tele';const a=game.waveAge,D=game.waveDur||80,md=!!game.mDir&&game.cam===3;if((game.cam===1||md)&&!game.camPicked&&game.state==='ride'&&!game.attract&&(SPOT.hK||1)*(game.swK||1)>=1.25)base='jet2';   /* 2026-11-21 (the user) on a big wave JET SKI 2 is the main view: it shows more of the wave */
+      {let base=['follow','tele','front','jet','jet2','sidec','droc'][game.cam]||'tele';const a=game.waveAge,D=game.waveDur||80,md=!!game.mDir&&game.cam===3;if((game.cam===1||md)&&!game.camPicked&&game.state==='ride'&&!game.attract&&(SPOT.hK||1)*(game.swK||1)>=1.25)base='jet2';   /* 2026-11-21 (the user) on a big wave JET SKI 2 is the main view: it shows more of the wave */
        if((game.cam===1||md)&&a>D-Math.max(8,D*0.3)&&a<D-4.5&&!(lastShot!=='front'&&(game.inTube||sf.tubeK>0.05||(S.aEnd>3.3&&sf.s<9)||a-(game.tubeOut||-99)<3||SEC.some(C=>C.fol&&a>C.t0-3.5&&a<C.t0+C.d+2))))base='front';   /* not while a barrel is about to close over him or he is just out of one */   /* the side camera directs the end of the ride: square on from the beach for the last stretch, then back to the side for the arrival */
        kind=sf.mode==='gag'||sf.mode==='wipe'?'beach':(SPOT.id===19&&game.state==='ride'&&!game.attract&&sf.mode==='ride'&&game.waveAge<2.4)?'naz':sf.openCam?'tele':(sf.straight&&game.cam!==1&&!md)?'beach':base}
       if(kind!==lastShot&&(kind==='beach'||lastShot==='beach'||(kind==='front'&&lastShot==='tele')||(kind==='tele'&&lastShot==='front')||(game.mDir&&((kind==='front'&&(lastShot==='jet'||lastShot==='jet2'))||(lastShot==='front'&&(kind==='jet'||kind==='jet2'))))))camInit=false;   /* a clean cut between the side and the front */
@@ -14713,7 +14915,7 @@ function updateCamera(dt,time){
       if(game.inTube&&sf.tube>0.3)sf.gpHold=0.9;else sf.gpHold=Math.max(0,(sf.gpHold||0)-dt);
       if(lastShot==='gopro'&&sf.gpHold>0&&sf.mode!=='wipe')kind='gopro';   /* out of the barrel he rides clear with the spit before the camera leaves it */
       if(kind!==lastShot&&lastShot&&camShotT<2.4&&sf.mode!=='wipe'&&sf.mode!=='gag'&&!game.camPicked&&!(kind==='gopro'&&game.inTube&&sf.tube>0.3))kind=lastShot;   /* every shot stays up at least ~2.4 s: no quick back-and-forth cuts */
-      if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:'SIDE',follow:'CHASE',front:'FRONT',jet:'JET SKI',jet2:'JET SKI 2'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
+      if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:'SIDE',follow:'CHASE',front:'FRONT',jet:'JET SKI',jet2:'JET SKI 2',sidec:'SIDE CLOSE',droc:'DRONE'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
       if(kind!==lastShot){const fb=(kind==='follow'&&lastShot==='barrel')||(kind==='barrel'&&lastShot==='follow');   // behind him <-> ahead of him: a clean cut (a glide would fly through him)
         if(kind==='gopro'){camInit=false;camBlend=0;camGP=1}else if(fb){camInit=false;camBlend=0}else if(kind==='follow'||lastShot==='follow'||kind==='barrel'||lastShot==='barrel'||lastShot==='gopro'){camBlend=camBlend>0?1-camBlend:1;blendFrom=lastShot;blendDur=lastShot==='gopro'?1.5:kind==='barrel'||lastShot==='barrel'?0.9:1.2}}}   // side <-> chase: a quick glide between the two, not a jump cut
     if(sf.mode==='ride')sf.camDir=damp(sf.camDir,clamp(Math.cos(sf.th)*1.4,-1,1),2.4,dt);
@@ -15098,7 +15300,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);ree
   partMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*DEG/2));partMat.uniforms.uAsp.value=camera.aspect;
   hudAcc+=dtR;if(!draw)return;
   {const hv=mapUp(),rv=riderG.visible,bv=boardG.visible,wv=wakeMesh.visible,sv=shadowM.visible;if(hv){riderG.visible=boardG.visible=wakeMesh.visible=shadowM.visible=false}   /* 2026-11-19 behind the wave map only the wave breaking: no surfer, board, wake or shadow in the way */
-  drawCarveFan(dt);
+  drawCarveFan(dt);lqDraw();
   drawTornWater(game.t,CP*game.t+game.xOff,game.boardLipHits);
   partSync();waveMat.uniforms.uFace.value.x=bloom.enabled&&qLevel<=4?1:0;composer.render();   /* gfx2 face: the fine ripples and sun streaks go when the frame rate fallback switches the glow off (qLite), and on the two softest levels */if(hv){riderG.visible=rv;boardG.visible=bv;wakeMesh.visible=wv;shadowM.visible=sv}}mk_('render');
   if(sf.wantAirShot){sf.wantAirShot=false;sf.airShot=grab()}
