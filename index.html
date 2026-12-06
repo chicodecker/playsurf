@@ -3893,21 +3893,25 @@ const colDmg=new Float32Array(NS),colFW=new Float32Array(NS),colDmgS=new Float32
    shoulder joining the intact face to the back of the wave. No transparency,
    fragment mask, independent front/back sheets or changes to the surf surface. */
 const tornColumns=new Float32Array(NS);
-const tearFront=NF+Math.floor(NQ*0.91),tearBack=R_BACK+3;
+const tearFront=NF+Math.floor(NQ*.88),tearBack=R_BACK+4;
+const tearRadius=h=>h.r+.52;
+function tearEase(x){x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10)}
 function tearLoad(X,t,hits){
   let load=0;
   for(let n=hits.length-1;n>=0;n--){
     const h=hits[n],age=t-h.t;if(age>1.42)break;const a=age-(h.lag||0);if(a<0.035)continue;
-    const d=Math.abs(X-h.X)/h.r;if(d>=1)continue;
-    const fade=sstep(0.035,0.135,a)*(1-sstep(0.23,0.86,a));
-    load=Math.max(load,h.k*(1-sstep(0.24,1,d))*fade);
+    const flow=.10*sstep(.08,.63,a)*Math.sign(h.fx||1),d=Math.abs(X-(h.X-flow))/tearRadius(h);
+    if(d>=1)continue;
+    const fade=tearEase((a-.035)/.16)*(1-tearEase((a-.24)/.63));
+    const w=1-tearEase(d);
+    load+=(1-load)*h.k*w*w*fade;
   }
   return load;
 }
 function renderBoardTear(t,adv,hits){
   tornColumns.fill(0);if(!hits||!hits.length)return;
   let lo=NS,hi=-1,xa=Infinity,xb=-Infinity;
-  for(let n=hits.length-1;n>=0;n--){const h=hits[n],age=t-h.t;if(age>1.42)break;const a=age-(h.lag||0);if(a<0.035)continue;xa=Math.min(xa,h.X-h.r-adv);xb=Math.max(xb,h.X+h.r-adv)}
+  for(let n=hits.length-1;n>=0;n--){const h=hits[n],age=t-h.t;if(age>1.42)break;const a=age-(h.lag||0);if(a<0.035)continue;const w=tearRadius(h)+.11;xa=Math.min(xa,h.X-w-adv);xb=Math.max(xb,h.X+w-adv)}
   if(xa>xb||xa>72||xb<0)return;
   for(let i=Math.max(1,Math.ceil(colIndex(Math.max(0,xa))));i<=Math.min(NS-2,Math.floor(colIndex(Math.min(72,xb))));i++){
     const X=colS[i]+adv,a=tearLoad(X,t,hits);if(a<0.004)continue;
@@ -3918,26 +3922,26 @@ function renderBoardTear(t,adv,hits){
     if(fSpan<0.012)continue;
     tornColumns[i]=a;lo=Math.min(lo,i);hi=Math.max(hi,i);
     // A tightly rounded saddle sinks at the edge first; the broad back face remains visible.
-    const u0=(NF+NQ-tearFront)/(tearBack-tearFront);
-    const rough=0.96+0.04*Math.sin(10.7*X-3.9*t);
-    const depth=Math.min(fSpan*.76,.28+.14*sstep(.65,1.,a))*sstep(.18,.88,a);
-    const blend=sstep(0.02,0.83,a);
-    const gY=Math.max(fY,bY)+Math.max(0.025,fSpan-depth)*rough;
-    const tipZ=PZ[b+NF+NQ],gz=lerp(tipZ,lerp(fZ,bZ,0.17),0.8);
+    const roll=.62*Math.sin(3.6*X-2.3*t)+.38*Math.sin(7.2*X+3.1*t);
+    const u0=clamp((NF+NQ-tearFront)/(tearBack-tearFront)+.075*roll*tearEase(a),.18,.72);
+    const depth=.23*(1+.15*roll)*(1-Math.exp(-2.8*fSpan))*a;
+    const blend=tearEase(a);
+    const gY=peak-depth;
+    const tipZ=PZ[b+NF+NQ],gz=lerp(tipZ,lerp(fZ,bZ,.19+.08*roll),.64);
     for(let j=tearFront+1;j<tearBack;j++){
       const u=(j-tearFront)/(tearBack-tearFront),k=(b+j)*3;
-      const m=u<=u0?u/u0:(u-u0)/(1-u0);
-      const y=u<=u0?lerp(fY,gY,Math.sin(m*PI*0.5)):lerp(gY,bY,1-Math.cos(m*PI*0.5));
+      const m=u<=u0?u/u0:(u-u0)/(1-u0),soft=m*m*(3-2*m);
+      const y=u<=u0?lerp(fY,gY,soft):lerp(gY,bY,soft);
       const z=u<=u0?lerp(fZ,gz,m):lerp(gz,bZ,m);
-      const shape=sstep(0,0.10,u)*(1-sstep(0.89,1,u));
-      const w=blend*shape;
-      gPos[k+1]=PY[b+j]-clamp(PY[b+j]-y,0,.25+.16*sstep(.60,.92,a))*w;
-      gPos[k+2]=PZ[b+j]+clamp(z-PZ[b+j],-.24,.24)*w;
+      const shape=tearEase(u/.36)*tearEase((1-u)/.38);
+      const w=blend*shape,dy=Math.max(0,PY[b+j]-y),dz=z-PZ[b+j];
+      gPos[k+1]=PY[b+j]-(.19*dy/(.19+dy)+depth*.48)*w;
+      gPos[k+2]=PZ[b+j]+.20*dz/(.20+Math.abs(dz))*w;
       // Thin, moving froth on the broken edge, not an opaque decal over the notch.
       const fray=.5+.5*Math.sin(X*11.4-t*6.2+j*.76)*Math.sin(X*4.8+t*4.1-j*.47);
-      const rim=shape*sstep(0.12,0.39,a)*(1-sstep(0.43,0.97,a))*sstep(.28,.79,fray);
+      const rim=shape*tearEase(a)*(.7+.3*roll)*sstep(.23,.83,fray);
       const f=(b+j)*4+1;
-      gInf[f]=Math.max(gInf[f],0.18*rim);
+      gInf[f]=Math.max(gInf[f],.27*rim);
     }
   }
   for(let i=Math.max(0,lo-1);i<=Math.min(NS-1,hi+1);i++){
@@ -4674,7 +4678,7 @@ tearDropGeo.setAttribute('tInfo',new THREE.BufferAttribute(tearDropInfo,2).setUs
 tearDropGeo.setDrawRange(0,0);
 const tearDropMat=new THREE.ShaderMaterial({
   uniforms:{uSize:{value:700}},
-  vertexShader:`attribute vec2 tInfo;uniform float uSize;varying float vAlpha;void main(){vAlpha=tInfo.y;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(tInfo.x*uSize/max(1.,-mv.z),1.1,4.3);}`,
+  vertexShader:`attribute vec2 tInfo;uniform float uSize;varying float vAlpha;void main(){vAlpha=tInfo.y;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(tInfo.x*uSize/max(1.,-mv.z),1.1,tInfo.x>.075?14.:4.3);}`,
   fragmentShader:`precision highp float;varying float vAlpha;void main(){vec2 c=2.*gl_PointCoord-1.;float d=dot(c,c);if(d>1.)discard;float rim=1.-smoothstep(.14,1.,d);float k=1.-smoothstep(.02,.48,dot(c+vec2(.23,.29),c+vec2(.23,.29)));gl_FragColor=vec4(mix(vec3(.62,.81,.87),vec3(.98,.99,.96),k*.72+.19),rim*vAlpha);}`,
   transparent:true,depthWrite:false
 });
@@ -4695,17 +4699,17 @@ function drawTornWater(t,adv,hits){
         seed=(Math.imul(seed,1664525)+1013904223)>>>0;const u=seed/4294967296;
         seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=seed/4294967296;
         seed=(Math.imul(seed,1664525)+1013904223)>>>0;const r=seed/4294967296;
-        const w=a-(i%13)*0.0044,life=.42+.43*u+.13*h.v;
+        const mist=r>.84,w=a-(mist?.045+.115*v:.012+.084*r*v),life=mist?.33+.42*u:.36+.46*u+.12*h.v;
         if(w<0||w>life)continue;
-        const sheet=1-sstep(.035,.23,w),spread=(v-.5)*(3.6+3.1*h.v)*(1-.62*sheet),
-              tail=-(1.5+4.2*u+1.9*h.v),out=(1.05+2.2*r+.95*h.v)*Math.sign(h.nz||1);
-        const px=x+CP*a+.54*(v-.5)*h.r+w*(tail*h.fx+spread),
-              py=h.y-.04+(r-.5)*(.025+.12*(1-sheet))+w*(1.48+2.35*u+.41*h.v)-4.9*w*w,
-              pz=h.z+.24*(u-.5)*h.r+w*(tail*h.fz+out);
+        const sheet=1-sstep(.02,.19,w),spread=(v-.5)*(3.6+3.1*h.v)*(1-.46*sheet),
+              tail=-(1.4+3.2*u+1.5*h.v),out=(.88+1.81*r+.90*h.v)*Math.sign(h.nz||1),flow=mist?.70:1;
+        const px=x+CP*a+1.18*(v-.5)*h.r+flow*w*(tail*h.fx+spread),
+              py=h.y-.025+(r-.5)*(.09+.18*(1-sheet))+w*(1.15+2.55*u+.37*h.v)-(mist?1.15:5.6)*w*w,
+              pz=h.z+.65*(u-.5)*h.r+flow*w*(tail*h.fz+out);
         if(py<0.065)continue;
         tearDropP[3*n]=px;tearDropP[3*n+1]=py;tearDropP[3*n+2]=pz;
-        tearDropInfo[2*n]=.010+.026*r*r;
-        tearDropInfo[2*n+1]=(.24+.32*v)*(1-sstep(life*.40,life,w))*sstep(0,.028,w);
+        tearDropInfo[2*n]=mist?.082+.075*u*(.4+.6*w/life):.009+.026*r*r;
+        tearDropInfo[2*n+1]=(mist?.035+.035*v:.25+.35*v)*(1-sstep(life*(mist?.14:.42),life,w))*sstep(0,mist?.07:.028,w);
         n++;
       }
     }
