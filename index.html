@@ -13355,7 +13355,7 @@ function slugHit(i){if((i+slF)&1)return;const x=pP[i*3],y=pP[i*3+1],ci=Math.roun
   const z=pP[i*3+2],sy=seaY(x,z);if(y>sy+0.06||y<sy-0.9)return;   /* the slug comes down on the water (the face, the top of the wave or its back); far under the surface found = under the curling lip or in the barrel: it keeps falling */
   pLife[i]=0;pSA[i*2]=0;if(slSplat>=40||(i%5))return;slSplat++;   /* 2026-11-25 a raindrop sinks; one in five kicks up a tiny splash */
   emit(x,sy+0.03,z,rnd(-0.6,0.6)-CP*0.3,rnd(0.8,1.8),rnd(-0.6,0.6),rnd(0.25,0.45),0.02,rnd(0.04,0.07),0.4,9,0.8,0)}
-function slugBoard(b,kx,tpk){if(!sf.f||!sf.right||!S.tp)return;const sg=Math.sign(sf.om)||1,rel=clamp(sf.p/Math.max(S.top||1,0.1),0,1),
+function slugBoard(b,kx,tpk){if(carveSprayEligible()&&sf.cv.ph>=1)return;if(!sf.f||!sf.right||!S.tp)return;const sg=Math.sign(sf.om)||1,rel=clamp(sf.p/Math.max(S.top||1,0.1),0,1),
     pw=clamp(b/1.6,0.45,1.5)*clamp(0.55+(sf.V||0)/16,0.7,1.3)*clamp(0.6+0.22*(S.H||2),0.5,1.5)*(kx||1),tk=tpk===undefined?0.3+0.55*rel:tpk;   /* harder, faster, on a bigger wave: more water */
   waterSlug(sf.pos.x-sf.f.x*0.68,sf.pos.y-sf.f.y*0.68+0.06,sf.pos.z-sf.f.z*0.68,
     sf.right.x*sg+S.tp.x*tk-sf.f.x*0.25,sf.right.y*sg+S.tp.y*tk+0.55-sf.f.y*0.25,sf.right.z*sg+S.tp.z*tk-sf.f.z*0.25-0.3*rel,pw,1,sg)}   /* out of the turn, up the face and over the back of the wave */
@@ -13847,12 +13847,12 @@ function stepRide(dt){
   if(sf.cv&&sf.cv.ph===1)sf.V=Math.min(sf.V,Math.max(sf.cv.v1,7.5)+0.4);if(sf.cv&&sf.cv.op&&sf.cv.ph===1)sf.V=Math.min(sf.V,Math.max(6.5,sf.cv.v1*(1-0.38*sstep(0.05,0.6,sf.cv.t1))));   /* 2026-12-01 the power carve scrubs speed into the fan, and the exit gives it back */   /* the arc holds the speed he brought to it */
   const st=Math.sin(sf.th),ct=Math.cos(sf.th);
   if(sf.c360){const C=sf.c360;C.t+=dt;if(!C.up)C.acc+=Math.abs(wrapPi(sf.th-C.pth));C.pth=sf.th;if(C.acc>=2*PI-0.15){sf.c360=null;sf.lastTop=now;sf.rhHold=now+0.8;const pt=1500+sf.V*45;award('Carve 360',pt);reqShot('Carve 360',pt,0)}else if(C.t>4.5)sf.c360=null}
-  if(sf.cv&&sf.cv.ph===1){const C=sf.cv;C.slT=(C.slT===undefined?0.12:C.slT)-dt;if(C.slT<=0){C.slT=0.3;try{slugBoard(C.op?2.2:1.8,1.15)}catch(e){}}sf.burst=Math.max(sf.burst,C.op?3.2:2.45);C.sp+=(C.op?1250:494)*dt*moveFanVolume(sf,game);{const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;   /* heading, and the outside of the arc */
+  if(sf.cv&&sf.cv.ph===1){const C=sf.cv;C.slT=(C.slT===undefined?0.12:C.slT)-dt;if(C.slT<=0){C.slT=0.3;try{slugBoard(C.op?2.2:1.8,1.15)}catch(e){}}sf.burst=Math.max(sf.burst,C.op?3.2:2.45);C.sp+=(C.op?1250:494)*dt*moveFanVolume(sf,game)*(carveSprayEligible()?1-.95*carveRailLoad(C,sf.V,sf.om):1);{const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;   /* heading, and the outside of the arc */
       while(C.sp>=1){C.sp--;const b=rnd(0.35,0.95),sp=C.op?rnd(7.5,11):rnd(6.5,8.5),up=C.op?rnd(3.6,6.2):rnd(2.6,4.0),lump=Math.random()<(C.op?0.32:0.16),fa=C.op?rnd(-1.0,1.0):0,fc=Math.cos(fa),fs=Math.sin(fa);
         landFanEmit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,(lump?rnd(0.9,1.4):rnd(0.5,0.9))*(C.op?1.25:1),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined);if(Math.random()<0.32)landFanEmit(S.pos.x-hx*b,S.pos.y-hy*b+0.05,S.pos.z-hz*b,((ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3)*0.95,((oy*fc+hy*fs)*sp+S.n.y*up+1.2)*0.95,((oz*fc+hz*fs)*sp+S.n.z*up)*0.95,rnd(1.0,1.6),rnd(0.06,0.1),rnd(0.14,0.30),0.9,9.8,0.22,3)}}
     if(!C.shot&&C.t1>0.24){C.shot=true;const pt=C.op?1300+sf.V*65:1000+sf.V*60;C.pt=pt;reqShot(C.op?'Power Carve':'Carve',pt,0);A.impact=Math.max(A.impact||0,0.25)}
     if(C.op?((ct<-0.80&&st<0)||C.t1>1.7||sf.s<2.2||(pcSmallFace(top)>0.42&&!game.inTube&&C.t1>0.26&&sf.p<0.27*top&&st< -0.5)):((ct<-0.3&&st<0)||C.t1>1.3)){C.ph=2;C.t2=0;A.impact=Math.max(A.impact||0,0.3);if(!C.op&&(C.hold||0)>0.6){C.fz=0.4;mvSplash(16,S.pos,1.0);A.impact=Math.max(A.impact||0,0.45)}}}   /* (the power carve runs on back toward the curl a little before it closes) */
-  if(sf.cv&&sf.cv.ph===2&&sf.cv.fz>0){const C=sf.cv;C.fz=Math.max(0,C.fz-dt);sf.burst=Math.max(sf.burst||0,2.6);C.fsp=(C.fsp||0)+(C.op?760:520)*dt*moveFanVolume(sf,game);const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;while(C.fsp>=1){C.fsp--;const b=rnd(0.35,0.95),sp=rnd(7,10.5),up=rnd(3.2,5.6),fa=rnd(-0.9,0.9),fc=Math.cos(fa),fs=Math.sin(fa),lump=Math.random()<0.25;landFanEmit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,lump?rnd(0.9,1.4):rnd(0.5,0.9),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined)}}   /* 2026-12-02 (the user: "se apertar mais tempo, ele joga um pouco mais no final, como se desse uma ultima forçada") the button still held at the finish: one last push throws another fan of water */
+  if(sf.cv&&sf.cv.ph===2&&sf.cv.fz>0){const C=sf.cv;C.fz=Math.max(0,C.fz-dt);sf.burst=Math.max(sf.burst||0,2.6);C.fsp=(C.fsp||0)+(C.op?760:520)*dt*moveFanVolume(sf,game)*(carveSprayEligible()?1-.84*carveRailLoad(C,sf.V,sf.om):1);const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;while(C.fsp>=1){C.fsp--;const b=rnd(0.35,0.95),sp=rnd(7,10.5),up=rnd(3.2,5.6),fa=rnd(-0.9,0.9),fc=Math.cos(fa),fs=Math.sin(fa),lump=Math.random()<0.25;landFanEmit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,lump?rnd(0.9,1.4):rnd(0.5,0.9),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined)}}   /* 2026-12-02 (the user: "se apertar mais tempo, ele joga um pouco mais no final, como se desse uma ultima forçada") the button still held at the finish: one last push throws another fan of water */
   if(sf.cv&&sf.cv.ph===2){const C=sf.cv;sf.burst=Math.max(sf.burst,1.3*sstep(0.4,0.1,C.t2));const shortExit=C.op&&!game.inTube&&pcSmallFace(top)>0.25&&C.baseExit;
     const finish=shortExit?(C.t2>0.27&&ct>0.72&&st>0.08&&sf.p>0.055*top||C.t2>1.40&&ct>0.55&&st>=0||C.t2>2.05):
       (C.t2>(C.op?(Math.cos(sf.th)<0.2?1.5:1.0):0.5)||(!window.__cpOff&&C.op&&C.t2>0.45&&sf.p<0.15*(S.top||1)));
@@ -14317,16 +14317,18 @@ const railSheetMat=new THREE.ShaderMaterial({
    float holes=smoothstep(.17+age*.36,.43+age*.36,lace+.16*edge);
    float sheet=pow(max(0.,1.-age),1.12)*smoothstep(.0,.072,age)*edge;
    float fray=smoothstep(0.,.54,vEdge*(.62+.72*n2));
-   float a=sheet*holes*fray*(.29+.33*power)*(.68+.32*n1);
+   float breakUp=smoothstep(.10+age*.48,.44+age*.44,lace+.10*edge);
+   float root=1.-smoothstep(.18,.52,age);
+   float a=sheet*holes*fray*breakUp*root*(.13+.20*power)*(.64+.36*n1);
    if(a<.005)discard;
    vec3 nv=cross(dFdx(vWorld),dFdy(vWorld));
    vec3 N=length(nv)>.00001?normalize(nv):vec3(0.,1.,0.);
    vec3 V=normalize(cameraPosition-vWorld);
    if(dot(N,V)<0.)N=-N;
    float fres=pow(1.-max(0.,dot(N,V)),2.3),gleam=pow(max(0.,dot(reflect(-V,N),uS)),17.);
-   float aer=smoothstep(.34,.81,lace+power*.16);
+   float aer=smoothstep(.38,.86,lace+power*.12);
    vec3 color=mix(clamp(uG1*.28+vec3(.47,.59,.63),0.,1.),uFoamB*.87+.1,aer*.69);
-   color=mix(color,vec3(.94,.98,1.),.15+.30*fres+.23*gleam);
+   color=mix(color,vec3(.87,.95,.98),.10+.19*fres+.10*gleam);
    gl_FragColor=vec4(color,a);
  }`,
  transparent:true,depthWrite:false,side:THREE.DoubleSide});
@@ -14347,14 +14349,19 @@ function getRailRow(j){
   r.pos.fromArray(railTape,k+4);r.f.fromArray(railTape,k+7);r.r.fromArray(railTape,k+10);r.n.fromArray(railTape,k+13);
   return r;
 }
-let railHead=0,railCount=0,railWave=-1,railLast=-9,accCarveWater=0,carveFanActive=0,fanRakeIndex=0;
+let railHead=0,railCount=0,railWave=-1,railLast=-9,accCarveWater=0,carveFanActive=0,fanRakeIndex=0,carveRailSide=0;
+function carveSprayEligible(){
+  return sf.cv&&sf.visible&&sf.mode==='ride'&&!game.inTube&&!sf.ffU&&!sf.belly&&(sf.cov||0)<=.23&&!sf.pivot&&!(sf.introT>0)&&!BOARD.foil&&!BOARD.hover&&!game.replay;
+}
 function railExit(row,u,out){
   const w=2*u-1,k=row.k;
-  const dist=(2.05+4.55*k)*(.65+.35*Math.cos(w*1.37)),back=(2.30+2.55*k)+(2.64+2.42*k)*w;
-  const rise=2.20+1.92*k+1.02*Math.cos(w*1.52);
+  const arch=Math.cos(w*1.40);
+  const dist=(2.6+5.0*k)*(.77+.23*arch);
+  const back=1.8+1.5*k+(1.75+3.6*k)*w;
+  const rise=1.4+1.5*k+1.45*arch+.85*w;
   out.copy(row.r).multiplyScalar(dist).addScaledVector(row.f,-back).addScaledVector(row.n,.4*rise);
   out.x-=CP*.28;
-  out.y=clamp(out.y+rise+.24*row.vel,0.65,7.4);
+  out.y=clamp(rise+.32*out.y,.70,6.1);
   return out;
 }
 function carveWater(dt){
@@ -14362,38 +14369,51 @@ function carveWater(dt){
   if(!game.replay&&game.t<railLast-.02){railCount=0;railLast=-9;accCarveWater=0}
   carveFanActive=0;
   const C=sf.cv,t=game.t;
-  if(!C||!sf.visible||sf.mode!=='ride'||game.inTube||sf.ffU>0||sf.belly||(sf.cov||0)>0.23||sf.pivot>0||sf.introT>0||BOARD.foil||BOARD.hover||game.replay){accCarveWater=0;return}
+  if(!carveSprayEligible()){accCarveWater=0;return}
   const load=carveRailLoad(C,sf.V,sf.om);
-  if(load<.018){accCarveWater=0;return}
+  if(load<.018){accCarveWater=0;carveFanActive=.65*(1-sstep(.04,.24,t-railLast));return}
   const lite=QCOARSE||qLite||pThin||qLevel>=5,fast=carveRailSpeed(C,sf.V);
-  carveFanActive=load;
+  const bank=Math.abs(sf.right.dot(S.n));
+  const bite=sstep(.045,.56,bank);
+  const force=.58*fast+.42*bite;
+  carveFanActive=sstep(.025,.47,load)*(.75+.25*force);
   const elapsed=t-railLast;
-  if(elapsed>.13){railCount=0;fanRakeIndex=0}
+  if(elapsed>.13){railCount=0;fanRakeIndex=0;carveRailSide=0}
   if(elapsed<(lite?.022:.014))return;
   // Use elapsed game time: no missing rows of spray on lower frame-rate phones.
   const span=railCount?clamp(elapsed,.009,lite?.046:.040):clamp(dt,.009,.029);
   railLast=t;
   const row=railFrames[railHead];railHead=(railHead+1)%RAIL_FAN_ROWS;railCount=Math.min(railCount+1,RAIL_FAN_ROWS);
-  const ln=sf.right.dot(S.n),sign=Math.abs(ln)>.075?-Math.sign(ln):Math.sign(sf.om||-1);
-  row.t=t;row.k=fast;row.heat=load;row.vel=fast;row.n.copy(S.n);row.f.copy(sf.f);
-  row.r.copy(sf.right).addScaledVector(S.n,-ln).multiplyScalar(sign);
+  row.r.set(0,0,1).applyQuaternion(boardG.quaternion);
+  const ln=row.r.dot(S.n);
+  if(!carveRailSide)carveRailSide=Math.abs(ln)>.075?-Math.sign(ln):Math.sign(sf.om||-1);
+  const sign=carveRailSide;
+  row.t=t;row.k=force;row.heat=load*(.54+.46*force);row.vel=0;row.n.copy(S.n);
+  row.f.set(1,0,0).applyQuaternion(boardG.quaternion);
+  row.r.addScaledVector(row.n,-ln).multiplyScalar(sign);
   if(row.r.lengthSq()<.04)row.r.crossVectors(S.n,sf.f).multiplyScalar(sign);
   row.r.normalize();
-  row.pos.copy(sf.pos).addScaledVector(sf.right,sign*(BOARD.W||.49)*.45).addScaledVector(sf.f,-.38).addScaledVector(row.n,.045);
+  // Trace the actual tail/rail, including board roll and stance.
+  row.pos.set(-.39*(BOARD.L||1.86),.025,sign*(BOARD.W||.49)*.37)
+    .multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
   // Raise a buried rail's emission point only to the visible water surface.
   const miss=row.n.dot(row.pos)-row.n.dot(S.pos);
-  row.pos.addScaledVector(row.n,clamp(.026-miss,0,.22));saveRailRow(row);
-  const rate=((lite?490:840)+(lite?880:1880)*fast)*load;
-  accCarveWater+=Math.min(lite?43:68,rate*span)*MOVE_FAN_VOLUME;
+  row.pos.addScaledVector(row.n,clamp(.012-miss,0,.24));saveRailRow(row);
+  const rate=(lite?980+1770*force:1680+3650*force)*load;
+  accCarveWater=Math.min(lite?105:190,accCarveWater+rate*span);
   while(accCarveWater>=1){
     accCarveWater--;
-    // Consecutive rows cover every angle of the opened fan, like a cast net.
-    const u=((fanRakeIndex++*5)%13+mvRand())/13,r=mvRand(),j=mvRand(),edge=Math.abs(2*u-1);
-    railExit(row,u,railVel).multiplyScalar(.88+.29*r);const P=row.pos;
-    const sz=.018+.031*j*j;
-    landFanEmit(P.x+(mvRand()-.5)*.18,P.y+.025+j*.04,P.z+(mvRand()-.5)*.15,
-      railVel.x+row.r.x*(r-.5)*1.35,railVel.y+(j-.5)*1.1,railVel.z+row.r.z*(r-.5)*1.35,
-      .55+.44*r+.12*edge,sz,sz*(.9+.20*r),.45+.35*j,WATER_G,.37,4);
+    // A dense core and scattered edges share the same curved launch surface.
+    const u=((fanRakeIndex++*5)%13+mvRand())/13,r=mvRand(),j=mvRand();
+    const young=(mvRand()<.45),stream=Math.sin(u*24+3*Math.sin(t*11)+u*u*5);
+    const speed=.72+.36*r+.062*stream;
+    railExit(row,u,railVel).multiplyScalar(speed);
+    const P=row.pos,along=(u-.5)*.42+(mvRand()-.5)*.06;
+    const spread=(young?.85:1.8)*(mvRand()-.5);
+    const sz=.018+.029*j*j,alpha=(young?.71:.54)*(.81+.19*force)*(.85+.15*r);
+    landFanEmit(P.x+row.f.x*along,P.y+row.f.y*along+.025,P.z+row.f.z*along,
+      railVel.x+row.r.x*spread,railVel.y+spread*.56,railVel.z+row.r.z*spread,
+      .49+.32*r,sz,sz*(.94+.12*r),alpha,WATER_G,.37,4);
   }
 }
 function drawCarveFan(){
@@ -14406,14 +14426,14 @@ function drawCarveFan(){
       count=lo;
     }
     for(let j=0;j<count&&rows<RAIL_FAN_ROWS;j++){
-      const row=replay?getRailRow(count-1-j):railFrames[(railHead-1-j+RAIL_FAN_ROWS)%RAIL_FAN_ROWS],age=game.t-row.t,life=.31+.29*row.k;
+      const row=replay?getRailRow(count-1-j):railFrames[(railHead-1-j+RAIL_FAN_ROWS)%RAIL_FAN_ROWS],age=game.t-row.t,life=.15+.15*row.k;
       if(age>.62||(rows&&prevT-row.t>.13))break;if(age>life||age<0)continue;prevT=row.t;
       const t=age,flight=t*(1-.185*t),end=t/life;
       for(let i=0;i<RAIL_FAN_W;i++){
         const u=i/(RAIL_FAN_W-1),q=(rows*RAIL_FAN_W+i),p=q*3,f=q*4,
-          ripple=(Math.sin(u*32.+row.t*19.1)+.5*Math.sin(u*61.+row.t*27.7))*.025*t;
+          ripple=(Math.sin(u*32.+row.t*19.1)+.5*Math.sin(u*61.+row.t*27.7))*.17*t;
         railExit(row,u,railVel);
-        const offset=(u-.5)*.82;
+        const offset=(u-.5)*.42;
         railSheetPos[p]=row.pos.x+row.f.x*offset+railVel.x*flight+row.n.x*ripple;
         railSheetPos[p+1]=row.pos.y+row.f.y*offset+railVel.y*flight-.5*WATER_G*t*t+row.n.y*ripple;
         railSheetPos[p+2]=row.pos.z+row.f.z*offset+railVel.z*flight+row.n.z*ripple;
@@ -14433,7 +14453,7 @@ function drawCarveFan(){
 function boardSpray__w5(dt){if(mapUp()){carveFanActive=0;return}   /* (no spray off an unseen board behind the wave map) */
   if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;accCarveWater=0;carveFanActive=0;return}
   carveWater(dt);
-  if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt*(1-.78*carveFanActive)*moveFanVolume(sf,game);if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
+  if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt*(1-.93*carveFanActive)*moveFanVolume(sf,game);if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
     while(accArc>=1){accArc--;const r=Math.random(),tx=sf.pos.x-sf.f.x*0.75,ty=sf.pos.y-sf.f.y*0.75+0.1,tz=sf.pos.z-sf.f.z*0.75,sp=(7+r*7)*(sf.cv.op?1.2:1),upv=(4.5+5.5*Math.random())*(sf.cv.op?1.3:1),sd=sf.cv.op?rnd(-0.75,0.75)*(7+r*7):0;
       landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.0,1.7),0.05,rnd(0.12,0.3)*(sf.cv.op?1.3:1),rnd(0.42,0.62),9.2,0.25);if(Math.random()<0.35)landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.2,1.9),rnd(0.06,0.1),rnd(0.14,0.28),0.9,9.6,0.2,3);
       if(Math.random()<0.35)landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(0.5,0.9),rnd(0.2,0.32),rnd(0.8,1.4),rnd(0.30,0.45),9.2,0.3,2)}}
@@ -14441,7 +14461,7 @@ function boardSpray__w5(dt){if(mapUp()){carveFanActive=0;return}   /* (no spray 
   const inten=(clamp(Math.abs(sf.om)*sf.V/19-0.16,0,1)*(sf.cv&&sf.cv.ph===0?0.3:1)+sf.burst+(sf.pivot>0?0.9:0))*Math.max(1,BOARD.spr||1)*1.35*(1+0.30*wcK())*(sf.rh?1.5:1);   /* 2026-12-02 (the user: "o leke do cutback tb pode ser mais volumoso") */sf.burst=Math.max(0,sf.burst-dt*3.5);sf.slPrev=sf.burst;   /* every snap throws a big fan off the tail; boards with more foam up front throw more */
   const sg=Math.sign(sf.om)||1,rel=clamp(sf.p/Math.max(S.top,0.1),0,1),btK=sf.mode==='ride'&&!game.inTube&&!sf.tt?sstep(0.45,0.12,rel)*clamp(Math.abs(sf.om)*sf.V/12-0.35,0,1):0,k=Math.min(Math.max(inten,1.25*btK),sf.rh?2.7:2.1),lowK=Math.max(lerp(0.30,1,sstep(0.25,0.6,rel)),0.95*btK);   /* the bottom turn: the rail buried at the base throws a tall fan of water up the face, from the middle of the board and forward, the way he is going (2026-11-18: more of it) */
   if(btK>0.55&&!sf.slBt&&slBtCD<=0){sf.slBt=1;slBtCD=0.5;slugBoard(1.1+0.5*btK,1,0.95)}else if(btK<0.2)sf.slBt=0;   /* the bottom turn throws its bucket up the face */
-  accSpr+=((inten*2700*lerp(0.55,1,lowK)+btK*3000)*moveFanVolume(sf,game)+(sf.V>4?80:0))*dt*(1-.47*carveFanActive);
+  accSpr+=((inten*2700*lerp(0.55,1,lowK)+btK*3000)*moveFanVolume(sf,game)+(sf.V>4?80:0))*dt*(1-.91*carveFanActive);
   const fanEmit=moveFanVolume(sf,game)>1?landFanMvEmit:
     (k>0.27||btK>0.14||sf.burst>0.22||sf.pivot>0||sf.rh||sf.cv)?mvEmit:emit;
   while(accSpr>=1){accSpr--;const r=Math.random(),r2=Math.random();
@@ -14471,7 +14491,7 @@ function tailWater(){return tailWater__w5emw.apply(this,arguments)}var tailWater
 function tailWater__w5(dt){try{if(mapUp())return}catch(e){}
   if(!sf.visible||sf.mode!=='ride'||game.inTube||(sf.cov||0)>0.3)return;const V=sf.V||0;if(V<3.2)return;
   const spr=Math.max(1,BOARD.spr||1),turn=clamp(Math.abs(sf.om||0)*V/13,0,1.6),spd=clamp((V-3.2)/6,0,1.25),hit=sf.pivot>0||!!sf.rh||!!sf.cv?1:0;
-  accTail+=(150+(520*turn+260*hit)*moveFanVolume(sf,game))*spd*spr*dt*(1-.53*carveFanActive);const cap=90*moveFanVolume(sf,game);if(accTail>cap)accTail=cap;const sg=Math.sign(sf.om)||1;
+  accTail+=(150+(520*turn+260*hit)*moveFanVolume(sf,game))*spd*spr*dt*(1-.86*carveFanActive);const cap=90*moveFanVolume(sf,game);if(accTail>cap)accTail=cap;const sg=Math.sign(sf.om)||1;
   const tailEmit=moveFanVolume(sf,game)>1?landFanMvEmit:(hit||turn>0.52||sf.burst>0.25)?mvEmit:emit;
   while(accTail>=1){accTail--;const r=Math.random(),r2=Math.random(),k=Math.min(1.5,0.45+0.7*turn+0.4*hit);
     const tx=sf.pos.x-sf.f.x*0.82+sf.right.x*sg*0.16,ty=sf.pos.y-sf.f.y*0.82+0.05,tz=sf.pos.z-sf.f.z*0.82+sf.right.z*sg*0.16;
