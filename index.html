@@ -4836,7 +4836,13 @@ function updateParticles(dt){slSplat=0;slF^=1;const lipTop=(typeof S!=='undefine
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
 /* q1125 fps: right before a frame is drawn, upload only the slots changed since the last drawn frame (one or two ranges), or all of them when that is the whole ring */
-function partSync(){const A=partGeo.attributes,n=pTot-pUpLo;if(n<=0){pUpLo=pTail;return}const s=pUpLo%PN,e=s+n;
+function partSync(){
+  /* Skip dead vertices without changing draw/blend order when the ring wraps. */
+  const live=Math.min(PN,Math.max(0,pTot-pTail)),begin=pTail%PN;
+  if(!live)partGeo.setDrawRange(0,0);
+  else if(begin+live<=PN)partGeo.setDrawRange(begin,live);
+  else partGeo.setDrawRange(0,PN);
+  const A=partGeo.attributes,n=pTot-pUpLo;if(n<=0){pUpLo=pTail;return}const s=pUpLo%PN,e=s+n;
   for(const [a,c] of [[A.position,3],[A.aSA,2],[A.aV,3]]){if(typeof a.clearUpdateRanges==='function'){a.clearUpdateRanges();if(n<PN){if(e<=PN)a.addUpdateRange(s*c,n*c);else{a.addUpdateRange(s*c,(PN-s)*c);a.addUpdateRange(0,(e-PN)*c)}}}a.needsUpdate=true}
   pUpLo=pTail}
 /* Sponsor jet ski: every so often it runs past in front of the wave, flag flying (open ad slot) */
@@ -7599,7 +7605,7 @@ function buildBoard(B,tgt=boardG){
   const tx=-L/2,FINS=S5?S5.fins.map(f=>[tx+f[0],f[1],f[1]?Math.sign(f[1])*0.12:0]):B.fins===1?[[tx+0.24,0,0]]:B.fins===2?[[tx+0.20,0.15,0.12],[tx+0.20,-0.15,-0.12]]:[[tx+0.13,0,0],[tx+0.33,0.17,0.12],[tx+0.33,-0.17,-0.12]];
   const finsU=FINS.map(([fx,z],i)=>S5?[(fx+L/2)/L,z,S5.fins[i][2]*1024/L*0.85]:[(fx+L/2)/L,z]);
   [['deck',uvD,iD],['bottom',uvB,iB]].forEach(([side,uv,ix])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',full.getAttribute('position'));g.setAttribute('normal',full.getAttribute('normal'));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
-    const tx=boardArt(B,bw,side,finsU),gl=tx.userData.glow||null,m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:tx,emissiveMap:gl,emissive:gl?0xffffff:0x000000,emissiveIntensity:gl?1.6:1,roughness:B.rough||0.24,clearcoat:B.cc!=null?B.cc:1,clearcoatRoughness:B.ccr||0.08,side:THREE.DoubleSide}));m.userData.board=1;tgt.add(m)});
+    const tx=boardArt(B,bw,side,finsU),gl=tx.userData.glow||null,m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:tx,emissiveMap:gl,emissive:gl?0xffffff:0x000000,emissiveIntensity:gl?1.6:1,roughness:B.rough||0.24,clearcoat:B.cc!=null?B.cc:1,clearcoatRoughness:B.ccr||0.08,side:THREE.DoubleSide}));m.userData.board=1;m.userData.xrDeck=side==='deck';tgt.add(m)});
   tgt.userData.jetFx=null;if(S5&&B.foil)shpFoil(B,tgt,bw);if(S5&&B.jets)shpJets(B,tgt,bw);if(S5)shpFins(B,tgt,FINS,bw);else{const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute([0.07,0,0,-0.05,0,0,-0.10,-0.125,0],3));fg.computeVertexNormals();
   const fm=new THREE.MeshStandardMaterial({color:0x10151a,roughness:0.3,side:THREE.DoubleSide});
   FINS.forEach(([x,z,cant],i)=>{const m=new THREE.Mesh(i?fg:fg.clone(),i?fm:fm.clone());m.position.set(x,0.0,z);m.rotation.x=cant;if(B.fins===1)m.scale.set(1.7,1.75,1);m.userData.board=1;tgt.add(m)})}   /* the longboard's single fin is a big one */
@@ -14131,8 +14137,14 @@ function angVel(q0,q1,dt,out){_tbQ.copy(q1).multiply(_tbQ2.copy(q0).invert());if
   const sn=Math.sqrt(Math.max(1e-12,1-_tbQ.w*_tbQ.w)),an=2*Math.acos(clamp(_tbQ.w,-1,1));return out.set(_tbQ.x/sn,_tbQ.y/sn,_tbQ.z/sn).multiplyScalar(dt>1e-4&&an>1e-6?an/dt:0)}
 function extrapQ(q,w,te,out){const a=w.length()*te;if(a<1e-6)return out.copy(q);return out.setFromAxisAngle(_tbA.copy(w).normalize(),a).multiply(q)}   /* q carried on at angular velocity w for an effective time te */
 const _rcA=new V3(),_rcB=new V3(),_rcU=new V3(),_rcX=new V3();
+function rimVisibilityContact(){
+  const strokeAge=game.boardLipStroke?game.t-game.boardLipStroke.last:Infinity;
+  return !game.inTube&&((strokeAge>=0&&strokeAge<.42)||(sf.p>(S.top||1)*.87&&!!(sf.cv||sf.pivot>0||sf.bsHit||sf.c360||sf.tt||sf.rh)));
+}
 function riderCut(){const U=waveMat.uniforms,on=sf.visible&&riderG.visible&&boardG.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float');
-  if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();const rimAttack=!game.inTube&&(game.boardLipStroke&&game.t-game.boardLipStroke.last<.42||sf.p>(S.top||1)*.87&&!!(sf.cv||sf.pivot>0||sf.bsHit||sf.c360));waveMat.stencilWrite=curMat.stencilWrite=!!on&&!rimAttack;U.uRR.value=0;return}   /* (the outline cut replaces the capsule) */
+  if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();const rimAttack=rimVisibilityContact();/* If the actual curtain hides the entire deck and body, do not punch the opaque board through it. */
+  const behindCurtain=XR.bh===3&&XR.hid>=.8&&XR.bf<.54&&XR.fo<.6&&XR.mat.visible;
+  waveMat.stencilWrite=curMat.stencilWrite=!!on&&!rimAttack&&!behindCurtain;U.uRR.value=0;return}   /* (the outline cut replaces the capsule) */
   if(!on){U.uRR.value=0;return}const sc=Math.abs(riderG.scale.x)||1;_rcU.set(0,1,0).applyQuaternion(boardG.quaternion);_rcX.set(1,0,0).applyQuaternion(boardG.quaternion);
   U.uRA.value.copy(boardG.position).addScaledVector(_rcU,0.18*sc);U.uRU.value.copy(_rcU);
   if(RIG.on&&RIG.b&&RIG.b.head&&RIG.b.head.bone){(RIG.kid&&RIG.kHead?_rcB.setFromMatrixPosition(RIG.kHead.matrixWorld):_rcB.setFromMatrixPosition(RIG.b.head.bone.matrixWorld))}else _rcB.copy(boardG.position).addScaledVector(_rcU,1.45*sc);
@@ -15226,42 +15238,73 @@ function reelCut(){const ids=SPOTS.filter(o=>!o.soon&&!o.planet).map(o=>o.id);if
 /* 2026-11-18 the surfer is never lost: where the wave itself stands between him and the camera (the curl of a foam section, the lip from outside the barrel,
    a rail under the face) he shows through the water as a soft water-tinted shape. The wave is drawn first; the surfer marks the stencil where he is seen;
    the shape is drawn only where he is hidden behind something and not behind his own body */
-const XR={on:1,done:new WeakSet(),pairs:[],t:0,mat:null,mine:new WeakSet(),k:0,hid:0,fo:0,oT:0,P:new THREE.Vector3(),D:new THREE.Vector3()};
-/* aesthetic 2026-11-18: how much of him the wave hides from the camera (XR.hid, 0..1) and how white the water that hides him is (XR.fo): a line from
-   each of head, chest, hips and knees toward the lens, stepped through the wave's cross-sections from 0.5 m off him (a hand or a knee in the
-   surface under him is not "hidden") out to 14 m */
-function xrOcc(){const c=camera.position,K=['head','chest','pel','knF','knB'];let n=0,h=0,f=0;
-  for(const k of K){if(!J[k])continue;n++;const P=gW(XR.P.copy(J[k])),D=XR.D.subVectors(c,P),L=D.length();if(L<0.8)continue;D.divideScalar(L);
-    for(let t=0.5,T=Math.min(L-0.3,14);t<T;t+=0.2){const x=P.x+D.x*t,i=Math.round(colIndex(x));if(!(i>=0&&i<NS))continue;
-      if(wIns(i,P.y+D.y*t,P.z+D.z*t)){h++;f+=Math.max(colFoam[i],colSecF[i],colEnd[i]);break}}}
-  XR.hid=n?h/n:0;XR.fo=h?f/h:0}
-function xrayTick(dt){if(!XR.mat){XR.mat=new THREE.MeshBasicMaterial({color:0xaee9e1,transparent:true,opacity:0.42,depthWrite:false,depthFunc:THREE.GreaterDepth,fog:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});waveMesh.renderOrder=-2;
-    /* aesthetic 2026-11-18: the shape is tested 0.5 m nearer the camera, so it shows only where a real wall of water stands in front of him (curl, lip, foam);
-       and nothing below the bottom of his board gets it (a hand dragging in the face, the fins): those are under the water he rides on, not hidden behind a wave.
-       Before, a hand, a foot, a shoulder or a fin dipping into the surface turned into a flat pale blob */
-    XR.bp=new THREE.Vector3();XR.bn=new THREE.Vector3(0,1,0);
-    XR.mat.onBeforeCompile=sh=>{sh.uniforms.uXBP={value:XR.bp};sh.uniforms.uXBN={value:XR.bn};
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;').replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.)).xyz;\n{vec4 xq=projectionMatrix*vec4(mvPosition.xy,min(mvPosition.z+0.5,-0.05),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;uniform vec3 uXBP,uXBN;').replace('void main() {','void main() {\n  if(dot(vXW-uXBP,uXBN)<0.03)discard;')}}
-  /* aesthetic: no ghost while he lies on the board (paddling in, the pick-your-side screen, the pop-up) or in a wipeout; it fades in as he stands up.
-     And only when he is lost inside a barrel: in the tube, nearly all of him (head, chest, hips, knees) behind the water, and that water not white foam.
-     Half of him showing with the rest as a pale cut-out, or a pale shape on white water, read as a glitch (the user's two screenshots). Fainter too
-     (0.42 -> 0.34). XR.on=0 turns the ghost off altogether */
-  {const m=sf.mode;let xk=XR.on&&(game.inTube||sf.tubeK>0.3||(S.aEnd>3.0&&m==='ride'))&&(m==='ride'||m==='air'||m==='float'||m==='kickout')?1-A.prone:0;   /* 1118o also under a throwing lip outside the barrel (the drop at Pipeline: the curtain hid him for a second and a half) */
-    XR.oT=(XR.oT||0)-dt;if(xk>0.01){if(XR.oT<=0){XR.oT=0.05;xrOcc()}}else XR.hid=0;
-    xk*=sstep(0.7,0.95,XR.hid||0)*(1-sstep(0.3,0.6,XR.fo||0));
-    XR.k=damp(XR.k,xk,xk>XR.k?2.5:14,Math.max(dt,0));XR.mat.opacity=0.34*XR.k;XR.mat.visible=XR.k>0.03;
-    XR.bp.copy(boardG.position);XR.bn.set(0,1,0).applyQuaternion(boardG.quaternion)}
-  XR.t-=dt;if(XR.t<=0){XR.t=0.5;[riderG,boardG].forEach(G=>G.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh)||o.userData.xr||XR.done.has(o))return;XR.done.add(o);
-      (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp});
-      {const m0=Array.isArray(o.material)?o.material[0]:o.material;if(m0&&(m0.alphaTest>0||m0.transparent))return}   /* aesthetic: hair cards and other cut-out pieces get no ghost (it would be their whole flat card) */
-      let gm;if(o.isSkinnedMesh){gm=new THREE.SkinnedMesh(o.geometry,XR.mat);gm.bind(o.skeleton,o.bindMatrix);gm.bindMode=o.bindMode;o.parent.add(gm);XR.pairs.push([o,gm])}else{gm=new THREE.Mesh(o.geometry,XR.mat);o.add(gm)}
-      XR.mine.add(gm);gm.userData.xr=1;gm.frustumCulled=false;gm.renderOrder=60;gm.castShadow=gm.receiveShadow=false}));
-    /* aesthetic: boards and heads cloned for other people (the drop-in local, the paddler, the Campeche crowd) carried a copy of the ghost along:
-       it drew the sunk half of their boards as flat pale crescents on the water. Only the rider's own ghost stays */
-    const st=[];scene.traverse(o=>{if(o.userData&&o.userData.xr&&!XR.mine.has(o))st.push(o)});st.forEach(o=>o.parent&&o.parent.remove(o))}
-  for(const [o,gm] of XR.pairs){gm.visible=o.visible;gm.position.copy(o.position);gm.quaternion.copy(o.quaternion);gm.scale.copy(o.scale)}}
-function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);reelTick(dtR)}
+const XR={on:1,done:new WeakSet(),pairs:[],t:0,mat:null,deck:null,mine:new WeakSet(),k:0,bk:0,hid:0,fo:0,bh:0,bf:0,oT:0,shot:'',wid:-1,P:new V3(),D:new V3(),B:new V3()};
+const XR_KEYS=['head','chest','pel','knF','knB'],XR_DECK=[-.70,0,.70];
+/* Return foam at the first water cross-section between this point and the
+   current camera. Ignore the water directly under the board or hand. */
+function xrRay(P,c){
+  const D=XR.D.subVectors(c,P),L=D.length();if(L<.8)return -1;D.multiplyScalar(1/L);
+  for(let t=.5,T=Math.min(L-.3,14);t<T;t+=.2){
+    const i=Math.round(colIndex(P.x+D.x*t));if(i>=0&&i<NS&&wIns(i,P.y+D.y*t,P.z+D.z*t))return Math.max(colFoam[i],colSecF[i],colEnd[i]);
+  }
+  return -1;
+}
+function xrOcc(){
+  const c=camera.position;let n=0,h=0,f=0,bh=0,bf=0,bc=false;
+  for(const k of XR_KEYS){if(J[k]){n++;const q=xrRay(gW(XR.P.copy(J[k])),c);if(q>=0){h++;f+=q}}}
+  if(boardG.visible){
+    const L=Math.min(1.3,((boardG.userData.look&&boardG.userData.look.L)||1.84)*.48);
+    for(const x of XR_DECK){XR.B.set(x*L,.075,0).applyQuaternion(boardG.quaternion).add(boardG.position);const q=xrRay(XR.B,c);
+      if(q>=0){if(x===0)bc=true;bh++;bf+=q}}
+  }
+  XR.hid=n?h/n:0;XR.fo=h?f/h:0;
+  XR.bh=bc?bh:0;XR.bf=bh?bf/bh:0;
+}
+function xrMaterial(cut){
+  const m=new THREE.MeshBasicMaterial({color:0xaee9e1,side:cut<0?THREE.DoubleSide:THREE.FrontSide,transparent:true,opacity:0,depthWrite:false,depthFunc:THREE.GreaterDepth,fog:false,stencilWrite:cut>=0,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp,visible:false});
+  m.onBeforeCompile=sh=>{sh.uniforms.uXBP={value:XR.bp};sh.uniforms.uXBN={value:XR.bn};sh.uniforms.uXCut=cut<0?{value:cut}:XR.bodyCut;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;').replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.)).xyz;\n{vec4 xq=projectionMatrix*vec4(mvPosition.xy,min(mvPosition.z+0.5,-0.05),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vXW;uniform vec3 uXBP,uXBN;uniform float uXCut;').replace('void main() {','void main() {\n  if(dot(vXW-uXBP,uXBN)<uXCut)discard;')};
+  return m;
+}
+function xrayTick(dt){
+  if(!XR.mat){XR.bp=new V3();XR.bn=new V3(0,1,0);XR.bodyCut={value:.03};XR.mat=xrMaterial(.03);XR.deck=xrMaterial(-.045);waveMesh.renderOrder=-2}
+  const m=sf.mode,ride=sf.visible&&riderG.visible&&boardG.visible&&(m==='ride'||m==='air'||m==='float');
+  const candidate=XR.on&&ride&&(game.inTube||sf.tubeK>.3||S.aEnd>3&&m==='ride'||rimVisibilityContact());
+  const shotChanged=XR.shot!==lastShot||XR.wid!==game.waveId;
+  if(shotChanged){XR.shot=lastShot;XR.wid=game.waveId;XR.oT=0;XR.k=XR.bk=0}
+  XR.oT-=dt;
+  if(candidate){if(XR.oT<=0){XR.oT=.05;xrOcc()}}
+  else{XR.oT=0;XR.hid=XR.fo=XR.bh=XR.bf=0;XR.k=XR.bk=0}
+  const upright=candidate?clamp(1-A.prone,0,1):0;
+  const xk=upright*sstep(.7,.95,XR.hid)*(1-sstep(.30,.60,XR.fo));
+  const bk=upright*(XR.bh===3?1:0)*(1-sstep(.22,.54,XR.bf));
+  XR.k=damp(XR.k,xk,xk>XR.k?7:17,dt);XR.bk=damp(XR.bk,bk,bk>XR.bk?9:18,dt);
+  const paired=XR.bh===3&&XR.hid>=.8&&XR.bf<.54&&XR.fo<.6;
+  XR.bodyCut.value=paired?-.09:.03;
+  /* For a fully covered pose the opaque meshes still marked the stencil;
+     use real water depth instead or the feet disappear from the paired cue. */
+  XR.mat.stencilWrite=!paired;
+  XR.mat.opacity=.34*XR.k;XR.mat.visible=XR.k>.03;
+  XR.deck.opacity=.29*XR.bk;XR.deck.visible=XR.bk>.04;
+  if(candidate){XR.bp.copy(boardG.position);XR.bn.set(0,1,0).applyQuaternion(boardG.quaternion)}
+  XR.t-=dt;
+  if(XR.t<=0){XR.t=.5;for(const G of [riderG,boardG])G.traverse(o=>{
+    if(!o.isMesh||o.userData.xr||XR.done.has(o))return;XR.done.add(o);
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const v of ms){if(v){v.stencilWrite=true;v.stencilRef=1;v.stencilFunc=THREE.AlwaysStencilFunc;v.stencilZPass=THREE.ReplaceStencilOp}}
+    const m0=ms[0],deck=G===boardG;
+    if((deck&&!o.userData.xrDeck)||(m0&&(m0.alphaTest>0||m0.transparent)))return;
+    let gm;
+    if(o.isSkinnedMesh){gm=new THREE.SkinnedMesh(o.geometry,XR.mat);gm.bind(o.skeleton,o.bindMatrix);gm.bindMode=o.bindMode;o.parent.add(gm);XR.pairs.push([o,gm])}
+    else{gm=new THREE.Mesh(o.geometry,deck?XR.deck:XR.mat);o.add(gm)}
+    XR.mine.add(gm);gm.userData.xr=1;gm.frustumCulled=false;gm.renderOrder=60;gm.castShadow=gm.receiveShadow=false;
+  });
+  /* Keep the mist aid off the opponent clones. */
+  const st=[];scene.traverse(o=>{if(o.userData&&o.userData.xr&&!XR.mine.has(o))st.push(o)});st.forEach(o=>o.parent&&o.parent.remove(o));}
+  if(XR.mat.visible)for(const [o,gm] of XR.pairs){gm.visible=o.visible;gm.position.copy(o.position);gm.quaternion.copy(o.quaternion);gm.scale.copy(o.scale)}
+}
+function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   clockT+=dtR;if(game.lipQ&&game.lipQ.length){const rX=sf.s+CP*game.t+game.xOff;for(let i=game.lipQ.length-1;i>=0;i--){const q=game.lipQ[i];if(game.waveAge>=q.at&&(rX-q.X>=0.7||game.waveAge>q.at+1.6)){game.lipQ.splice(i,1);const sH=q.X-CP*game.t-game.xOff;if((game.state==='ride'||game.attract)&&sH>0.3){lipBurst(q.k,sH);slugLip(q.k)}}}}   /* 1118o the lip comes apart only once the board has gone past that bit of it (0.7 m behind him), never ahead of him; if he never gets past it, it goes a moment later */if(RAINM.visible){RAINM.material.uniforms.uT.value=clockT;RAINM.material.uniforms.uC.value.copy(camera.position)}if(SNOW.pts.visible){SNOW.m.uniforms.uT.value=clockT;SNOW.m.uniforms.uC.value.copy(camera.position)}if(ULU.beams&&ULU.party&&ULU.party.visible)ULU.beams.forEach((b,i)=>{b.rotation.z=0.42*Math.sin(clockT*0.55+i*2.1);b.rotation.x=0.30*Math.sin(clockT*0.41+i*1.3)});   /* the club beams sweep slowly */readInput();if(game.attract&&game.state==='ride')autoPilot(dtR*game.ts*GSPD);
   let dt;const rp=game.replay;
   if(rp){
@@ -15342,7 +15385,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);xrayTick(dtR);if(draw){trStep(dtR);ree
   updateCamera(dt,clockT);if(WC.drone)wcCam(dtR);if(BOW.value>0&&game.bowT!==undefined&&(game.bowT-=dtR)<=0){game.bowT=undefined;camera.getWorldDirection(_bowF);const h=Math.hypot(_bowF.x,_bowF.z)||1,top=Math.asin(clamp(_bowF.y,-1,1))/DEG+camera.fov*0.40,E=clamp(42-top,12,41)*DEG;BOWC.value.set(_bowF.x/h*Math.cos(E),-Math.sin(E),_bowF.z/h*Math.cos(E))}   /* at each cut the rainbow is set where this shot sees sky, then it stays put in the world */
   /* the camera follows in game time: the same lag in slow motion and in replays, so he doesn't swing across the screen each time the speed changes */
   updateEnv();updateNeon(dtR,clockT);if(uluG.visible&&ULU.foamT){ULU.foamT.offset.x=(clockT*0.012)%1;ULU.foamT.offset.y=0.04*Math.sin(clockT*0.9)}if(!game.replay){faunaTick(dtR,clockT);crowdTick(dtR,clockT)}droneTick(dtR,clockT);wcSite.tick(dtR,clockT);try{expTick(dtR)}catch(e){}boteTick(dtR,clockT);try{plTick(dtR,clockT)}catch(e){}amzTick(dtR,clockT);softBreakTick(dtR);girlHairTick(dtR);if(campG.visible&&ULU.campFoam)ULU.campFoam.offset.x=(clockT*0.01)%1;if(ULU.champG){const on=SPOT.id===6&&!game.attract;ULU.champG.visible=on;if(on){ULU.champG.position.copy(campG.position);ULU.champ(clockT)}}   /* sc1205 the championship beach rides with the island, shown over the painted band */mk_('camenv');
-  waveMat.uniforms.uTime.value=game.t;waveMat.uniforms.uX.value=CP*game.t+game.xOff;riderCut();
+  waveMat.uniforms.uTime.value=game.t;waveMat.uniforms.uX.value=CP*game.t+game.xOff;xrayTick(dtR);riderCut();
   rlFrame();{const U=waveMat.uniforms,P=sf.pos,k=(P.y+1.3)/Math.max(SUN.y,0.2),fx=sf.f.x,fz=sf.f.z,l=Math.hypot(fx,fz)||1;U.uShd.value.set(P.x-SUN.x*k,P.z-SUN.z*k,fx/l,fz/l);   // the rider's shadow on the bottom
    U.uShdK.value=sf.visible&&game.state!=='menu'&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')?(1-0.85*TOD.value)*clamp(1-sf.h*0.2,0.4,1):0}skyMat.uniforms.uTime.value=clockT;
   gradePass.uniforms.uTime.value=clockT;{const W=game.wo;let w=0;if(W){W.t+=dtR;const t=W.t-W.dl;w=t<0?0:t<W.up?sstep(0,W.up,t):t<W.up+W.hold?1:1-sstep(0,W.dn,t-W.up-W.hold);if(t>W.up+W.hold+W.dn)game.wo=null;w*=W.K}gradePass.uniforms.uWhite.value=w*sstep(0.25,0.8,camGP)}gradePass.uniforms.uExp.value=renderer.toneMappingExposure;{_sunP.copy(SUN).multiplyScalar(900).add(camera.position).project(camera);const on=_sunP.z<1&&Math.abs(_sunP.x)<1.15&&Math.abs(_sunP.y)<1.15;   // lens flare follows the sun on screen
