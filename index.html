@@ -4549,7 +4549,7 @@ function mvSprayFrame(dt){
   mvSprayExtra=Math.min(lite?55:115,Math.floor(Math.max(0,Math.min(dt,0.033))*(lite?2500:5100)));
 }
 function mvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd=0,lands=0){
-  if(cmbOn())emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands);   /* cb1206: the 12-05 water (its own size and white mass) and the fine drops on top */
+  if(cmbOn()){emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands);return}   /* k1206: the 12-05 water as it was, no fine drops */
   const heavy=fd!==0,n=1+Math.min(heavy?3:1,mvSprayExtra);mvSprayExtra-=n-1;
   for(let i=0;i<n;i++){
     const r=mvRand(),siz=(0.021+0.035*r*r)*(heavy?1.12:1),j=0.88+0.23*mvRand();
@@ -14400,7 +14400,7 @@ function getRailRow(j){
   return r;
 }
 let railHead=0,railCount=0,railWave=-1,railLast=-9,accCarveWater=0,carveFanActive=0,fanRakeIndex=0,carveRailSide=0;
-function cmbOn(){return window.__cmb!==0}   /* cb1206: both fans together on every wave (window.__cmb=0 turns it off) */
+function cmbOn(){return window.__k!==0}   /* k1206: only the up-1205k fan (window.__k=0 = live fan) */
 function carveSprayEligible(){
   return sf.cv&&sf.visible&&sf.mode==='ride'&&!game.inTube&&!sf.ffU&&!sf.belly&&(sf.cov||0)<=.23&&!sf.pivot&&!(sf.introT>0)&&!BOARD.foil&&!BOARD.hover&&!game.replay;
 }
@@ -14700,7 +14700,7 @@ function lqDraw(){
 }
 function boardSpray__w5(dt){if(mapUp()){carveFanActive=0;return}   /* (no spray off an unseen board behind the wave map) */
   if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;accCarveWater=0;carveFanActive=0;return}
-  carveWater(dt);try{lqDrive(dt);lqBreak(dt)}catch(e){}if(LQ.on)carveFanActive=Math.max(carveFanActive,LQ.act);   /* lq1206 */
+  if(cmbOn())carveFanActive=0;else{carveWater(dt);try{lqDrive(dt);lqBreak(dt)}catch(e){}}if(LQ.on&&!cmbOn())carveFanActive=Math.max(carveFanActive,LQ.act);   /* lq1206 */
   if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt*(1-.93*carveFanActive*(cmbOn()?0:1))*moveFanVolume(sf,game);if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
     while(accArc>=1){accArc--;const r=Math.random(),tx=sf.pos.x-sf.f.x*0.75,ty=sf.pos.y-sf.f.y*0.75+0.1,tz=sf.pos.z-sf.f.z*0.75,sp=(7+r*7)*(sf.cv.op?1.2:1),upv=(4.5+5.5*Math.random())*(sf.cv.op?1.3:1),sd=sf.cv.op?rnd(-0.75,0.75)*(7+r*7):0;
       landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.0,1.7),0.05,rnd(0.12,0.3)*(sf.cv.op?1.3:1),rnd(0.42,0.62),9.2,0.25);if(Math.random()<0.35)landFanMvEmit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.2,1.9),rnd(0.06,0.1),rnd(0.14,0.28),0.9,9.6,0.2,3);
