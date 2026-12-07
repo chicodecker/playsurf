@@ -4659,7 +4659,8 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands=0){if(btSpray&&!gr
   if(FANP&&!grIn&&window.__gr!==0&&fd===0){s0*=0.7;s1*=0.7}   /* wd1206: smaller drops in the fan */
   if((FANP||(RIDEP&&window.__gm!==0&&grR()<0.5))&&!grIn&&window.__gr!==0&&(fd===0||fd===1||(fd===2&&window.__gm!==0&&grR()<0.5))){   /* md1206: halfway */grIn=1;   /* gm1206b: streaks too */   /* gm1206: the riding water is grains too */try{if(grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands)){grIn=0;return}}finally{grIn=0}}
   if(bucketFan&&FANP&&LQ.on&&LQ.act>.10&&grav<2.6&&(fd===0||fd===1))return;
-  if(bucketDrops&&FANP){if(fd===2)return;if(fd===0||fd===1){if(grav<5.5)return;fd=4;s0=Math.min(s0,.012);s1=Math.min(s1,.013);al=Math.min(al,.59);lands=1}}
+  if(bucketDrops&&(FANP||throwFan||RIDEP)&&fd===2){if(grav<5.5)return;fd=4;s0=.008;s1=.011;al=Math.min(al,.52);lands=1}
+  if(bucketDrops&&(FANP||throwFan)&&(fd===0||fd===1||fd===3)){if(grav<5.5)return;fd=4;s0=Math.min(s0,.012);s1=Math.min(s1,.013);al=Math.min(al,.59);lands=1}
   // Coarse legacy glass beads used to read as hail: render the maneuver ones as fine rising/falling drops.
   if((FANP||throwFan)&&!grIn&&fd===3){fd=4;s0=Math.min(s0,.014);s1=Math.min(s1,.015);al*=.77;lands=1}
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
@@ -4725,9 +4726,11 @@ function fanFallLife(y,vy,gravity,drag){
   return clamp((up+Math.sqrt(up*up+2*g*Math.max(0,y)))/g+0.30+Math.min(0.42,drag*0.36),0.42,3.75);
 }
 function landFanEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){
+  if(bucketDrops&&fd===2){fd=4;s0=.008;s1=.011;al=Math.min(.52,al)}
   emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,1);
 }
 function landFanMvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){
+  if(bucketDrops&&fd===2){fd=4;s0=.008;s1=.011;al=Math.min(.52,al)}
   mvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,1);
 }
 const TEAR_DROP_MAX=3600,tearDropP=new Float32Array(TEAR_DROP_MAX*3),tearDropInfo=new Float32Array(TEAR_DROP_MAX*2);
@@ -5233,13 +5236,18 @@ wakeGeo.setAttribute('aS',new THREE.BufferAttribute(wSd,1));
 wakeGeo.setAttribute('aA',new THREE.BufferAttribute(wAl,1).setUsage(THREE.DynamicDrawUsage));const wLn=new Float32Array(WN*2);wakeGeo.setAttribute('aL',new THREE.BufferAttribute(wLn,1).setUsage(THREE.DynamicDrawUsage));
 {const idx=[];for(let i=0;i<WN-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}wakeGeo.setIndex(idx)}
 const wakeMat=new THREE.ShaderMaterial({
-  uniforms:{uNoise:{value:noiseTex},uWk:{value:new THREE.Vector3(0.92,0.96,0.97)}},
+  uniforms:{uNoise:{value:noiseTex},uWk:{value:new THREE.Vector3(0.92,0.96,0.97)},uNoLines:{value:new URLSearchParams(location.search).has('leque-antigo')?0:1}},
   vertexShader:`attribute float aA;attribute float aS;attribute float aL;varying float vA;varying float vS;varying float vL;varying vec3 vP;void main(){vA=aA;vS=aS;vL=aL;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
   fragmentShader:`precision highp float;uniform sampler2D uNoise;varying float vA;varying float vS;varying float vL;varying vec3 vP;
     float ln(float x,float c,float w){return 1.-smoothstep(w*0.35,w,abs(x-c));}
-    uniform vec3 uWk;void main(){float l=max(ln(vS,0.,0.17),max(ln(vS,-0.70,0.14),ln(vS,0.70,0.14)));   /* three fins, three lines cut in the face, drifting apart as they age */
+    uniform vec3 uWk;uniform float uNoLines;void main(){float l=max(ln(vS,0.,0.17),max(ln(vS,-0.70,0.14),ln(vS,0.70,0.14)));   /* three fins, three lines cut in the face, drifting apart as they age */
       float n=texture2D(uNoise,vP.xz*0.42+vec2(vP.y*0.13,0.)).b,br=smoothstep(0.22,0.62,n+0.22*vA);   /* broken up like the foam on the face, not a painted stripe */
       float e=1.-vS*vS,soft=e*e*smoothstep(0.30,0.75,n);   /* a metre behind his feet the fin lines blur out into a wide, broken spread of churned water */
+      if(uNoLines>.5){
+        float m=texture2D(uNoise,vP.xz*.91+vec2(vP.y*.25,vS*.19)).a;
+        float flecks=smoothstep(.40,.70,.54*n+.46*m);
+        gl_FragColor=vec4(uWk,vA*e*e*flecks*.37);return;
+      }
       gl_FragColor=vec4(uWk,vA*mix(soft*0.55,l*(0.5+0.5*br),vL));}`,
   transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 const wakeMesh=new THREE.Mesh(wakeGeo,wakeMat);wakeMesh.frustumCulled=false;wakeMesh.renderOrder=2;scene.add(wakeMesh);
@@ -5247,7 +5255,8 @@ let wakeAcc=0;
 function updateWake(dt){
   wakeAcc+=dt;
   if(wakeAcc>=0.0295-dt*0.5){wakeAcc-=0.0295;if(wakeAcc>0.0295)wakeAcc=0;   /* q1125 fps: a point every 0.0295 s of game time on average at any frame rate, on the frame nearest that time (it was a whole number of frames, so 75 and 100 Hz screens drew a longer wake) */
-    if(sf.mode==='ride'&&sf.visible&&sf.p>-6)wake.unshift({s:sf.s-Math.cos(sf.th)*0.7,p:sf.p-Math.sin(sf.th)*0.7,age:0,w:0.11+clamp(Math.abs(sf.om)*sf.V*0.011,0,0.26),gap:false});
+    const turning=bucketDrops&&(lqWakeBlocked());
+    if(sf.mode==='ride'&&sf.visible&&sf.p>-6&&!turning)wake.unshift({s:sf.s-Math.cos(sf.th)*0.7,p:sf.p-Math.sin(sf.th)*0.7,age:0,w:0.11+clamp(Math.abs(sf.om)*sf.V*0.011,0,0.26),gap:false});
     else if(wake.length&&!wake[0].gap)wake.unshift({s:0,p:0,age:9,w:0,gap:true});
     if(wake.length>WN)wake.length=WN}
   for(let i=0;i<WN;i++){
@@ -14723,7 +14732,7 @@ function getRailRow(j){
 }
 let railHead=0,railCount=0,railWave=-1,railLast=-9,accCarveWater=0,carveFanActive=0,fanRakeIndex=0,carveRailSide=0;
 const bucketQuery=new URLSearchParams(location.search),bucketFan=!bucketQuery.has('leque-antigo');
-const bucketDrops=bucketFan&&!bucketQuery.has('leque-linhas'),bucketDensity=1.30;
+const bucketDrops=bucketFan,bucketDensity=1.30;
 function cmbOn(){return window.__k!==0}   /* k1206: only the up-1205k fan (window.__k=0 = live fan) */
 function carveSprayEligible(){
   return sf.cv&&sf.visible&&sf.mode==='ride'&&!game.inTube&&!sf.ffU&&!sf.belly&&(sf.cov||0)<=.23&&!sf.pivot&&!(sf.introT>0)&&!BOARD.foil&&!BOARD.hover&&!game.replay;
@@ -14821,7 +14830,7 @@ function drawCarveFan(){
     const b=r*RAIL_FAN_W,a=Math.min(1,(rows-1-r)/2)*(r===0?.66:1);
     railSheetEnd.fill(a,b,b+RAIL_FAN_W);
   }
-  railSheet.visible=rows>=2&&!LQ.on;
+  railSheet.visible=!bucketDrops&&rows>=2&&!LQ.on;
   railSheetGeo.setDrawRange(0,Math.max(0,rows-1)*(RAIL_FAN_W-1)*6);
   if(railSheet.visible){railSheetGeo.attributes.position.needsUpdate=true;railSheetGeo.attributes.flowData.needsUpdate=true;railSheetGeo.attributes.trailEdge.needsUpdate=true}
 }
@@ -14930,7 +14939,7 @@ const lqRows=Array.from({length:LQ_R},()=>({p:new V3(),f:new V3(),o:new V3(),u:n
 let lqHead=0,lqCount=0,lqWave=-1;
 const lqTape=new Float32Array(2400*LQ_ST);let lqTapeN=0;
 const lqRR={p:new V3(),f:new V3(),o:new V3(),u:new V3(),t:0,k:0,life:.5,kind:0,sd:0};
-const lqDrMax=4200,lqDrP=new Float32Array(lqDrMax*3),lqDrSA=new Float32Array(lqDrMax*2),lqDrSeed=new Float32Array(lqDrMax*2);
+const lqDrMax=8400,lqDrP=new Float32Array(lqDrMax*3),lqDrSA=new Float32Array(lqDrMax*2),lqDrSeed=new Float32Array(lqDrMax*2);
 for(let i=0;i<lqDrSeed.length;i++)lqDrSeed[i]=((i*811)%997)/997;
 const lqDrGeo=new THREE.BufferGeometry();
 lqDrGeo.setAttribute('position',new THREE.BufferAttribute(lqDrP,3).setUsage(THREE.DynamicDrawUsage));
@@ -14963,7 +14972,16 @@ function lqGet(j){const k=j*LQ_ST,r=lqRR;r.t=lqTape[k];r.k=lqTape[k+1];r.life=lq
 let lqParcelSeed=0,lqParcelSize=0,lqParcelAlpha=0;
 const lqParcelP=new V3(),lqParcelV=new V3();
 function lqParcelRnd(){lqParcelSeed=(Math.imul(lqParcelSeed,1664525)+1013904223)>>>0;return lqParcelSeed/4294967296}
-function lqParcelCount(r,lite){return Math.min(lite?37:68,Math.round(bucketDensity*(lite?22:43)*Math.min(1.17,.40+.64*r.k)*(r.kind?1.12:1)))}
+function lqParcelCount(r,lite){return 2*Math.min(lite?37:68,Math.round(bucketDensity*(lite?22:43)*Math.min(1.17,.40+.64*r.k)*(r.kind?1.12:1)))}
+function lqWakeBlocked(){
+  if(game.replay){
+    let lo=0,hi=lqTapeN;
+    while(lo<hi){const m=(lo+hi)>>1;if(lqTape[m*LQ_ST]<=game.t)lo=m+1;else hi=m}
+    return lo>0&&game.t-lqTape[(lo-1)*LQ_ST]<.36;
+  }
+  return !!(sf.cv||sf.cb||sf.c360||sf.tt||sf.rh||game.t-LQ.last<.22);
+}
+function lqAirFoam(r,i,total){return i%17===4&&i<total*.82&&lqParcelV.y>1.1&&r.k>.27}
 function lqParcel(r,i){
   lqParcelSeed=(Math.imul(Math.round(r.t*1000),1597334677)^Math.imul(i+1,747796405))>>>0;
   const u=(lqParcelRnd()+lqParcelRnd()*.40)/1.40,s=.81+.35*lqParcelRnd();
@@ -15020,6 +15038,11 @@ function lqDrive(dt){
     for(let i=0;i<n;i++){lqParcel(r,i);
       emit(lqParcelP.x,lqParcelP.y,lqParcelP.z,lqParcelV.x,lqParcelV.y,lqParcelV.z,
         1.00,lqParcelSize,lqParcelSize*.86,lqParcelAlpha,LQ_G,LQ_DRAG,4,1);
+      if(lqAirFoam(r,i,n)){
+        const f=.029+.031*(i%11)/10;
+        emit(lqParcelP.x,lqParcelP.y,lqParcelP.z,lqParcelV.x*.91,lqParcelV.y*.89,lqParcelV.z*.91,
+          .73,f,f*1.5,.15+.10*r.k,LQ_G,LQ_DRAG+.28,5,1);
+      }
     }
     return;
   }
@@ -15063,12 +15086,12 @@ function lqDraw(){
     lqMesh.visible=false;lqGeo.setDrawRange(0,0);
     if(!LQ.on||!game.replay||!lqTapeN||mapUp())return;
     let lo=0,hi=lqTapeN,n=0;
-    const t=game.t,lite=QCOARSE||qLite||pThin||qLevel>=5;
+    const t=game.t,lite=QCOARSE||qLite||pThin||qLevel>=5,cap=lite?4200:lqDrMax;
     while(lo<hi){const mid=(lo+hi)>>1;if(lqTape[mid*LQ_ST]<=t)lo=mid+1;else hi=mid}
-    for(let j=lo-1;j>=0&&n<lqDrMax;j--){
-      const r=lqGet(j),age=t-r.t;if(age>1.30)break;
+    for(let j=lo-1;j>=0&&n<cap;j--){
+      const r=lqGet(j),age=t-r.t;if(age>1.58)break;
       const total=lqParcelCount(r,lite),d=Math.exp(-LQ_DRAG*age),T=(1-d)/LQ_DRAG;
-      for(let i=0;i<total&&n<lqDrMax;i++){
+      for(let i=0;i<total&&n<cap;i++){
         lqParcel(r,i);lqParcelP.addScaledVector(lqParcelV,T);
         lqParcelP.y-=LQ_G*(age-T)/LQ_DRAG;
         const y=lqParcelP.y,vy=lqParcelV.y*d-LQ_G*T;
@@ -15076,6 +15099,12 @@ function lqDraw(){
         lqParcelP.toArray(lqDrP,3*n);
         lqDrSA[2*n]=lqParcelSize*.82;lqDrSA[2*n+1]=140+lqParcelAlpha*sstep(.0,.085,age);
         n++;
+        if(n<cap&&age<.62&&lqAirFoam(r,i,total)){
+          lqParcelP.toArray(lqDrP,3*n);
+          lqDrSA[2*n]=(.029+.031*(i%11)/10)*(.82+age*.3);
+          lqDrSA[2*n+1]=112.5+(.15+.10*r.k)*sstep(.02,.11,age)*(1-sstep(.38,.62,age));
+          n++;
+        }
       }
     }
     if(n){lqDrMesh.visible=true;lqDrGeo.setDrawRange(0,n);lqDrGeo.attributes.position.needsUpdate=true;lqDrGeo.attributes.aSA.needsUpdate=true}
