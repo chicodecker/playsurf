@@ -2097,21 +2097,30 @@ html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::
  opacity:.33;transition:opacity .4s ease;animation:psGlassRefraction 4.6s ease-in-out infinite alternate;
 }
 html body .wzS.hm .hmBrandRow>.psHomeHybrid:has(.psRunning)::before{opacity:0;transition:none}
-html body .wzS.hm .hmBrandRow>.psHomeHybrid::after{opacity:.36}
-html body #ld.psBootStatic .psBootTitle::after{
- content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
- -webkit-mask:var(--ps-glass-silhouette) center/100% 100% no-repeat,linear-gradient(#000 0 56%,transparent 81%);
- mask:var(--ps-glass-silhouette) center/100% 100% no-repeat,linear-gradient(#000 0 56%,transparent 81%);
+/* A narrow specular line and its softer spill, clipped inside the letterforms. */
+html body .wzS.hm .hmBrandRow>.psHomeHybrid img,html body #ld.psBootStatic img.psBootMark{filter:none}
+html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::after{
+ content:"";display:block;position:absolute;inset:0;z-index:3;pointer-events:none;
+ -webkit-mask:var(--ps-glass-silhouette) center/100% 100% no-repeat,linear-gradient(#000 0 56%,transparent 78%);
+ mask:var(--ps-glass-silhouette) center/100% 100% no-repeat,linear-gradient(#000 0 56%,transparent 78%);
  -webkit-mask-composite:source-in;mask-composite:intersect;
- background:linear-gradient(105deg,transparent 35%,#a6e2ff28 44%,#fff6df91 50%,#f7b38e24 56%,transparent 66%) 98% 0/220% 100% no-repeat;
- animation:psGlassBootGleam 2.85s .1s ease-in-out infinite;opacity:.68;
+ background:linear-gradient(106deg,transparent 33%,#7bcbfa13 38%,#b8ecff53 45%,#f6fbffb8 49.4%,#fff8e8a6 50.6%,#ffd8aa43 55%,#e0b1f218 60%,transparent 66%) 135% 0/248% 100% no-repeat;
+ mix-blend-mode:normal;opacity:0;
+ animation:psGlassLightTravel 6.4s .12s cubic-bezier(.38,.12,.32,1) infinite both;
 }
+html body #ld.psBootStatic .psBootTitle::after{animation-duration:3.8s;animation-delay:0s}
 @keyframes psGlassBootIn{from{opacity:.34;transform:translateY(5px) scale(.978)}to{opacity:1;transform:none}}
 @keyframes psGlassRefraction{from{background-position:14% 34%}to{background-position:84% 66%}}
-@keyframes psGlassBootGleam{0%{background-position:96% 0}61%,100%{background-position:7% 0}}
+@keyframes psGlassLightTravel{
+ 0%{background-position:104% 0;opacity:0}
+ 6%{opacity:.78}
+ 39%{opacity:.88}
+ 49%,100%{background-position:-16% 0;opacity:0}
+}
 @media(prefers-reduced-motion:reduce){
- html body #ld.psBootStatic .psBootTitle,html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::before,html body #ld.psBootStatic .psBootTitle::after{animation:none;transition:none}
- html body #ld.psBootStatic .psBootTitle::after{opacity:0}
+ html body #ld.psBootStatic .psBootTitle,html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::before,
+ html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::after{animation:none!important;transition:none}
+ html body :is(.wzS.hm .hmBrandRow>.psHomeHybrid,#ld.psBootStatic .psBootTitle)::after{opacity:0!important}
 }
 </style>
 </head>
@@ -4075,7 +4084,7 @@ function profile(o,As,w,Ab,Ht,zA,foamK,isFoam,ec,fo,X,tt){
   const fH=isFoam?sstep(0.3,1.2,Ht)*clamp(foamK,0,1)*Ht*0.16*(1+0.5*((SPOT.fh||FOAMH)-1)):0;   /* and out in front, the spent foam stands in heaps that keep marching to the beach */
   {let pS=0,pC=0,rS=0,rC=0;if(fH>0){const pA=X*0.9-tt*2.2,rA=X*0.55;pS=Math.sin(pA);pC=Math.cos(pA);rS=Math.sin(rA);rC=Math.cos(rA)}
   for(let j=0;j<NF;j++){z[j]=zs+FD[j];y[j]=fH>0?fH*TF9[j]*(0.12+0.40*clamp(0.5+0.5*(SF11[j]*pC+CF11[j]*pS)*(rS*CF04[j]+rC*SF04[j]),0,1)):0;inf[j*4]=-FD[j];
-    inf[j*4+1]=isFoam?TF9[j]*0.97:0;inf[j*4+2]=0;inf[j*4+3]=occC*TF3[j]*0.75}}
+    inf[j*4+1]=isFoam?Math.max(TF9[j]*0.97,.94*(1-sstep(5.0,12.3,FD[j]))):0;inf[j*4+2]=0;inf[j*4+3]=occC*TF3[j]*0.75}}
   let top=L;for(let j=1;j<=NQ;j++)if(a[j]>=1.45){const f=(1.45-a[j-1])/(a[j]-a[j-1]);top=(j-1+f)/NQ*L;break}
   // the falling lip: thrown from the tip of the curl, it arcs over and falls to the base of the wave, closing the tube
   const kT=NF+NQ,tipZ=z[kT],tipY=y[kT],tipFoam=inf[kT*4+1],arcTip=arc,cZ=o.cZ,cY=o.cY,cA=o.cA,VERT=1.5*PI;
@@ -5190,9 +5199,9 @@ function emitWave(dt){
     emit(s,colH[i]+rnd(-0.08,0.14),colCZ[i]+rnd(-0.40,0.40),rnd(-1.6,0.4),rnd(0.25,1.1)*g,-rnd(1.5,3.8)*(0.6+0.5*g),rnd(0.6,1.4),0.05,rnd(0.16,0.38),rnd(0.025,0.055)*w*(0.6+0.5*g)*nk,1.2,0.9)}
    /* 1118o the crest all along the line, the unbroken shoulder too, is never a hard thin line against the sky: it has body and frays in the wind,
       a band of water crumbling off its top a hand or two deep and blown back over the wave */
-   accCrest+=1000*dt*pw;while(accCrest>=1){accCrest--;const s=rnd(-0.5,78),i=Math.round(colIndex(s));if(!(i>=0&&i<NS))continue;const h=colH[i];if(h<0.6)continue;
+   accCrest+=1240*dt*pw;while(accCrest>=1){accCrest--;const s=rnd(-0.5,78),i=Math.round(colIndex(s));if(!(i>=0&&i<NS))continue;const h=colH[i];if(h<0.6)continue;
     const g=0.55+0.45*Math.sin(s*0.33+game.t*2.1)*Math.sin(s*0.071-game.t*0.8),k=i*NV+NF+NQ;
-    emit(s+rnd(-0.2,0.2),PY[k]+rnd(-0.10,0.18),PZ[k]+rnd(-0.25,0.35),rnd(-0.8,0.3),rnd(0.15,0.7)*g,-rnd(1.0,2.6)*(0.6+0.5*g),rnd(0.55,1.2),0.05,rnd(0.16,0.36)*(0.8+0.15*Math.min(h,3)),rnd(0.035,0.07)*(0.55+0.45*g)*nk,1.1,0.85)}}   /* (a light offshore: the crest frays into mist instead of ending in a line) */
+    emit(s+rnd(-0.2,0.2),PY[k]+rnd(-.10,.20),PZ[k]+rnd(-.20,.29),rnd(-.9,.28),rnd(.12,.63)*g,-rnd(1.3,3.18)*(.57+.62*g),rnd(.48,1.05),.026,rnd(.10,.29)*(.78+.13*Math.min(h,3)),rnd(.047,.094)*(.46+.55*g)*nk,1.25,.93)}}   /* (a light offshore: the crest frays into mist instead of ending in a line) */
   accCurl+=700*dt*pw;
   while(accCurl>=1){accCurl--;const s=Math.random()<0.45?rnd(-0.3,6.5):rnd(6,52),i=Math.round(colIndex(s)),cr=Math.floor(Math.random()*NC),k=i*NV+R_CUR+cr;if(colAEnd[i]<3.2)continue;
     if(cr>NC-3&&PY[k]<0.5){if(W2F)emit(s,0.1,PZ[k]+rnd(-0.3,0.3),-CP*0.3+rnd(-1,1),rnd(1.0,3.0),rnd(-0.4,1.6),rnd(0.6,1.1),0.4,rnd(1.0,1.8),0.40,7,1.0,1);else emit(s,0.1,PZ[k]+rnd(-0.3,0.3),-CP*0.3+rnd(-1,1),rnd(1.5,4.5),rnd(-0.8,1.6),rnd(0.5,1.0),0.25,rnd(0.8,1.6),0.30,5,1.0);continue}
@@ -5219,7 +5228,7 @@ function emitWave(dt){
     if(big&&W2F&&Math.random()>=W2P)emit(s,PY[k]+rnd(0,0.4),PZ[k]+rnd(0.1,1.4),-CP*rnd(0.3,0.5),rnd(1.2,3.2),rnd(0.8,2.6),rnd(0.8,1.4),rnd(0.6,0.9),rnd(1.5,2.6),0.42,6.5,1.0,1);else if(big)emit(s,PY[k]+rnd(0.1,0.9),PZ[k]+rnd(0.1,1.2),-rnd(1.4,2.8),rnd(0.5,1.6),rnd(1.6,4.2),rnd(1.3,2.4),rnd(0.9,1.3),rnd(3.0,5.0),0.14,0.35,0.8);   /* vapor off the roll, like the barrel's breath: soft, wide, drifting */
     else emit(s,PY[k]+rnd(0,0.25),PZ[k]+rnd(0,0.3),-CP*rnd(0.2,0.5),rnd(0.3,2.4),rnd(0.4,2.6),rnd(0.45,0.9),0.25,rnd(0.5,1.0),0.30,6,1.0,1)}
   // the explosion in front of the wave: where the lip lands on the flat, water is thrown up in white fans, higher than the crest near the curl
-  accJet+=22*dt*pw;
+  accJet+=15*dt*pw;
   while(accJet>=1){accJet--;const near=Math.random()<0.6,s=near?rnd(-0.3,2.3):rnd(5,62),i=Math.round(colIndex(Math.max(s,0.05))),k=i*NV+R_CUR+NC-1;
     if(SPOT.crumble||colAEnd[i]<3.0||PY[k]>0.6)continue;const H0=Math.sqrt(colH[i]/4);   /* a crumbling wave has no lip landing on the flat */
     JETS.push({s,z:PZ[k]+rnd(-0.3,0.9),y:rnd(0.05,0.4),t:rnd(0.18,0.34),v:(near?rnd(9,15):rnd(6.5,11))*H0,dx:rnd(-1.2,0.8),dz:rnd(0.3,3.2),w:rnd(0.5,1.2)})}
@@ -5234,16 +5243,21 @@ function emitWave(dt){
     const big=Math.random()<0.55;if(big&&W2F&&Math.random()>=W2P)emit(s,PY[k]+rnd(-0.2,0.3),PZ[k]+rnd(-0.3,0.8),-CP*rnd(0.25,0.5),rnd(1.8,3.6)*H0*(SPOT.fv||1),rnd(0,1.5),rnd(0.9,1.5),rnd(0.7,1.0),rnd(1.6,2.6),0.42,6.5,1.0,1);else if(big)emit(s,PY[k]+rnd(-0.2,0.5),PZ[k]+rnd(-0.4,0.6),-CP*rnd(0.25,0.55),rnd(2.6,5.2)*H0*(SPOT.fv||1),-rnd(0.2,1.8),rnd(1.4,2.4),rnd(1.0,1.5),rnd(3.6,6.0),0.36,2.0,0.85);
     else emit(s,PY[k]+rnd(0,0.3),PZ[k]+rnd(-0.2,0.4),-CP*rnd(0.2,0.5),rnd(2.6,5.0)*H0*(SPOT.fv||1),rnd(-1.2,0.8),rnd(0.7,1.2),0.22,rnd(0.6,1.2),0.36,8.5,0.6,1)}}
   // behind the curl the white water keeps boiling: surges climb the pile and burst off its top
-  accPile+=1800*dt*pw*(1+0.4*((SPOT.fd||SPOT.fh||FOAMH)-1));const FV=1+0.35*((SPOT.fh||FOAMH)-1);   /* (the surges climb higher where the white water is fuller) */
+  accPile+=1460*dt*pw*(1+0.4*((SPOT.fd||SPOT.fh||FOAMH)-1));const FV=1+0.35*((SPOT.fh||FOAMH)-1);   /* (the surges climb higher where the white water is fuller) */
   while(accPile>=1){accPile--;const u=Math.random(),s=0.4-u*u*14,i=Math.round(colIndex(s)),X=s+CP*game.t,gust=Math.max(0,Math.sin(X*1.3-game.t*5.2)*Math.sin(X*0.41+game.t*1.9)+0.25),hot=Math.exp(-((s+2.5)/4)*((s+2.5)/4));
     if(Math.random()>0.42+0.75*gust)continue;const q=rnd(0.25,0.95),k=i*NV+NF+Math.floor(q*NQ),big=Math.random()<0.24;
     if(big&&W2F&&Math.random()>=W2P)emit(s,PY[k]+rnd(0,0.4),PZ[k]+rnd(-0.3,1.2),-CP*rnd(0.35,0.6),(1.5+4.0*hot*gust)*rnd(0.6,1.1),rnd(0.8,2.6),rnd(0.8,1.4),rnd(0.6,0.9),rnd(1.5,2.5),0.42,6.5,1.0,1);else if(big)emit(s,PY[k]+rnd(0.1,0.6),PZ[k]+rnd(-0.3,1.2),-CP*rnd(0.35,0.6),(1.5+7.5*hot*gust)*rnd(0.6,1.1)*FV,rnd(1.2,3.8),rnd(1.4,2.4),0.9,rnd(3.2,5.2),rnd(0.12,0.18),1.0,1.0);   /* the surge bursting into mist */
     else emit(s,PY[k]+rnd(0,0.3),PZ[k]+rnd(-0.3,0.6),-CP*rnd(0.35,0.6),(2.5+11.5*hot*gust)*rnd(0.6,1.1)*FV,rnd(-0.6,2.6),rnd(0.8,1.4),0.3,rnd(0.8,1.5),rnd(0.24,0.34),8.5,0.8,1)}
   if(W2F){accW2m+=3200*Math.min(2.0,Math.pow(W2S,0.8))*dt*pw;   /* up-1203e POOL FOAM: the broken water is one mass of white water two or three metres deep, from the foot of the wave out to its front: lumps that hop up and fall back, an obstacle he rides over, not smoke */
-   while(accW2m>=1){accW2m--;const s=0.6-Math.random()*14*W2S,i=Math.round(colIndex(s)),onP=Math.random()<0.65;
+   while(accW2m>=1){accW2m--;const s=0.6-Math.random()*14*W2S,i=Math.round(colIndex(s)),onP=Math.random()<0.28;
     if(onP){const q=Math.pow(Math.random(),0.8)*0.80,j=Math.min(NQ-1,Math.floor(q*NQ)),k=i*NV+NF+j,tz=PZ[k+1]-PZ[k],ty=PY[k+1]-PY[k],tl=Math.hypot(tz,ty)||1,ny=tz/tl,nz=-ty/tl,o=rnd(0.0,0.45)*W2S;   /* on the face of the pile, a little out from it */
      emit(s+rnd(-0.3,0.3),PY[k]+Math.abs(ny)*o,PZ[k]+Math.abs(nz)*o,-CP*rnd(0.3,0.5),rnd(0.6,2.2)*W2Q,rnd(0.2,1.2)*W2Q,rnd(0.6,1.1),rnd(0.8,1.1)*W2Z,rnd(1.5,2.4)*W2Z,rnd(0.44,0.52),7.0,1.0,1)}
-    else{const k0=i*NV+NF,fw=rnd(-0.4,2.6)*W2S,hb=1-0.5*Math.max(fw,0)/(2.6*W2S);emit(s+rnd(-0.3,0.3),PY[k0]+rnd(0.05,0.9)*hb*W2S,PZ[k0]+fw,-CP*rnd(0.3,0.5),rnd(0.6,2.2)*hb*W2Q,rnd(0.2,1.4)*W2Q,rnd(0.6,1.1),rnd(0.7,1.0)*W2Z,rnd(1.3,2.0)*W2Z,rnd(0.42,0.50),7.0,1.0,1)}}}
+    else{const k0=i*NV+NF,kc=i*NV+R_CUR+NC-1,flat=colAEnd[i]>3.1&&PY[kc]<.62?Math.max(PZ[k0],PZ[kc]):PZ[k0];
+      const scale=Math.min(2.15,W2Z),r=Math.random(),sz=(.64+1.51*r*r)*scale;
+      const fw=rnd(.04,3.55)*Math.min(W2S,2.0),stride=rnd(.64,1.18);
+      emit(s+rnd(-.47,.47),.13+.23*W2Q+.23*r*r,PZ[k0]+(flat-PZ[k0])*.67+fw,
+        -CP*rnd(.30,.52),rnd(.04,.48)*W2Q,rnd(.62,1.27)*W2Q,
+        rnd(.83,1.32),sz*.75,sz*stride*1.44,rnd(.68,.84),.94,1.15,5)}}}
   if(W2C){accW2c+=900*dt*pw;   /* up-1203e POOL: along the open crest a thin soft haze of water, so its line against the sky is a little diffuse, never a hard edge */
    while(accW2c>=1){accW2c--;const s=rnd(1.5,75),i=Math.round(colIndex(s));if(!(i>=0&&i<NS)||colH[i]<0.6)continue;const k=i*NV+NF+NQ;
     emit(s+rnd(-0.3,0.3),PY[k]+rnd(-0.15,0.10),PZ[k]+rnd(-0.3,0.3),rnd(-0.6,0.2),rnd(0.05,0.35),-rnd(0.4,1.4),rnd(0.6,1.1),rnd(0.25,0.4),rnd(0.9,1.6),rnd(0.07,0.11),0.3,0.8)}}
@@ -13968,7 +13982,8 @@ function endRide(kind){
   if(fin>game.best){game.best=fin;try{localStorage.setItem('surfpool_best',fin.toFixed(2))}catch(e){}}
   const o0=openState(),lv0=lvlOf(PROG.xp),gain=Math.round(game.pts*({2:1.25,3:1.35,4:1.1,5:1.05,6:1.15}[SPOT.id]||1));PROG.xp+=gain;PROG.waves++;game.carMsg=carRide(SPOT.id);ulAfterRide(fin,kind);if(fin>bestAt(SPOT.id))PROG.best[SPOT.id]=+fin.toFixed(2);progSave();
   if(kind==='done')giveTro('first');if(kind==='done'&&(SPOT.id===2||SPOT.id===3))giveTro('bigwave');if(fin>=8)giveTro('n8');if(fin>=9.5)giveTro('n95');
-  const o1=openState(),unl=[];const nsId=o1.s.find(x=>o0.s.indexOf(x)<0),newSpot=nsId?SPOTS.find(o=>o.id===nsId):null;o1.s.filter(x=>o0.s.indexOf(x)<0).forEach(x=>{unl.push('NEW SPOT UNLOCKED · '+SPOTS.find(o=>o.id===x).full);if(x===2)giveTro('spot2')});
+  const o1=openState(),unl=[];const nsId=o1.s.find(x=>o0.s.indexOf(x)<0),newSpot=nsId?SPOTS.find(o=>o.id===nsId):null;
+  const careerNext=newSpot&&carIdx(SPOT.id)>=0&&CAR_ORD[carIdx(SPOT.id)+1]===newSpot.id;o1.s.filter(x=>o0.s.indexOf(x)<0).forEach(x=>{unl.push('NEW SPOT UNLOCKED · '+SPOTS.find(o=>o.id===x).full);if(x===2)giveTro('spot2')});
   o1.b.filter(x=>o0.b.indexOf(x)<0).forEach(x=>unl.push('NEW BOARD · '+BOARDS.find(b=>b.id===x).name));(o1.c||[]).filter(x=>(o0.c||[]).indexOf(x)<0).forEach(x=>unl.push('NEW SURFER · '+ulName(x)));try{ulDeco()}catch(e){}if(o1.b.length===BOARDS.length)giveTro('quiver');
   if(game.carMsg){unl.unshift(game.carMsg);game.carMsg=''}const lv1=lvlOf(PROG.xp);if(lv1>lv0)unl.push('LEVEL UP · '+lv1);(game.newTro||[]).forEach(n=>unl.push('TROPHY · '+n));game.newTro=[];
   const nxt=SPOTS.find(o=>!spotOpen(o)&&!o.soon)||BOARDS.find(b=>!boardOpen(b)),goal=carGoal()||ulNextText()||(nxt?(nxt.full?'NEXT: '+nxt.full+' — ':'NEXT BOARD: '+nxt.name+' — ')+reqText(nxt.req):''),xpK=clamp((PROG.xp-lvlXP(lv1))/(lvlXP(lv1+1)-lvlXP(lv1)),0,1);
@@ -13982,7 +13997,7 @@ function endRide(kind){
       <div class="nota">${fin.toFixed(2)}<small>${esVb}${esMe?'<u>YOUR BEST HERE</u>':''}</small></div>
       <div class="esStats${PARTY.on?'':' heat'}">${esV?`<div class="esSt esMv"><small>MOVES</small><b>${esV.V}</b><i>${esV.fams.map(f=>EVO_NM[f]).join(' · ')||'—'}</i>${esV.V<7?`<em>${esNx} MOVES · UP TO ${EVO_CAP[esNx].toFixed(1)}</em>`:''}</div>`:''}${!PARTY.on&&esHn>1?`<div class="esSt esHt"><small>HEAT · ${esHn} WAVES</small><b>${sum.toFixed(2)}</b><i>2 BEST WAVES</i></div>`:''}${!PARTY.on&&!esMe?`<div class="esSt esBs"><small>BEST HERE</small><b>${esBh.toFixed(2)}</b></div>`:''}</div></div>
       <div class="esSide">${PARTY.on?`<div class="ptEnd"><small>${PARTY.last?ptEsc(PARTY.last.name)+' · ':''}PARTY SURF · ${PARTY.done?'ALL WAVES SURFED':'ROUND '+(PARTY.round+1)+' OF '+PARTY.waves}</small>${ptBoardHTML()}</div>`:`<div class="esLv${esLu?' up':''}"><b>${lv1}</b><small>${esLu?'LEVEL UP ▲':'LEVEL'}</small><em>+${gain.toLocaleString('en-US')} XP</em><span class="xpbar"><i style="width:${(xpK*100).toFixed(1)}%"></i></span></div>${ntUnl(esUl)}`}</div>
-      <div class="endBtns">${PARTY.on?`<button class="pbtn sm" id="eNext">${PARTY.done?'THE CHAMPION &#9654;&#xFE0E;':'NEXT: '+ptEsc(ptCur().name)+' &#9654;&#xFE0E;'}</button>`:`<button class="pbtn sm" id="eNext">RETRY</button>${newSpot?`<button class="pbtn sm" data-spot="${newSpot.id}">RIDE ${newSpot.full}</button>`:''}`}<button class="pbtn wv sm" id="eMenu">${PARTY.on?'END PARTY':'MENU<small> · SPOTS &amp; BOARDS</small>'}</button><button class="pbtn wv sm" id="eHome" type="button" aria-label="Back to the main menu" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.4v-5.2h3.2V20H18V9.6"/></svg></button></div>`;
+      <div class="endBtns">${PARTY.on?`<button class="pbtn sm" id="eNext">${PARTY.done?'THE CHAMPION &#9654;&#xFE0E;':'NEXT: '+ptEsc(ptCur().name)+' &#9654;&#xFE0E;'}</button>`:`<button class="pbtn sm" id="eNext">RETRY</button>${newSpot?`<button class="pbtn sm" data-spot="${newSpot.id}">${careerNext?'NEXT WAVE: ':'RIDE '}${newSpot.full}</button>`:''}`}<button class="pbtn wv sm" id="eMenu">${PARTY.on?'END PARTY':'MENU<small> · SPOTS &amp; BOARDS</small>'}</button><button class="pbtn wv sm" id="eHome" type="button" aria-label="Back to the main menu" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.4v-5.2h3.2V20H18V9.6"/></svg></button></div>`;
     if(WC.on&&wcHeat())wcCard(fin,head);esFix();$('end').classList.remove('off');if(document.body.classList.contains('touch')&&PROG.waves>=2)setTimeout(spShow,1800)};
   setTimeout(()=>{
     if(game.state!=='end'||game.waveId!==wave)return;
@@ -15346,9 +15361,9 @@ function ntLiveV(){try{return evoScore(game.list||[]).V||0}catch(_){return 0}}
 /* 1) the card in the ride */
 const NT={el:null,t:0,id:-1,hit:false,iv:0};
 function ntCardEl(){if(NT.el)return NT.el;const e=document.createElement('div');e.id='ntCard';e.setAttribute('aria-live','polite');document.body.appendChild(e);return NT.el=e}
-function ntCardFill(pop){const u=carUnl(),id=CAR_ORD[u],nx=CAR_ORD[u+1],e=ntCardEl(),V=ntLiveV();
-  e.innerHTML='<small>CAREER '+(u+1)+'/'+CAR_ORD.length+' · '+ntEsc(carName(id))+'</small>'
-    +(nx?'<div class="ntT">'+ntFlag(nx)+'<b><span>NEXT WAVE:</span> '+ntEsc(carName(nx))+'</b></div>':'<div class="ntT">'+ntFlag(id)+'<b><span>LAST WAVE:</span> '+ntEsc(carName(id))+'</b></div>')
+function ntCardFill(pop){const u=carUnl(),id=CAR_ORD[u],e=ntCardEl(),V=ntLiveV();
+  e.innerHTML='<small>CAREER '+(u+1)+'/'+CAR_ORD.length+'</small>'
+    +'<div class="ntT">'+ntFlag(id)+'<b><span>CURRENT GOAL:</span> '+ntEsc(carName(id))+'</b></div>'
     +'<div class="ntRow">'+ntChips(id,{V:SPOT.id===id?V:0,cur:SPOT.id===id})+'</div><u></u>';
   e.classList.toggle('pop',!!pop)}
 function ntTouchRide(){return QCOARSE||document.body.classList.contains('touch')}
@@ -15367,7 +15382,7 @@ function ntUnl(unl){if(!unl||!unl.length)return '';let car='',nw='',endNext='',p
   unl.forEach(t=>{t=String(t);
     if(/^CAREER · /.test(t)&&game.carD){const d=game.carD,id=d.id,n=carCnt(id),ok=evoOk(id),done=ok&&n>=CAR_N;
       const ci=carIdx(id),next=ci>=0?CAR_ORD[ci+1]:null;
-      if(ntTouchRide()&&next)endNext='<div class="ntNextRecap">'+ntFlag(next)+'<small>NEXT WAVE:</small><b>'+ntEsc(carName(next))+'</b></div>';
+      if(done&&next&&carIdx(next)<=carUnl())endNext='<div class="ntNextRecap">'+ntFlag(next)+'<small>NEXT WAVE:</small><b>'+ntEsc(carName(next))+'</b></div>';
       car='<div class="ntCar'+(d.now||done?' pass':'')+'"><div class="ntH"><small>CAREER · '+ntEsc(carName(id))+'</small><b>'+(done?'WAVE COMPLETE ✓':d.now?'PASSED ✓':ok?'PASSED · '+n+'/3 RIDES':'NOT YET')+'</b></div><div class="ntRow">'
         +(ok&&!d.now?ntChips(id):ntChip('SCORE',d.fin.toFixed(1)+' / '+evoReq(id).S.toFixed(1),d.fin>=evoReq(id).S-1e-9?'ok':'no')+ntChip('MOVES',d.V+' / '+evoReq(id).D,d.V>=evoReq(id).D?'ok':'no')+ntDots(n))+'</div></div>';return}
     const m=t.match(/^NEW SPOT UNLOCKED · (.+)$/);
@@ -15972,20 +15987,23 @@ const mormaiiSpray=(()=>{
  // rail gets clearance and contrast so the vertical lip can't swallow it.
  let crest=0,crestExposed=0,focus=0,flightTag=false,fanSource=true;
  let lipLatch=0,roofFrame=0,contactArc=0,contactAcc=0;
- const crownT=new Uint32Array(NS),crownY=new Float32Array(NS),crownZ=new Float32Array(NS);
+ const crownT=new Uint32Array(NS),crownY=new Float32Array(NS),crownZ=new Float32Array(NS),crownFront=new Float32Array(NS);
  function crestColumn(i){
    if(crownT[i]===roofFrame)return;
    const j0=(i*NV+R_FACE+Math.floor(NQ*.49))*3,j1=(i*NV+R_BACK+3)*3;
    let top=-1e5,z=colCZ[i];
    // Use the drawn shape: the folded curtain may sit above the board's surf surface.
    for(let j=j0;j<j1;j+=3)if(gPos[j+1]>top){top=gPos[j+1];z=gPos[j+2]}
-   crownT[i]=roofFrame;crownY[i]=top;crownZ[i]=z;
+   let front=z;
+   for(let j=j0;j<j1;j+=3)if(gPos[j+1]>=top-1.15)front=Math.max(front,gPos[j+2]);
+   crownT[i]=roofFrame;crownY[i]=top;crownZ[i]=z;crownFront[i]=front;
  }
  function crownAt(x){
    const f=colIndex(x),i=Math.floor(f);crestColumn(i);crestColumn(i+1);return f;
  }
  function crownYAt(f){const i=Math.floor(f);return lerp(crownY[i],crownY[i+1],f-i)}
  function crownZAt(f){const i=Math.floor(f);return lerp(crownZ[i],crownZ[i+1],f-i)}
+ function crownFrontAt(f){const i=Math.floor(f);return lerp(crownFront[i],crownFront[i+1],f-i)}
  const floorTag=new Uint32Array(4096),floorX=new Int32Array(4096),floorZ=new Int32Array(4096),floorY=new Float32Array(4096);
  function landingFloor(x,z){
    const ix=Math.round(x*4),iz=Math.round(z*4),i=(Math.imul(ix,73856093)^Math.imul(iz,19349663))&4095;
@@ -16000,7 +16018,7 @@ const mormaiiSpray=(()=>{
  function sprRange(a,b){return a+(b-a)*sprRandom()}
 const PN=34000,pP=new Float32Array(PN*3),pV=new Float32Array(PN*3),pSA=new Float32Array(PN*2),
   pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pCrest=new Float32Array(PN);
-const pRoute=new Uint8Array(PN),pOldFan=new Uint8Array(PN),pRetire=new Float32Array(PN),pBorn=new Float32Array(PN*4);
+const pRoute=new Uint8Array(PN),pOldFan=new Uint8Array(PN),pRetire=new Float32Array(PN),pBorn=new Float32Array(PN*6);
 let pCursor=0,pTotal=0,lipStarted=-1;
 let pHead=0;
 let pSkip=0;   /* 2026-11-19 a ride that stutters even without the glow: two spray drops in five are skipped before the frame rate is halved */
@@ -16011,12 +16029,16 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2
     // Keep the original width, thickness and opacity. All layers in this
     // throw share one over-the-crest route instead of separate front/back jets.
     const f=crownAt(x),cy=crownYAt(f),cz=crownZAt(f);
-    const seed=sprRandom(),reach=clamp(2.35+Math.abs(vz)*.21+seed*.85,2.65,5.1);
-    const z0=clamp(z,cz+.11,cz+.80),y0=Math.max(y,cy+.11+seed*.12);
-    const T=clamp(.76+Math.max(vy,0)*.040+seed*.19,.79,1.29);
-    const raise=.63+Math.min(6.9,Math.max(vy,0))*.21+.24*seed;
-    const b=i*4;
-    pBorn[b]=y0-cy;pBorn[b+1]=z0-cz;pBorn[b+2]=reach;pBorn[b+3]=raise;
+    const seed=sprRandom(),reach=clamp(1.85+Math.abs(vz)*.17+seed*.80,2.10,4.3);
+    const face=crownFrontAt(f),z0=clamp(z,face+.13,face+.82),y0=Math.max(y,cy-.58+.15*seed);
+    const T=clamp(.84+Math.max(vy,0)*.038+seed*.22,.86,1.35);
+    const raise=.54+Math.min(6.9,Math.max(vy,0))*.17+.26*seed;
+    const b=i*6;
+    pBorn[b]=y0-cy;pBorn[b+1]=z0-face;pBorn[b+2]=reach;pBorn[b+3]=raise;
+    // Fan across the face first. One continuous width spreads outward; the
+    // outer tips peel over the lip at different moments rather than all at once.
+    pBorn[b+4]=.36+.31*seed;
+    pBorn[b+5]=.48+.38*seed+.055*Math.min(8,Math.abs(vz));
     x+=rootN.x*.04;y=y0;z=z0;life=T;vx=clamp(vx*.73,-10,12);vy=0;vz=0;pRoute[i]=1;
     pCrest[i]=Math.max(k,.68);
   }else if(k>.005){
@@ -16096,26 +16118,29 @@ const partMat=new THREE.ShaderMaterial({
 const parts=new THREE.Points(partGeo,partMat);parts.frustumCulled=false;parts.renderOrder=5;scene.add(parts);
 function updateParticles(dt){
   let live=0;
-  let active=0,minEdge=Infinity,rear=0;
+  let active=0,minEdge=Infinity,rear=0,frontLive=0,overEdge=0;
   for(let ix=pCursor;ix<pTotal;ix++){
     const i=ix%PN;
     if(pLife[i]>0){pLife[i]-=dt;const k=1-pLife[i]/pMax[i],d=1-pDr[i]*dt,a=i*3;
       if(pRoute[i]){
-        const b=i*4,oldY=pP[a+1],oldZ=pP[a+2];
+        const b=i*6,oldY=pP[a+1],oldZ=pP[a+2];
         pP[a]+=pV[a]*dt;
-        const f=crownAt(pP[a]),hy=crownYAt(f),hz=crownZAt(f);
-        // The crossing finishes at the apex. The second half is a clean,
-        // accelerating descent onto the back of the wave, not the front face.
-        const back=sstep(0,1,k),z=hz+lerp(pBorn[b+1],-pBorn[b+2],back);
-        const flightRise=sstep(0,.43,k),fall=sstep(.43,1,k);
-        const apex=hy+pBorn[b]+pBorn[b+3];
-        const rearY=k>.43?landingFloor(pP[a],z):hy;
-        const y=k<=.43?hy+pBorn[b]+pBorn[b+3]*flightRise:
-          Math.max(rearY+.035,lerp(apex,rearY+.035,fall));
+        const f=crownAt(pP[a]),hy=crownYAt(f),hz=crownZAt(f),face=crownFrontAt(f);
+        const turn=pBorn[b+4],wrap=sstep(turn,turn+.25,k),dropAt=Math.min(.87,turn+.21);
+        const outward=sstep(0,.31,k),frontZ=face+pBorn[b+1]+outward*pBorn[b+5];
+        const z=lerp(frontZ,hz-pBorn[b+2],wrap);
+        const apex=hy+pBorn[b+3],fall=sstep(dropAt,1,k);
+        const yFront=lerp(hy+pBorn[b],apex,sstep(0,Math.min(.37,turn-.025),k));
+        const rearY=k>dropAt?landingFloor(pP[a],z):hy;
+        // Real position and depth are preserved. It can sink into water only
+        // after crossing the crown; the center remains above any crest under it.
+        let y=k<=dropAt?yFront:Math.max(rearY+.035,lerp(apex,rearY+.035,fall));
+        if(wrap>.045&&wrap<.86)y=Math.max(y,hy+.15);
+        if(z>face+.11&&k<dropAt)frontLive++;
+        if(wrap>.045&&wrap<.86){minEdge=Math.min(minEdge,y-hy);overEdge++;}
         pP[a+1]=y;pP[a+2]=z;
         if(dt>1e-5){pV[a+1]=(y-oldY)/dt;pV[a+2]=(z-oldZ)/dt}
-        if(k<.54)minEdge=Math.min(minEdge,y-hy);
-        if(k>.75&&z<hz-.7)rear++;
+        if(k>.77&&z<hz-.7)rear++;
         active++;
         if(k>=1){pLife[i]=0;pSA[2*i]=pSA[2*i+1]=0;stats.overLanded=(stats.overLanded||0)+1;continue}
       }else{
@@ -16136,7 +16161,7 @@ function updateParticles(dt){
       if(pLife[i]<=0)pSA[i*2]=pSA[i*2+1]=0;else live++}
   }
   while(pCursor<pTotal&&pLife[pCursor%PN]<=0)pCursor++;
-  stats.over=active;stats.edge=Number.isFinite(minEdge)?minEdge:null;stats.rear=rear;
+  stats.over=active;stats.edge=Number.isFinite(minEdge)?minEdge:null;stats.rear=rear;stats.front=frontLive;stats.edgeCount=overEdge;
   stats.live=live;partGeo.attributes.aCrest.needsUpdate=true;
   partGeo.attributes.position.needsUpdate=true;partGeo.attributes.aSA.needsUpdate=true;partGeo.attributes.aV.needsUpdate=true}
 function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind the wave map) */
@@ -16190,7 +16215,7 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
 
 
  function reset(){pLife.fill(0);pSA.fill(0);accArc=accSpr=accRail=0;visualBurst=0;lastBurst=-1;lastT=-1;pHead=0;stats.n=0;stats.live=0;stats.hits=stats.overflow=0;stats.active=0;crest=crestExposed=focus=lipLatch=0;flightTag=false;lipStarted=-1;
- stats.overLanded=stats.over=stats.rear=0;pTotal=pCursor=0;contactArc=contactAcc=0;partGeo.attributes.aSA.needsUpdate=true}
+ stats.overLanded=stats.over=stats.rear=stats.front=stats.edgeCount=0;pTotal=pCursor=0;contactArc=contactAcc=0;partGeo.attributes.aSA.needsUpdate=true}
  function step(dt){
   if(nextWave!==game.waveId||game.t<lastT-.06){reset();nextWave=game.waveId}
   lastT=game.t;
@@ -16225,7 +16250,12 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
       // Retire the old face-only throw once as the crest route takes over;
       // never show a disconnected patch of it again after the crossing.
       for(let j=pCursor;j<pTotal;j++){const i=j%PN;
-        if(pLife[i]>0&&!pRoute[i]&&pOldFan[i]===1){pOldFan[i]=2;pRetire[i]=.095}
+        if(pLife[i]>0&&!pRoute[i]&&pOldFan[i]===1){
+          const a=i*3,f=crownAt(pP[a]);
+          // Don't erase the existing front-face part of the ribbon when
+          // the new water starts climbing; only remove submerged strays.
+          if(pP[a+2]<crownFrontAt(f)-.10&&pP[a+1]<crownYAt(f)+.10){pOldFan[i]=2;pRetire[i]=.095}
+        }
       }
     }
     lipLatch=.29;
