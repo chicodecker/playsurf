@@ -15754,11 +15754,25 @@ window.__g={skin:(on,lite)=>{if(lite!==undefined)SKIN.lite=!!lite;return skinSet
   return 'ok'},run(sec){window.__manual=true;const n=Math.round(sec*60);for(let i=0;i<n;i++)tick(1/60,i===n-1)},game,sf,input,keys,startWave,tipTick,reefStart,S,sampleSurf,parts,camera,camP,camL,wakeMesh,riderG,boardG,setQuality,renderer,composer,bloom,bokeh,waveMesh,scene,frame,get rafD(){return rafD},get qLock(){return qLock},get qFloor(){return qFloor},get cadN(){return cadN},get quality(){return qLevel},tick,get shot(){return lastShot},get camFov(){return camFov},cT1,cT2,get camBlend(){return camBlend},get camRP(){return camRP},PROG,SPOTS,setSpot,setBoard,progUI,spShow,spHide,TB,FAUNA,audio,sfxPlay,DRONE,endRide,CROWD,CNPC,ULU,BOTE,SUN,DAWN,DUSK,RAIN,BOW,BOWC,lipBreak,S,sunL,hemiL,fillL,camera,setTOD,LYC,DROP,SHOUT,setNpcYaw:v=>{NPCYAW=v},setMirror,setWaveDir,get stance(){return {STANCE,MIRROR,BACK}},FS,washCut,TR,trStep,trCancel,reelCut,closeK,gradePass,KHG,wzGo,mapRender,mapTip,WMAP,wipe,launchAir};
 /* PlaySurf water parcels: presentation only. No writes to the rider or wave. */
 var BUCKET={on:true,wave:-1,n:0,seed:0x71207,acc:0,last:-1,kind:0,snapFired:false,snapAge:0,active:0,live:0,hits:0,overflow:0};
-const BK_MAX=120000,BK_STRIDE=16,BK_DRAW=32000;
+const BK_MAX=120000,BK_STRIDE=20,BK_DRAW=32000;
 let bkTape=new Float32Array(BK_MAX*BK_STRIDE);
 const bkPos=new Float32Array(BK_DRAW*3),bkInfo=new Float32Array(BK_DRAW*3);
 const bkF=new V3(),bkPrevF=new V3(),bkOut=new V3(),bkLat=new V3(),bkRoot=new V3(),bkVel=new V3(),bkUp=new V3(),bkPrevRoot=new V3();
-const bkAcross=new V3(),bkNose=new V3(),bkLaunch=new V3();
+const bkAcross=new V3(),bkNose=new V3(),bkLaunch=new V3(),bkFlow=new V3();
+const bkCrest=mkS(),bkCrestKey=new Int32Array(256),bkCrestTag=new Uint32Array(256);
+const bkCrestY=new Float32Array(256),bkCrestZ=new Float32Array(256);
+let bkCrestFrame=0;
+function bkUpper(x){
+ const cell=Math.round(x*3),i=cell&255;
+ if(bkCrestTag[i]!==bkCrestFrame||bkCrestKey[i]!==cell){
+   const s=cell/3;
+   sampleSurf(s,0,bkCrest);const top=bkCrest.top;
+   sampleSurf(s,top*.86,bkCrest);
+   bkCrestKey[i]=cell;bkCrestTag[i]=bkCrestFrame;
+   bkCrestZ[i]=bkCrest.pos.z;bkCrestY[i]=bkCrest.pos.y;
+ }
+ return i;
+}
 // One collision-tested water parcel carries eleven independently rendered microdrops.
 const BK_GRAINS=36,BK_GRAINS_LITE=22,BK_DENSITY=500,BK_SIDE_METRES=2.0;
 const bkGeo=new THREE.InstancedBufferGeometry();
@@ -15802,12 +15816,12 @@ function bkRand(){BUCKET.seed=(Math.imul(BUCKET.seed,1664525)+1013904223)>>>0;re
 function bucketOwns(){return !!(BUCKET&&BUCKET.on&&sf.visible&&boardG.visible&&sf.mode==='ride'&&!sf.belly&&!sf.ffU
  &&!BOARD.foil&&!BOARD.hover&&!(sf.introT>0)&&(sf.cv||sf.tt||sf.rh||sf.c360||
    sf.pivot>0&&sf.p>.59*(S.top||1)&&(sf.burst>.28||sf.bsHit)))}
-function bkReset(){BUCKET.n=0;BUCKET.acc=0;BUCKET.last=-1;BUCKET.kind=0;BUCKET.hits=0;BUCKET.overflow=0;BUCKET.seed=0x71207;BUCKET.wave=game.waveId;}
-function bkAdd(t,x,y,z,vx,vy,vz,size,alpha,drag,rail,sideTravel){
+function bkReset(){BUCKET.n=0;BUCKET.acc=0;BUCKET.last=-1;BUCKET.kind=0;BUCKET.hits=0;BUCKET.highHits=0;BUCKET.lowHits=0;BUCKET.anchor=NaN;BUCKET.overflow=0;BUCKET.seed=0x71207;BUCKET.wave=game.waveId;bkFlow.set(0,0,0);}
+function bkAdd(t,x,y,z,vx,vy,vz,size,alpha,drag,rail,sideTravel,flight,fold,core,anchor){
  if(BUCKET.n>=800000){BUCKET.overflow++;return}
  if((BUCKET.n+1)*BK_STRIDE>bkTape.length){const grown=new Float32Array(Math.min(800000*BK_STRIDE,Math.ceil(bkTape.length*1.5)));grown.set(bkTape);bkTape=grown}
  const k=BUCKET.n++*BK_STRIDE;
- bkTape[k]=t;bkTape[k+1]=x;bkTape[k+2]=y;bkTape[k+3]=z;bkTape[k+4]=vx;bkTape[k+5]=vy;bkTape[k+6]=vz;bkTape[k+7]=size;bkTape[k+8]=alpha;bkTape[k+9]=drag;bkTape[k+10]=-1;bkTape[k+14]=rail;bkTape[k+15]=sideTravel;
+ bkTape[k]=t;bkTape[k+1]=x;bkTape[k+2]=y;bkTape[k+3]=z;bkTape[k+4]=vx;bkTape[k+5]=vy;bkTape[k+6]=vz;bkTape[k+7]=size;bkTape[k+8]=alpha;bkTape[k+9]=drag;bkTape[k+10]=-1;bkTape[k+14]=rail;bkTape[k+15]=sideTravel;bkTape[k+16]=flight;bkTape[k+17]=fold;bkTape[k+18]=core;bkTape[k+19]=anchor;
 }
 function bucketDrive(dt){
  if(BUCKET.wave!==game.waveId&&!game.replay)bkReset();
@@ -15820,7 +15834,7 @@ function bucketDrive(dt){
  else turn.copy(sf.right).addScaledVector(S.n,-sf.right.dot(S.n)).multiplyScalar(Math.sign(sf.om)||1).normalize();
  bkPrevF.copy(bkF);
  const own=bucketOwns(),kind=sf.cv?(sf.cv.op?2:1):sf.c360||sf.rh&&!sf.rh.ph?4:own?3:0;
- if(kind!==BUCKET.kind){BUCKET.snapAge=0;BUCKET.snapFired=false}
+ if(kind!==BUCKET.kind){BUCKET.snapAge=0;BUCKET.snapFired=false;BUCKET.anchor=NaN;bkFlow.copy(turn)}
  const top=Math.max(.1,S.top),rel=sf.p/top;
  // Same lip line as the real snap; a fixed .82 could miss low/steep crests completely.
  const lip=Math.max(.60,Math.max(.62*top,top-.22-.05*top)/top-.035);
@@ -15835,6 +15849,13 @@ function bucketDrive(dt){
    sf.cv.ph===1?.44+.27*sstep(.01,.13,sf.cv.t1||0):sf.cv.ph===2?.20*(1-sstep(.09,.30,sf.cv.t2||0)):0);
  load*=.55+.45*Math.max(bank,speed*.7);
  BUCKET.active=load;if(load<.012){BUCKET.acc=0;return}
+ // A loaded rail pushes one body of water. Keep its momentum coherent as individual drops peel away.
+ if(bkFlow.dot(turn)<.34)bkFlow.copy(turn);
+ else bkFlow.lerp(turn,1-Math.exp(-21*span)).normalize();
+ turn.copy(bkFlow);
+ bkCrestFrame++;
+ const anchor=Number.isFinite(BUCKET.anchor)?BUCKET.anchor:boardG.position.x;
+ BUCKET.anchor=anchor+clamp(boardG.position.x-anchor,-3,3)*span*.85;
  bkLat.set(0,0,1).applyQuaternion(boardG.quaternion);
  const side=bkLat.dot(turn)>=0?1:-1;
  const L=BOARD.L||1.86,W=BOARD.W||.49;
@@ -15848,33 +15869,48 @@ function bucketDrive(dt){
  if(bkAcross.dot(bkF)<0)bkAcross.negate();
  bkUp.copy(S.n).multiplyScalar(.28);bkUp.y+=.85;bkUp.normalize();
  const lite=QCOARSE||qLite||pThin||qLevel>=5;
- // Original volume is a ceiling; power buys density and width, never bigger drops.
- const rate=(kind===3?25800:kind===2?25900:18200)*(.60+.40*speed)*load*(lite?.67:1);
+ // A compact impulse at the bite; lighter residual flow along the rest of the arc.
+ const bite=kind===3?1-sstep(.065,.20,BUCKET.snapAge):
+   sf.cv&&sf.cv.ph===1? sstep(.018,.105,sf.cv.t1||0)*(1-sstep(.25,.66,sf.cv.t1||0)) : .22;
+ const rate=(kind===3?26000:kind===2?26800:18400)*(.60+.40*speed)*load*(.91+.24*bite)*(lite?.67:1);
  BUCKET.acc+=rate*span;
  const pending=Math.floor(BUCKET.acc),count=Math.min(1150,pending);BUCKET.acc-=pending;
  for(let j=0;j<count;j++){
-   const edge=bkRand()<.38,u=edge?bkRand():(bkRand()+bkRand()+bkRand())/3;
-   const fan=(u-.5)*(kind===2?1.35:kind===3?.72:1.0),a=(kind===3?.60:.10)+(kind===3?.72:.48)*bkRand();
+   const edge=bkRand()<.27,core=!edge;
+   const u=edge?bkRand():(bkRand()+bkRand()+bkRand())/3;
+   const fan=(u-.5)*(kind===2?1.35:kind===3?.72:1.0);
+   const r=bkRand(),r2=bkRand(),round=1-Math.pow(2*u-1,2);
+   const a=kind===3?(edge?.55+.75*r:.77+.16*round+.23*(r+r2-1)):
+     (edge?.10+.57*r:.24+.19*round+.21*(r+r2-1));
    const sp=(kind===3?5.1:5.0)+speed*2.0,co=Math.cos(fan),si=Math.sin(fan);
-   // Each compact parcel shares momentum; independent depth prevents a flat shell.
-   const parcel=Math.floor(j/16),pulse=.91+.09*Math.sin(parcel*2.31+t*9),jitter=edge?.75:.30;
+   // Interleaved packets overlap through the depth of the fan, without ribbons or stripes.
+   const parcel=Math.floor(j/23),pulse=.95+.05*Math.sin(parcel*2.31+t*9),jitter=edge?.66:.23;
    bkVel.copy(turn).multiplyScalar(co*sp*Math.cos(a)).addScaledVector(bkF,si*sp+.55).addScaledVector(bkUp,sp*Math.sin(a));
    if(kind===3)bkVel.y=sp*Math.sin(a);
-   const railU=bkRand(),rail=railU<.35?.60+.40*bkRand():Math.pow(bkRand(),1.7);
+   const railU=bkRand(),rRail=bkRand();
+   const rail=railU<.35?.60+.40*rRail:edge?Math.pow(rRail,1.7):.08+.54*rRail*rRail;
    const sideTravel=BK_SIDE_METRES*(2*u-1);
    // Add +/- two metres across the fan at the nominal point of flight, in world metres.
    const nominalFlight=.48+.13*speed+.065*(kind===3);
    bkVel.addScaledVector(bkAcross,sideTravel/nominalFlight);
    bkVel.addScaledVector(S.n,Math.max(.0,2.15-bkVel.dot(S.n)));
    bkVel.y=Math.max(bkVel.y,(kind===3?2.65:1.70)+.72*speed+.32*rail);
-   bkVel.multiplyScalar(pulse*(.84+.28*bkRand()));bkVel.x-=CP*.28;
+   bkVel.multiplyScalar(pulse*(edge?.84+.28*bkRand():.94+.12*bkRand()));bkVel.x-=CP*.28;
    bkVel.addScaledVector(bkLat,(bkRand()-.5)*jitter);bkVel.y+=(bkRand()-.5)*jitter;
    bkLaunch.copy(bkRoot).lerp(bkNose,rail).addScaledVector(S.n,rail*.11);
-   const depth=(bkRand()-.5)*.15,along=(bkRand()-.5)*.16,up=bkRand()*.075;
+   const depth=(bkRand()-.5)*(edge?.15:.11),along=(bkRand()-.5)*.16,up=bkRand()*.075;
+   bkLaunch.x+=bkF.x*along+bkLat.x*depth;bkLaunch.y+=bkF.y*along+up;bkLaunch.z+=bkF.z*along+bkLat.z*depth;
+   const drag=edge?.18+.18*bkRand():.10+.09*bkRand();
+   // Aim the falling body at the upper face near its own launch, not out in the flats.
+   // Preserve the natural throw up to the apex; the return bends in gradually afterwards.
+   const ref=bkUpper(bkLaunch.x+bkVel.x*.60);
+   const rise=Math.max(0,bkCrestY[ref]-bkLaunch.y),rim=(kind===3?.56:.29)+.37*bite+.17*round+.30*bkRand();
+   bkVel.y=Math.max(bkVel.y,Math.sqrt(19.62*(rise+rim))*(1+drag*.15));
+   const flight=clamp((bkVel.y+Math.sqrt(Math.max(.12,bkVel.y*bkVel.y-19.62*(bkCrestY[ref]-bkLaunch.y))))/9.81,.40,1.38);
+   const fold=core?.95:.86+.09*bkRand();
    const born=t-span*(1-j/Math.max(1,count));
    const size=.010+.012*Math.pow(bkRand(),2.2),alpha=(edge?.20:.31)+.28*bkRand();
-   bkAdd(born,bkLaunch.x+bkF.x*along+bkLat.x*depth,bkLaunch.y+bkF.y*along+up,bkLaunch.z+bkF.z*along+bkLat.z*depth,
-     bkVel.x,bkVel.y,bkVel.z,size,alpha,edge?.18+.18*bkRand():.10+.09*bkRand(),rail,sideTravel);
+   bkAdd(born,bkLaunch.x,bkLaunch.y,bkLaunch.z,bkVel.x,bkVel.y,bkVel.z,size,alpha,drag,rail,sideTravel,flight,fold,core?1:0,BUCKET.anchor);
  }
  bkPrevRoot.copy(bkRoot);
 }
@@ -15883,28 +15919,45 @@ function bucketDraw(){
  let n=0,hits=0,lo=0,hi=BUCKET.n;
  bkGeo.instanceCount=grains;bkMat.uniforms.grainCount.value=grains;bkMat.uniforms.clusterMass.value=11*BK_DENSITY/grains;
  if(mapUp()){bkPoints.visible=false;return}
+ bkCrestFrame++;
  while(lo<hi){const m=(lo+hi)>>1;if(bkTape[m*BK_STRIDE]<t-3.6)lo=m+1;else hi=m}
  for(let i=lo;i<BUCKET.n&&n<cap;i++){
    const k=i*BK_STRIDE,a=t-bkTape[k];if(a<0)break;
    let hit=bkTape[k+10];if(hit>=0&&t-hit>.34)continue;
    const d=bkTape[k+9],ex=Math.exp(-d*a),travel=(1-ex)/d;
    let x=bkTape[k+1]+bkTape[k+4]*travel,y=bkTape[k+2]+bkTape[k+5]*travel-9.81*(a-travel)/d,z=bkTape[k+3]+bkTape[k+6]*travel;
-   const vy=bkTape[k+5]*ex-9.81*travel;
+   const vy=bkTape[k+5]*ex-9.81*travel,flight=bkTape[k+16];
+   if(vy<0&&a>.39*flight&&(hit<0||t<hit)){
+     const u=sstep(.32,.94,a/flight);
+     // A compact, irregular touchdown around the carve, not a line stretched along the wall.
+     x+=(bkTape[k+19]-x)*u*(.19+.17*bkTape[k+18]);
+     const ref=bkUpper(x),spread=((i*73)%257)/256-.5,wobble=((i*103)%131)/130-.5;
+     const shift=-.065+.52*spread+.22*wobble;
+     z+=(bkCrestZ[ref]+shift-z)*u*bkTape[k+17];
+   }
    if(hit<0&&!game.replay&&a>.045&&vy<-.15){
      const coarse=fanCachedWater(x,z);
      const surface=y<=coarse+.22?fanVisibleWater(x,z):NaN;
-     if(Number.isFinite(surface)&&y<=surface+.018){bkTape[k+10]=hit=t;bkTape[k+11]=x;bkTape[k+12]=surface+.022;bkTape[k+13]=z;BUCKET.hits++}
+     if(Number.isFinite(surface)&&y<=surface+.018){
+       bkTape[k+10]=hit=t;bkTape[k+11]=x;bkTape[k+12]=surface+.022;bkTape[k+13]=z;BUCKET.hits++;
+       const ref=bkUpper(x);if(surface>=.74*bkCrestY[ref])BUCKET.highHits++;else BUCKET.lowHits++;
+     }
    }
-   let size=bkTape[k+7],alpha=bkTape[k+8];
+   let size=bkTape[k+7],alpha=bkTape[k+8];const core=bkTape[k+18];
+   if(hit<0||t<hit){
+     // Keep the core translucent but continuous first; loosen only its spacing as it breaks up.
+     alpha=Math.min(.78,alpha*(1+.39*core*(1-sstep(.12,.48,a))));
+   }
    if(hit>=0&&t>=hit){
-     const age=t-hit,foam=i%31===0;if((i%17!==0&&!foam)||age>.34)continue;hits++;
+     const age=t-hit,ref=bkUpper(bkTape[k+11]),high=bkTape[k+12]>=.74*bkCrestY[ref],
+      foam=high&&i%29===0;if((i%(high?19:61)!==0&&!foam)||age>(high?.30:.16))continue;hits++;
      const az=i*2.399963,vel=.45+(i%7)*.11;
      x=bkTape[k+11]+Math.cos(az)*vel*age;y=bkTape[k+12]+(.65+(i%5)*.1)*age-4.905*age*age;z=bkTape[k+13]+Math.sin(az)*vel*age;
      if(foam){x=bkTape[k+11];y=bkTape[k+12];z=bkTape[k+13];size=.035;alpha=.35}
      if(y<bkTape[k+12])continue;alpha*=1-age/.34;
    }
    if(a>3.55||y<-2)continue;
-   const dst=n*3;bkPos[dst]=x;bkPos[dst+1]=y;bkPos[dst+2]=z;bkInfo[dst]=size;bkInfo[dst+1]=alpha;bkInfo[dst+2]=hit>=0&&t>=hit?-1:a;n++;
+   const dst=n*3;bkPos[dst]=x;bkPos[dst+1]=y;bkPos[dst+2]=z;bkInfo[dst]=size;bkInfo[dst+1]=alpha;bkInfo[dst+2]=hit>=0&&t>=hit?-1:a*(core?.33+.67*sstep(.10,.54,a):1);n++;
  }
  BUCKET.live=n;BUCKET.liveHits=hits;BUCKET.visibleDrops=(n-hits)*grains+hits;
  bkGeo.setDrawRange(0,n);
