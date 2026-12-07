@@ -4105,31 +4105,42 @@ function wOf(s,Lw){const a=4.3*WKT,b=10.2*WKT;if(s<=a)return 1;if(s<b)return ler
 // the whole wave turning to white water.
 const SEC=[{t0:9,c0:46,v:2.0,h:9.0,k:0,d:10,fol:1},{t0:25,c0:64,v:4.6,h:7.0,k:1},{t0:30.5,c0:44,v:2.0,h:6.5,k:0,d:4.5,fol:1},   /* the wall that stood up without breaking now throws: a barrel in the middle of the ride */
            {t0:39,c0:40,v:2.0,h:6.0,k:0,d:7,fol:1},{t0:47.5,c0:46,v:2.6,h:7.5,k:2},{t0:49.6,c0:40,v:2.0,h:6.5,k:0,d:3.6,fol:1}];   /* the tall wall near the end throws once more: a last short barrel before it all goes white */   /* about a minute, like the longest pool waves (45 s published, riders timing 50-60 s) */
-// A shoulder already breaking near the rider is the ramp. Add one only on an open finish
-// that has no scripted junction, rather than changing the rock, tube or closeout hazards.
+// Every spot finishes with a localized, playable foam shoulder, not a whole-wall closeout.
 function armFinishJunction(){
   const D=game.waveDur||60,age=game.waveAge;
-  if(game.lastRamp||game.attract||game.state!=='ride'||sf.mode!=='ride'||sf.straight||game.inTube||sf.tubeK>.22||sf.s<3||age<D-clamp(.24*D,2.7,4.6)||age>D-1.7)return;
-  if(CLOSE_SPOTS.includes(SPOT.id)||SEC.some(c=>c.k===2&&Math.abs(c.t0-age)<5.2)){game.lastRamp={native:1};return}
-  const direction=Math.cos(sf.th)<-.15?-1:1;
-  game.lastRamp={age,x:clamp(sf.s+direction*5.4,4,76),dir:direction,w:clamp(4.1+.6*(SPOT.hK||1),4.6,6.3)};
+  if(game.lastRamp||game.attract||game.state!=='ride'||!sf.visible||age<D-clamp(.26*D,4.3,5.3))return;
+  const dir=Math.cos(sf.th)<-.25?-1:1,heavy=CLOSE_SPOTS.includes(SPOT.id);
+  game.lastRamp={age,dir,x:clamp(sf.s+dir*(heavy?6.3:5.2),3,86),w:clamp(6.0+1.25*(SPOT.hK||1),7.0,11.5),heavy};
+}
+function finishCenter(J,age){
+  const ahead=J.dir*lerp(4.4,1.1,sstep(J.age,(game.waveDur||60)+.20,age));
+  const anchor=J.x-J.dir*Math.min(3.3,Math.max(0,age-J.age))*.38;
+  return clamp(clamp(anchor,sf.s+ahead-2.0,sf.s+ahead+2.0),2.3,92);
 }
 function finishJunction(s,age){
-  const J=game.lastRamp;if(!J||J.native||age<J.age||age>game.waveDur+.1)return 0;
-  const a=age-J.age,center=J.x-J.dir*(1.25*Math.min(2.7,a)),life=sstep(0,.62,a)*(1-sstep(game.waveDur-1.1,game.waveDur+.1,age));
-  const d=Math.abs(s-center)/J.w;return d<1?.72*life*(1-sstep(.02,1,d)):0;
+  const J=game.lastRamp,D=game.waveDur||60;
+  if(!J||age<J.age||age>D+1.1)return 0;
+  const spread=J.w*(1+.18*sstep(D-1,D+1.0,age));
+  const d=Math.abs(s-finishCenter(J,age))/spread;
+  if(d>=1)return 0;
+  return (J.heavy?.86:.76)*sstep(J.age,J.age+.82,age)*(1-sstep(D+.25,D+1.1,age))*(1-sstep(.03,1,d));
 }
 const END_FOAM=70;
+const closeK=()=>0;  // Legacy debug hook: playable endings no longer close the whole wall.
 function endFoam(s,age){
   const extra=game.fin==='claim'&&Number.isFinite(game.finishS)?sstep(game.waveDur-.12,game.waveDur+.42,age)*(.94-.74*sstep(11,26,Math.abs(s-game.finishS))):0;
   return Math.max(extra,ordinaryEndFoam(s,age));
 }
-function ordinaryEndFoam(s,age){if(CLOSE_SPOTS.includes(SPOT.id)){const T=game.waveDur-2.6+0.006*Math.max(s,0);return age>T?sstep(T,T+1.3,age):0}   /* Pipeline: no white water running down the line; the whole wall goes white at once, right after it closes out */
-  const E=game.waveDur-clamp(game.waveDur*0.125,4,10);return age>E?sstep(-5,5,(age-E)*7.5-s):0}
+function ordinaryEndFoam(s,age){
+  const D=game.waveDur||60,J=game.lastRamp,E=D-clamp(D*.125,4,10);
+  const natural=age>E?sstep(-5,5,(age-E)*7.5-s):0;
+  if(!J||age<J.age)return natural;
+  const zone=1-sstep(J.w*.72,J.w*1.8,Math.abs(s-finishCenter(J,age)));
+  const running=sstep(D-.5,D+.95,age),front=sstep(D+.15,D+1.4,age);
+  return Math.max(natural*(1-zone*(1-running)),front*(.42+.58*zone));
+}
 /* 2026-11-18 the closeout turns white as the block of lip lands and stays white to the end: the wall it collapses into is never seen clean again (it used to throw, show the clean wall again for a moment, then go to foam) */
 function wfK(s){const W=game.wf;if(!W)return 0;const age=game.t-W.t;if(age<0)return 0;const dx=(s+CP*game.t+game.xOff-W.X)/W.w;return Math.exp(-dx*dx)*sstep(0,0.45,age)}   /* 2026-12-01 (the user: a big volume of foam passes over him and drags him) the wave goes to white water where he fell */
-function closeFoamK(s,age){if(!CLOSE_SPOTS.includes(SPOT.id)||age<0)return 0;const T=game.waveDur-3.8+0.006*Math.max(s,0)+0.10*Math.sin(s*0.23+1.1);return sstep(T+0.65,T+1.2,age)*(1-sstep(60,95,s))}
-function closeK(s,age){if(!CLOSE_SPOTS.includes(SPOT.id)||age<0)return 0;const T=game.waveDur-3.8+0.006*Math.max(s,0)+0.10*Math.sin(s*0.23+1.1);return sstep(T,T+1.1,age)*(1-sstep(60,95,s))}   /* Pipeline's closeout: near the end the whole wall stands up and pitches at once, from the curl to far down the line, one block of lip coming down */   /* 4 to 10 s before the end of the ride, by its length */   // from the curl down the line, everything goes white
 SEC.forEach(C=>C.c00=C.c0);   // fol: a barrel that lines up on the rider when it starts, so it pitches over him instead of waiting ahead like a tunnel
 let secClose=0,secFoam=0,secJct=0;
 function secUpdate(age){
@@ -4145,8 +4156,10 @@ function secAt(s,age){let v=0;secClose=0;secFoam=0;secJct=0;if(age<0)return 0;
     if(fK>0){const f=fK*sstep(0,1.6,t)*win*dK;if(f>secFoam)secFoam=f}
     if(C.k===0&&c>=3){const e=dK*sstep(0,C.drop?1.0:C.fol?4.0:1.4,t)*sstep(3,9,c)*sstep(0,0.24,u)*(1-sstep(0.72,1,u))*(1-C.m);if(e>v){v=e;secClose=sstep(0.10,0.32,u)*(1-sstep(0.46,0.80,u))}}   // long ramps: the wave changes shape gradually at both ends
     else if(C.k===2){const j=sstep(0,1.6,t)*Math.pow(Math.sin(PI*u),1.5);if(j>secJct)secJct=j}}
-  secJct=Math.max(secJct,finishJunction(s,age));
-  return v}
+  const finalJ=finishJunction(s,age);
+  secJct=Math.max(secJct,finalJ);
+  // Open the final pocket in stages, while the foam climbs the ramp instead of sealing it.
+  return v*(1-.96*sstep(.16,.61,finalJ));}
 let PAE=0;   /* 1121 the smoothed lip angle of the column being built, for the curtain and the lip's thickness (drawing only) */
 const CESA=new Float32Array(NS),AES=new Float32Array(NS),CWA=new Float32Array(NS),CWS=new Float32Array(NS),CEA=new Float32Array(NS),CES=new Float32Array(NS),LANDK=new Float32Array(NS),LANDZ=new Float32Array(NS);
 const GROW={w:1,h:1};   /* 2026-11-19 grow (Rosa Norte): a fat, soft wave at the start, made for cutbacks, standing up taller and steeper as the ride goes on */
@@ -4156,9 +4169,9 @@ function buildWave(t){
   {const pu=game.passAt>=0&&game.secAge>game.passAt?game.secAge-game.passAt:0;const gk=game.passKind!=='wipe',claim=game.passKind==='end'&&game.fin==='claim';WPZ=pu>0?(gk?(4+0.6*SPOT.hK)*(1-Math.exp(-pu/0.55)):(10+1.6*SPOT.hK)*1.6*(1-Math.exp(-pu/1.6))):0;WPH=pu>0?(claim?1-.54*sstep(.45,3.25,pu):gk?1-0.93*sstep(0.1,0.85,pu):1-0.8*sstep(0.6,2.2,pu)):1}   /* (the vaca has its own camera, which keeps out of the way; anything else (a gag, a kickout, the reef walk, a ride that ends on its feet) keeps its own camera low on the beach side, so there the white water runs over him and dies just past him, flattened before it gets there) */
   secUpdate(game.secAge);{const g=SPOT.grow?sstep(0.30*game.waveDur,0.85*game.waveDur,game.secAge):1;GROW.w=SPOT.grow?lerp(0.74,1.10,g):1;GROW.h=SPOT.grow?lerp(0.90,1.08,g):1}const adv=CP*t+game.xOff,rk=game.rhK||0;   // rk: during a roundhouse the curl stops throwing and piles up as foam, so there is a junction to hit
   /* the shape right at the curl (s = 0), worked out with the same rules as the open wall, so the barrel side behind it blends from exactly that: no step between the tube and the wave */
-  let E0;{const s=0,cr=SPOT.crumble?1:0,ef=endFoam(0,game.secAge),sv=secAt(0,game.secAge),ck=closeK(0,game.secAge),fo=Math.max(secFoam,rk,0.45*secJct,0.85*ef,0.95*cr),e=Math.max(clamp(1+0.3/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose))*(1-fo)*(1-cr);
+  let E0;{const s=0,cr=SPOT.crumble?1:0,ef=endFoam(0,game.secAge),sv=secAt(0,game.secAge),ck=0,fo=Math.max(secFoam,rk,0.45*secJct,0.85*ef,0.95*cr),e=Math.max(clamp(1+0.3/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose))*(1-fo)*(1-cr);
    const w0=Math.max(wOf(0,48),fo*0.9,0.95*secJct),svw=Math.max(sv,ck),w=(w0+(1-w0)*svw*svw)*sstep(0.25,0.6,game.Hbase)*(SPOT.fat?0.86:1)*GROW.w;E0={w,ab:(205+65*e)*DEG,hk:lerp(2.0,4.0,sstep(0,0.42,w))/4.0*(1-0.10*fo)*(1-0.06*ef+0.10*ef*Math.sin(t*2.4))*(1+0.30*secJct),ec:sstep(0.35,0.95,e),fo}}
-  {const cr=SPOT.crumble?1:0;for(let i=0;i<NS;i++){const s=colS[i];if(s<0){CEA[i]=0;continue}const ef=endFoam(s,game.secAge),sv=secAt(s,game.secAge),ck=closeK(s,game.secAge),fo=Math.max(secFoam,rk*(1-sstep(3.0,7.5,s)),0.45*secJct,0.95*ef,0.97*wfK(s),0.95*cr*(1-sstep(3,SPOT.fat?14:(SPOT.crl||11),s)));
+  {const cr=SPOT.crumble?1:0;for(let i=0;i<NS;i++){const s=colS[i];if(s<0){CEA[i]=0;continue}const ef=endFoam(s,game.secAge),sv=secAt(s,game.secAge),ck=0,fo=Math.max(secFoam,rk*(1-sstep(3.0,7.5,s)),0.45*secJct,0.95*ef,0.97*wfK(s),0.95*cr*(1-sstep(3,SPOT.fat?14:(SPOT.crl||11),s)));
      CEA[i]=Math.max(clamp(1-(s-0.3)/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose),ck)*(1-fo)*(1-cr);{const w0=Math.max(wOf(s,0),fo*0.9,0.95*secJct),svw=Math.max(sv,ck);CWA[i]=w0+(1-w0)*svw*svw}}
    {if(CESK!==WKT){CESK=WKT;for(let i=1;i<NS;i++)CESA[i]=Math.exp(-(colS[i]-colS[i-1])/(1.7*WKT))}let c0=0;for(let i=0;i<NS;i++)if(colS[i]>=0){c0=CEA[i];break}for(let i=0;i<NS;i++)CES[i]=colS[i]<0?c0:CEA[i];
     for(let p=0;p<2;p++){for(let i=1;i<NS;i++){const a=CESA[i];CES[i]=CES[i-1]*a+CES[i]*(1-a)}for(let i=NS-2;i>=0;i--){const a=CESA[i+1];CES[i]=CES[i+1]*a+CES[i]*(1-a)}}
@@ -4168,7 +4181,7 @@ function buildWave(t){
     const s=colS[i],X=s+adv,Lw=0,Hs=SPOT.hK*(game.swK||1)*game.Hbase*(1+0.08*Math.sin(X*0.061+2.0)+0.022*Math.sin(X*0.31+0.7)+0.012*Math.sin(X*0.83+2.9))*(0.05+0.95*(1-sstep(140,200,s))*sstep(-175,-125,s))*(1-0.42*sstep(62,135,s))*(SPOT.tri?1-SPOT.tri*(s>0?sstep(2,62,s):0.55*sstep(-2,-55,s)):1)*(SPOT.chan?1-0.45*sstep(28,95,s)-(SPOT.grow?0:0.32)*sstep(game.waveDur-5,game.waveDur,game.secAge):1)*GROW.h*WPH;   /* tri: a peaky wedge, tallest at the peak (Matadeiro); chan: the shoulder backs off into the channel and the wave fades at the end (Rosa Norte) */
     let o=scA;
     if(s>=0){
-      const cr=SPOT.crumble?1:0,ef=endFoam(s,game.secAge),sv=secAt(s,game.secAge),ck=closeK(s,game.secAge),fo=Math.max(secFoam,rk*(1-sstep(3.0,7.5,s)),0.45*secJct,0.95*ef,0.97*wfK(s),0.95*cr*(1-sstep(3,SPOT.fat?14:(SPOT.crl||11),s))),e0=Math.max(clamp(1-(s-0.3)/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose),ck)*(1-fo)*(1-cr),e=lerp(e0,CES[i],sstep(0.5,2.5,s))*(1-0.78*(game.lipHold||0)*(()=>{const q=(s-sf.s)/5;return Math.exp(-q*q)})()),fade=1-0.74*sstep(150,205,s);   /* 1118o through the take-off the lip by him holds back (it threw its curtain between him and the camera: no surfer, no board for a second), and lets go as he drops */
+      const cr=SPOT.crumble?1:0,ef=endFoam(s,game.secAge),sv=secAt(s,game.secAge),ck=0,fo=Math.max(secFoam,rk*(1-sstep(3.0,7.5,s)),0.45*secJct,0.95*ef,0.97*wfK(s),0.95*cr*(1-sstep(3,SPOT.fat?14:(SPOT.crl||11),s))),e0=Math.max(clamp(1-(s-0.3)/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose),ck)*(1-fo)*(1-cr),e=lerp(e0,CES[i],sstep(0.5,2.5,s))*(1-0.78*(game.lipHold||0)*(()=>{const q=(s-sf.s)/5;return Math.exp(-q*q)})()),fade=1-0.74*sstep(150,205,s);   /* 1118o through the take-off the lip by him holds back (it threw its curtain between him and the camera: no surfer, no board for a second), and lets go as he drops */
       const w0=Math.max(wOf(s,Lw),fo*0.9,0.95*secJct),svw=Math.max(sv,ck),w=lerp(w0+(1-w0)*svw*svw,CWS[i],sstep(0.5,2.5,s))*sstep(0.25,0.6,game.Hbase)*(SPOT.fat?0.86:1)*GROW.w;   /* 1121g (the smoothed blend away from the curl) */   /* the bore is a fat wave, not a steep one */   // blends in with no kink where a section starts
       profile(scA,0.28*fade,w,(205+65*e)*DEG,lerp(2.0*fade,4.0,sstep(0,0.42,w))*Hs*(1-0.10*fo)*(1-0.06*ef+0.10*ef*Math.sin(t*2.4+X*0.31))*(1+0.30*secJct)*(1+0.12*ck*(1-fo)),0,0,false,sstep(0.35,0.95,e),fo,s,t);   // turning to white water at the end, the wave also loses height
       colW[i]=w;colFoam[i]=fo;colSecF[i]=Math.max(secFoam,0.45*secJct);colEnd[i]=ef;LANDK[i]=scA.land||0;LANDZ[i]=scA.lz||0;
@@ -4190,7 +4203,6 @@ function buildWave(t){
       }
     }
     PZ.set(o.z,i*NV);PY.set(o.y,i*NV);FA.set(o.a,i*(NQ+1));gInf.set(o.info,i*NV*4);if(s>=0&&colDmg[i]>0.01&&window.__lipDmg)lipDamage(i,colDmg[i],X,t);   /* up-1203g (the user): no foam patches painted on the top of the wall after a hit on the lip, on every wave */
-    if(s>=0){const cf=closeFoamK(s,game.secAge);if(cf>0.005){const b=i*NV;for(let r=NF;r<R_BACK;r++){const k=(b+r)*4;gInf[k+1]=Math.max(gInf[k+1],cf*0.97);gInf[k+2]*=1-0.6*cf;gInf[k+3]*=1-cf}for(let r=0;r<NF;r++){const k=(b+r)*4;gInf[k+1]=Math.max(gInf[k+1],cf*0.9*TF9[r])}}}
     colL[i]=o.L;colTop[i]=o.top;colZ0[i]=o.z0;colAEnd[i]=o.aEnd;colAMax[i]=o.aMax;colH[i]=o.H;colCZ[i]=o.cz;
   }
   if(WPZ){for(let k=0;k<PZ.length;k++)PZ[k]+=WPZ;for(let i=0;i<NS;i++){colZ0[i]+=WPZ;colCZ[i]+=WPZ}}   /* the pass: the whole wave moved on toward the beach, its surface and everything that reads it together */
@@ -13808,7 +13820,7 @@ function finEat(now){if(now){game.fin='eat';game.finAt=game.waveAge}game.finale=
 function wipe(){   /* 2026-11-21 a wipeout no longer snaps the softboard in two (the user found the flying halves awful): the board stays on his leash and tumbles in the foam beside him */
   if(sf.mode==='wipe')return;
   if(game.state!=='ride'){sf.visible=false;return}
-  if(CLOSE_SPOTS.includes(SPOT.id)&&!game.attract&&!game.finale&&game.waveAge>game.waveDur-4.0){game.finale=1;if(!game.fin){game.fin='eat';game.finAt=game.waveAge}}   /* taken by Pipeline's closeout: that is the end of the wave, not a fall (the full ride still counts) */
+  // A fall at the last ramp is still a normal fall; the wave never forces a closeout.   /* taken by Pipeline's closeout: that is the end of the wave, not a fall (the full ride still counts) */
   sf.tt=null;sf.slip=0;
   sf.mode='wipe';sf.wT=0;sf.wPos.copy(sf.pos);sf.wQ.copy(boardG.quaternion);sf.splashed=false;sf.bSplash=false;sf.wB=0;vcStart();if(!game.finale&&game.state==='ride')game.wf={X:sf.s+CP*game.t+game.xOff,t:game.t,w:7+0.8*(SPOT.hK||1)};   /* going over with the lip tears it as well */
   sf.wVel.set(clamp(sf.V*Math.cos(sf.th)-CP,-5,3),1.8,1.4);sf.wSpin=5.5;
@@ -15759,9 +15771,9 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     if(game.state==='ride'){game.waveAge+=dt;if(game.waveAge<=game.waveDur){let gr=0;for(const C of SEC)if(C.fol){const t=game.waveAge-C.t0;gr=Math.max(gr,sstep(-1,3,t)*(1-sstep(C.d,C.d+2.5,t)))}game.Hbase=hbAt(game.waveAge)}   // the set stands up bigger for the drop, and swells as each barrel forms   // the set wave: it stands up bigger for the drop
       armFinishJunction();
       const activeMove=!!(sf.cv||sf.tt||sf.rh||sf.c360||sf.pivot>.03||sf.tsSnap);
-      if(!sf.straight&&game.waveAge>game.waveDur-1.0&&sf.mode==='ride'&&(!activeMove||game.waveAge>game.waveDur+.4)){sf.straight=true;sf.rh=null;sf.cv=null;sf.tt=null;sf.stTh=null;sf.pivot=0;sf.c360=null;sf.ar=null}   // he turns to face the beach first
-      if(!game.attract&&!sf.endCl&&!game.fin&&sf.straight&&!game.inTube&&game.waveAge>game.waveDur+.2&&sf.mode==='ride'){
-        sf.endCl=true;sf.exV=0;sf.exT=0;sf.claimT=4.7;
+      if(!sf.straight&&game.waveAge>game.waveDur+(game.attract?-1:.28)&&sf.mode==='ride'&&(!activeMove||game.waveAge>game.waveDur+1.18)){sf.straight=true;sf.rh=null;sf.cv=null;sf.tt=null;sf.stTh=null;sf.pivot=0;sf.c360=null;sf.ar=null}   // he turns to face the beach first
+      if(!game.attract&&!sf.endCl&&!game.fin&&sf.straight&&(!game.inTube||game.waveAge>game.waveDur+1.25)&&game.waveAge>game.waveDur+.32&&sf.mode==='ride'){
+        game.inTube=false;sf.tubeK=0;sf.endCl=true;sf.exV=0;sf.exT=0;sf.claimT=4.7;
         const C=nextCeleb();sf.claimV=C.v;sf.celebN=C.n;
         game.fin='claim';game.finAt=game.waveAge;game.finishS=sf.s;game.exPlan=null;
       }else if(game.attract&&!sf.endCl&&game.waveAge>game.waveDur+0.2&&sf.mode==='ride'){sf.endCl=true;sf.exV=pickExit();   /* 2026-11-18 right at the very end of the wave, not before it */sf.exT=0;sf.exLand=false;   // the exit, a different one each wave
@@ -15774,23 +15786,8 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
         else if(sf.exV===8){sf.belly=true;sf.claimT=0;if(!game.attract)award('Belly Ride',300,true)}   /* down on his belly, the white water carries him in */
         else{const C=nextCeleb();sf.claimT=4.2;sf.claimV=C.v;sf.celebN=C.n;sfxNoise(0.22,2600,0.15)}}
       if(sf.exV===4&&sf.mode==='ride'&&game.waveAge>=sf.reefAt)reefStart();   // ollie or varial, then the celebration
-      /* 2026-11-18 a wave that ends by closing its whole barrel (Greenbush, Pipeline, Cloud 9, Þorlákshöfn, Supertubos): when the block of lip comes down on him in the tube or low on the wall,
-         most times it crushes him; now and then it leaves him a little door and spits him out of it */
-      if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&!sf.endCl&&!game.closeFate&&CLOSE_SPOTS.includes(SPOT.id)){const ck=closeK(sf.s,game.secAge);
-        if(ck>0.45){const top=Math.max(S.top||1,0.1),pipe=SPOT.id===3;if(game.inTube||(sf.tubeK||0)>0.35||sf.p<0.7*top||pipe){game.closeFate=Math.random()<(pipe?(game.inTube?0.15:0):0.3)?'door':'crush';   /* 2026-11-19 at Pipeline, still on the wall when it shuts down = the lip on his head, wherever he is on it (only from deep in the tube is there a small chance of the door) */
-          if(game.closeFate==='crush'){game.fin='crush';game.finAt=game.waveAge;game.finale=1;sampleSurf(sf.s,sf.p,S);wipe();sf.wVel.set(-3.2,-0.8,3.2);sf.wSpin=6.5;const q=sf.pos;for(let i=0;i<170;i++)emit(q.x+rnd(-2.2,2.2),q.y+rnd(0,2.6),q.z+rnd(-1.8,1.4),rnd(-2,2)-CP*0.4,rnd(1.5,6.5),rnd(-1,3.6),rnd(0.9,1.8),rnd(0.6,1.0),rnd(2.2,3.9),0.45,3,1.2,1);sfxNoise(1.1,600,0.32);game.shake=Math.max(game.shake||0,0.6);try{whiteOut(1,0.05)}catch(e){}}   /* the lip lands on him: gone */
-          else{sf.V=Math.max(sf.V,CP+6.8);sf.p=Math.max(sf.p,0.32*top);try{spitBlast(1)}catch(e){}award('Closeout Escape',900);sf.claimT=2.4;sf.claimV=0}}}   /* ...or the door: shot out of the closing tube in its spit */
-        else if(ck>0.97)game.closeFate='past'}
-      if(SPOT.id===19&&!game.attract&&game.state==='ride'&&!game.nzBoom){const ck2=closeK(sf.s+6,game.secAge);if(ck2>0.55){game.nzBoom=1;   /* 2026-12-03 (the user: "uma junção muito cabulosa") the Nazaré junction: the whole wall ahead detonates at once */
-        const S3=game.nzS||(game.nzS=mkS());for(let k=0;k<46;k++){const ss=sf.s+2+k;sampleSurf(ss,1e6,S3);const q=S3.pos,n=8;for(let i=0;i<n;i++)emit(q.x+rnd(-1.5,1.5),q.y+rnd(-1,1.5),q.z+rnd(-1.5,1.5),rnd(-2.5,2.5)-CP*0.3,rnd(4,13),rnd(1,6),rnd(1.2,2.4),rnd(1.0,1.8),rnd(3.5,6.5),0.5,3.2,1.1,1)}
-        game.shake=Math.max(game.shake||0,1.1);A.impact=Math.max(A.impact||0,0.6);try{whiteOut(1,0.06)}catch(e){}try{sfxNoise(1.6,320,0.42);sfxNoise(1.0,900,0.3)}catch(e){}if(!game.inTube)try{hudMsg('THE JUNCTION','nazaré shuts down')}catch(e){}}}
-      /* the finale: the wave never just fades away. While the white water still stands big behind him it either swallows him, or he throws himself over it */
+      // After the playable junction, the beachward whitewater carries the rider out.
       if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&sf.straight&&(!game.fin||game.fin==='claim')){sf.V=Math.max(sf.V,CP+2.6);const q=sf.pos;if(Math.random()<dt*40)emit(q.x-rnd(0.8,2.5),q.y+rnd(0,1.2),q.z+rnd(-1.4,0.6),rnd(-1,1)-CP*0.3,rnd(0.5,2.2),rnd(1.5,3.5),rnd(0.8,1.4),rnd(0.5,0.8),rnd(1.6,2.8),0.36,2.5,1.2,1)}   /* the white water right behind him, shoving him toward the beach */
-      if(!game.attract&&!game.fin&&game.waveAge>game.waveDur+1.65&&sf.mode==='ride'&&game.inTube){const r=Math.random(),P=game.exPlan;game.fin=P?(P.fin||'none'):r<0.4?'eat':r<0.7?'dive':'pop';game.finAt=game.waveAge;
-        if(game.fin==='pop'){const q=sf.pos;for(let i=0;i<120;i++)emit(q.x+rnd(-1.8,1.8),q.y+rnd(-0.2,2.2),q.z+rnd(-1.6,1.2),rnd(-1.2,1.2)-CP*0.3,rnd(0.6,3.8),rnd(0.8,3.4),rnd(0.9,1.7),rnd(0.6,1.0),rnd(2.0,3.6),0.45,2.6,1.2,1);sfxNoise(0.9,800,0.26)}   /* it rolls right over him... */
-
-        if(game.fin==='eat')finEat(0);   /* it catches him from behind and rolls him over and over in it (finEat) */
-        else if(game.fin!=='none'){finEat(0);if(sf.mode==='wipe'){sf.wVel.set(-0.6,3.0,0).addScaledVector(VC.W,-1.6);sf.wSpin=7}}}   /* 2026-11-21 he jumps up and throws himself back over the white water, and it takes him: the vaca, and he is gone (no more standing in the water for the judges) */   /* he jumps up and lays himself back over the white water */
       if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:game.fin==='claim'?2.55:(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
       if(game.waveAge>game.waveDur){game.Hbase=hbAt(game.waveAge);if(game.waveAge>game.waveDur+4.3&&(sf.mode==='ride'||sf.mode==='kickout'))endRide('done');if(sf.mode==='reef'&&sf.wT>4.6)endRide('done')}}
     else if(game.state==='end'){game.endT+=dtR;if(!game.replay){game.waveAge+=dt;game.Hbase=hbAt(game.waveAge)}}
