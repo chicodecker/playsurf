@@ -4659,6 +4659,7 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands=0){if(btSpray&&!gr
   if(FANP&&!grIn&&window.__gr!==0&&fd===0){s0*=0.7;s1*=0.7}   /* wd1206: smaller drops in the fan */
   if((FANP||(RIDEP&&window.__gm!==0&&grR()<0.5))&&!grIn&&window.__gr!==0&&(fd===0||fd===1||(fd===2&&window.__gm!==0&&grR()<0.5))){   /* md1206: halfway */grIn=1;   /* gm1206b: streaks too */   /* gm1206: the riding water is grains too */try{if(grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands)){grIn=0;return}}finally{grIn=0}}
   if(bucketFan&&FANP&&LQ.on&&LQ.act>.10&&grav<2.6&&(fd===0||fd===1))return;
+  if(bucketDrops&&FANP){if(fd===2)return;if(fd===0||fd===1){if(grav<5.5)return;fd=4;s0=Math.min(s0,.012);s1=Math.min(s1,.013);al=Math.min(al,.59);lands=1}}
   // Coarse legacy glass beads used to read as hail: render the maneuver ones as fine rising/falling drops.
   if((FANP||throwFan)&&!grIn&&fd===3){fd=4;s0=Math.min(s0,.014);s1=Math.min(s1,.015);al*=.77;lands=1}
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
@@ -14721,7 +14722,8 @@ function getRailRow(j){
   return r;
 }
 let railHead=0,railCount=0,railWave=-1,railLast=-9,accCarveWater=0,carveFanActive=0,fanRakeIndex=0,carveRailSide=0;
-const bucketFan=!new URLSearchParams(location.search).has('leque-antigo');
+const bucketQuery=new URLSearchParams(location.search),bucketFan=!bucketQuery.has('leque-antigo');
+const bucketDrops=bucketFan&&!bucketQuery.has('leque-linhas'),bucketDensity=1.30;
 function cmbOn(){return window.__k!==0}   /* k1206: only the up-1205k fan (window.__k=0 = live fan) */
 function carveSprayEligible(){
   return sf.cv&&sf.visible&&sf.mode==='ride'&&!game.inTube&&!sf.ffU&&!sf.belly&&(sf.cov||0)<=.23&&!sf.pivot&&!(sf.introT>0)&&!BOARD.foil&&!BOARD.hover&&!game.replay;
@@ -14928,6 +14930,15 @@ const lqRows=Array.from({length:LQ_R},()=>({p:new V3(),f:new V3(),o:new V3(),u:n
 let lqHead=0,lqCount=0,lqWave=-1;
 const lqTape=new Float32Array(2400*LQ_ST);let lqTapeN=0;
 const lqRR={p:new V3(),f:new V3(),o:new V3(),u:new V3(),t:0,k:0,life:.5,kind:0,sd:0};
+const lqDrMax=4200,lqDrP=new Float32Array(lqDrMax*3),lqDrSA=new Float32Array(lqDrMax*2),lqDrSeed=new Float32Array(lqDrMax*2);
+for(let i=0;i<lqDrSeed.length;i++)lqDrSeed[i]=((i*811)%997)/997;
+const lqDrGeo=new THREE.BufferGeometry();
+lqDrGeo.setAttribute('position',new THREE.BufferAttribute(lqDrP,3).setUsage(THREE.DynamicDrawUsage));
+lqDrGeo.setAttribute('aSA',new THREE.BufferAttribute(lqDrSA,2).setUsage(THREE.DynamicDrawUsage));
+lqDrGeo.setAttribute('aV',new THREE.BufferAttribute(new Float32Array(lqDrMax*3),3));
+lqDrGeo.setAttribute('aSeed',new THREE.BufferAttribute(lqDrSeed,2));
+lqDrGeo.setDrawRange(0,0);
+const lqDrMesh=new THREE.Points(lqDrGeo,partMat);lqDrMesh.frustumCulled=false;lqDrMesh.visible=false;lqDrMesh.renderOrder=5;scene.add(lqDrMesh);
 const lqFPrev=new V3(),lqOut=new V3(),lqFs=new V3(1,0,0),lqOs=new V3(0,0,1),lqTmp=new V3(),lqTmp2=new V3(),lqLat=new V3(),lqV=new V3(),lqUpW=new V3(0,1,0);
 function lqRand(){LQ.seed=(Math.imul(LQ.seed,1664525)+1013904223)>>>0;return LQ.seed/4294967296}
 /* the launch velocity of the water at u (0: low and flat out over the water, 1: high, near vertical) */
@@ -14948,6 +14959,18 @@ function lqAt(r,u,t,out,vel){
 }
 function lqSave(r){if(game.attract||lqTapeN>=2400)return;const k=lqTapeN++*LQ_ST;lqTape[k]=r.t;lqTape[k+1]=r.k;lqTape[k+2]=r.life;lqTape[k+3]=r.kind;lqTape[k+4]=r.sd;r.p.toArray(lqTape,k+5);r.f.toArray(lqTape,k+8);r.o.toArray(lqTape,k+11);r.u.toArray(lqTape,k+14)}
 function lqGet(j){const k=j*LQ_ST,r=lqRR;r.t=lqTape[k];r.k=lqTape[k+1];r.life=lqTape[k+2];r.kind=lqTape[k+3];r.sd=lqTape[k+4];r.p.fromArray(lqTape,k+5);r.f.fromArray(lqTape,k+8);r.o.fromArray(lqTape,k+11);r.u.fromArray(lqTape,k+14);return r}
+// Stable parcel seed: a body of water leaves the tail; every parcel is a round drop, not a strip.
+let lqParcelSeed=0,lqParcelSize=0,lqParcelAlpha=0;
+const lqParcelP=new V3(),lqParcelV=new V3();
+function lqParcelRnd(){lqParcelSeed=(Math.imul(lqParcelSeed,1664525)+1013904223)>>>0;return lqParcelSeed/4294967296}
+function lqParcelCount(r,lite){return Math.min(lite?37:68,Math.round(bucketDensity*(lite?22:43)*Math.min(1.17,.40+.64*r.k)*(r.kind?1.12:1)))}
+function lqParcel(r,i){
+  lqParcelSeed=(Math.imul(Math.round(r.t*1000),1597334677)^Math.imul(i+1,747796405))>>>0;
+  const u=(lqParcelRnd()+lqParcelRnd()*.40)/1.40,s=.81+.35*lqParcelRnd();
+  lqVel(r,u,lqParcelV).multiplyScalar(s).addScaledVector(r.f,(lqParcelRnd()-.5)*1.09).addScaledVector(r.u,(lqParcelRnd()-.5)*.74);
+  lqParcelP.copy(r.p).addScaledVector(r.f,(u-.5)*.30+(lqParcelRnd()-.5)*.12).addScaledVector(r.o,(lqParcelRnd()-.5)*.10).addScaledVector(r.u,.035+.075*lqParcelRnd());
+  const k=lqParcelRnd();lqParcelSize=.0065+.010*k*k;lqParcelAlpha=.43+.27*lqParcelRnd();
+}
 function lqDrive(dt){
   LQ.act=0;LQ.I=0;
   if(lqWave!==game.waveId){lqWave=game.waveId;lqCount=0;lqTapeN=0;LQ.last=-9;LQ.side=0}
@@ -14992,6 +15015,14 @@ function lqDrive(dt){
   r.p.set(-.40*(BOARD.L||1.86),.02,sg*(BOARD.W||.49)*.40).multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
   {const miss=S.n.dot(r.p)-S.n.dot(S.pos);r.p.addScaledVector(S.n,clamp(.015-miss,0,.25))}
   lqSave(r);
+  if(bucketDrops){
+    const n=lqParcelCount(r,lite);
+    for(let i=0;i<n;i++){lqParcel(r,i);
+      emit(lqParcelP.x,lqParcelP.y,lqParcelP.z,lqParcelV.x,lqParcelV.y,lqParcelV.z,
+        1.00,lqParcelSize,lqParcelSize*.86,lqParcelAlpha,LQ_G,LQ_DRAG,4,1);
+    }
+    return;
+  }
   /* drops that leave with the sheet: they carry on after it has torn, tiny clear beads with a glint */
   const span=Math.min(el,.05),nd=bucketFan?0:Math.round((lite?220:560)*r.k*span*(kind?1.35:1));
   for(let i=0;i<nd;i++){
@@ -15007,11 +15038,11 @@ function lqDrive(dt){
 function lqBreak(dt){
   if(!LQ.on||game.replay||!lqCount||mapUp()||(bucketFan&&game.attract))return;
   const lite=QCOARSE||qLite||pThin||qLevel>=5,t=game.t;
-  let budget=bucketFan?(lite?14:32):Infinity;
+  let budget=bucketDrops?(lite?5:10):bucketFan?(lite?14:32):Infinity;
   for(let j=0;j<lqCount;j++){
     const r=lqRows[(lqHead-1-j+LQ_R)%LQ_R],age=t-r.t;if(age>1.2)break;
     const a=age/r.life;if(a<(bucketFan?.44:.28)||a>1.05)continue;
-    let n=(lite?20:60)*r.k*dt*(r.kind?1.3:1)*(.5+a);
+    let n=(lite?20:60)*r.k*dt*(r.kind?1.3:1)*(.5+a)*(bucketDrops?.39:1);
     while(n>0&&budget>0){if(n<1&&lqRand()>n)break;n--;budget--;
       const e=lqRand(),u=e<.35?lqRand()*.12:e<.55?.9+.1*lqRand():.35+.65*lqRand();
       lqAt(r,u,age,lqTmp,lqV);
@@ -15027,6 +15058,29 @@ function lqBreak(dt){
   }
 }
 function lqDraw(){
+  lqDrMesh.visible=false;lqDrGeo.setDrawRange(0,0);
+  if(bucketDrops){
+    lqMesh.visible=false;lqGeo.setDrawRange(0,0);
+    if(!LQ.on||!game.replay||!lqTapeN||mapUp())return;
+    let lo=0,hi=lqTapeN,n=0;
+    const t=game.t,lite=QCOARSE||qLite||pThin||qLevel>=5;
+    while(lo<hi){const mid=(lo+hi)>>1;if(lqTape[mid*LQ_ST]<=t)lo=mid+1;else hi=mid}
+    for(let j=lo-1;j>=0&&n<lqDrMax;j--){
+      const r=lqGet(j),age=t-r.t;if(age>1.30)break;
+      const total=lqParcelCount(r,lite),d=Math.exp(-LQ_DRAG*age),T=(1-d)/LQ_DRAG;
+      for(let i=0;i<total&&n<lqDrMax;i++){
+        lqParcel(r,i);lqParcelP.addScaledVector(lqParcelV,T);
+        lqParcelP.y-=LQ_G*(age-T)/LQ_DRAG;
+        const y=lqParcelP.y,vy=lqParcelV.y*d-LQ_G*T;
+        if(y<.026||(vy<0&&y<fanCachedWater(lqParcelP.x,lqParcelP.z)-.03))continue;
+        lqParcelP.toArray(lqDrP,3*n);
+        lqDrSA[2*n]=lqParcelSize*.82;lqDrSA[2*n+1]=140+lqParcelAlpha*sstep(.0,.085,age);
+        n++;
+      }
+    }
+    if(n){lqDrMesh.visible=true;lqDrGeo.setDrawRange(0,n);lqDrGeo.attributes.position.needsUpdate=true;lqDrGeo.attributes.aSA.needsUpdate=true}
+    return;
+  }
   let rows=0,prevT=Infinity,q=0;
   const maxRows=bucketFan?(QCOARSE||qLite||qLevel>=5?30:54):LQ_R;
   if(LQ.on&&!mapUp()&&(!bucketFan||!game.attract)){
