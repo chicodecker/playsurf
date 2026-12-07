@@ -4663,11 +4663,12 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands=0){if(btSpray&&!gr
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
   pFan[i]=window.__gr!==0?(FANP||(throwFan?1:0)):0;pY0[i]=y;pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
   pLand[i]=lands;
-  if(lands){
-    // Run the established ballistic arc faster, rather than expiring visible drops in the air.
+  if(lands&&lands!==2){
+    // Keep the fan envelope but stop compressing the landing into a short, synchronized drop.
     if((FANP||throwFan)&&!btSpray&&grav>=5.5){
       const old=(vy+Math.sqrt(vy*vy+2*grav*Math.max(0.08,y)))/grav;
-      const faster=clamp(old/Math.max(.36,old-1),1,2.45);
+      const cadence=((i*1913)%101)/100;
+      const faster=clamp(old/Math.max(.45,old-(.09+.17*cadence)),1,1.24);
       vx*=faster;vy*=faster;vz*=faster;grav*=faster*faster;drag*=faster;life/=faster;
     }
     life=Math.max(life,fanFallLife(y,vy,grav,drag));
@@ -4680,7 +4681,7 @@ function mvRand(){mvSpraySeed=(Math.imul(mvSpraySeed,1664525)+1013904223)>>>0;re
 function mvSprayFrame(dt){
   const lite=QCOARSE||qLite||pThin||qLevel>=5;
   mvSprayExtra=Math.min(lite?55:115,Math.floor(Math.max(0,Math.min(dt,0.033))*(lite?2500:5100)));
-  fanDustBudget=pThin?0:Math.min(lite?52:104,Math.floor(Math.max(0,Math.min(dt,.033))*(lite?2100:3900)));
+  fanDustBudget=pThin?0:Math.min(lite?175:350,Math.floor(Math.max(0,Math.min(dt,.033))*(lite?6900:13000)));
 }
 function mvEmit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd=0,lands=0){
   if(cmbOn()){emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands);return}   /* k1206: the 12-05 water as it was, no fine drops */
@@ -4705,7 +4706,7 @@ function grWater(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd,lands){
   if(grR()<(big?0.24:0.12)){const ms=Math.max(0.28,sz*0.9);   /* fx1206: fewer, smaller mist puffs */   /* mist: slow, spreading, fading */
     emit(x,y,z,vx*0.5,vy*0.4+0.3,vz*0.5,Math.min(1.3,life*1.1+0.2),ms,ms*1.7,Math.min(0.18,al*0.4+0.05),1.4,1.9,0,0)}
   if(fan&&fanDustBudget>0){
-    const add=Math.min(Math.max(1,Math.round(nb*.36)),fanDustBudget);fanDustBudget-=add;
+    const add=Math.min(nb+2*Math.max(1,Math.round(nb*.36)),fanDustBudget);fanDustBudget-=add;
     for(let k=0;k<add;k++){const r=fanDustRand(),m=(.0038+.0048*r*r)*(big?1:.92),j=.90+.18*fanDustRand();
       emit(x+(fanDustRand()-.5)*sz*.5,y+(fanDustRand()-.5)*sz*.3,z+(fanDustRand()-.5)*sz*.5,
         vx*j+(fanDustRand()-.5)*.58,vy*j+(fanDustRand()-.5)*.45,vz*j+(fanDustRand()-.5)*.58,
@@ -4945,12 +4946,19 @@ function fanWaterImpact(i,py,age){
     if(h>.02&&py>=h-.18)surface=fanVisibleWater(x,z);
   }
   pLife[i]=0;pSA[2*i]=0;pLand[i]=0;
-  if(fanWetCount<fanWetLimit&&i%5===0){   /* tr1206: a light impact where the water lands: two tiny drops jump, a faint white mark opens and fades */
+  if(fanWetCount<fanWetLimit&&i%5===0){   /* A few wet impacts make the fan rejoin the water, rather than dropping a white line. */
     fanWetCount++;
     const r=((i*1777)%101)/100,r2=((i*613)%97)/96;
-    emit(x,surface+.026,z,(r-.5)*1.0-CP*.20,.55+.50*r,(.5-r)*1.25,.24+.08*r,.022,.014,.40,9.4,.65,4);
-    if(r2<.55)emit(x,surface+.026,z,(r2-.5)*1.2-CP*.20,.40+.45*r2,(r-.5)*1.1,.22+.08*r2,.018,.012,.36,9.4,.65,4);
-    emit(x,surface+.045,z,-CP*.15,0,0,.50+.25*r2,.07+.04*r,.24+.12*r2,.20+.08*r,0,2.2,1);
+    if(pFan[i]){
+      const carry=clamp(pV[a]*.17,-1.05,1.05),cross=clamp(pV[a+2]*.13,-.65,.65);
+      emit(x,surface+.028,z,carry+(r-.5)*.52-CP*.10,.43+.54*r,cross+(.5-r)*.74,.25+.10*r,.012,.008,.43,9.4,.75,4);
+      if(r2<.62)emit(x,surface+.026,z,carry+(r2-.5)*.83-CP*.10,.31+.48*r2,cross+(r-.5)*.70,.22+.10*r2,.009,.006,.38,9.4,.78,4);
+      emit(x,surface+.030,z,carry*.46-CP*.17,0,cross*.38,.56+.27*r2,.045+.031*r,.155+.10*r2,.16+.07*r,0,1.55,1,2);
+    }else{
+      emit(x,surface+.026,z,(r-.5)*1.0-CP*.20,.55+.50*r,(.5-r)*1.25,.24+.08*r,.022,.014,.40,9.4,.65,4);
+      if(r2<.55)emit(x,surface+.026,z,(r2-.5)*1.2-CP*.20,.40+.45*r2,(r-.5)*1.1,.22+.08*r2,.018,.012,.36,9.4,.65,4);
+      emit(x,surface+.045,z,-CP*.15,0,0,.50+.25*r2,.07+.04*r,.24+.12*r2,.20+.08*r,0,2.2,1);
+    }
   }
   return true;
 }
@@ -4964,10 +4972,14 @@ function updateParticles(dt){slSplat=0;slF^=1;const lipTop=(typeof S!=='undefine
     if(pLife[i]>0){const land=pLand[i],py=pP[i*3+1];pLife[i]-=dt;const k=1-pLife[i]/pMax[i],d=1-pDr[i]*dt;
       pV[i*3]*=d;pV[i*3+1]=pV[i*3+1]*d-pGr[i]*dt;pV[i*3+2]*=d;
       pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt;
-      if(land&&fanWaterImpact(i,py,pMax[i]-pLife[i]))continue;
-      if(pLip[i]&&pV[i*3+1]<0&&pP[i*3+1]<Math.max(pY0[i]-lipDrop,lipFloor)){lipLand(i);continue}   /* wd1206b: water off the lip comes down on the top of the wave */
+      if(land===2){
+        const a=i*3;let h=fanCachedWater(pP[a],pP[a+2]);
+        if(Math.abs(h-py)>.38)h=fanVisibleWater(pP[a],pP[a+2],true);
+        pP[a+1]=py+clamp(h+.030-py,-2.8*dt,2.8*dt);
+      }else if(land===1&&fanWaterImpact(i,py,pMax[i]-pLife[i]))continue;
+      if(!(land===1&&pFan[i])&&pLip[i]&&pV[i*3+1]<0&&pP[i*3+1]<Math.max(pY0[i]-lipDrop,lipFloor)){lipLand(i);continue}   /* wd1206b: water off the lip comes down on the top of the wave */
       // Keep fine droplets readable on their way down instead of fading high in the air.
-      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=land&&pFd[i]===4?40+pAl[i]*Math.min(k*26,1)*(1-.39*sstep(.25,.98,k)):pFd[i]===4?40+pAl[i]*Math.min(k*23,1)*(1-sstep(0.35,1,k)):pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]===5?12.5:pFd[i]?10:0);if(pFan[i])pSA[i*2+1]+=100;if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);
+      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=land&&pFd[i]===4?40+pAl[i]*Math.min(k*26,1)*(1-.27*sstep(.45,1.,k)):pFd[i]===4?40+pAl[i]*Math.min(k*23,1)*(1-sstep(0.35,1,k)):pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]===5?12.5:pFd[i]?10:0);if(pFan[i])pSA[i*2+1]+=100;if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
