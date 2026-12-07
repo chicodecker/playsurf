@@ -3413,7 +3413,7 @@ const $=id=>document.getElementById(id);
 /* ───────────────────────── renderer ───────────────────────── */
 const canvas=$('c');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,stencil:true,powerPreference:'high-performance'})}
 catch(error){window.psFirstBoot.show('webgl');throw error}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
@@ -4682,7 +4682,7 @@ const waveDef={
 const waveMat=new THREE.ShaderMaterial(waveDef),curMat=new THREE.ShaderMaterial({...waveDef,defines:{...waveDef.defines,CURTAIN:1}});
 const waveMesh=new THREE.Mesh(waveGeo,[waveMat,curMat]);waveMesh.frustumCulled=false;scene.add(waveMesh);[waveMat,curMat].forEach(m=>{m.stencilWrite=false;m.stencilRef=1;m.stencilFunc=THREE.NotEqualStencilFunc;m.stencilWriteMask=0;m.stencilFuncMask=0xff;m.stencilFail=THREE.KeepStencilOp;m.stencilZFail=THREE.KeepStencilOp;m.stencilZPass=THREE.KeepStencilOp});function rStenOff(G,own){G.traverse(o=>{if(!o.isMesh&&!o.isSkinnedMesh&&!o.isLine)return;if(o.renderOrder===-5)o.renderOrder=0;if(own)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;m.stencilWrite=false;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.KeepStencilOp;if(m.userData)delete m.userData.rSten})})}   /* q1125 vanish: a copy for someone else is drawn and occluded as a normal mesh */
 const RSTEN={on:!(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)}catch(e){return false}})(),n:0};function rStenMark(){const GS=[riderG,boardG];try{for(const k in BODIES){const B=BODIES[k];if(B&&B.prop&&B.prop.G)GS.push(B.prop.G)}}catch(e){}   /* q1125 vanish: the hand props ride outside riderG */
-  for(const G of GS)G.traverse(o=>{if((!o.isMesh&&!o.isSkinnedMesh&&!o.isLine)||(o.userData&&o.userData.xr))return;o.renderOrder=-5;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.userData.rSten)return;const mask=G===boardG?2:1;m.userData.rSten=mask;m.stencilWrite=true;m.stencilRef=mask;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;m.stencilWriteMask=mask})})}   /* 2026-11-21 (the user: the bugs round the surfers) the water's cut is the surfer's own outline: he and the board mark the stencil, the wave skips those pixels */
+  for(const G of GS)G.traverse(o=>{if((!o.isMesh&&!o.isSkinnedMesh&&!o.isLine)||(o.userData&&o.userData.xr))return;o.renderOrder=-5;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;const mask=G===boardG?2:1;if(m.userData.rSten===mask&&m.stencilRef===mask&&m.stencilWriteMask===mask&&m.stencilWrite)return;m.userData.rSten=mask;m.stencilWrite=true;m.stencilRef=mask;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;m.stencilWriteMask=mask})})}   /* 2026-11-21 (the user: the bugs round the surfers) the water's cut is the surfer's own outline: he and the board mark the stencil, the wave skips those pixels */
 setInterval(()=>{scene.traverse(o=>{if((o.isSkinnedMesh||o.isPoints)&&o.frustumCulled)o.frustumCulled=false})},3000);   /* skinned bodies and particle clouds: their bounds lie, so they are always drawn */
 
 /* ───────────────────────── surface sampling ───────────────────────── */
@@ -14632,16 +14632,46 @@ function rimVisibilityContact(){
   const strokeAge=game.boardLipStroke?game.t-game.boardLipStroke.last:Infinity;
   return !game.inTube&&((strokeAge>=0&&strokeAge<.42)||(sf.p>(S.top||1)*.87&&!!(sf.cv||sf.pivot>0||sf.bsHit||sf.c360||sf.tt||sf.rh)));
 }
-function lipBoardGrace(){
+// A board touching or leaving the exposed lip occupies its own stencil bit.
+function lipDeckContact(){
   if(sf.mode==='air'&&sf.lipAir)return true;
   if(sf.mode!=='ride'||sf.straight||sf.endCl||sf.belly||sf.introT>0)return false;
-  const top=Math.max(S.top||0,.12),reach=sf.p>=top-Math.max(.3,top*.10);
-  return reach&&(!!sf.tsSnap||!!sf.tt||sf.pivot>.015||!!sf.bsHit||!!sf.cv||!!sf.rh||!!sf.c360);
+  const top=Math.max(S.top||0,.12),reach=sf.p>=top-Math.max(.43,top*.14);
+  const hollow=sf.tsSnap,wall=!game.inTube||hollow&&hollow.ph>=1;
+  const stroke=game.boardLipStroke,age=stroke&&stroke.w===game.waveId?game.t-stroke.last:Infinity;
+  const action=hollow||sf.tsA>.03||sf.tt||sf.pivot>.015||sf.bsHit||sf.cv||sf.rh||sf.c360||
+    sf.fsSnapExit>game.waveAge||Math.abs(sf.om)*sf.V>9&&Math.abs(Math.sin(sf.th))>.44;
+  return !!(wall&&((reach&&action)||sf.tsA>.03||age>=0&&age<.13&&sf.p>top*.61));
+}
+function lipBoardGrace(){
+  if(sf.mode==='air')return !!sf.lipAir;
+  if(sf.mode!=='ride'||sf.belly||sf.straight||sf.endCl||sf.introT>0)return false;
+  // Normal passage under the tube remains honestly occluded.
+  if(game.inTube&&!(sf.tsSnap&&sf.tsSnap.ph>=1)&&!(sf.tsA>.03))return false;
+  if(game.replay)return (sf.lipDeckT||0)>0||sf.tsA>.03;
+  return lipDeckContact()||(sf.lipDeckT||0)>0&&sf.lipDeckW===game.waveId;
+}
+function lipDeckTick(dt){
+  if(game.replay)return;
+  if(sf.lipDeckW!==game.waveId){sf.lipDeckW=game.waveId;sf.lipDeckT=0;}
+  sf.lipDeckT=lipDeckContact()?.48:Math.max(0,(sf.lipDeckT||0)-dt);
+}
+function verifyDeckStamp(){
+  boardG.traverse(o=>{
+    if(!o.isMesh||o.userData.xr)return;
+    o.renderOrder=-5;
+    for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+      if(!m)continue;
+      m.userData.rSten=2;m.stencilWrite=true;m.stencilRef=2;m.stencilWriteMask=2;
+      m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;
+    }
+  });
 }
 function riderCut(){const U=waveMat.uniforms,externalReplayTube=game.replay&&game.inTube&&lastShot!=='gopro'&&lastShot!=='follow',on=sf.visible&&riderG.visible&&boardG.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float');
   if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();const rimAttack=rimVisibilityContact();/* If the actual curtain hides the entire deck and body, do not punch the opaque board through it. */
   const behindCurtain=XR.bh===3&&XR.hid>=.8&&XR.bf<.54&&XR.fo<.6&&XR.mat.visible;
   const boardOnly=!!on&&lipBoardGrace();
+  if(boardOnly)verifyDeckStamp();
   for(const mat of [waveMat,curMat]){
     mat.stencilFunc=THREE.EqualStencilFunc;
     mat.stencilRef=0;
@@ -14871,6 +14901,8 @@ const _fl=new V3();function placeSurfer(dt,time){
   riderG.quaternion.copy(boardG.quaternion).multiply(qS.setFromAxisAngle(UPV,rootYaw-slip));
   sf.pos.copy(boardG.position);sf.f.set(1,0,0).applyQuaternion(boardG.quaternion);sf.up.set(0,1,0).applyQuaternion(boardG.quaternion);sf.right.set(0,0,1).applyQuaternion(boardG.quaternion);
   riderG.position.copy(boardG.position);riderG.visible=boardG.visible=true;A.throw=Math.max(0,A.throw-dt/0.30);
+  lipDeckTick(dt);
+  if((sf.hideT||0)>0&&(lipBoardGrace()||sf.lipDeckT>0&&!game.inTube))sf.hideT=0;
   if((sf.hideT||0)>0&&!lipBoardGrace()){sf.hideT-=dt;riderG.visible=boardG.visible=false;if(sf.hideT<=0){splash(44,sf.pos,1.3);sf.claimT=2.6;sf.claimV=0;sfxNoise(0.3,2600,0.18)}}   /* ...and he comes out the middle of it still on his feet, arms up */
   if(A.tb){const B=A.tb;B.t+=dt;const u=clamp(B.t/B.T,0,1),w=u*u*u*(u*(u*6-15)+10),te=0.2*(1-Math.exp(-B.t/0.2));   /* quintic ease: no jump in position, speed or acceleration */
     _a.copy(B.bp).addScaledVector(B.bv,te);boardG.position.lerpVectors(_a,boardG.position,w);riderG.position.copy(boardG.position);
@@ -15728,8 +15760,8 @@ function grab(){const c=renderer.domElement,zoom=1.2;let sw=c.width/zoom,sh=sw*9
 /* ───────────────────────── main loop ───────────────────────── */
 const elScore=$('score').querySelector('b'),elSpeed=$('speed').querySelector('b'),elCombo=$('combo'),elTube=$('tube'),elTubeB=elTube.querySelector('b'),elBar=$('wavebar').querySelector('i');
 let tkErr=0,last=performance.now(),lastRaf=last,rafD=16.7,cadN=0,cadHold=4,cadBack=6,prPend=false,prOk=0,prN=0,clockT=0,hudAcc=0,hudPts=-1,hudSpd=-1,hudCmb=null,hudTube='',hudBar='';
-const REC_KEYS=['rhFanTime','lipAir','lipAirT','lipHX','lipHY','lipHZ','lipPY','lipPZ','straight','endCl','claimV','ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
-      REC_LERP=['lipAirT','lipPY','lipPZ','tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
+const REC_KEYS=['rhFanTime','lipDeckT','lipAir','lipAirT','lipHX','lipHY','lipHZ','lipPY','lipPZ','straight','endCl','claimV','ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
+      REC_LERP=['lipDeckT','lipAirT','lipPY','lipPZ','tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
 let psFrameShown=false;
 /* Rotation is its own suspension, not a toggle of the user's pause setting. */
 let psRotateSuspended=false;
@@ -15844,7 +15876,7 @@ function xrayTick(dt){
   if(XR.t<=0){XR.t=.5;for(const G of [riderG,boardG])G.traverse(o=>{
     if(!o.isMesh||o.userData.xr||XR.done.has(o))return;XR.done.add(o);
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    for(const v of ms){if(v){v.stencilWrite=true;v.stencilRef=1;v.stencilFunc=THREE.AlwaysStencilFunc;v.stencilZPass=THREE.ReplaceStencilOp}}
+    for(const v of ms){if(v&&!RSTEN.on){v.stencilWrite=true;v.stencilRef=1;v.stencilFunc=THREE.AlwaysStencilFunc;v.stencilZPass=THREE.ReplaceStencilOp}}
     const m0=ms[0],deck=G===boardG;
     if((deck&&!o.userData.xrDeck)||(m0&&(m0.alphaTest>0||m0.transparent)))return;
     let gm;
