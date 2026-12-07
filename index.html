@@ -16030,9 +16030,9 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2
     // throw share one over-the-crest route instead of separate front/back jets.
     const f=crownAt(x),cy=crownYAt(f),cz=crownZAt(f);
     const seed=sprRandom(),reach=clamp(1.85+Math.abs(vz)*.17+seed*.80,2.10,4.3);
-    const face=crownFrontAt(f),z0=clamp(z,face+.13,face+.82),y0=Math.max(y,cy-.58+.15*seed);
+    const face=crownFrontAt(f),z0=clamp(z,face+.13,face+.82),y0=Math.max(y,cy-.22+.18*seed);
     const T=clamp(.84+Math.max(vy,0)*.038+seed*.22,.86,1.35);
-    const raise=.54+Math.min(6.9,Math.max(vy,0))*.17+.26*seed;
+    const raise=.79+Math.min(6.9,Math.max(vy,0))*.19+.38*seed;
     const b=i*6;
     pBorn[b]=y0-cy;pBorn[b+1]=z0-face;pBorn[b+2]=reach;pBorn[b+3]=raise;
     // Fan across the face first. One continuous width spreads outward; the
@@ -16040,7 +16040,7 @@ function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2
     pBorn[b+4]=.36+.31*seed;
     pBorn[b+5]=.48+.38*seed+.055*Math.min(8,Math.abs(vz));
     x+=rootN.x*.04;y=y0;z=z0;life=T;vx=clamp(vx*.73,-10,12);vy=0;vz=0;pRoute[i]=1;
-    pCrest[i]=Math.max(k,.68);
+    pCrest[i]=1+Math.max(k,.68); // physical over-crest cohort; separate visibility envelope
   }else if(k>.005){
     const clearance=(fd===1?.08:.20)*k;
     x+=rootN.x*clearance;y+=rootN.y*clearance+.05*k;z+=rootN.z*clearance;
@@ -16060,10 +16060,10 @@ const partMat=new THREE.ShaderMaterial({
   vertexShader:`attribute float aCrest;attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;
     varying float vSz,vCrest;
     void main(){vec4 mv=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vS=aSeed;
-      vSz=aSA.x;vCrest=aCrest;
+      vSz=aSA.x;float fly=step(1.001,aCrest);vCrest=aCrest-fly;
 
-      float ps=aSA.x*uScale/max(-mv.z,0.3);vK=step(15.,aSA.y);vF=step(5.,aSA.y)*(1.-vK);vA=(aSA.y-10.*vF-20.*vK)*mix(min(1.,ps*0.5),min(1.,ps*.73),vCrest)*mix(mix(1.,0.25,smoothstep(0.5,1.6,aSA.x)),1.,vF)*smoothstep(2.2+3.8*uRep,9.0+9.0*uRep,-mv.z)*mix(mix(.15,.52,vCrest),1.,smoothstep(uRZ-1.6,uRZ+0.1,-mv.z))*(1.-uRep*mix(.85,.62,vCrest)*smoothstep(90.,260.,ps)*smoothstep(0.9,2.0,aSA.x));   /* 2026-11-18 replay cameras come in close: big soft puffs near the lens fade out instead of standing in the air as white clouds */
-      {vec3 ca=uRP-cameraPosition;float L=length(ca);vec3 cd=ca/max(L,1e-3);float tq=dot(position-cameraPosition,cd);vec3 qp=position-cameraPosition-cd*tq;float rd=length(qp),near=1.-smoothstep(1.2+0.6*aSA.x,2.4+1.0*aSA.x,rd);vA*=1.-mix(.985,.77,vCrest)*near*smoothstep(L+0.8,L-0.3,tq)*step(0.,tq);}   /* 2026-11-18 spray and white water between the camera and the surfer fade out around him: he is never lost in a cloud (only the water itself may cover him, in the barrel or when he goes down) */gl_PointSize=clamp(ps,0.,380.-150.*uRep);if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
+      float ps=aSA.x*uScale/max(-mv.z,0.3);vK=step(15.,aSA.y);vF=step(5.,aSA.y)*(1.-vK);vA=(aSA.y-10.*vF-20.*vK)*mix(min(1.,ps*0.5),min(1.,ps*.73),vCrest)*mix(mix(1.,0.25,smoothstep(0.5,1.6,aSA.x)),1.,vF)*smoothstep(mix(2.2+3.8*uRep,.35,fly),mix(9.0+9.0*uRep,4.7+1.8*uRep,fly),-mv.z)*mix(mix(mix(.15,.52,vCrest),.94,fly),1.,smoothstep(uRZ-1.6,uRZ+0.1,-mv.z))*(1.-uRep*mix(.85,.62,vCrest)*smoothstep(90.,260.,ps)*smoothstep(0.9,2.0,aSA.x));   /* 2026-11-18 replay cameras come in close: big soft puffs near the lens fade out instead of standing in the air as white clouds */
+      {vec3 ca=uRP-cameraPosition;float L=length(ca);vec3 cd=ca/max(L,1e-3);float tq=dot(position-cameraPosition,cd);vec3 qp=position-cameraPosition-cd*tq;float rd=length(qp),near=1.-smoothstep(1.2+0.6*aSA.x,2.4+1.0*aSA.x,rd);vA*=1.-mix(.985,.77,vCrest)*near*(1.-smoothstep(mix(L-.3,L-1.1,fly),L+.8,tq))*step(0.,tq)*mix(1.,.28,fly);}   /* 2026-11-18 spray and white water between the camera and the surfer fade out around him: he is never lost in a cloud (only the water itself may cover him, in the barrel or when he goes down) */gl_PointSize=clamp(ps,0.,380.-150.*uRep);if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
       vStr=0.;vDir=vec2(uW2>0.5?0.:1.,0.);if(vK>0.5||uW2>0.5){vec4 p1=projectionMatrix*viewMatrix*vec4(position+aV*0.06,1.);vec2 d=(p1.xy/p1.w-gl_Position.xy/gl_Position.w)*vec2(uAsp,1.);float dl=length(d);vDir=dl>1e-5?vec2(d.x,-d.y)/dl:vec2(1.,0.);}
       if(uW2>0.5&&vK<0.5)vStr=1.-smoothstep(0.25,0.6,aSA.x);   /* up-1203d POOL: the small drops and bits of white water drawn out along their flight, the bigger the rounder */
       vec3 V=normalize(cameraPosition-position);vB=pow(clamp(dot(V,-uSun)*.5+.5,0.,1.),3.);}`,
@@ -16126,7 +16126,7 @@ function updateParticles(dt){
         const b=i*6,oldY=pP[a+1],oldZ=pP[a+2];
         pP[a]+=pV[a]*dt;
         const f=crownAt(pP[a]),hy=crownYAt(f),hz=crownZAt(f),face=crownFrontAt(f);
-        const turn=pBorn[b+4],wrap=sstep(turn,turn+.25,k),dropAt=Math.min(.87,turn+.21);
+        const turn=pBorn[b+4],wrap=sstep(turn,turn+.25,k),dropAt=Math.min(.93,turn+.25);
         const outward=sstep(0,.31,k),frontZ=face+pBorn[b+1]+outward*pBorn[b+5];
         const z=lerp(frontZ,hz-pBorn[b+2],wrap);
         const apex=hy+pBorn[b+3],fall=sstep(dropAt,1,k);
@@ -16135,7 +16135,7 @@ function updateParticles(dt){
         // Real position and depth are preserved. It can sink into water only
         // after crossing the crown; the center remains above any crest under it.
         let y=k<=dropAt?yFront:Math.max(rearY+.035,lerp(apex,rearY+.035,fall));
-        if(wrap>.045&&wrap<.86)y=Math.max(y,hy+.15);
+        if(wrap>.015&&wrap<.98)y=Math.max(y,hy+.31+Math.min(.30,pS0[i]*.5));
         if(z>face+.11&&k<dropAt)frontLive++;
         if(wrap>.045&&wrap<.86){minEdge=Math.min(minEdge,y-hy);overEdge++;}
         pP[a+1]=y;pP[a+2]=z;
@@ -16147,11 +16147,13 @@ function updateParticles(dt){
         pV[a]*=d;pV[a+1]=pV[a+1]*d-pGr[i]*dt;pV[a+2]*=d;
         pP[a]+=pV[a]*dt;pP[a+1]+=pV[a+1]*dt;pP[a+2]+=pV[a+2]*dt;
       }
-      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k))*(1-.17*pCrest[i]*sstep(.18,.75,k));pSA[i*2+1]=pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]?10:0);
+      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k))*(1-.17*(pCrest[i]-pRoute[i])*sstep(.18,.75,k));pSA[i*2+1]=pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]?10:0);
       if(pRoute[i]){
         // A fading edge on arrival, never a mid-air chop at the crown.
         const tag=pFd[i]===2?20:(pFd[i]?10:0);
-        pSA[i*2+1]=tag+(pSA[i*2+1]-tag)*(1-.87*sstep(.79,1,k));
+        const overK=sstep(0,.13,k)*(1-sstep(Math.min(.94,pBorn[i*6+4]+.19),1,k));
+        const core=(pFd[i]===2?.64:pFd[i]===1?.64:.76)*pAl[i]*overK;
+        pSA[i*2+1]=tag+Math.max((pSA[i*2+1]-tag)*(1-.87*sstep(.82,1,k)),core);
       }else if(pOldFan[i]===2){
         const tag=pFd[i]===2?20:(pFd[i]?10:0);
         pRetire[i]-=dt;
@@ -16243,7 +16245,10 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
     crest=Math.max(crest,.91);sampleSurf(sf.lipHX,0,lipSample);
     const h=lipSample.top;sampleSurf(sf.lipHX,h,lipSample);rootN.copy(lipSample.n);
   }else contactAcc=0;
-  const crossing=contactArc||crest>.17&&!!realMove&&(rel>=.79||(sf.p>top-.36&&rel>.67));
+  const col=crest>.04&&sf.mode==='ride'?crownAt(sf.pos.x):null;
+  const atRim=col!==null&&rel>.63&&sf.pos.y>crownYAt(col)-Math.max(.65,top*.13);
+  const crossing=contactArc||crest>.105&&(!!realMove||Math.abs(sf.om)*sf.V>11)&&
+    (rel>=.76||atRim||(sf.p>top-.44&&rel>.63));
   if(crossing){
     if(lipLatch<=0){
       lipStarted=game.t;stats.overStrokes=(stats.overStrokes||0)+1;
@@ -16264,7 +16269,7 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
   flightTag=contactArc||lipLatch>0&&rel>.61&&sf.mode==='ride'&&sf.visible;
   fanSource=true;
   crestExposed=crest;
-  focus=Math.max(crest,focus*Math.exp(-dt*5.5));
+  focus=Math.max(crest,lipLatch>0?.88:0,focus*Math.exp(-dt*3.0));
   stats.crest=crest;stats.focus=focus;
   const before=stats.n;
   run(dt);stats.active=stats.n>before?1:0;
