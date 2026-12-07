@@ -15758,8 +15758,9 @@ const BK_MAX=120000,BK_STRIDE=16,BK_DRAW=32000;
 let bkTape=new Float32Array(BK_MAX*BK_STRIDE);
 const bkPos=new Float32Array(BK_DRAW*3),bkInfo=new Float32Array(BK_DRAW*3);
 const bkF=new V3(),bkPrevF=new V3(),bkOut=new V3(),bkLat=new V3(),bkRoot=new V3(),bkVel=new V3(),bkUp=new V3(),bkPrevRoot=new V3();
+const bkAcross=new V3(),bkNose=new V3(),bkLaunch=new V3();
 // One collision-tested water parcel carries eleven independently rendered microdrops.
-const BK_GRAINS=11;
+const BK_GRAINS=36,BK_GRAINS_LITE=22,BK_DENSITY=500,BK_SIDE_METRES=2.0;
 const bkGeo=new THREE.InstancedBufferGeometry();
 bkGeo.instanceCount=BK_GRAINS;
 bkGeo.setAttribute('grainId',new THREE.InstancedBufferAttribute(Float32Array.from({length:BK_GRAINS},(_,i)=>i),1));
@@ -15767,39 +15768,46 @@ bkGeo.setAttribute('position',new THREE.BufferAttribute(bkPos,3).setUsage(THREE.
 bkGeo.setAttribute('dropInfo',new THREE.BufferAttribute(bkInfo,3).setUsage(THREE.DynamicDrawUsage));
 bkGeo.setDrawRange(0,0);
 const bkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
- uniforms:{pixelH:{value:720},water:{value:new THREE.Color(.40,.62,.69)},sun:{value:SUN}},
- vertexShader:`attribute vec3 dropInfo;attribute float grainId;uniform float pixelH;varying vec3 info;varying vec3 viewRay;
+ uniforms:{pixelH:{value:720},grainCount:{value:BK_GRAINS},clusterMass:{value:11*BK_DENSITY/BK_GRAINS},water:{value:new THREE.Color(.40,.62,.69)},sun:{value:SUN}},
+ vertexShader:`attribute vec3 dropInfo;attribute float grainId;uniform float pixelH,grainCount;varying vec3 info;varying vec3 viewRay;varying float fleck;
  float grainHash(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453123);}
- void main(){info=dropInfo;vec3 world=position;
+ void main(){info=dropInfo;vec3 world=position;fleck=grainHash(vec2(info.x*683.+grainId*1.27,info.y*153.));
  if(grainId>.5){
    if(info.z<0.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
    float a=grainId*2.399963+6.28318*grainHash(vec2(info.x*638.,info.y*91.));
    float rnd=grainHash(vec2(info.y*31.,grainId+.3));
-   float spread=(.048+.38*min(info.z,.95))*sqrt((grainId+.5)/11.)*(.68+.64*rnd);
+   float spread=(.060+.47*min(info.z,1.1))*sqrt((grainId+.5)/grainCount)*(.65+.69*rnd);
    world+=vec3(cos(a),sin(a*1.39)*.5,sin(a))*spread;
    info.x*=.67+.33*rnd;
    info.y*=.77+.12*rnd;
  }
  vec4 p=modelViewMatrix*vec4(world,1.);viewRay=normalize(cameraPosition-world);gl_Position=projectionMatrix*p;
  gl_PointSize=clamp(info.x*pixelH*projectionMatrix[1][1]/max(.5,-p.z),.95,3.4);}`,
- fragmentShader:`precision highp float;varying vec3 info;varying vec3 viewRay;uniform vec3 water,sun;
+ fragmentShader:`precision highp float;varying vec3 info;varying vec3 viewRay;varying float fleck;uniform vec3 water,sun;uniform float clusterMass;
  void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;
  float edge=1.-smoothstep(.65,1.,r),glint=exp(-38.*dot(q+vec2(.27,.32),q+vec2(.27,.32)));
  float back=pow(max(0.,dot(viewRay,-sun)),3.);
  vec3 c=mix(water,vec3(.92,.98,1.),.42+.18*back+.39*glint);
  c*=.80+.20*sqrt(max(0.,1.-r));c+=glint*.30;
- gl_FragColor=vec4(c,info.y*edge*(.60+.40*sqrt(max(0.,1.-r))));}`});
+ float a=info.y*edge*(.60+.40*sqrt(max(0.,1.-r)));
+ // Statistically integrate the micrograins below one pixel, retaining individual silhouettes and glints.
+ // More water is optical coverage, never a white ribbon or enlarged hailstones.
+ if(info.z>=0.){
+   float micro=1.-exp(-clusterMass*(.0007+.0035*fleck*fleck)*edge*info.y);
+   a=mix(a,1.-(1.-a)*(1.-micro),.76);
+ }
+ gl_FragColor=vec4(c,a);}`});
 const bkPoints=new THREE.Points(bkGeo,bkMat);bkPoints.frustumCulled=false;bkPoints.renderOrder=5;scene.add(bkPoints);
 function bkRand(){BUCKET.seed=(Math.imul(BUCKET.seed,1664525)+1013904223)>>>0;return BUCKET.seed/4294967296}
 function bucketOwns(){return !!(BUCKET&&BUCKET.on&&sf.visible&&boardG.visible&&sf.mode==='ride'&&!sf.belly&&!sf.ffU
  &&!BOARD.foil&&!BOARD.hover&&!(sf.introT>0)&&(sf.cv||sf.tt||sf.rh||sf.c360||
    sf.pivot>0&&sf.p>.59*(S.top||1)&&(sf.burst>.28||sf.bsHit)))}
 function bkReset(){BUCKET.n=0;BUCKET.acc=0;BUCKET.last=-1;BUCKET.kind=0;BUCKET.hits=0;BUCKET.overflow=0;BUCKET.seed=0x71207;BUCKET.wave=game.waveId;}
-function bkAdd(t,x,y,z,vx,vy,vz,size,alpha,drag){
+function bkAdd(t,x,y,z,vx,vy,vz,size,alpha,drag,rail,sideTravel){
  if(BUCKET.n>=800000){BUCKET.overflow++;return}
  if((BUCKET.n+1)*BK_STRIDE>bkTape.length){const grown=new Float32Array(Math.min(800000*BK_STRIDE,Math.ceil(bkTape.length*1.5)));grown.set(bkTape);bkTape=grown}
  const k=BUCKET.n++*BK_STRIDE;
- bkTape[k]=t;bkTape[k+1]=x;bkTape[k+2]=y;bkTape[k+3]=z;bkTape[k+4]=vx;bkTape[k+5]=vy;bkTape[k+6]=vz;bkTape[k+7]=size;bkTape[k+8]=alpha;bkTape[k+9]=drag;bkTape[k+10]=-1;
+ bkTape[k]=t;bkTape[k+1]=x;bkTape[k+2]=y;bkTape[k+3]=z;bkTape[k+4]=vx;bkTape[k+5]=vy;bkTape[k+6]=vz;bkTape[k+7]=size;bkTape[k+8]=alpha;bkTape[k+9]=drag;bkTape[k+10]=-1;bkTape[k+14]=rail;bkTape[k+15]=sideTravel;
 }
 function bucketDrive(dt){
  if(BUCKET.wave!==game.waveId&&!game.replay)bkReset();
@@ -15829,36 +15837,51 @@ function bucketDrive(dt){
  BUCKET.active=load;if(load<.012){BUCKET.acc=0;return}
  bkLat.set(0,0,1).applyQuaternion(boardG.quaternion);
  const side=bkLat.dot(turn)>=0?1:-1;
- bkRoot.set(-.40*(BOARD.L||1.86),.02,side*(BOARD.W||.49)*.38).multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
+ const L=BOARD.L||1.86,W=BOARD.W||.49;
+ bkRoot.set(-.45*L,.018,side*W*.42).multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
+ bkNose.set(.35*L,.022,side*W*.48).multiply(boardG.scale).applyQuaternion(boardG.quaternion).add(boardG.position);
  // Lift the root onto the exposed face; don't render through the wave or rider.
- bkRoot.addScaledVector(S.n,clamp(.105-S.n.dot(bkVel.copy(bkRoot).sub(S.pos)),0,.45));
+ bkRoot.addScaledVector(S.n,clamp(.13-S.n.dot(bkVel.copy(bkRoot).sub(S.pos)),0,.48));
+ bkNose.addScaledVector(S.n,clamp(.16-S.n.dot(bkVel.copy(bkNose).sub(S.pos)),0,.52));
+ bkAcross.set(turn.z,0,-turn.x).normalize();
+ if(bkAcross.lengthSq()<.1)bkAcross.set(bkF.x,0,bkF.z).normalize();
+ if(bkAcross.dot(bkF)<0)bkAcross.negate();
  bkUp.copy(S.n).multiplyScalar(.28);bkUp.y+=.85;bkUp.normalize();
  const lite=QCOARSE||qLite||pThin||qLevel>=5;
  // Original volume is a ceiling; power buys density and width, never bigger drops.
- const rate=(kind===3?23500:kind===2?22500:14500)*(.55+.45*speed)*load*(lite?.62:1);
+ const rate=(kind===3?25800:kind===2?25900:18200)*(.60+.40*speed)*load*(lite?.67:1);
  BUCKET.acc+=rate*span;
  const pending=Math.floor(BUCKET.acc),count=Math.min(1150,pending);BUCKET.acc-=pending;
  for(let j=0;j<count;j++){
-   const edge=bkRand()<.25,u=edge?bkRand():(bkRand()+bkRand()+bkRand())/3;
+   const edge=bkRand()<.38,u=edge?bkRand():(bkRand()+bkRand()+bkRand())/3;
    const fan=(u-.5)*(kind===2?1.35:kind===3?.72:1.0),a=(kind===3?.60:.10)+(kind===3?.72:.48)*bkRand();
    const sp=(kind===3?5.1:5.0)+speed*2.0,co=Math.cos(fan),si=Math.sin(fan);
    // Each compact parcel shares momentum; independent depth prevents a flat shell.
    const parcel=Math.floor(j/16),pulse=.91+.09*Math.sin(parcel*2.31+t*9),jitter=edge?.75:.30;
    bkVel.copy(turn).multiplyScalar(co*sp*Math.cos(a)).addScaledVector(bkF,si*sp+.55).addScaledVector(bkUp,sp*Math.sin(a));
    if(kind===3)bkVel.y=sp*Math.sin(a);
-   bkVel.addScaledVector(S.n,Math.max(.0,1.30-bkVel.dot(S.n)));
+   const railU=bkRand(),rail=railU<.35?.60+.40*bkRand():Math.pow(bkRand(),1.7);
+   const sideTravel=BK_SIDE_METRES*(2*u-1);
+   // Add +/- two metres across the fan at the nominal point of flight, in world metres.
+   const nominalFlight=.48+.13*speed+.065*(kind===3);
+   bkVel.addScaledVector(bkAcross,sideTravel/nominalFlight);
+   bkVel.addScaledVector(S.n,Math.max(.0,2.15-bkVel.dot(S.n)));
+   bkVel.y=Math.max(bkVel.y,(kind===3?2.65:1.70)+.72*speed+.32*rail);
    bkVel.multiplyScalar(pulse*(.84+.28*bkRand()));bkVel.x-=CP*.28;
    bkVel.addScaledVector(bkLat,(bkRand()-.5)*jitter);bkVel.y+=(bkRand()-.5)*jitter;
-   const depth=(bkRand()-.5)*.10,along=(bkRand()-.5)*.20,up=bkRand()*.055;
+   bkLaunch.copy(bkRoot).lerp(bkNose,rail).addScaledVector(S.n,rail*.11);
+   const depth=(bkRand()-.5)*.15,along=(bkRand()-.5)*.16,up=bkRand()*.075;
    const born=t-span*(1-j/Math.max(1,count));
    const size=.010+.012*Math.pow(bkRand(),2.2),alpha=(edge?.20:.31)+.28*bkRand();
-   bkAdd(born,bkRoot.x+bkF.x*along+bkLat.x*depth,bkRoot.y+bkF.y*along+up,bkRoot.z+bkF.z*along+bkLat.z*depth,
-     bkVel.x,bkVel.y,bkVel.z,size,alpha,edge?.18+.18*bkRand():.10+.09*bkRand());
+   bkAdd(born,bkLaunch.x+bkF.x*along+bkLat.x*depth,bkLaunch.y+bkF.y*along+up,bkLaunch.z+bkF.z*along+bkLat.z*depth,
+     bkVel.x,bkVel.y,bkVel.z,size,alpha,edge?.18+.18*bkRand():.10+.09*bkRand(),rail,sideTravel);
  }
  bkPrevRoot.copy(bkRoot);
 }
 function bucketDraw(){
- const t=game.t,cap=(QCOARSE||qLite||pThin||qLevel>=5)?9200:16400;let n=0,hits=0,lo=0,hi=BUCKET.n;
+ const t=game.t,lite=QCOARSE||qLite||pThin||qLevel>=5,grains=lite?BK_GRAINS_LITE:BK_GRAINS,cap=lite?7400:11000;
+ let n=0,hits=0,lo=0,hi=BUCKET.n;
+ bkGeo.instanceCount=grains;bkMat.uniforms.grainCount.value=grains;bkMat.uniforms.clusterMass.value=11*BK_DENSITY/grains;
  if(mapUp()){bkPoints.visible=false;return}
  while(lo<hi){const m=(lo+hi)>>1;if(bkTape[m*BK_STRIDE]<t-3.6)lo=m+1;else hi=m}
  for(let i=lo;i<BUCKET.n&&n<cap;i++){
@@ -15883,8 +15906,11 @@ function bucketDraw(){
    if(a>3.55||y<-2)continue;
    const dst=n*3;bkPos[dst]=x;bkPos[dst+1]=y;bkPos[dst+2]=z;bkInfo[dst]=size;bkInfo[dst+1]=alpha;bkInfo[dst+2]=hit>=0&&t>=hit?-1:a;n++;
  }
- BUCKET.live=n;BUCKET.liveHits=hits;BUCKET.visibleDrops=(n-hits)*BK_GRAINS+hits;
- bkGeo.setDrawRange(0,n);bkGeo.attributes.position.needsUpdate=true;bkGeo.attributes.dropInfo.needsUpdate=true;
+ BUCKET.live=n;BUCKET.liveHits=hits;BUCKET.visibleDrops=(n-hits)*grains+hits;
+ bkGeo.setDrawRange(0,n);
+ if(n)for(const key of ['position','dropInfo']){
+   const attr=bkGeo.attributes[key];attr.clearUpdateRanges();attr.addUpdateRange(0,n*3);attr.needsUpdate=true;
+ }
  bkMat.uniforms.pixelH.value=renderer.domElement.height;
  const wc=waveMat.uniforms.uG1.value;bkMat.uniforms.water.value.setRGB(.32+.28*wc.x,.46+.28*wc.y,.50+.28*wc.z);
  bkPoints.visible=!mapUp();
