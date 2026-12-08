@@ -12114,7 +12114,7 @@ function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())re
   game.state='ride';game.waveAge=0;camInit=false;lastShot='';camShotT=9;camBlend=0;if(!att){const mb_=document.body.classList.contains('touch');setCam(mb_?3:1);game.camPicked=false;game.mDir=mb_}else game.mDir=false;   /* 2026-12-03 (the user) on the phone every wave starts on JET SKI, the side camera cutting in now and then */   /* 2026-11-20 every wave starts on the SIDE camera, whichever one was picked last */   /* 2026-11-19 QA: every wave starts with its own opening shot, cut clean (the camera used to glide in from where the last replay left it, the surfer off the frame for the first half second) */
   game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.boardLipStroke=null;game.boardLipReturnPose=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.lastRamp=null;game.finishS=null;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
   game.xOff=rnd(1500);game.endKind='';game.slowT=0;game.replay=null;game.hl=false;game.showCard=null;game.waveId=(game.waveId||0)+1;game.rec=[];game.marks=[];jet.on=false;jet.n=0;jet.next=0.6;
-  Object.assign(sf,{foamReturn:0,ko:null,belly:false,standT:0,pmS:0,pmN:0,pmT:-9,pumpK:0,airPumps:[],airLift:1,layAt:-9,layT:0,glideT:0,laySplash:false,bsHit:0,bsRec:0,blendT:0,foamAt:-9,fV:0,hit:0,flip:0,layT:0,cov:0,fFoam:false,tubeShot:false,camDir:1,tt:null,fsSnapExit:0,tsSnap:null,tsDown:false,tsA:0,tsY:0,tsZ:0,slip:0,slipHold:0,slipMax:0,s:17,V:CP,th:-0.3,rail:0,steer:0,lamG:0,om:0,mode:'ride',visible:true,lam:0,h:0,spin:0,spinVis:0,tube:0,tubeMin:9,pivot:0,introT:2.1,autoTube:0,lipK:0.6,lipO:-1,crestT:0,upT:0,dnT:0,lastTop:-9,cb:null,burst:0,splashed:false,airShot:null,fallAt:0,openT:1.9,openC:0,openCam:true,openTube:false,endCl:false,claimV:0,celebN:'',exV:0,exT:0,exLand:false,straight:false,ffU:0,ffArm:0,ffDrop:0,ffDec:0,wobT:0,koVy:0,koDive:0,snapRet:0,pivPrev:0});
+  Object.assign(sf,{foamReturn:0,ko:null,belly:false,standT:0,pmS:0,pmN:0,pmT:-9,pumpK:0,airPumps:[],airLift:1,layAt:-9,layT:0,glideT:0,laySplash:false,bsHit:0,bsRec:0,bsDirectUntil:0,bsLipPoseUntil:0,vertAim:0,blendT:0,foamAt:-9,fV:0,hit:0,flip:0,layT:0,cov:0,fFoam:false,tubeShot:false,camDir:1,tt:null,fsSnapExit:0,tsSnap:null,tsDown:false,tsA:0,tsY:0,tsZ:0,slip:0,slipHold:0,slipMax:0,s:17,V:CP,th:-0.3,rail:0,steer:0,lamG:0,om:0,mode:'ride',visible:true,lam:0,h:0,spin:0,spinVis:0,tube:0,tubeMin:9,pivot:0,introT:2.1,autoTube:0,lipK:0.6,lipO:-1,crestT:0,upT:0,dnT:0,lastTop:-9,cb:null,burst:0,splashed:false,airShot:null,fallAt:0,openT:1.9,openC:0,openCam:true,openTube:false,endCl:false,claimV:0,celebN:'',exV:0,exT:0,exLand:false,straight:false,ffU:0,ffArm:0,ffDrop:0,ffDec:0,wobT:0,koVy:0,koDive:0,snapRet:0,pivPrev:0});
   buildWave(game.t);sampleSurf(sf.s,0,S);sf.p=0.99*S.top;wake.length=0;
   A.prone=1;A.flail=0;A.grab=0;A.air=0;A.impact=0;A.claim=0;sf.claimT=0;A.crouch.x=0.6;A.crouch.v=0;A.hF.init=false;A.hB.init=false;AT.paddle=0;AT.drag=0;
   riderG.visible=boardG.visible=true;
@@ -14049,6 +14049,14 @@ function fsSnapReturn(rel,forward){
 }
 // Only the finish of a power carve on short faces needs a tighter recovery.
 function pcSmallFace(top){return 1-sstep(2.55,3.35,top)}
+// Backside direct hit: keep the committed bottom-turn heading through the
+// take-up, not the near-lip snap/pump target. The actual crest still owns the exit.
+function bsLipReach(top){return top-Math.min(.12,top*.06)}
+function bsLipTouch(){
+  sf.bsDirectUntil=0;
+  sf.bsLipPoseUntil=game.waveAge+.19;
+  sf.vertAim=Math.max(sf.vertAim||0,.98);
+}
 // A snap request on a pitching wall is its own ride path: the usual barrel rail
 // clamp must remain active for ordinary trim, but not during this one ascent.
 const tsSurf=mkS();
@@ -14086,6 +14094,7 @@ function stepHollowSnap(dt,inp,now){
     sf.s+=Math.max(-.55,sf.V*Math.cos(sf.th)-CP*.68)*dt;
     if(sf.p>=crest-.007){
       sf.vertAim=sstep(.70,.95,Math.sin(sf.th));
+      if(BACK)bsLipTouch();
       sampleSurf(sf.s,sf.p,S);
       if(tryLipRebound(S.top,Math.sin(sf.th),true))return;
       M.ph=1;M.t=0;
@@ -14143,7 +14152,9 @@ function stepRide(dt){
   let inp=game.state==='ride'&&!sf.exV&&!sf.straight?input:{x:0,y:0,crouch:false,stall:false,cut:false};const now=game.waveAge;
   if(sf.fallAt&&now>=sf.fallAt){sf.fallAt=0;if(game.state==='ride'&&!game.attract){sampleSurf(sf.s,sf.p,S);wipe();return}}   // he catches a rail
   sampleSurf(sf.s,sf.p,S);
-  const tsDown=inp.y<-.35,tsPress=tsDown&&!sf.tsDown;sf.tsDown=tsDown;sf.vertAim=0;
+  const tsDown=inp.y<-.35,tsPress=tsDown&&!sf.tsDown;sf.tsDown=tsDown;
+  sf.vertAim=BACK&&sf.bsLipPoseUntil>now&&!sf.straight&&!sf.endCl?
+    .98*sstep(0,.12,sf.bsLipPoseUntil-now):0;
   if(!sf.tsSnap&&hollowSnapReady(sf,game,S,inp,tsPress)){
     sf.tsSnap={ph:0,t:0,v:sf.V,climbLimit:clamp(.42+(S.top-sf.p)/Math.max(3.0,.70*sf.V),1.25,2.65)};sf.snapQ=0;sf.snapRet=0;sf.fsSnapExit=0;sf.pivPrev=0;
     sf.autoTube=0;sf.ffArm=0;sf.ar=null;game.airReq=0;
@@ -14174,7 +14185,7 @@ function stepRide(dt){
     const pt=1700+sf.V*40;award('Roundhouse',pt);reqShot('Roundhouse',pt,0);
   }
   const auto=!!sf.rh&&sf.rh.ph===0;
-  const top=S.top,a=S.alpha,sinA=Math.sin(Math.min(a,1.45)),rel=clamp(sf.p/top,0,1);
+  let top=S.top;const a=S.alpha,sinA=Math.sin(Math.min(a,1.45)),rel=clamp(sf.p/top,0,1);
   const mag=Math.hypot(inp.x,inp.y);let thT,rate,piv=false,sld=false;
   if(!sf.ar&&game.airReq>0&&now>=game.airReq&&now-game.airReq<2.4&&sf.mode==='ride'&&game.state==='ride'&&!sf.cv&&!sf.rh&&!sf.c360&&!sf.tt&&sf.pivot<=0&&!(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&!sf.straight&&!game.inTube&&!sf.endCl)sf.ar={t:0,ph:sf.p>0.5*top&&Math.sin(sf.th)<0.35?0:1};   /* 2026-11-20 (the user: airs failing on some surfers) AIR sets up its own run to the lip */
   if(sf.ar){sf.ar.t+=dt;if(sf.ar.t>3.4||game.state!=='ride'||sf.mode!=='ride'||sf.cv||sf.rh||sf.c360||sf.tt||sf.pivot>0||game.inTube||sf.straight){sf.ar=null;game.airReq=0}}   /* (pressed during a snap, the opening turn or the tube, it waits up to 2.4 s for him to be free; given up, the press is spent) */
@@ -14294,10 +14305,18 @@ function stepRide(dt){
   if(foamDown){thT=lerp(-.10,-1.00,sstep(.26,.78,rel));rate=Math.max(rate||0,piv?10.5:7.0)}
   // Pure up, or a snap already queued on the climb, is a direct attack.
   // A diagonal input still owns its original line. Do not arm an aerial here.
-  const verticalAttack=game.state==='ride'&&!game.attract&&!game.inTube&&!sf.belly&&!sf.straight&&!sf.endCl&&
+  const directContext=game.state==='ride'&&!game.attract&&!sf.belly&&!sf.straight&&!sf.endCl&&
     !sf.cv&&!sf.rh&&!sf.c360&&!sf.tt&&!sf.ar&&!piv&&!sld&&!fsSnapOut&&!foamDown&&!inp.crouch&&!game.airReq&&
-    !(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.V>4.2&&
-    (inp.y>.52&&Math.abs(inp.x)<.24||sf.snapQ>0);
+    !(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0);
+  const directUp=inp.y>.52&&Math.abs(inp.x)<.24;
+  const bsAllowed=BACK&&directContext&&sf.V>3.6&&sf.s>-.55&&!inp.stall&&Math.abs(inp.x)<.30&&
+    !inp.cut&&!inp.ocv&&Math.sin(sf.th)>.72&&!(inp.y<-.30&&rel<.42);
+  const bsSnapIntent=inp.y<-.30&&rel>.42&&Math.sin(sf.th)>.87;
+  if(!bsAllowed||sf.bsDirectUntil<=now)sf.bsDirectUntil=0;
+  if(bsAllowed&&!game.inTube&&sf.V>4.2&&(directUp||sf.snapQ>0||bsSnapIntent)&&!(sf.bsDirectUntil>0))
+    sf.bsDirectUntil=now+clamp(.38+(top-sf.p)/Math.max(2.9,.70*sf.V),.70,2.45);
+  const bsVertical=bsAllowed&&sf.bsDirectUntil>now;
+  const verticalAttack=bsVertical||directContext&&!game.inTube&&sf.V>4.2&&(directUp||sf.snapQ>0);
   if(verticalAttack){thT=PI*.5;rate=Math.max(rate||0,10.2);}
   let d=wrapPi(thT-sf.th);
   if(fsSnapOut&&piv&&sf.th>0&&thT<0&&d>0)d-=2*PI;
@@ -14327,13 +14346,15 @@ function stepRide(dt){
   // rabeta: a quick tap snaps and the board comes straight back; holding the turn pushes the tail right round until he rides tail-first
   {const key=mag>0.3&&sf.introT<=0,dn=key&&inp.y<-0.3,sth0=Math.sin(sf.th);
    const lipP=Math.max(0.62*top,top-0.22-0.05*top),LR=Math.max(0.6,lipP/top-0.035);   /* snap1204 the lip line: the same height as the off-the-lip hit */
-   if(!sf.tt&&!sf.rh&&dn&&!piv&&sth0>0.3&&rel>0.42&&rel<LR&&sf.V>4.2&&Math.cos(sf.th)>-0.3&&!(sf.snapQ>0)&&game.state==='ride')sf.snapQ=now;   /* (2026-12-04 the user: the snap has to hit the lip) pressed on the way up below the lip: he carries on up to it first */
-   const qGo=sf.snapQ>0&&(rel>=LR||sth0<0.15||now-sf.snapQ>0.9||sf.mode!=='ride');if(sf.snapQ>0&&(sf.tt||sf.rh||(piv&&!qGo)||sf.mode!=='ride'))sf.snapQ=0;
-   if(!sf.tt&&!sf.rh&&(dn||qGo)&&rel>0.42&&Math.cos(sf.th)>-0.3&&sf.V>4.2&&(qGo||(piv&&rel>0.7)||(sth0>0.3&&rel>=LR)||(now-sf.lastTop<0.55&&rel>0.75))){
+   if(!sf.tt&&!sf.rh&&dn&&!piv&&sth0>0.3&&rel>0.42&&(bsVertical?sf.p<bsLipReach(top):rel<LR)&&sf.V>4.2&&Math.cos(sf.th)>-0.3&&!(sf.snapQ>0)&&game.state==='ride')sf.snapQ=now;   /* (2026-12-04 the user: the snap has to hit the lip) pressed on the way up below the lip: he carries on up to it first */
+   const onLip=bsVertical?sf.p>=bsLipReach(top):rel>=LR;
+   const qGo=sf.snapQ>0&&(onLip||!bsVertical&&(sth0<0.15||now-sf.snapQ>0.9||sf.mode!=='ride'));if(sf.snapQ>0&&(sf.tt||sf.rh||(piv&&!qGo)||sf.mode!=='ride'))sf.snapQ=0;
+   if(!sf.tt&&!sf.rh&&(dn||qGo)&&rel>0.42&&Math.cos(sf.th)>-0.3&&sf.V>4.2&&(qGo||(piv&&rel>0.7)||(sth0>0.3&&onLip)||(!bsVertical&&now-sf.lastTop<0.55&&rel>0.75))){
      const q_=qGo;
+     if(bsVertical)bsLipTouch();
      if(tryLipRebound(top,sth0,true))return;
      sf.snapQ=0;sf.fsSnapExit=0;sf.tt={dir:-1,t:0,ph:0,hold:0,target:0,frontSnap:!BACK&&!sf.bsHit};
-     if(!piv&&(sth0>0.3||q_)){sf.pivot=0.42;sf.pivotTh=-0.85;sf.burst=Math.max(sf.burst,0.9);sf.p=Math.min(sf.p,lipP);
+     if(!piv&&(sth0>0.3||q_)){sf.pivot=0.42;sf.pivotTh=-0.85;sf.burst=Math.max(sf.burst,0.9);sf.p=Math.min(sf.p,bsVertical?bsLipReach(top):lipP);
        if(game.state==='ride'){try{const fz=S.foam>0.45,vt=Math.abs(sth0);if(S.aMax>0.5||fz)lipBreak(fz?0.30:(0.40+0.30*vt)*(1+0.15*(typeof wcK==='function'?wcK():0)))}catch(e){}mvSplash(22,S.pos,1.0);A.impact=Math.max(A.impact||0,0.35);game.shake=Math.max(game.shake||0,0.22)}}   // committed snap: a tap is enough to redirect
      if(game.state==='ride')sfxNoise(0.35,2400,0.22)}
    sf.layT=Math.max(0,sf.layT-dt);
@@ -14361,7 +14382,7 @@ function stepRide(dt){
     sf.rail=damp(sf.rail,0,6,dt);
   }else sf.th=wrapPi(sf.th+sf.om*(!piv&&!(sf.tt&&sf.tt.ph>0)?1+0.35*Math.min(Math.abs(sf.slip),1):1)*dt);
   if(verticalAttack){
-    sf.vertAim=sstep(.57,.91,sf.p/top)*sstep(.55,.94,Math.sin(sf.th))*(sf.pivot>0?.79:1);
+    sf.vertAim=Math.max(sf.vertAim,sstep(.57,.91,sf.p/top)*sstep(.55,.94,Math.sin(sf.th))*(sf.pivot>0?.79:1));
   }
   const pw=sstep(0.2,0.9,game.Hbase);
   const Vtrim=(3.8+8.4*sstep(0,0.85,sinA)*pw)*BOARD.spd*(1+0.75*BIGK);
@@ -14427,12 +14448,20 @@ function stepRide(dt){
   {const drop=(sf.prevTop||top)-top;if(sf.mode==='ride'&&drop>0.2&&S.foam>0.4&&sf.p>top-0.1&&!sf.pivot)sf.p=Math.max(top-0.1,sf.p-drop*1.05);sf.prevTop=top}   // the white water collapsed under him: he goes down with it instead of being left hanging over the lip
   if(sf.p<-1.6)sf.p+=2.4*dt*clamp((-sf.p-1.6)/2+0.3,0,1.5);   // room to carve the bottom turn a little way out past the base
   if(sf.p<-9)sf.p=-9;
-  if(!sf.rh&&(game.inTube||(sf.cov||0)>0.3)&&sf.mode==='ride'&&top>1)sf.p=Math.min(sf.p,0.62*top);   /* 2026-11-18 covered up in the barrel he can only settle inside it: no climbing out through the lip */
+  if(!sf.rh&&!bsVertical&&(game.inTube||(sf.cov||0)>0.3)&&sf.mode==='ride'&&top>1)sf.p=Math.min(sf.p,0.62*top);   /* 2026-11-18 covered up in the barrel he can only settle inside it: no climbing out through the lip */
   if(sf.s>66)sf.s=66;
+  // Recheck the geometry after translation; the lip height changes along the wave.
+  if(bsVertical&&sf.p>.78*top){sampleSurf(sf.s,sf.p,S);top=S.top}
   // top of the wave
   if(verticalAttack)sf.vertAim=Math.max(sf.vertAim,sstep(.58,.91,sf.p/top)*sstep(.54,.94,st));
   const vp=sf.V*(foamDown?Math.min(st,0):st);
-  if(!foamDown&&!inp.crouch&&!game.airReq&&tryLipRebound(top,st,false))return;
+  const bsCrest=bsVertical&&sf.p>=bsLipReach(top)&&vp>0;
+  // Match the rebound to real contact, not the lower snap queue landmark.
+  if(bsCrest&&!sf.snapQ)bsLipTouch();
+  if(!foamDown&&!inp.crouch&&!game.airReq&&(!bsVertical||bsCrest)&&tryLipRebound(top,st,bsCrest&&sf.snapQ>0))return;
+  // If the lip is not throwing, give the already queued tap to the normal
+  // snap/tail handler on the next substep instead of replacing it with an auto hit.
+  if(bsCrest&&sf.snapQ>0)sf.p=bsLipReach(top);
   // Only rebound on the junction, not on an unrelated piece of open lip.
   if(auto&&sf.rh.climb&&ct<.28){
     const R=sf.rh,gap=sf.s-R.sF,near=gap<1.55||S.foam>.38&&gap<2.35;
@@ -14447,20 +14476,20 @@ function stepRide(dt){
   if(foamDown&&sf.cv&&sf.cv.foamExit&&sf.s<2.1)sf.s=2.1;
   if(sf.rh&&sf.rh.ph>=1&&sf.s<1.3)sf.s=1.3;else if(game.waveAge<(sf.rhHold||0)&&sf.s<0.9)sf.s=0.9;   /* and coming down off it the curl does not catch him (the hit is up by the lip now, closer to it) */
   if(auto&&vp>0&&sf.p>top-0.16){sf.p=top-0.16;sf.rh.up=false}
-  if(sf.c360&&vp>0&&sf.p>top-0.1)sf.p=top-0.1;if(sf.cv&&vp>0&&sf.p>top-0.03)sf.p=top-0.03;if(sf.rh&&sf.rh.ph>=1&&vp>0&&sf.p>top-0.16)sf.p=top-0.16;if(sf.pivot>0&&!sf.rh&&vp>0&&sf.p>top-0.30)sf.p=top-0.30;   /* 2026-11-19 the snap turns just under the lip, not over it */   /* 2026-11-19 the cutback's hit stays on the lip: it does not carry on over it into a floater */   /* the carve 360 turns on the face, never over the top of it */   // committed: the lip and the foam on the way do not take over
+  if(sf.c360&&vp>0&&sf.p>top-0.1)sf.p=top-0.1;if(sf.cv&&vp>0&&sf.p>top-0.03)sf.p=top-0.03;if(sf.rh&&sf.rh.ph>=1&&vp>0&&sf.p>top-0.16)sf.p=top-0.16;if(sf.pivot>0&&!sf.rh&&vp>0){const cap=lerp(top-.30,bsLipReach(top),BACK&&sf.bsLipPoseUntil>now?sstep(0,.12,sf.bsLipPoseUntil-now):0);if(sf.p>cap)sf.p=cap}   /* 2026-11-19 the snap turns just under the lip, not over it */   /* 2026-11-19 the cutback's hit stays on the lip: it does not carry on over it into a floater */   /* the carve 360 turns on the face, never over the top of it */   // committed: the lip and the foam on the way do not take over
   if(sf.p>=top-0.20&&vp>0&&sf.tt&&sf.tt.ph>0){sf.p=top-0.20;sf.th=damp(sf.th,-0.2,6,dt)}
-  else if(sf.p>=top-0.12&&vp>0&&!auto&&!sf.c360&&!sf.cv&&!sf.straight){
+  else if(sf.p>=top-0.12&&vp>0&&!auto&&!sf.c360&&!sf.cv&&!sf.straight&&(!bsVertical||bsCrest&&!sf.snapQ)){
     if(game.airReq>now+0.05)game.airReq=0;{const armR=game.airReq>0&&now>=game.airReq&&now-game.airReq<2.4;if((armR&&vp>(sf.ar?1.8:3.0)||inp.crouch&&vp>4.0)&&st>0.45&&game.state==='ride'&&!sf.endCl&&!sf.straight&&!game.inTube&&!((sf.cov||0)>0.25)&&!sf.rh&&!sf.tt&&sf.pivot<=0){launchAir(vp,inp);return}}   /* 2026-11-20 (the user: "permita sempre que tenha uma rampa vertical") a steep climb into the lip and the air asked for: always an air */
     const noFlo=now<(sf.cbOut||0)||game.inTube||sf.tube>0.05||sf.straight||sf.endCl||sf.belly||game.waveAge-(game.tubeOut===undefined?-99:game.tubeOut)<1.6;const flQ=!noFlo&&(TB.fl>0||keys.KeyR)&&game.state==='ride'&&ct>0.02&&sf.V>3.8,flK=flQ?flSpot():0,flR=flQ&&flK>0;if(flQ&&!flK&&sf.pivot<=0&&!sf.rh&&!sf.tt)flSnap(ct,now);   /* 2026-12-03 (the user) the FLOATER key floats only over white water or a pitching lip; anywhere else it snaps */   /* no floater out of the barrel */   /* the FLOATER key */
     if(flR||!noFlo&&S.foam>0.45&&Math.abs(st)<0.62&&ct>0.2&&sf.V>4.8&&game.state==='ride'&&!inp.crouch){sf.fForce=flR;sf.mode='float';sf.fT=0;sf.fl=null;sf.fFoam=!(flR&&flK===1);sf.fV=Math.min(Math.max(sf.V,CP+1.2),13.5);sf.foamAt=now;sf.burst=0.5;mvSplash(10,S.pos,0.6);sfxNoise(0.4,2200,0.2);return}   // shallow line: up onto the foam and along it
     {const arm=game.airReq>0&&now>=game.airReq&&now-game.airReq<1.8;if(arm||inp.crouch){if(S.aEnd>2.6&&S.aEnd<3.05&&S.aMax>0.85&&game.state==='ride'&&!sf.endCl&&!game.inTube&&!((sf.cov||0)>0.25)&&!sf.rh&&(vp>4.4||arm&&vp>3.4)){launchAir(vp,inp);return}}}   /* 2026-11-19 (the user: airs not working on several waves) off a pitching lip too: Uluwatu, Cloud 9, Pipeline, Supertubos, Safi sections had only the hit */
     if(S.aEnd>2.6){
       if(!noFlo&&sf.s<5&&Math.abs(sf.th)<1.05&&sf.V>5&&game.state==='ride'){sf.mode='float';sf.fT=0;sf.fl=null;sf.fFoam=false;sf.burst=0.8;return}
-      sf.p=top-0.19-0.05*top;if(sf.pivot<=0){const bk=ct<-0.4;sf.pivot=bk?0.50:0.35;sf.pivotTh=bk?-0.78:-0.7;sf.V*=0.98;if(bk){sf.bsHit=1;sf.burst=1.6;A.impact=0.5;game.shake=0.4;mvSplash(30,S.pos,1.1)}}
+      sf.p=bsCrest?bsLipReach(top):top-0.19-0.05*top;if(sf.pivot<=0){const bk=ct<-0.4;sf.pivot=bk?0.50:0.35;sf.pivotTh=bk?-0.78:-0.7;sf.V*=0.98;if(bk){sf.bsHit=1;sf.burst=1.6;A.impact=0.5;game.shake=0.4;mvSplash(30,S.pos,1.1)}}
     }else if(S.aMax>0.85&&game.state==='ride'&&!sf.endCl&&!game.inTube&&!((sf.cov||0)>0.25)){   /* (2026-11-18 no hit off the lip from inside the barrel: it threw the board up onto the roof) */
       if((vp>4.4&&inp.crouch||vp>(sf.ar?1.8:3.4)&&game.airReq>0&&now>=game.airReq&&now-game.airReq<1.8)&&!sf.rh){launchAir(vp,inp);return}
-      if(sf.pivot<=0){const vert=Math.abs(st),bk=ct<-0.4;sf.p=top-0.22-0.05*top;   /* he hits a touch below the very top of the lip (2026-11-21 a little lower: the snap was going over it) */sf.pivot=0.50;sf.pivotTh=bk?-0.78:-1.0;if(bk){sf.bsHit=1;sf.burst=Math.max(sf.burst,1.6)}{const fz=S.foam>0.45;lipBreak(fz?0.30:(0.40+0.30*vert)*(1+0.15*wcK()));   /* (2026-11-18 the extra lipBurst here tore the lip the instant he arrived, before the move: the one queued by lipBreak, a moment into the turn, is the only one now) */   /* every hit on the wave, lip or white water, frontside or backside, tears a little of it */if(!fz&&S.aEnd>2.1&&!bk&&!sf.cv&&!game.attract&&game.state==='ride'&&Math.random()<0.4)sf.ffArm=1;if(fz){if(now-sf.foamAt>1.4)sf.foamAt=now}else sf.V*=0.97;sf.burst=fz?0.7:1.3;A.impact=fz?0.2:0.45;game.shake=fz?0:0.35}
-        if(now-sf.lastTop>0.5&&vp>2.2){const fm_=S.foam>0.45,nm=bk?'Backside Hit':fm_?'Foam Hit':vert>0.86?'Vertical Hit':'Off the Lip',pt=550+vert*500+sf.V*45+(fm_?250:0);award(nm,pt);reqShot(nm,pt,0.16);if(!fm_&&vert>0.8&&!game.attract&&game.waveAge>8&&Math.random()<0.05)sf.fallAt=now+0.28;sfxNoise(0.5,2600,fm_?0.2:0.35);if(fm_)mvSplash(16,S.pos,0.8)}
+      if(sf.pivot<=0){const vert=Math.abs(st),bk=ct<-0.4;sf.p=bsCrest?bsLipReach(top):top-0.22-0.05*top;   /* he hits a touch below the very top of the lip (2026-11-21 a little lower: the snap was going over it) */sf.pivot=0.50;sf.pivotTh=bk?-0.78:-1.0;if(bk){sf.bsHit=1;sf.burst=Math.max(sf.burst,1.6)}{const fz=S.foam>0.45;lipBreak(fz?0.30:(0.40+0.30*vert)*(1+0.15*wcK()));   /* (2026-11-18 the extra lipBurst here tore the lip the instant he arrived, before the move: the one queued by lipBreak, a moment into the turn, is the only one now) */   /* every hit on the wave, lip or white water, frontside or backside, tears a little of it */if(!fz&&S.aEnd>2.1&&!bk&&!sf.cv&&!game.attract&&game.state==='ride'&&Math.random()<0.4)sf.ffArm=1;if(fz){if(now-sf.foamAt>1.4)sf.foamAt=now}else sf.V*=0.97;sf.burst=fz?0.7:1.3;A.impact=fz?0.2:0.45;game.shake=fz?0:0.35}
+        if(now-sf.lastTop>0.5&&vp>2.2){const fm_=S.foam>0.45,nm=(bsCrest||bk)?'Backside Hit':fm_?'Foam Hit':vert>0.86?'Vertical Hit':'Off the Lip',pt=550+vert*500+sf.V*45+(fm_?250:0);award(nm,pt);reqShot(nm,pt,0.16);if(!fm_&&vert>0.8&&!game.attract&&game.waveAge>8&&Math.random()<0.05)sf.fallAt=now+0.28;sfxNoise(0.5,2600,fm_?0.2:0.35);if(fm_)mvSplash(16,S.pos,0.8)}
         sf.lastTop=now;sf.upT=0}
     }else{
       sf.p=Math.min(sf.p,top-0.12);if(sf.pivot<=0&&!sf.rh&&!sf.tt){const bk=ct<-0.4;sf.pivot=bk?0.45:0.36;sf.pivotTh=bk?-0.78:-0.95;if(bk)sf.bsHit=1;sf.burst=Math.max(sf.burst||0,0.9);sf.lastTop=now;sf.upT=0}sf.crestT=0}   /* 2026-12-02 (the user: "ao bater na espuma ou no lip, o surfista fica parado no topo tentando subir; ele tem que sempre voltar para o lado contrário") up at a crest with no lip and no hit he no longer sits there trying to climb (holding UP used to kick out after 0.9 s): the board turns straight back down, the other way */
@@ -14557,7 +14586,7 @@ function tryLipRebound(top,up,pressed){
   sf.snapRet=sf.snapQ=sf.fsSnapExit=sf.pivot=0;sf.tt=null;sf.tsSnap=null;sf.tsA=0;sf.lastTop=game.waveAge;sf.upT=0;sf.fallAt=0;
   sf.hideT=0;game.airReq=0;sf.burst=Math.max(sf.burst||0,1.32);
   A.impact=Math.max(A.impact,.48);game.shake=Math.max(game.shake||0,.30);
-  const nm=(pressed?BACK:bk)?'Backside Hit':pressed?'Snap':'Vertical Hit',pt=Math.round(570+up*475+sf.V*45);
+  const nm=((BACK&&sf.bsLipPoseUntil>game.waveAge)||(pressed?BACK:bk))?'Backside Hit':pressed?'Snap':'Vertical Hit',pt=Math.round(570+up*475+sf.V*45);
   award(nm,pt);reqShot(nm,pt,.07);
   return true;
 }
@@ -14804,7 +14833,7 @@ const _fl=new V3();function placeSurfer(dt,time){
     {const stK=sstep(0.35,0.85,1-Math.abs(S.n.y)),tpK=sstep(0.35,0.7,rel),sl=Math.abs(Math.sin(sf.slip))*(Math.abs(sf.slip)<2.2?1:0.3);projT=clamp(Math.max(sf.hit,sl),0,1)*stK*tpK*(1-A.prone)}
     const bsK=sf.pivot>0&&((sf.rh&&sf.rh.ph===1)||sf.bsHit)?1:(sf.rh&&sf.rh.ph===0&&sf.rh.climb&&rel>0.45?0.35*sstep(0.45,0.7,rel):0);if(bsK>0.5)projT=Math.max(projT,0.95);   // backside hit off the foam: the board goes up nose-first, tail buried in the white water
     {const asl=Math.abs(sf.slip),sg=Math.sign(sf.slip)||1,relS=asl<=PI?0.9*Math.tanh(asl/0.9):0.898*(2*PI-asl)/PI;rootYaw=sg*(asl-relS);AT.rev=sstep(2.2,3.0,asl)*(1-sstep(4.2,5.6,asl))}
-    slip=sf.slip+clamp(sf.om*0.03,-0.2,0.2)*sstep(2.4,4.6,ao);
+    slip=(sf.slip+clamp(sf.om*0.03,-0.2,0.2)*sstep(2.4,4.6,ao))*(BACK?1-(sf.vertAim||0):1);
     if(sf.belly&&sf.mode==='ride')proneT=1;   /* the belly-ride exit */
     if(intro){proneT=1;const p0=AT.paddle;AT.paddle+=dt*12.5;   /* digging in hard to catch it */
       for(let h=0;h<2;h++){const o=h?PI:0;if(Math.floor((p0+o)/(2*PI))<Math.floor((AT.paddle+o)/(2*PI))&&A.prone>0.9){const q=(h?J.haB:J.haF).clone();riderG.localToWorld(q);q.y=Math.max(q.y-0.05,sf.pos.y-0.2);splash(5,q,0.32);if(!game.attract)sfxNoise(0.07,2600,0.035)}}   /* each hand going in throws a little water */
