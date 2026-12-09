@@ -14168,12 +14168,12 @@ function stepRide(dt){
   if(!sf.rh&&!sf.cv&&!sf.c360&&inp.ocv&&game.state==='ride'&&sf.introT<=0&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.pivot<=0&&!sf.tt&&!game.inTube&&sf.s>3.2&&Math.cos(sf.th)>-0.35&&sf.V>4.0){sf.cv={t:0,t1:0,t2:0,v1:sf.V,ph:sf.p<0.66*S.top?0:1,sp:0,shot:false,op:1};   /* cv1205 carve from anywhere, from the top straight into the turn */sf.cb=null}   /* 2026-11-20 (the user) the POWER CARVE, between the cutback and the carve: it opens wide like the start of the cutback (a little up the shoulder, then one long arc round by the bottom, back toward the curl) and closes like the end of the carve (the last pull up the face and the drive down the line) */
   if(sf.cv){sf.cv.t+=dt;if(game.state!=='ride'||sf.cv.t>(sf.cv.op?5.4:3.4))sf.cv=null;else if(sf.cv.ph===1&&sf.s<2.2){sf.cv.ph=2;sf.cv.t2=0;if(!sf.cv.op)sf.cv.foamExit=true}}   /* 2026-11-18 the carve works right next to the tube too (it needed 6 m of open wall and did nothing closer: pressed by the curl it read as the game freezing); there it comes round before the curl can swallow him */
   if(sf.rh){const R=sf.rh;R.t+=dt;R.h+=wrapPi(sf.th-R.last);R.last=sf.th;
-    if(R.ph===0&&(inp.x>0.3||R.t>6.2)||game.state!=='ride')sf.rh=null;
+    if(!(window.__cb9!==0)){if(R.ph===0&&(inp.x>0.3||R.t>6.2)||game.state!=='ride')sf.rh=null}else if(game.state!=='ride'||R.ph===0&&inp.x>0.3&&R.t<0.3)sf.rh=null;else if(R.ph===0&&R.t>7.4){R.ph=1;R.t=0;R.fanT=.27;sf.pivot=.48;sf.pivotTh=-.92;sf.p=Math.min(sf.p,S.top-.14);sf.burst=2.40;A.impact=.45;game.shake=.22;sf.foamAt=now;sf.lastTop=now;mvSplash(30,S.pos,1.1);sfxNoise(.5,2400,.32);lipBreak(.3)}else if(R.ph===0&&R.t>5.4&&!R.up&&!R.climb){R.climb=true;R.ct=0}   /* cb1209d: the cutback always ends with the hit */
   }
-  if(sf.rh&&sf.rh.ph===1&&sf.pivot<=0&&Math.cos(sf.th)>.74&&Math.sin(sf.th)<.03){
-    sf.foamReturn=now+.54;sf.cbOut=now+.7;sf.rh=null;sf.rhLock=true;sf.rhHold=now+.75;
+  if(sf.rh&&sf.rh.ph===1&&sf.pivot<=0&&Math.cos(sf.th)>.74&&Math.sin(sf.th)<.03){const cbSt=!!sf.rh.st;
+    sf.foamReturn=now+.54;sf.cbOut=now+.7;sf.rh=null;sf.rhLock=true;sf.rhHold=now+.75;if(window.__cb9!==0){sf.rhHold=now+1.05;sf.rhBase=now+1.05}   /* cb1209d */
     sf.V=Math.max(sf.V,CP+2.3);sf.cb=null;sf.lastTop=now;
-    const pt=1700+sf.V*40;award('Roundhouse',pt);reqShot('Roundhouse',pt,0);
+    const pt=(cbSt?1500:1700)+sf.V*40,cbNm=cbSt?'Cutback':'Roundhouse';award(cbNm,pt);reqShot(cbNm,pt,0);
   }
   const auto=!!sf.rh&&sf.rh.ph===0;
   const top=S.top,a=S.alpha,sinA=Math.sin(Math.min(a,1.45)),rel=clamp(sf.p/top,0,1);
@@ -14241,10 +14241,10 @@ function stepRide(dt){
         thT=-PI-rise;rate=4.65*mk;
         sf.burst=Math.max(sf.burst||0,.88);
       }else if(R.turnT<1.04||R.h>-2.55){
-        thT=lerp(R.entry,-2.88,sstep(0,1.04,R.turnT));rate=4.55*mk;
+        {const dv=window.__cb9!==0&&sf.p<.42*tp;thT=dv?-PI-clamp((.46*tp-sf.p)*.85,-.2,1.0):lerp(R.entry,-2.88,sstep(0,1.04,R.turnT));rate=(dv?5.8:4.55)*mk}   /* cb1209d */
         sf.burst=Math.max(sf.burst||0,1.5*sstep(.05,.37,R.turnT));
       }else{
-        thT=-PI-clamp((.38*tp-sf.p)*.63,-.31,.49);rate=3.45*mk;
+        thT=window.__cb9!==0?-PI-clamp((.46*tp-sf.p)*.85,-.31,1.0):-PI-clamp((.38*tp-sf.p)*.63,-.31,.49);rate=(window.__cb9!==0&&sf.p<.25*tp?5.2:3.45)*mk;   /* cb1209d: along the middle of the face, back up onto it at once if he dropped low */
         sf.burst=Math.max(sf.burst||0,.87);
       }
       R.fanT=Math.min(.88,.11+R.turnT*.65);
@@ -14255,7 +14255,7 @@ function stepRide(dt){
     if(sf.tt&&thT<-0.3)thT=lerp(thT,-0.3,sstep(0.4,1.3,Math.abs(sf.slip)));
     if(game.inTube){if(Math.abs(inp.y)<0.3){thT=clamp((0.5*top-sf.p)*0.18,-0.2,0.2);rate=Math.max(rate,3.2)}else thT=clamp(thT,-0.35,0.35)}
     else if(!BACK&&(sf.fwT||0)>0.05){thT+=0.40*Math.sin(sf.fwT*2*PI/0.56+0.5)*sstep(0.05,0.35,sf.fwT);rate=Math.max(rate,5.2)}}   /* 2026-11-18 the throttle draws an up-and-down on the face with each pump (later the same day: higher up and lower down, it was too short) */   /* 2026-11-18 in the barrel the board is set running forward along the line by itself, only easing toward the middle of the face; up/down only nudge the line (it went up and down the inside of the tube) */   /* 2026-11-18 in the barrel, pumping forward he settles into the middle of the face, where the board runs smooth (up under the lip the face turns to roof and the board shook) */
-  else if(now<(sf.rhHold||0)){thT=clamp((0.36*top-sf.p)*0.95,-0.8,0.6);rate=now<(sf.cbOut||0)?7.2:4.4}   /* (2026-11-21 just after the cutback's hit: quickly round and down to the foot of the wave) */   // after the hit: down to the base of the wave and round into the next turn, not out onto the flat
+  else if(now<(sf.rhHold||0)){thT=clamp(((now<(sf.rhBase||0)?0.10:0.36)*top-sf.p)*0.95,-0.8,0.6);   /* cb1209d: the cutback goes all the way to the base */rate=now<(sf.cbOut||0)?7.2:4.4}   /* (2026-11-21 just after the cutback's hit: quickly round and down to the foot of the wave) */   // after the hit: down to the base of the wave and round into the next turn, not out onto the flat
   else if(game.inTube){thT=clamp((0.5*top-sf.p)*0.18,-0.2,0.2);rate=3.2;if(sf.tubeFw>0){sf.tubeFw-=dt;rate=5.4}}   /* no keys in the barrel: the board runs forward along the line by itself, easing toward the middle of the face */
   else{thT=clamp((0.6*top-sf.p)*0.3,-0.45,0.45);rate=1.5;if(Math.cos(sf.th)<0)rate=2.8}
   if((sf.fwT||0)>0.15&&mag>0.3&&inp.x>0.5&&Math.abs(inp.y)<0.5&&sf.mode==='ride'&&!piv&&!sld&&!sf.rh&&!sf.cv&&!sf.c360&&!sf.tt&&!sf.ar&&!game.inTube&&!(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)){const wv=sstep(0.15,0.5,sf.fwT);
@@ -14322,10 +14322,10 @@ function stepRide(dt){
     d=clamp(thT-R.h,-2.9,2.9);
     if(R.ph===1)d=Math.max(0,d);
   }
-  sf.steer=(mag>0.3||piv||auto||sf.cv||foamDown)?clamp(d,-1.6,1.6):d*0.5;
+  const cbDn=window.__cb9!==0&&now<(sf.rhBase||0);   /* cb1209d */sf.steer=(mag>0.3||piv||auto||sf.cv||foamDown||cbDn)?clamp(d,-1.6,1.6):d*0.5;
   if(piv){sf.om=damp(sf.om,clamp(d*6,-rate,rate),8,dt);sf.rail=damp(sf.rail,clamp(sf.om/4.5,-1,1),8,dt)}
   else if(sld){sf.om=damp(sf.om,clamp(d*6,-rate,rate),12,dt);sf.rail=damp(sf.rail,clamp(sf.om/4.5,-1,1)*0.6-0.25*Math.abs(Math.sin(sf.slip)),8,dt)}
-  else{const rT=clamp((d-sf.om*0.22)*2.45,-1,1),rr=((mag>0.3||auto||sf.cv||foamDown)&&!(sf.tt&&sf.tt.ph>0)?(inp.crouch?7.2:5.4)*(rel>0.72?1.3:1):3.2)*dt;
+  else{const rT=clamp((d-sf.om*0.22)*2.45,-1,1),rr=((mag>0.3||auto||sf.cv||foamDown||cbDn)&&!(sf.tt&&sf.tt.ph>0)?(inp.crouch?7.2:5.4)*(rel>0.72?1.3:1):3.2)*dt;
     sf.rail+=clamp((rT-sf.rail)*Math.min(1,16*dt),-rr,rr);sf.om=damp(sf.om,sf.rail*rate*BOARD.trn,16,dt);if(sf.cv){const C=sf.cv,pt=C.ph===0?C.t:C.ph===1?C.t1:C.t2;if(pt<0.22&&(C.ph>=1||!C.op)){sf.rail+=clamp((rT-sf.rail)*Math.min(1,14*dt),-12*dt,12*dt);sf.om=damp(sf.om,sf.rail*rate*BOARD.trn,14,dt)}}}   /* 2026-11-25 (the user: "the carve locks at the moment of the move") the carve rolls on to its new rail as fast as the snap does, so it never sits frozen at the lip on the old one */
   // rabeta: a quick tap snaps and the board comes straight back; holding the turn pushes the tail right round until he rides tail-first
   {const key=mag>0.3&&sf.introT<=0,dn=key&&inp.y<-0.3,sth0=Math.sin(sf.th);
@@ -14440,7 +14440,7 @@ function stepRide(dt){
   // Only rebound on the junction, not on an unrelated piece of open lip.
   if(auto&&sf.rh.climb&&ct<.28){
     const R=sf.rh,gap=sf.s-R.sF,near=gap<1.55||S.foam>.38&&gap<2.35;
-    const touch=near&&(sf.p>=.62*top||R.ct>.63&&(S.foam>.24||gap<.72)&&sf.p>.40*top);
+    const touch=near&&(sf.p>=.62*top||R.ct>.63&&(S.foam>.24||gap<.72)&&sf.p>(window.__cb9!==0&&R.ct<1.3?.56:.40)*top);   /* cb1209d: the hit up by the lip */
     if(touch){
       R.ph=1;R.t=0;R.fanT=.27;sf.pivot=.48;sf.pivotTh=-.92;
       sf.p=Math.min(sf.p,top-.14);sf.V=clamp(sf.V,CP+.65,9.1);
@@ -14501,7 +14501,7 @@ function stepRide(dt){
     else if(now-sf.upT>1.2)sf.upT=0}
   if(st<-0.55&&rel<0.5){sf.dnT=now}
   if(sf.dnT>0&&st>0.5){if(now-sf.dnT<0.75&&rel<0.45&&sf.V>8.2)award('Bottom Turn',120,true);sf.dnT=0}
-  if(sf.rh||sf.cv||sf.c360||now<(sf.rhHold||0))sf.cb=null;else if(!sf.cb&&ct<-0.45&&sf.s>7)sf.cb={t:now,minS:sf.s};
+  if(sf.rh||sf.cv||sf.c360||now<(sf.rhHold||0))sf.cb=null;else if(window.__cb9!==0&&ct<-0.45&&sf.s>4.5&&sf.mode==='ride'&&game.state==='ride'&&!game.inTube&&!sf.tt&&!sf.ar&&sf.pivot<=0&&!sf.straight&&!sf.endCl&&!(sf.introT>0)&&!(sf.autoTube>0)){const h=sf.th>0?sf.th-2*PI:sf.th;sf.rh={ph:0,t:0,up:false,p0:sf.p,turnT:1.04,h,last:sf.th,s0:sf.s,fanT:0,entry:clamp(h,-.85,.72),st:1};sf.cb=null}   /* cb1209d: a turn back with the stick is a cutback: it goes on to the foam, hits it and comes back down */else if(!sf.cb&&ct<-0.45&&sf.s>7)sf.cb={t:now,minS:sf.s};
   if(sf.cb){sf.cb.minS=Math.min(sf.cb.minS,sf.s);
     if(ct>0.35){const du=now-sf.cb.t;
       if(du>0.3&&du<4){if(sf.cb.minS<4.8){const pt=1500+sf.V*40;award('Roundhouse',pt);reqShot('Roundhouse',pt,0)}else{const pt=800+sf.V*40;award('Cutback',pt);reqShot('Cutback',pt,0)}sf.lastTop=now}
