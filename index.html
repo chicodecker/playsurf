@@ -14075,9 +14075,9 @@ function stepHollowSnap(dt,inp,now){
   const M=sf.tsSnap;M.t+=dt;
   const top=Math.max(.5,S.top),rel=sf.p/top;
   if(M.ph===0){
-    const aim=Math.PI*.5,old=sf.th;
-    sf.th=wrapPi(sf.th+wrapPi(aim-sf.th)*(1-Math.exp(-16*dt)));
-    sf.vertAim=sstep(.60,.92,rel)*sstep(.58,.94,Math.sin(sf.th));
+    const vb=((BACK||window.__fsv===1)&&window.__fsv!==0),vw=vb?sstep(.55,.82,rel):0,aim0=1.13+.14*sstep(.24,.76,rel),aim=aim0+(Math.PI*.5-aim0)*vw,old=sf.th;   /* fs1209: the old climb; up high, backside, it bends to vertical */
+    sf.th=wrapPi(sf.th+wrapPi(aim-sf.th)*(1-Math.exp(-(11+5*vw)*dt)));
+    sf.vertAim=vb?sstep(.60,.92,rel)*sstep(.58,.94,Math.sin(sf.th)):0;
     sf.om=damp(sf.om,wrapPi(sf.th-old)/dt,13,dt);
     sf.rail=damp(sf.rail,.50,11,dt);sf.steer=.90;
     sf.V=damp(sf.V,Math.max(CP+.9,M.v*.93),2.9,dt);
@@ -14085,7 +14085,7 @@ function stepHollowSnap(dt,inp,now){
     sf.p=Math.min(crest,sf.p+sf.V*Math.max(.20,Math.sin(sf.th))*dt);
     sf.s+=Math.max(-.55,sf.V*Math.cos(sf.th)-CP*.68)*dt;
     if(sf.p>=crest-.007){
-      sf.vertAim=sstep(.70,.95,Math.sin(sf.th));
+      sf.vertAim=vb?sstep(.70,.95,Math.sin(sf.th)):0;
       sampleSurf(sf.s,sf.p,S);
       if(tryLipRebound(S.top,Math.sin(sf.th),true))return;
       M.ph=1;M.t=0;
@@ -14294,18 +14294,19 @@ function stepRide(dt){
   if(foamDown){thT=lerp(-.10,-1.00,sstep(.26,.78,rel));rate=Math.max(rate||0,piv?10.5:7.0)}
   // Pure up, or a snap already queued on the climb, is a direct attack.
   // A diagonal input still owns its original line. Do not arm an aerial here.
-  const verticalAttack=game.state==='ride'&&!game.attract&&!game.inTube&&!sf.belly&&!sf.straight&&!sf.endCl&&
+  const verticalAttack=((BACK||window.__fsv===1)&&window.__fsv!==0)&&game.state==='ride'&&!game.attract&&!game.inTube&&!sf.belly&&!sf.straight&&!sf.endCl&&
     !sf.cv&&!sf.rh&&!sf.c360&&!sf.tt&&!sf.ar&&!piv&&!sld&&!fsSnapOut&&!foamDown&&!inp.crouch&&!game.airReq&&
     !(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.V>4.2&&
     (inp.y>.52&&Math.abs(inp.x)<.24||sf.snapQ>0);
-  if(verticalAttack){thT=PI*.5;rate=Math.max(rate||0,10.2);}
+  const vTop=verticalAttack?sstep(.55,.80,rel):0;   /* fs1209: below 55% of the face the bottom turn is the old one; it bends to vertical only toward the lip */
+  if(vTop>0){thT=thT+wrapPi(PI*.5-thT)*vTop;rate=Math.max(rate||0,lerp(rate||0,10.2,vTop));}
   let d=wrapPi(thT-sf.th);
   if(fsSnapOut&&piv&&sf.th>0&&thT<0&&d>0)d-=2*PI;
   if(sf.cv&&sf.cv.ph===1&&d>0.5&&!(sf.cv.op&&Math.cos(sf.th)<=-0.6))d-=2*PI;   // the carve always goes round by the bottom
   if(sf.cv&&sf.cv.op&&sf.cv.ph===2&&sf.cv.t2>=0.12&&d<0&&Math.cos(sf.th)<0.2)d+=2*PI;   /* 2026-11-20 (the user: "pode puxar bastante, mas desvira") the power carve pulls round as far as it likes, then unwinds the other way, down by the bottom and back to running forward, like the carve: never on round into a 360 */
   if(!foamDown&&piv&&sf.bsHit&&!sf.rh&&d<-0.6)d+=2*PI;
   if(mag>0.3&&!piv&&Math.abs(inp.x)<0.3&&inp.y<0&&d>0&&Math.sin(sf.th)>0.2&&Math.cos(sf.th)>-0.5)d-=2*PI;
-  if(sf.snapQ>0&&!piv&&!sf.tt&&!verticalAttack)d=wrapPi(Math.min(1.25,Math.max(0.95,sf.th))-sf.th);   /* snap1204 queued snap: he keeps climbing to the lip */
+  if(sf.snapQ>0&&!piv&&!sf.tt){const dq=wrapPi(Math.min(1.25,Math.max(0.95,sf.th))-sf.th);d=vTop>0?dq+(d-dq)*vTop:dq}   /* snap1204 queued snap: he keeps climbing to the lip */
   if(foamDown){
     // From a back/up heading finish through the rear quadrant into descent.
     // From a forward or already descending heading never wrap over the crest.
@@ -14354,13 +14355,14 @@ function stepRide(dt){
    const asl=Math.abs(sf.slip),side=Math.abs(Math.sin(sf.slip));
    if(sf.tt&&sf.tt.ph===0)sf.slipMax=Math.max(asl,sf.slipMax);
    if(asl>0.05)sf.burst=Math.max(sf.burst,side*1.15)}
-  if(verticalAttack&&!sf.tt&&!sf.pivot){
-    const e=wrapPi(PI*.5-sf.th), turn=clamp(e*(1-Math.exp(-13.5*dt)),-9.6*dt,9.6*dt);
-    sf.th=wrapPi(sf.th+turn);
-    sf.om=damp(sf.om,turn/Math.max(dt,.0001),15,dt);
-    sf.rail=damp(sf.rail,0,6,dt);
-  }else sf.th=wrapPi(sf.th+sf.om*(!piv&&!(sf.tt&&sf.tt.ph>0)?1+0.35*Math.min(Math.abs(sf.slip),1):1)*dt);
-  if(verticalAttack){
+  {const thN=wrapPi(sf.th+sf.om*(!piv&&!(sf.tt&&sf.tt.ph>0)?1+0.35*Math.min(Math.abs(sf.slip),1):1)*dt);
+  if(vTop>0&&!sf.tt&&!sf.pivot){
+    const e=wrapPi(PI*.5-sf.th), turn=clamp(e*(1-Math.exp(-13.5*dt)),-9.6*dt,9.6*dt),thV=wrapPi(sf.th+turn);
+    sf.th=wrapPi(thN+wrapPi(thV-thN)*vTop);
+    sf.om=damp(sf.om,turn/Math.max(dt,.0001),15*vTop,dt);
+    sf.rail=damp(sf.rail,0,6*vTop,dt);
+  }else sf.th=thN}
+  if(vTop>0){
     sf.vertAim=sstep(.57,.91,sf.p/top)*sstep(.55,.94,Math.sin(sf.th))*(sf.pivot>0?.79:1);
   }
   const pw=sstep(0.2,0.9,game.Hbase);
@@ -14368,7 +14370,7 @@ function stepRide(dt){
   let acc=(Vtrim-sf.V)*(sf.V>Vtrim?0.20:0.65)-Math.abs(Math.sin(sf.slip))*Math.max(0,sf.V-6.2)*4.5;
   if(sf.tt&&sf.tt.ph>0)acc+=(CP+0.3-sf.V)*2.6;
   {const sth=Math.sin(sf.th);acc+=-G*(sth>0?0.52-0.24*sstep(0.35,0.85,sth):0.82)*sinA*sth;if(sth>0.4&&!sf.rh&&rel>0.1&&sf.V<CP+3.2)acc+=2.8*sstep(0.4,0.8,sth)}   // the bottom turn carries him up to the lip
-  if(verticalAttack)acc+=1.65*sstep(.52,.91,Math.sin(sf.th)); // retain the bottom turn's drive on the direct climb
+  if(vTop>0)acc+=1.65*vTop*sstep(.52,.91,Math.sin(sf.th)); // retain the bottom turn's drive on the direct climb
   acc-=0.010*sf.V*sf.V/(1+1.2*BIGK);
   if(sf.c360)acc+=1.8;
   if(sf.cv&&sf.cv.ph<=1){const sth=Math.sin(sf.th);if(sth>0)acc+=G*0.30*sinA*sth*(sf.cv.ph===0?1.25:0.6)}   /* (2026-11-20 a little more of it on the climb: every surfer reaches the lip) */   /* 2026-11-18 he carries his speed up the face into the carve: no slowing to a crawl under the lip before it goes over */
@@ -14430,7 +14432,7 @@ function stepRide(dt){
   if(!sf.rh&&(game.inTube||(sf.cov||0)>0.3)&&sf.mode==='ride'&&top>1)sf.p=Math.min(sf.p,0.62*top);   /* 2026-11-18 covered up in the barrel he can only settle inside it: no climbing out through the lip */
   if(sf.s>66)sf.s=66;
   // top of the wave
-  if(verticalAttack)sf.vertAim=Math.max(sf.vertAim,sstep(.58,.91,sf.p/top)*sstep(.54,.94,st));
+  if(vTop>0)sf.vertAim=Math.max(sf.vertAim,sstep(.58,.91,sf.p/top)*sstep(.54,.94,st));
   const vp=sf.V*(foamDown?Math.min(st,0):st);
   if(!foamDown&&!inp.crouch&&!game.airReq&&tryLipRebound(top,st,false))return;
   // Only rebound on the junction, not on an unrelated piece of open lip.
@@ -15352,6 +15354,8 @@ function boardSpray__w5(dt){if(BUCKET&&BUCKET.on&&K5.on&&window.__k5!==0){   /* 
   const top=Math.max(S.top,0.1),mv=sf.pivot>0||!!sf.cv||!!sf.rh||!!sf.c360||!!sf.tt;
   if(window.__k5fade!==0&&sf.mode==='ride'&&!game.inTube&&!mv&&sf.p<0.35*top){if(K5.t0<0)K5.t0=game.t}else if(mv||sf.mode!=='ride'||sf.p>0.5*top||window.__k5fade===0)K5.t0=-1;
   if(K5.t0>=0){K5.fa=game.t-K5.t0;K5.fo=1-sstep(0,0.3,K5.fa)}else{K5.fo=1;K5.fa=1e9}
+  K5.mt=sf.mode!=='gag'&&(sf.pivot>0||!!sf.cv||!!sf.rh||!!sf.c360||!!sf.tt||!!sf.lipAir||(sf.burst||0)>0.5)?1:0;   /* mf1209: a maneuver is on */
+  K5.tz=isFinite(S.tipZ)?S.tipZ:0;K5.bk=window.__mfb===0?0:7.5;
   k5Spray.step(dt);return}
   if(BUCKET&&BUCKET.on){
     mormaiiSpray.step(dt);
@@ -16373,13 +16377,15 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
 
 /* k51208 (2026-12-08, the user: "puxe so o leque dessa versao"): the fan of up-1205k (site ce41246), the one the user liked best,
    copied verbatim into its own particle pool and material and run in place of the Mormaii pool. window.__k5=0 brings the Mormaii pool back. */
-const K5={on:true,t0:-1,fo:1,fa:1e9};const k5Main=partMat;
+const K5={on:true,t0:-1,fo:1,fa:1e9,mt:0,tz:0,bk:7.5};const k5Main=partMat;
 const k5Spray=(()=>{
-const PN=34000,pP=new Float32Array(PN*3),pV=new Float32Array(PN*3),pSA=new Float32Array(PN*2),
-  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN);
+const PN=60000,pP=new Float32Array(PN*3),pV=new Float32Array(PN*3),pSA=new Float32Array(PN*2),
+  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pMv=new Uint8Array(PN);let mfIn=0;
 let pHead=0,pTot=0,pTail=0,pUpLo=0;   /* q1125 fps: pTot = drops ever written (absolute), pTail = oldest slot that may be alive, pUpLo = first slot changed since the last drawn frame */
 let pSkip=0;
-function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2)return;const i=pHead;pHead=(pHead+1)%PN;pTot++;
+function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2)return;const i=pHead;pHead=(pHead+1)%PN;pTot++;pMv[i]=(K5.mt||fd===3)?1:0;
+  if(K5.mt&&!mfIn&&fd!==1&&window.__mic!==0){mfIn=1;const nm=fd>=2?3:(Math.random()<0.6?2:1);   /* mf1209: the fine drops that go with every drop of a maneuver's fan */
+    for(let m=0;m<nm;m++){const j=0.88+0.26*Math.random();emit(x+(Math.random()-0.5)*0.16,y+(Math.random()-0.5)*0.12,z+(Math.random()-0.5)*0.16,vx*j+(Math.random()-0.5)*1.7,vy*(0.86+0.24*Math.random())+(Math.random()-0.5)*1.2,vz*j+(Math.random()-0.5)*1.7,Math.min(life,1.5)*(0.55+0.4*Math.random()),0.014,0.022+0.018*Math.random(),0.8+0.2*Math.random(),grav*0.92,Math.max(drag,0.30)+0.2*Math.random(),0);pMv[(pHead+PN-1)%PN]=2}mfIn=0}
   pP[i*3]=x;pP[i*3+1]=y;pP[i*3+2]=z;pV[i*3]=vx;pV[i*3+1]=vy;pV[i*3+2]=vz;pLife[i]=life;pMax[i]=life;pS0[i]=s0*EMS;pS1[i]=s1*EMS;pAl[i]=al;pGr[i]=grav;pDr[i]=drag;pFd[i]=fd|0}   /* fd: 0 spray, 1 white water, 2 a streak of the water fan */
 const partGeo=new THREE.BufferGeometry();
 partGeo.setAttribute('position',new THREE.BufferAttribute(pP,3).setUsage(THREE.DynamicDrawUsage));
@@ -16462,8 +16468,10 @@ function updateParticles(dt){slSplat=0;slF^=1;
   for(let c=0,n=pTot-pTail,i=pTail%PN;c<n;c++,i=(i+1===PN?0:i+1)){   /* q1125 fps: only the window of the ring that can hold live drops */
     if(pLife[i]>0){pLife[i]-=dt;const k=1-pLife[i]/pMax[i],d=1-pDr[i]*dt;
       pV[i*3]*=d;pV[i*3+1]=pV[i*3+1]*d-pGr[i]*dt;pV[i*3+2]*=d;
+      if(pMv[i]&&pV[i*3+1]<0&&K5.bk>0){const fz=pP[i*3+2]-K5.tz;if(fz>-1.2){const w=K5.bk*Math.min(1,(fz+1.2)/1.5);pV[i*3+2]-=w*dt*(pV[i*3+2]>0?1.6:1)}}   /* mf1209: once it comes down, a maneuver's water drifts back over the crest: onto the lip and behind the wave */
       pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt;
       pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]?10:0);if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);if(K5.fo<1&&pFd[i]>=2&&pMax[i]-pLife[i]>K5.fa){pSA[i*2+1]=pFd[i]*10+(pSA[i*2+1]-pFd[i]*10)*K5.fo;if(K5.fo<=0){pLife[i]=0;pSA[i*2]=0}}
+      if(pMv[i]===2){pSA[i*2+1]=pAl[i]*Math.min(k*14,1)*(1-sstep(0.62,1,k))}   /* mf1209: a fine drop stays bright most of its flight */
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
