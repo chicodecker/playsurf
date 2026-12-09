@@ -4732,7 +4732,7 @@ function sampleSurf(s,p,o){
 
 /* ───────────────────────── particles ───────────────────────── */
 const PN=64000,pP=new Float32Array(PN*3),pV=new Float32Array(PN*3),pSA=new Float32Array(PN*2),
-  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pLand=new Uint8Array(PN),pFan=new Uint8Array(PN),pY0=new Float32Array(PN),pLip=new Uint8Array(PN);let POSTMV=0,LIPHI=0,RIDEP=0,FANP=0,btSpray=0,btParity=0,throwFan=0,grIn=0,grSeed=0x2f6e2b1;   /* gr1206 */
+  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pLand=new Uint8Array(PN),pFan=new Uint8Array(PN),pY0=new Float32Array(PN),pLip=new Uint8Array(PN),pCbH=new Uint8Array(PN);let POSTMV=0,LIPHI=0,RIDEP=0,FANP=0,btSpray=0,btParity=0,throwFan=0,grIn=0,grSeed=0x2f6e2b1;   /* gr1206 */
 function fanMv(){return sf.tt||sf.rh?(sf.p>0.55*(S.top||1)?2:0):sf.cv||sf.cb||sf.c360?1:0}   /* wd1206b: 2 = off the lip (snap, re-entry) while he is up there (coming down after it is plain riding water), 1 = carve/cutback/360; a bare pivot (the drop) is not a fan */   /* mv1206: the fan only in a maneuver */
 function grR(){grSeed=(Math.imul(grSeed,1664525)+1013904223)>>>0;return grSeed/4294967296}
 let pHead=0,pTot=0,pTail=0,pUpLo=0;   /* q1125 fps: pTot = drops ever written (absolute), pTail = oldest slot that may be alive, pUpLo = first slot changed since the last drawn frame */
@@ -4754,7 +4754,8 @@ if(btSpray&&!grIn&&(++btParity&1))return;if(pThin&&(++pSkip%5)<2)return;
   // Coarse legacy glass beads used to read as hail: render the maneuver ones as fine rising/falling drops.
   if((FANP||throwFan)&&!grIn&&fd===3){fd=4;s0=Math.min(s0,.014);s1=Math.min(s1,.015);al*=.77;lands=1}
   const i=pHead;pHead=(pHead+1)%PN;pTot++;
-  pFan[i]=window.__gr!==0?(FANP||(throwFan?1:0)):0;pY0[i]=y;pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
+  pFan[i]=window.__gr!==0?(FANP||(throwFan?1:0)):0;pY0[i]=y;pCbH[i]=fd===1&&s1>0.45&&!FANP&&!RIDEP&&!throwFan&&!grIn&&y>=1.8?1:0;   /* cb1209: the wave's own white water born high on the face */
+  pLip[i]=FANP===2||(RIDEP&&LIPHI)?1:0;if(pFan[i]&&!lands&&!(fd===0&&grav<2)&&!(fd===4&&grIn))lands=1;   /* tr1206: the surfer's water flies until it meets the water (the mist evaporates) */
   pLand[i]=lands;
   if(lands&&lands!==2){
     // Keep the fan envelope but stop compressing the landing into a short, synchronized drop.
@@ -5074,7 +5075,8 @@ function updateParticles(dt){slSplat=0;slF^=1;const lipTop=(typeof S!=='undefine
       }else if(land===1&&fanWaterImpact(i,py,pMax[i]-pLife[i]))continue;
       if(!(land===1&&pFan[i])&&pLip[i]&&pV[i*3+1]<0&&pP[i*3+1]<Math.max(pY0[i]-lipDrop,lipFloor)){lipLand(i);continue}   /* wd1206b: water off the lip comes down on the top of the wave */
       // Keep fine droplets readable on their way down instead of fading high in the air.
-      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=land&&pFd[i]===4?40+pAl[i]*Math.min(k*26,1)*(1-.27*sstep(.45,1.,k)):pFd[i]===4?40+pAl[i]*Math.min(k*23,1)*(1-sstep(0.35,1,k)):pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]===5?12.5:pFd[i]?10:0);if(pFan[i])pSA[i*2+1]+=100;if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);
+      pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=land&&pFd[i]===4?40+pAl[i]*Math.min(k*26,1)*(1-.27*sstep(.45,1.,k)):pFd[i]===4?40+pAl[i]*Math.min(k*23,1)*(1-sstep(0.35,1,k)):pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]===5?12.5:pFd[i]?10:0);if(pFan[i])pSA[i*2+1]+=100;else if(pCbH[i]&&window.__cb!==0)pSA[i*2+1]=pAl[i]*0.55*Math.min(k*10,1)*(1-k)*(1-k)*1.6;   /* cb1209: drawn as soft vapour, not a lump of cotton floating up the face */
+      if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
@@ -7885,7 +7887,7 @@ function buildBoard(B,tgt=boardG){
   const tx=-L/2,FINS=S5?S5.fins.map(f=>[tx+f[0],f[1],f[1]?Math.sign(f[1])*0.12:0]):B.fins===1?[[tx+0.24,0,0]]:B.fins===2?[[tx+0.20,0.15,0.12],[tx+0.20,-0.15,-0.12]]:[[tx+0.13,0,0],[tx+0.33,0.17,0.12],[tx+0.33,-0.17,-0.12]];
   const finsU=FINS.map(([fx,z],i)=>S5?[(fx+L/2)/L,z,S5.fins[i][2]*1024/L*0.85]:[(fx+L/2)/L,z]);
   [['deck',uvD,iD],['bottom',uvB,iB]].forEach(([side,uv,ix])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',full.getAttribute('position'));g.setAttribute('normal',full.getAttribute('normal'));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
-    const tx=boardArt(B,bw,side,finsU),gl=tx.userData.glow||null,m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:tx,emissiveMap:gl,emissive:gl?0xffffff:0x000000,emissiveIntensity:gl?1.6:1,roughness:B.rough||0.24,clearcoat:B.cc!=null?B.cc:1,clearcoatRoughness:B.ccr||0.08,side:THREE.DoubleSide}));m.userData.board=1;m.userData.xrDeck=side==='deck';tgt.add(m)});
+    const tx=boardArt(B,bw,side,finsU),gl=tx.userData.glow||null,m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:tx,emissiveMap:gl,emissive:gl?0xffffff:0x000000,emissiveIntensity:gl?1.6:1,roughness:B.rough||0.24,clearcoat:B.cc!=null?B.cc:1,clearcoatRoughness:B.ccr||(window.__gl===0?0.08:0.3),   /* gl1209: no mirror flash of the sun on the deck */side:THREE.DoubleSide}));m.userData.board=1;m.userData.xrDeck=side==='deck';tgt.add(m)});
   tgt.userData.jetFx=null;if(S5&&B.foil)shpFoil(B,tgt,bw);if(S5&&B.jets)shpJets(B,tgt,bw);if(S5)shpFins(B,tgt,FINS,bw);else{const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute([0.07,0,0,-0.05,0,0,-0.10,-0.125,0],3));fg.computeVertexNormals();
   const fm=new THREE.MeshStandardMaterial({color:0x10151a,roughness:0.3,side:THREE.DoubleSide});
   FINS.forEach(([x,z,cant],i)=>{const m=new THREE.Mesh(i?fg:fg.clone(),i?fm:fm.clone());m.position.set(x,0.0,z);m.rotation.x=cant;if(B.fins===1)m.scale.set(1.7,1.75,1);m.userData.board=1;tgt.add(m)})}   /* the longboard's single fin is a big one */
