@@ -6515,7 +6515,7 @@ function psxPalms(){if(!PSX.palms)envG.children.forEach(o=>{if(o.isInstancedMesh
 }
 
 function spotTint(n){const on=SPOT.id!==1&&!SPOT.pool,U=waveMat.uniforms,S3=(u,v,k)=>u.value.set(v[0]*k,v[1]*k,v[2]*k);
-  envG.visible=neonG.visible=!on;cityG.visible=!on&&!SPOT.pool;thmG.visible=SPOT.id===22;dxbG.visible=SPOT.id===23;{const pm=psxPalms();if(pm)pm.visible=SPOT.id!==22}   /* 2026-11-21 the Thames and Dubai pools: the pool's deck, their own city */tahitiG.visible=on;uluG.visible=false;campG.visible=false;amzG.visible=false;iceG.visible=false;penG.visible=namG.visible=mentG.visible=jbayG.visible=chicG.visible=mataG.visible=rosaG.visible=restG.visible=lobosG.visible=jbay2G.visible=safiG.visible=nazG.visible=false;SNOW.pts.visible=false;SUIT.value=0;U.uWDk.value=0;if(typeof RIG!=='undefined'&&RIG.kNeck){RIG.kNeck.material.color.set(0xb47b55);RIG.kNeck.material.emissive.set(0xb47b55)}U.uReef.value=on?1:0;scene.fog.density=SPOT.id===6?0.0007:SPOT.id===7?0.0017:SPOT.id===8?0.0019:SPOT.id===10?0.0012:SPOT.id===13?0.0009:SPOT.id===14?0.0006:SPOT.id===15?0.0007:SPOT.id===17?0.0008:SPOT.id===16?0.0006:SPOT.id===18?0.0008:0.0011;   /* clear tropical air: the far hills keep their colour */
+  envG.visible=neonG.visible=!on;cityG.visible=!on&&!SPOT.pool;thmG.visible=SPOT.id===22;dxbG.visible=SPOT.id===23;[thmG,dxbG].forEach(G=>G.children.forEach(o=>{if(o.userData.czH===undefined){const b=new THREE.Box3().setFromObject(o);o.userData.czH=b.isEmpty()?0:b.max.y-b.min.y}o.visible=window.__cz===0||o.userData.czH<40}));   /* cz1209: the painted skyline instead of the old 3D towers */{const pm=psxPalms();if(pm)pm.visible=SPOT.id!==22}   /* 2026-11-21 the Thames and Dubai pools: the pool's deck, their own city */tahitiG.visible=on;uluG.visible=false;campG.visible=false;amzG.visible=false;iceG.visible=false;penG.visible=namG.visible=mentG.visible=jbayG.visible=chicG.visible=mataG.visible=rosaG.visible=restG.visible=lobosG.visible=jbay2G.visible=safiG.visible=nazG.visible=false;SNOW.pts.visible=false;SUIT.value=0;U.uWDk.value=0;if(typeof RIG!=='undefined'&&RIG.kNeck){RIG.kNeck.material.color.set(0xb47b55);RIG.kNeck.material.emissive.set(0xb47b55)}U.uReef.value=on?1:0;scene.fog.density=SPOT.id===6?0.0007:SPOT.id===7?0.0017:SPOT.id===8?0.0019:SPOT.id===10?0.0012:SPOT.id===13?0.0009:SPOT.id===14?0.0006:SPOT.id===15?0.0007:SPOT.id===17?0.0008:SPOT.id===16?0.0006:SPOT.id===18?0.0008:0.0011;   /* clear tropical air: the far hills keep their colour */
   try{bgpSet(SPOT.id)}catch(e){}
   skyMat.uniforms.uIsl.value=(BGP.S[SPOT.id]&&!(window.__bg20===0&&SPOT.id>=20&&SPOT.id<=24))?0:1;
   if(!on)return;
@@ -14168,7 +14168,7 @@ function stepRide(dt){
   if(!sf.rh&&!sf.cv&&!sf.c360&&inp.ocv&&game.state==='ride'&&sf.introT<=0&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.pivot<=0&&!sf.tt&&!game.inTube&&sf.s>3.2&&Math.cos(sf.th)>-0.35&&sf.V>4.0){sf.cv={t:0,t1:0,t2:0,v1:sf.V,ph:sf.p<0.66*S.top?0:1,sp:0,shot:false,op:1};   /* cv1205 carve from anywhere, from the top straight into the turn */sf.cb=null}   /* 2026-11-20 (the user) the POWER CARVE, between the cutback and the carve: it opens wide like the start of the cutback (a little up the shoulder, then one long arc round by the bottom, back toward the curl) and closes like the end of the carve (the last pull up the face and the drive down the line) */
   if(sf.cv){sf.cv.t+=dt;if(game.state!=='ride'||sf.cv.t>(sf.cv.op?5.4:3.4))sf.cv=null;else if(sf.cv.ph===1&&sf.s<2.2){sf.cv.ph=2;sf.cv.t2=0;if(!sf.cv.op)sf.cv.foamExit=true}}   /* 2026-11-18 the carve works right next to the tube too (it needed 6 m of open wall and did nothing closer: pressed by the curl it read as the game freezing); there it comes round before the curl can swallow him */
   if(sf.rh){const R=sf.rh;R.t+=dt;R.h+=wrapPi(sf.th-R.last);R.last=sf.th;
-    if(!(window.__cb9!==0)){if(R.ph===0&&(inp.x>0.3||R.t>6.2)||game.state!=='ride')sf.rh=null}else if(game.state!=='ride'||R.ph===0&&inp.x>0.3&&R.t<0.3)sf.rh=null;else if(R.ph===0&&R.t>7.4){R.ph=1;R.t=0;R.fanT=.27;sf.pivot=.48;sf.pivotTh=-.92;sf.p=Math.min(sf.p,S.top-.14);sf.burst=2.40;A.impact=.45;game.shake=.22;sf.foamAt=now;sf.lastTop=now;mvSplash(30,S.pos,1.1);sfxNoise(.5,2400,.32);lipBreak(.3)}else if(R.ph===0&&R.t>5.4&&!R.up&&!R.climb){R.climb=true;R.ct=0}   /* cb1209d: the cutback always ends with the hit */
+    if(!(window.__cb9!==0)){if(R.ph===0&&(inp.x>0.3||R.t>6.2)||game.state!=='ride')sf.rh=null}else if(game.state!=='ride'||R.ph===0&&inp.x>0.3&&R.t<0.3)sf.rh=null;else if(window.__cbs!==0&&R.ph===0&&(R.t>1.0&&Math.cos(sf.th)<-.4&&sf.p>.38*S.top&&!(S.foam>.24)||R.t>2.3)){R.ph=1;R.t=0;R.fanT=.27;sf.pivot=.44;sf.pivotTh=-.92;sf.burst=Math.max(sf.burst||0,1.7);A.impact=Math.max(A.impact||0,.32);game.shake=Math.max(game.shake||0,.14);sf.lastTop=now;mvSplash(22,S.pos,.95);sfxNoise(.35,2400,.26);if(S.foam>.24)lipBreak(.25)}   /* cs1209: no foam close by: a wide carve, back down the line */else if(R.ph===0&&R.t>7.4){R.ph=1;R.t=0;R.fanT=.27;sf.pivot=.48;sf.pivotTh=-.92;sf.p=Math.min(sf.p,S.top-.14);sf.burst=2.40;A.impact=.45;game.shake=.22;sf.foamAt=now;sf.lastTop=now;mvSplash(30,S.pos,1.1);sfxNoise(.5,2400,.32);lipBreak(.3)}else if(R.ph===0&&R.t>5.4&&!R.up&&!R.climb){R.climb=true;R.ct=0}   /* cb1209d: the cutback always ends with the hit */
   }
   if(sf.rh&&sf.rh.ph===1&&sf.pivot<=0&&Math.cos(sf.th)>.74&&Math.sin(sf.th)<.03){const cbSt=!!sf.rh.st;
     sf.foamReturn=now+.54;sf.cbOut=now+.7;sf.rh=null;sf.rhLock=true;sf.rhHold=now+.75;if(window.__cb9!==0){sf.rhHold=now+1.05;sf.rhBase=now+1.05}   /* cb1209d */
@@ -14448,8 +14448,9 @@ function stepRide(dt){
       mvSplash(30,S.pos,1.1);sfxNoise(.5,2400,.32);lipBreak(.3);
     }
   }
-  if(foamDown&&sf.cv&&sf.cv.foamExit&&sf.s<2.1)sf.s=2.1;
-  if(sf.rh&&sf.rh.ph>=1&&sf.s<1.3)sf.s=1.3;else if(game.waveAge<(sf.rhHold||0)&&sf.s<0.9)sf.s=0.9;   /* and coming down off it the curl does not catch him (the hit is up by the lip now, closer to it) */
+  {const lrE=window.__lr9!==0?Math.min(1,dt*3.5):1,lrM=m=>{if(sf.s<m)sf.s+=(m-sf.s)*lrE};   /* lr1209: eased, not a jump */
+  if(foamDown&&sf.cv&&sf.cv.foamExit)lrM(2.1);
+  if(sf.rh&&sf.rh.ph>=1)lrM(1.3);else if(game.waveAge<(sf.rhHold||0))lrM(0.9);}   /* and coming down off it the curl does not catch him (the hit is up by the lip now, closer to it) */
   if(auto&&vp>0&&sf.p>top-0.16){sf.p=top-0.16;sf.rh.up=false}
   if(sf.c360&&vp>0&&sf.p>top-0.1)sf.p=top-0.1;if(sf.cv&&vp>0&&sf.p>top-0.03)sf.p=top-0.03;if(sf.rh&&sf.rh.ph>=1&&vp>0&&sf.p>top-0.16)sf.p=top-0.16;if(sf.pivot>0&&!sf.rh&&vp>0&&sf.p>top-0.30)sf.p=top-0.30;   /* 2026-11-19 the snap turns just under the lip, not over it */   /* 2026-11-19 the cutback's hit stays on the lip: it does not carry on over it into a floater */   /* the carve 360 turns on the face, never over the top of it */   // committed: the lip and the foam on the way do not take over
   if(sf.p>=top-0.20&&vp>0&&sf.tt&&sf.tt.ph>0){sf.p=top-0.20;sf.th=damp(sf.th,-0.2,6,dt)}
@@ -14526,6 +14527,7 @@ function airHeightFromPumps(now,p){
 }
 const _lipA=mkS(),_lipLand=mkS();
 function tryLipRebound(top,up,pressed){
+  if(window.__lr9!==0)return false;   /* lr1209: no flight off the lip by the tube */
   if(game.state!=='ride'||game.attract||game.replay||sf.mode!=='ride'||sf.straight||sf.endCl||sf.belly||sf.introT>0||
      sf.cv||sf.rh||sf.c360||sf.ar||(sf.tt&&sf.tt.ph>0)||S.foam>.44||sf.V<5.1||
      up<(pressed?.53:.71)||sf.p<top-Math.min(pressed?.65:.40,top*(pressed?.15:.11))||
@@ -16024,7 +16026,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   try{boardSpray(dt)}finally{FANP=0;RIDEP=0;btSpray=0}slugTick(dt);mk_('emit');updateJet(dt,clockT);updateParticles(dt);mk_('parts');updateWake(dt);mk_('wake');
   updateCamera(dt,clockT);if(WC.drone)wcCam(dtR);if(BOW.value>0&&game.bowT!==undefined&&(game.bowT-=dtR)<=0){game.bowT=undefined;camera.getWorldDirection(_bowF);const h=Math.hypot(_bowF.x,_bowF.z)||1,top=Math.asin(clamp(_bowF.y,-1,1))/DEG+camera.fov*0.40,E=clamp(42-top,12,41)*DEG;BOWC.value.set(_bowF.x/h*Math.cos(E),-Math.sin(E),_bowF.z/h*Math.cos(E))}   /* at each cut the rainbow is set where this shot sees sky, then it stays put in the world */
   /* the camera follows in game time: the same lag in slow motion and in replays, so he doesn't swing across the screen each time the speed changes */
-  updateEnv();updateNeon(dtR,clockT);if(uluG.visible&&ULU.foamT){ULU.foamT.offset.x=(clockT*0.012)%1;ULU.foamT.offset.y=0.04*Math.sin(clockT*0.9)}if(!game.replay){faunaTick(dtR,clockT);crowdTick(dtR,clockT)}droneTick(dtR,clockT);wcSite.tick(dtR,clockT);try{expTick(dtR)}catch(e){}boteTick(dtR,clockT);try{plTick(dtR,clockT)}catch(e){}amzTick(dtR,clockT);softBreakTick(dtR);girlHairTick(dtR);if(campG.visible&&ULU.campFoam)ULU.campFoam.offset.x=(clockT*0.01)%1;if(ULU.champG){const on=SPOT.id===6&&!game.attract;ULU.champG.visible=on;if(on){ULU.champG.position.copy(campG.position);ULU.champ(clockT)}}   /* sc1205 the championship beach rides with the island, shown over the painted band */mk_('camenv');
+  updateEnv();updateNeon(dtR,clockT);if(uluG.visible&&ULU.foamT){ULU.foamT.offset.x=(clockT*0.012)%1;ULU.foamT.offset.y=0.04*Math.sin(clockT*0.9)}if(!game.replay){faunaTick(dtR,clockT);crowdTick(dtR,clockT)}droneTick(dtR,clockT);wcSite.tick(dtR,clockT);try{expTick(dtR)}catch(e){}boteTick(dtR,clockT);try{plTick(dtR,clockT)}catch(e){}amzTick(dtR,clockT);softBreakTick(dtR);girlHairTick(dtR);if(campG.visible&&ULU.campFoam)ULU.campFoam.offset.x=(clockT*0.01)%1;if(ULU.champG){const on=SPOT.id===6&&!game.attract&&window.__cz===0;   /* cz1209: no grandstands behind Campeche Rights */ULU.champG.visible=on;if(on){ULU.champG.position.copy(campG.position);ULU.champ(clockT)}}   /* sc1205 the championship beach rides with the island, shown over the painted band */mk_('camenv');
   waveMat.uniforms.uTime.value=game.t;waveMat.uniforms.uX.value=CP*game.t+game.xOff;xrayTick(dtR);riderCut();
   rlFrame();{const U=waveMat.uniforms,P=sf.pos,k=(P.y+1.3)/Math.max(SUN.y,0.2),fx=sf.f.x,fz=sf.f.z,l=Math.hypot(fx,fz)||1;U.uShd.value.set(P.x-SUN.x*k,P.z-SUN.z*k,fx/l,fz/l);   // the rider's shadow on the bottom
    U.uShdK.value=sf.visible&&game.state!=='menu'&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')?(1-0.85*TOD.value)*clamp(1-sf.h*0.2,0.4,1):0}skyMat.uniforms.uTime.value=clockT;
@@ -16395,17 +16397,17 @@ partGeo.setAttribute('aSA',new THREE.BufferAttribute(pSA,2).setUsage(THREE.Dynam
 partGeo.setAttribute('aV',new THREE.BufferAttribute(pV,3).setUsage(THREE.DynamicDrawUsage));   /* the velocity: the fan's streaks are drawn along it */
 {const sd=new Float32Array(PN*2);for(let i=0;i<PN*2;i++)sd[i]=Math.random();partGeo.setAttribute('aSeed',new THREE.BufferAttribute(sd,2))}
 const partMat=new THREE.ShaderMaterial({
-  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0}},
-  vertexShader:`attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;
+  uniforms:{uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:waveMat.uniforms.uG1.value},uWl:{value:waveMat.uniforms.uG2.value},uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uFanPull:{value:3.6}},
+  vertexShader:`attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;uniform float uFanPull;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;
 #ifdef SKIN
     varying float vSz;
 #endif
-    void main(){vec4 mv=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vS=aSeed;
+    void main(){vec4 mv=viewMatrix*vec4(position,1.);float fanP=step(90.,aSA.y),sy=aSA.y-100.*fanP,mz0=mv.z;if(fanP>0.5&&uFanPull>0.){float Lm=length(mv.xyz),Ln=Lm-uFanPull;if(uRP.y>-90.)Ln=min(Ln,length((viewMatrix*vec4(uRP,1.)).xyz)-0.4);mv.xyz*=clamp(Ln/max(Lm,0.1),0.2,1.);}gl_Position=projectionMatrix*mv;mv.z=mz0;vS=aSeed;   /* fp1209: a maneuver's water is drawn in front of the lip */
 #ifdef SKIN
       vSz=aSA.x;
 #endif
 
-      float ps=aSA.x*uScale/max(-mv.z,0.3);vW=step(25.,aSA.y);vK=step(15.,aSA.y)*(1.-vW);vF=step(5.,aSA.y)*(1.-step(15.,aSA.y));vA=(aSA.y-10.*vF-20.*vK-30.*vW)*min(1.,ps*0.5)*mix(mix(1.,0.25,smoothstep(0.5,1.6,aSA.x)),1.,max(vF,vW))*smoothstep(2.2+3.8*uRep,9.0+9.0*uRep,-mv.z)*mix(0.15,1.,smoothstep(uRZ-1.6,uRZ+0.1,-mv.z))*(1.-uRep*0.85*smoothstep(90.,260.,ps)*smoothstep(0.9,2.0,aSA.x));   /* 2026-11-18 replay cameras come in close: big soft puffs near the lens fade out instead of standing in the air as white clouds */
+      float ps=aSA.x*uScale/max(-mv.z,0.3);vW=step(25.,sy);vK=step(15.,sy)*(1.-vW);vF=step(5.,sy)*(1.-step(15.,sy));vA=(sy-10.*vF-20.*vK-30.*vW)*min(1.,ps*0.5)*mix(mix(1.,0.25,smoothstep(0.5,1.6,aSA.x)),1.,max(vF,vW))*smoothstep(2.2+3.8*uRep,9.0+9.0*uRep,-mv.z)*mix(0.15,1.,smoothstep(uRZ-1.6,uRZ+0.1,-mv.z))*(1.-uRep*0.85*smoothstep(90.,260.,ps)*smoothstep(0.9,2.0,aSA.x));   /* 2026-11-18 replay cameras come in close: big soft puffs near the lens fade out instead of standing in the air as white clouds */
       {vec3 ca=uRP-cameraPosition;float L=length(ca);vec3 cd=ca/max(L,1e-3);float tq=dot(position-cameraPosition,cd);vec3 qp=position-cameraPosition-cd*tq;float rd=length(qp),near=1.-smoothstep(1.2+0.6*aSA.x,2.4+1.0*aSA.x,rd);vA*=1.-0.985*near*smoothstep(L+0.8,L-0.3,tq)*step(0.,tq);}   /* 2026-11-18 spray and white water between the camera and the surfer fade out around him: he is never lost in a cloud (only the water itself may cover him, in the barrel or when he goes down) */gl_PointSize=clamp(ps,0.,mix(380.-150.*uRep,64.,vW));if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
       vStr=0.;vDir=vec2(uW2>0.5?0.:1.,0.);if(vK+vW>0.5||uW2>0.5){vec4 p1=projectionMatrix*viewMatrix*vec4(position+aV*0.06,1.);vec2 d=(p1.xy/p1.w-gl_Position.xy/gl_Position.w)*vec2(uAsp,1.);float dl=length(d);vDir=dl>1e-5?vec2(d.x,-d.y)/dl:vec2(1.,0.);}
       if(uW2>0.5&&vK+vW<0.5)vStr=1.-smoothstep(0.25,0.6,aSA.x);   /* up-1203d POOL: the small drops and bits of white water drawn out along their flight, the bigger the rounder */
@@ -16465,7 +16467,7 @@ const partMat=new THREE.ShaderMaterial({
   transparent:true,depthWrite:false});
 const parts=new THREE.Points(partGeo,partMat);parts.frustumCulled=false;parts.renderOrder=5;scene.add(parts);
 let slSplat=0,slF=0;
-function updateParticles(dt){slSplat=0;slF^=1;
+function updateParticles(dt){const FP9=window.__fp9!==0;try{partMat.uniforms.uFanPull.value=FP9?(window.__fpPull!==undefined?window.__fpPull:3.6*Math.min(2.5,Math.max(1,w2Scale()))):0}catch(e){}slSplat=0;slF^=1;
   if(pTot-pTail>PN)pTail=pTot-PN;
   for(let c=0,n=pTot-pTail,i=pTail%PN;c<n;c++,i=(i+1===PN?0:i+1)){   /* q1125 fps: only the window of the ring that can hold live drops */
     if(pLife[i]>0){pLife[i]-=dt;const k=1-pLife[i]/pMax[i],d=1-pDr[i]*dt;
@@ -16474,6 +16476,7 @@ function updateParticles(dt){slSplat=0;slF^=1;
       pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt;
       pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));pSA[i*2+1]=pFd[i]===3?pAl[i]*Math.min(k*30,1)*(1-sstep(0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*12,1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]?10:0);if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);if(K5.fo<1&&pFd[i]>=2&&pMax[i]-pLife[i]>K5.fa){pSA[i*2+1]=pFd[i]*10+(pSA[i*2+1]-pFd[i]*10)*K5.fo;if(K5.fo<=0){pLife[i]=0;pSA[i*2]=0}}
       if(pMv[i]===2){pSA[i*2+1]=pAl[i]*Math.min(k*14,1)*(1-sstep(0.62,1,k))}   /* mf1209: a fine drop stays bright most of its flight */
+      if(pMv[i]&&FP9)pSA[i*2+1]+=100;   /* fp1209: flag for the pull */
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
@@ -16902,5 +16905,5 @@ html body:not(#hv1):not(#hv2) .wzS.hm .hmCards #hmPlay{transform:none!important;
 html body:not(#hv1):not(#hv2) .wzS.hm .hmCards #hmPlay>*{transform:none!important}
 @media(hover:hover) and (pointer:fine){html body:not(#hv1):not(#hv2) .wzS.hm .hmCards #hmPlay:hover{transform:translateY(-1px)!important}}
 </style>
-</body>
+<style id="nw1209e">#hmNow{display:none!important}</style></body>
 </html>
