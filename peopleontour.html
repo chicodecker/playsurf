@@ -12118,7 +12118,7 @@ function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())re
   game.jsN=0;game.jsLeft=0;game.jsEndAt=-99;game.jsDue=null;game.msN=0;game.msLeft=0;game.msEndAt=-99;game.msDue=null;game.tubeOut=undefined;endSignPlace();game.pts=0;game.combo=0;game.comboT=-99;game.list=[];game.photos=[];game.Hbase=1;game.inTube=false;game.paused=false;game.lipHits=[];game.boardLipHits=[];game.boardLipContact=null;game.boardLipStroke=null;game.boardLipReturnPose=null;game.lipQ=[];game.wf=null;game.lipHold=1;game.wo=null;game.woNext=0;game.fin='';game.finale=0;game.lastRamp=null;game.finishS=null;game.closeFate=null;game.exPlan=null;game.passAt=-1;sf.hideT=0;sf.softBroke=0;if(!att&&game.softNew&&BOARD.id==='soft'){game.softNew=0;setBoard('soft');setTimeout(()=>{try{toast('NEW SOFTBOARD')}catch(e){}},1200)}   /* a fresh board, a new colour */
   game.xOff=rnd(1500);game.endKind='';game.slowT=0;game.replay=null;game.hl=false;game.showCard=null;game.waveId=(game.waveId||0)+1;game.rec=[];game.marks=[];jet.on=false;jet.n=0;jet.next=0.6;
   Object.assign(sf,{foamReturn:0,ko:null,belly:false,standT:0,pmS:0,pmN:0,pmT:-9,pumpK:0,airPumps:[],airLift:1,layAt:-9,layT:0,glideT:0,laySplash:false,bsHit:0,bsRec:0,blendT:0,foamAt:-9,fV:0,hit:0,flip:0,layT:0,cov:0,fFoam:false,tubeShot:false,camDir:1,tt:null,fsSnapExit:0,tsSnap:null,tsDown:false,tsA:0,tsY:0,tsZ:0,slip:0,slipHold:0,slipMax:0,s:17,V:CP,th:-0.3,rail:0,steer:0,lamG:0,om:0,mode:'ride',visible:true,lam:0,h:0,spin:0,spinVis:0,tube:0,tubeMin:9,pivot:0,introT:2.1,autoTube:0,lipK:0.6,lipO:-1,crestT:0,upT:0,dnT:0,lastTop:-9,cb:null,burst:0,splashed:false,airShot:null,fallAt:0,openT:1.9,openC:0,openCam:true,openTube:false,endCl:false,claimV:0,celebN:'',exV:0,exT:0,exLand:false,straight:false,ffU:0,ffArm:0,ffDrop:0,ffDec:0,wobT:0,koVy:0,koDive:0,snapRet:0,pivPrev:0});
-  buildWave(game.t);sampleSurf(sf.s,0,S);sf.p=0.99*S.top;wake.length=0;
+  buildWave(game.t);sampleSurf(sf.s,0,S);sf.p=0.99*S.top;wake.length=0;sf.preT=(window.__pi9!==0&&!att&&!game.attract)?3.0:0;
   A.prone=1;A.flail=0;A.grab=0;A.air=0;A.impact=0;A.claim=0;sf.claimT=0;A.crouch.x=0.6;A.crouch.v=0;A.hF.init=false;A.hB.init=false;AT.paddle=0;AT.drag=0;
   riderG.visible=boardG.visible=true;
   $('menu').classList.add('off');$('end').classList.add('off');$('hud').classList.add('on');$('wavebar').classList.add('on');$('camBtn').classList.add('on');$('waveBtn').classList.add('on');keysRoll(!att);$('pop').innerHTML='';$('say').innerHTML='';
@@ -14183,7 +14183,7 @@ function stepRide(dt){
   if(!sf.ar&&game.airReq>0&&now>=game.airReq&&now-game.airReq<2.4&&sf.mode==='ride'&&game.state==='ride'&&!sf.cv&&!sf.rh&&!sf.c360&&!sf.tt&&sf.pivot<=0&&!(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&!sf.straight&&!game.inTube&&!sf.endCl)sf.ar={t:0,ph:sf.p>0.5*top&&Math.sin(sf.th)<0.35?0:1};   /* 2026-11-20 (the user: airs failing on some surfers) AIR sets up its own run to the lip */
   if(sf.ar){sf.ar.t+=dt;if(sf.ar.t>3.4||game.state!=='ride'||sf.mode!=='ride'||sf.cv||sf.rh||sf.c360||sf.tt||sf.pivot>0||game.inTube||sf.straight){sf.ar=null;game.airReq=0}}   /* (pressed during a snap, the opening turn or the tube, it waits up to 2.4 s for him to be free; given up, the press is spent) */
   game.lipHold=damp(game.lipHold||0,game.state==='ride'&&(sf.introT>0.35||sf.ffDrop>0)?1:0,game.lipHold>0.5&&sf.introT<=0.35&&!sf.ffDrop?2.2:6,dt);
-  if(sf.introT>0){sf.introT-=dt;
+  if(sf.introT>0){if(sf.preT>0&&!game.attract){sf.preT-=dt;sf.introT=Math.max(sf.introT,0.9)}else sf.introT-=dt;
     if(sf.introT>0.5){sf.th=damp(sf.th,-0.9,4,dt);sf.V=damp(sf.V,CP+0.3,2,dt);sf.p=0.99*top;sf.om=0;sf.rail=0;sf.steer=0;return}
     const tD=SEC.some(C=>C.drop);
     if(tD&&!sf.ffDec){sf.ffDec=1;game.ffDropN=(game.ffDropN||0)+1;if(game.ffDropN%3===1)sf.ffDrop=1}   /* 1118o one barrel drop in three (the first of them included) */
@@ -14814,7 +14814,9 @@ const _fl=new V3();function placeSurfer(dt,time){
     {const asl=Math.abs(sf.slip),sg=Math.sign(sf.slip)||1,relS=asl<=PI?0.9*Math.tanh(asl/0.9):0.898*(2*PI-asl)/PI;rootYaw=sg*(asl-relS);AT.rev=sstep(2.2,3.0,asl)*(1-sstep(4.2,5.6,asl))}
     slip=sf.slip+clamp(sf.om*0.03,-0.2,0.2)*sstep(2.4,4.6,ao);
     if(sf.belly&&sf.mode==='ride')proneT=1;   /* the belly-ride exit */
-    if(intro){proneT=1;const p0=AT.paddle;AT.paddle+=dt*12.5;   /* digging in hard to catch it */
+    if(intro){proneT=1;const p0=AT.paddle;if(sf.preT>0&&!game.attract){const u=1-sf.preT/3.0,tw=sstep(0.58,0.93,u);   /* pi1209: look left, look right, then swing the board round with a few strokes */
+      spin+=(MIRROR?-1:1)*2.55*(1-tw);AT.look=(AT.look||0)+(u<0.33?0.95*sstep(0.02,0.18,u):u<0.6?lerp(0.95,-0.95,sstep(0.33,0.47,u)):-0.95*(1-sstep(0.6,0.75,u)));AT.gz=(AT.gz||0)+0.6*(1-sstep(0.55,0.7,u));AT.tw=(AT.tw||0)+0.5*(AT.look||0)*(1-sstep(0.55,0.7,u));AT.hroll=(AT.hroll||0)+0.22*(AT.look||0)*(1-sstep(0.55,0.7,u));
+      AT.paddle+=dt*(u>0.56&&u<0.97?7.5:0.6)}else AT.paddle+=dt*12.5;   /* digging in hard to catch it */
       for(let h=0;h<2;h++){const o=h?PI:0;if(Math.floor((p0+o)/(2*PI))<Math.floor((AT.paddle+o)/(2*PI))&&A.prone>0.9){const q=(h?J.haB:J.haF).clone();riderG.localToWorld(q);q.y=Math.max(q.y-0.05,sf.pos.y-0.2);splash(5,q,0.32);if(!game.attract)sfxNoise(0.07,2600,0.035)}}   /* each hand going in throws a little water */
       {const k0=p0*1.6,k1=AT.paddle*1.6;for(let h=0;h<2;h++){const o=(h?PI:0)+PI/2;if(Math.floor((k0+o)/(2*PI))<Math.floor((k1+o)/(2*PI))&&A.prone>0.9){const q=(h?J.ftB:J.ftF).clone();riderG.localToWorld(q);q.y=Math.max(q.y-0.04,sf.pos.y-0.25);splash(5,q,0.4)}}}}   /* every kick slaps the water and knocks a little off the lip */
     const vpv=sf.V*sn;
@@ -15976,7 +15978,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     game.ts=damp(game.ts,game.attract?0.68:(game.slowT>0?0.38:1),game.slowT>0?14:5,dtR);   /* the menu scene: a gentle slow motion */
     dt=dtR*game.ts*GSPD;game.t+=dt;
     if(game.state==='ride'&&game.attract&&game.waveAge>Math.min(game.waveDur-1,18))endRide('done');
-    if(game.state==='ride'){game.waveAge+=dt;if(game.waveAge<=game.waveDur){let gr=0;for(const C of SEC)if(C.fol){const t=game.waveAge-C.t0;gr=Math.max(gr,sstep(-1,3,t)*(1-sstep(C.d,C.d+2.5,t)))}game.Hbase=hbAt(game.waveAge)}   // the set stands up bigger for the drop, and swells as each barrel forms   // the set wave: it stands up bigger for the drop
+    if(game.state==='ride'){if(!(sf.preT>0&&!game.attract))game.waveAge+=dt;if(game.waveAge<=game.waveDur){let gr=0;for(const C of SEC)if(C.fol){const t=game.waveAge-C.t0;gr=Math.max(gr,sstep(-1,3,t)*(1-sstep(C.d,C.d+2.5,t)))}game.Hbase=hbAt(game.waveAge)}   // the set stands up bigger for the drop, and swells as each barrel forms   // the set wave: it stands up bigger for the drop
       armFinishJunction();
       const activeMove=!!(sf.cv||sf.tt||sf.rh||sf.c360||sf.pivot>.03||sf.tsSnap);
       if(!sf.straight&&game.waveAge>game.waveDur+(game.attract?-1:.28)&&sf.mode==='ride'&&(!activeMove||game.waveAge>game.waveDur+1.18)){sf.straight=true;sf.rh=null;sf.cv=null;sf.tt=null;sf.stTh=null;sf.pivot=0;sf.c360=null;sf.ar=null}   // he turns to face the beach first
@@ -16040,7 +16042,8 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   {const hv=mapUp(),rv=riderG.visible,bv=boardG.visible,wv=wakeMesh.visible,sv=shadowM.visible;if(hv){riderG.visible=boardG.visible=wakeMesh.visible=shadowM.visible=false}   /* 2026-11-19 behind the wave map only the wave breaking: no surfer, board, wake or shadow in the way */
   if(BUCKET&&BUCKET.on)bucketDraw();else{drawCarveFan(dt);lqDraw();}
   drawTornWater(game.t,CP*game.t+game.xOff,game.boardLipHits);
-  partSync();waveMat.uniforms.uFace.value.x=bloom.enabled&&qLevel<=4?1:0;composer.render();   /* gfx2 face: the fine ripples and sun streaks go when the frame rate fallback switches the glow off (qLite), and on the two softest levels */if(hv){riderG.visible=rv;boardG.visible=bv;wakeMesh.visible=wv;shadowM.visible=sv}}mk_('render');
+  partSync();waveMat.uniforms.uFace.value.x=bloom.enabled&&qLevel<=4?1:0;let piC=null;if(window.__pi9!==0&&sf.preT>0&&game.state==='ride'&&!game.attract&&!game.replay){const u=1-sf.preT/3.0,k=0.55*sstep(0,0.15,u)*(1-sstep(0.55,0.95,u));if(k>0.01){piC=[camera.position.clone(),camera.quaternion.clone()];const tg=riderG.getWorldPosition(new THREE.Vector3());tg.y+=0.35;const q0=camera.quaternion.clone();camera.position.lerp(tg,k);camera.lookAt(tg);camera.quaternion.slerp(q0,1-k*1.4>0?1-k*1.4:0);camera.updateMatrixWorld()}}   /* pi1209b: in close on him while he looks around */
+  composer.render();if(piC){camera.position.copy(piC[0]);camera.quaternion.copy(piC[1]);camera.updateMatrixWorld()}   /* gfx2 face: the fine ripples and sun streaks go when the frame rate fallback switches the glow off (qLite), and on the two softest levels */if(hv){riderG.visible=rv;boardG.visible=bv;wakeMesh.visible=wv;shadowM.visible=sv}}mk_('render');
   if(sf.wantAirShot){sf.wantAirShot=false;sf.airShot=grab()}
   if(game.shotReq){game.shotReq.delay-=dtR;if(game.shotReq.delay<=0&&!(gradePass.uniforms.uWhite.value>0.12&&(game.shotReq.wt=(game.shotReq.wt||0)+dtR)<2.0)){{const _sr=game.shotReq,_ph=game.photos;if(_ph.length<4||_sr.pts>_ph[_ph.length-1].pts)addPhoto(_sr.name,_sr.pts,grab())}game.shotReq=null}}
   updateAudio();
