@@ -699,7 +699,7 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
  function touch(){return document.body.classList.contains('touch')}
  window.psRank=function(o){var t2=[Math.round(Math.min(9.9,Math.max(0,+o.fin||0))*100)/100,0];   /* sw1205 one wave */var pts=Math.round(t2[0]*100),r={pts:pts,fin:o.fin,s1:t2[0],s2:t2[1],name:String(o.name||''),full:o.kind==='done',t:Date.now()},b=bests(),nb={};
   ['today','week','all'].forEach(function(k){if(!b[k]||pts>b[k].pts){b[k]=r;nb[k]=1}});put(KB,JSON.stringify(b));r.nb=nb;r.seen=0;last=r;if(!sb||pts>sb.pts){sb=r;sbSeen=false}if((nb.today||nb.all)&&on())shout(r);load()};
- function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();try{tkBuild()}catch(e){}return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();try{tkBuild()}catch(e){}}).catch(function(){data={};paint()})}
+ function load(){var h=Math.floor(Date.now()/36e5);if(data&&dl===h){paint();homeRankPaint();try{tkBuild()}catch(e){}return}dl=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){j=j||{};data={};['today','week','all'].forEach(function(k){data[k]=(j[k]||[]).map(function(e){var o={};for(var q in e)o[q]=e[q];o.p=Math.round((parseFloat(e.s)||0)*100);return o}).filter(function(e){return e.p>0})});   /* sw1205 ordered by the judges' score */paint();homeRankPaint();try{tkBuild()}catch(e){}}).catch(function(){data={};paint();homeRankPaint()})}
  function rkKey(v){v=String(v||'');try{v=v.normalize('NFKD')}catch(e){}return v.replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
  function rkUniq(L){var me=id(),sc={},sn={},out=[];L=(L||[]).filter(function(e){return e&&typeof e==='object'}).map(function(e){var o={};for(var k in e)o[k]=e[k];o.p=+o.p||0;return o});L.sort(function(a,b){return b.p-a.p||(b.me?1:0)-(a.me?1:0)});L.forEach(function(e){var c=String(e.c||''),n=rkKey(e.n);if((c&&sc[c])||(n&&sn[n]))return;if(c)sc[c]=1;if(n)sn[n]=1;if(me&&c===me)e.me=1;out.push(e)});return out}
  function list(t){var L=((data&&data[t])||[]).slice(),b=bests()[t];if(on()&&b)L.push({c:id(),n:clean(get(KN)),cc:get(KC),p:b.pts,w:b.name,s:(b.s1!=null?Number(b.s1).toFixed(2):''),me:1});return rkUniq(L)}
@@ -773,10 +773,44 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
    the ranking comes up when he goes HOME, with the session's best wave, once per best wave; go() = on to the menu, stay() = KEEP SURFING */
  window.psRankLeave=function(go,stay){if(open)return false;tab='all';leave={go:go,stay:stay};show();return true};
 
+/* Home: the already-public rankings, with no signup or top-N cut. */
+ var homeRank=null;
+ function homeRankPaint(){
+  if(!homeRank||!homeRank.open)return;
+  var out=homeRank.querySelector('ol'),status=homeRank.querySelector('[data-count]'),L=rkUniq((data&&data.all)||[]);
+  status.textContent=!data?'LOADING…':L.length+' '+(L.length===1?'SURFER':'SURFERS');
+  out.innerHTML=L.map(function(e,i){return '<li><span class="rhNo">'+(i+1)+'</span><span class="rhName"><b>'+esc(e.n||'?')+'</b><small>'+esc(e.w||'')+'</small></span><strong>'+fmt(e.p)+'</strong></li>'}).join('');
+ }
+ function homeRankStyle(){
+  if(document.getElementById('rkHomeCss'))return;
+  var st=document.createElement('style');st.textContent='\
+#rkHome{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);height:min(640px,calc(100% - 24px));margin:auto;padding:0;border:1px solid rgba(255,255,255,.26);border-radius:22px;background:linear-gradient(160deg,#193551,#080e20 75%);color:#fff;box-shadow:0 24px 72px #000a;font:600 14px/1.45 var(--ps-f,system-ui,sans-serif);overflow:hidden}\
+#rkHome[open]{display:flex;flex-direction:column}#rkHome::backdrop{background:#050b19cc}#rkHome .rhHead{padding:16px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #fff3}\
+#rkHome .rhHead span{font-size:10px;letter-spacing:.14em;color:#ffcc7f}#rkHome h2{margin:0;font:800 clamp(17px,5vw,28px)/1.1 var(--ps-f,system-ui,sans-serif)}\
+#rkHome button{min-width:44px;min-height:44px;border:1px solid #fff6;border-radius:12px;background:#243854;color:#fff;font:700 23px/1 system-ui;cursor:pointer}#rkHome button:focus-visible{outline:2px solid #ffd78a;outline-offset:2px}\
+#rkHome ol{margin:0;padding:7px 16px 13px;overflow:auto;overscroll-behavior:contain;list-style:none;min-height:0;flex:1}\
+#rkHome li{display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:45px;border-bottom:1px solid #fff2}#rkHome li:nth-child(-n+3) .rhNo,#rkHome li strong{color:#ffd78a}\
+#rkHome .rhName{overflow-wrap:anywhere}#rkHome .rhName small{display:block;color:#c8d3e5;font-size:11px}#rkHome .rhNo,#rkHome li strong{font-variant-numeric:tabular-nums}\
+#rkHome .rhFoot{padding:8px 16px;color:#c8d3e5;border-top:1px solid #fff2;font-size:11px}\
+html body #rkTk.on{height:32px}#rkTk button.tkB{border:0;background:transparent;color:#ffdb91;font:inherit;letter-spacing:inherit;pointer-events:auto;cursor:pointer;white-space:nowrap}#rkTk button.tkB:focus-visible{outline:2px solid #ffd78a;outline-offset:-3px}#rkTk[aria-hidden="true"] button.tkB{pointer-events:none}\
+@media(max-height:420px){#rkHome .rhHead{padding:7px 13px}#rkHome .rhFoot{padding:4px 13px}}';
+   st.id='rkHomeCss';document.head.appendChild(st);
+ }
+ function homeRankOpen(){
+  if(!homeRank){
+   homeRank=document.createElement('dialog');homeRank.id='rkHome';homeRank.setAttribute('aria-labelledby','rkHomeTitle');
+   homeRank.innerHTML='<div class="rhHead"><div><span data-count aria-live="polite"></span><h2 id="rkHomeTitle">SINGLE WAVE RANKING</h2></div><button type="button" aria-label="Close ranking" autofocus>×</button></div><ol aria-label="All-time ranking" tabindex="0"></ol><div class="rhFoot">ALL TIME · BEST WAVE PER SURFER</div>';
+   homeRank.querySelector('button').onclick=function(){homeRank.close()};
+   document.body.appendChild(homeRank);
+  }
+  if(homeRank.open)return;
+  homeRank.showModal();homeRankPaint();load();
+ }
+
 /* 2026-12-03 up-1203b (the user: "Faixa rolando") the WORLD RANKING TOP 36 crawling along the bottom */
  var tk=null,tkKey='';
  function tkEl(){if(tk)return tk;var U=document.getElementById('ui');if(!U)return null;if(!document.getElementById('rkTkCss')){var c=document.createElement('style');c.id='rkTkCss';c.textContent='#rkTk{position:absolute;left:12px;right:12px;bottom:max(4px,env(safe-area-inset-bottom));height:20px;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(4,10,26,.78),rgba(8,16,40,.62));border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 10.5px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;color:rgba(255,255,255,.92);pointer-events:none;opacity:0;transition:opacity .4s;contain:layout paint}#rkTk.on{opacity:1}#rkTk .tkB{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 9px;background:var(--ps-grad);color:#fff;font-weight:900;letter-spacing:.16em;white-space:nowrap}#rkTk .tkB small{font:900 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.14em;opacity:.85}#rkTk .tkV{position:relative;flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}#rkTk .tkT{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:rkTk var(--tkd,90s) linear infinite}#rkTk .tkT>span{display:inline-flex;align-items:center}#rkTk .tkI{display:inline-flex;align-items:center;gap:5px;padding:0 14px 0 0}#rkTk .tkI i{font-style:normal;opacity:.55}#rkTk .tkI.g1 i{color:#ffd76a;opacity:1}#rkTk .tkI.g2 i{color:#e9eef5;opacity:1}#rkTk .tkI.g3 i{color:#f0b07a;opacity:1}#rkTk .tkI u{text-decoration:none;font-style:normal;font-size:12px}#rkTk .tkI em{font-style:normal;color:#ffd27a}#rkTk .tkI.me{padding:2px 8px;margin-right:14px;border-radius:999px;background:linear-gradient(90deg,rgba(247,90,120,.75),rgba(255,171,61,.6))}#rkTk .tkI.me em{color:#fff}#rkTk .tkS{padding:0 14px 0 0;opacity:.35}@keyframes rkTk{to{transform:translateX(-50%)}}#rkTk.still .tkT{animation:none;left:12px}#rkTk .tkH{padding:0 12px 0 0;color:#7fe3ff;letter-spacing:.16em}@media (prefers-reduced-motion:reduce){#rkTk .tkT{animation-duration:calc(var(--tkd,90s)*2.5)}}@media (max-width:640px),(max-height:420px){#rkTk{height:18px;font-size:9.5px}#rkTk .tkB{padding:0 8px}#rkTk .tkB small{display:none}#rkTk .tkI u{font-size:11px}}';document.head.appendChild(c)}
-  tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<div class="tkB">&#127942;&#xFE0E; BEST WAVE RANKING</div><div class="tkV"><div class="tkT"></div></div>';var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
+  homeRankStyle();tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<button type="button" class="tkB" aria-label="View full ranking" aria-haspopup="dialog" tabindex="-1">&#127942;&#xFE0E; FULL RANKING</button><div class="tkV" aria-hidden="true"><div class="tkT"></div></div>';tk.querySelector('button').onclick=homeRankOpen;var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
  var tkOld=null,tkOh=-1;
  function tkOldLoad(){var h=Math.floor(Date.now()/36e5);if(tkOh===h)return;tkOh=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){tkOld=(j&&j.all)||[];tkKey='';try{tkBuild()}catch(e){}}).catch(function(){tkOld=[]})}
  function tkBuild(){var T=tkEl();if(!T)return;tkOldLoad();var L=list('all'),top=L,mi=-1;L.forEach(function(e,i){if(e.me)mi=i});
@@ -798,7 +832,7 @@ d.prerendering?d.addEventListener('prerenderingchange',go,{once:true}):go()})();
   if(menu){var sn=document.getElementById('seoNav');if(sn&&sn.checkVisibility&&sn.checkVisibility({opacityProperty:true,visibilityProperty:true})){var nr=sn.getBoundingClientRect();if(nr.top>H*0.6)b=Math.round(H-nr.top)+2}}
   ['music'].forEach(function(id){var e=document.getElementById(id);if(!e||!e.checkVisibility||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;var q=e.getBoundingClientRect(),y0=H-b-24;if(q.bottom<y0||q.top>H-b||q.width<2)return;if(q.left>W/2)r=Math.max(r,Math.round(W-q.left)+8);else l=Math.max(l,Math.round(q.right)+8)});
   var th=document.getElementById('tHint');if(th&&th.classList.contains('on'))show=false;if(open)show=false;if(W-l-r<170)show=false;
-  T.style.left=l+'px';T.style.right=r+'px';T.style.bottom=b?b+'px':'';T.style.zIndex=menu?'1':'';T.classList.toggle('on',!!show)}
+  T.style.left=l+'px';T.style.right=r+'px';T.style.bottom=b?b+'px':'';T.style.zIndex=menu?'1':'';T.classList.toggle('on',!!show);T.setAttribute('aria-hidden',show?'false':'true');T.querySelector('button').tabIndex=show?0:-1}
  addEventListener('resize',function(){tkKey='';try{tkBuild()}catch(e){tkPos()}});setInterval(function(){if(tk&&!document.hidden)tkPos()},700);
  setTimeout(function(){tkEl();load()},1200);setInterval(function(){if(!document.hidden)load()},36e5/4);
  window.psRankOpen=show;
