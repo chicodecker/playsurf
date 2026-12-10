@@ -10097,7 +10097,9 @@ function poseRider0(time,dt){
   if(AT.drag>0.01){const z=-0.62,y=Math.min(-z*Math.tan(clamp(AT.lt,0,1.1))+0.02,J.shB.y+0.10);_a.set(J.pel.x-0.20,y,z);J.hBt.lerp(_a,AT.drag)}
   {const ia=clamp(A.aa*0.012,-0.18,0.18)*st*(RB?-1:1);J.hFt.z+=ia;J.hBt.z-=ia;J.hFt.y+=Math.abs(ia)*0.3;J.hBt.y+=Math.abs(ia)*0.3}
   if(air>0.01){const nk=sstep(0,0.3,AT.npTh||0);_a.set(J.shF.x+lerp(0.28,0.32,nk),J.shF.y+lerp(-0.12,0.06,nk),J.shF.z+lerp(-0.24,-0.30,nk));J.hFt.lerp(_a,air);_a.set(J.shB.x+lerp(-0.28,-0.34,nk),J.shB.y+lerp(-0.08,0.14,nk),J.shB.z+lerp(-0.08,0.16,nk));J.hBt.lerp(_a,air)}   // nose pick: both arms up and out for balance
-  {const fo=A.flo=damp(A.flo||0,AT.flo||0,7,dt);if(fo>0.01){_a.set(J.shF.x+0.07,J.shF.y-0.50,J.shF.z-0.04);J.hFt.lerp(_a,fo);_a.set(J.shB.x-0.07,J.shB.y-0.50,J.shB.z+0.04);J.hBt.lerp(_a,fo)}}   /* floater: tall and quiet, both arms hanging down beside the body */
+  {const fo=A.flo=damp(A.flo||0,AT.flo||0,9,dt),bal=A.flBal=damp(A.flBal||0,AT.flBal||0,11,dt);
+    if(fo>0.01){_a.set(J.shF.x+0.07+0.21*bal,J.shF.y-0.50+0.26*bal,J.shF.z-0.04-0.21*bal);J.hFt.lerp(_a,fo);
+      _a.set(J.shB.x-0.07-0.17*bal,J.shB.y-0.50+0.18*bal,J.shB.z+0.04+0.25*bal);J.hBt.lerp(_a,fo)}}
   if(gr>0.01){_a.set(-0.31,0.075,-0.255);J.hBt.lerp(_a,gr);_a.set(J.knF.x+0.10,J.knF.y-0.10,J.knF.z-0.16);J.hFt.lerp(_a,gr*0.85)}
   {const lt=air>0.5&&Math.abs(sf.spin||0)>0.5?1:0,lw=A.lsp=damp(A.lsp||0,lt,6,dt);if(lw>0.01){_a.copy(J.shF).addScaledVector(J.axis,0.30).addScaledVector(J.front,0.27).addScaledVector(WU,0.04);J.hFt.lerp(_a,lw)}}   /* spinning in the air the free arm holds an L: upper arm out, elbow square, forearm flat ahead, palm up like carrying a tray */
   if(fl>0.01){_a.set(J.shF.x+0.3*Math.sin(time*11),J.shF.y+0.45,J.shF.z+0.3*Math.cos(time*9));J.hFt.lerp(_a,fl);_a.set(J.shB.x-0.3*Math.cos(time*10),J.shB.y+0.4,J.shB.z+0.3*Math.sin(time*12));J.hBt.lerp(_a,fl)}
@@ -14775,34 +14777,61 @@ function stepAir(dt){
     award(nm,pt);if(sf.airShot)addPhoto(nm,pt,sf.airShot);
     sampleSurf(sf.s,sf.p,S);mvSplash(50,S.pos,1.1);sfxNoise(0.6,1800,0.4);sf.burst=1;A.impact=1;game.shake=0.6;sf.rail=0;spawnDrops(2)}}
 let accFl=0;
-function flSpray(dt,foam){accFl+=(foam?130:80)*dt;const q=sf.pos;   // white water peeling off the rails and the tail on top of the foam / lip
-  while(accFl>=1){accFl--;if(Math.random()<0.8)mvEmit(q.x-0.5+rnd(-0.4,0.4),q.y+rnd(0,0.15),q.z+rnd(-0.3,0.3),-rnd(1,3.2)-CP*0.3,rnd(1.2,3.4),rnd(-0.6,1.4),rnd(0.4,0.8),0.08,rnd(0.25,0.6),0.36,7,1.2);
-    else mvEmit(q.x+rnd(-1.2,0.8),q.y-0.15,q.z+rnd(-0.2,0.6),-CP*0.6+rnd(-0.6,0.4),rnd(0.3,1.3),rnd(0,1.3),rnd(0.6,1.1),0.4,rnd(1.0,1.9),0.38,3.5,1.4,1)}}
-function flBehind(o){sampleSurf(sf.s,1e6,_flS);const h=Math.min(S.H||2,8);o.copy(_flS.pos);o.y+=0.08+0.006*h+0.03*Math.sin(sf.fT*9.0);return o}   /* 2026-12-02 (the user's floater video) the board sits right on top of the breaking lip, flat on the white water at the very crest (the top of the whole wave, above the face): not behind it, not in the air */
+function flSpray(dt,load){
+  const v=sstep(4,11,sf.V),q=sf.pos,R=sf.right||UPV;
+  accFl+=dt*(32+64*v)*load;
+  while(accFl>=1){accFl--;
+    const rail=(Math.random()<0.62?1:-1)*rnd(.18,.28),tail=rnd(.40,.88);
+    mvEmit(q.x-tail+R.x*rail+rnd(-.10,.10),q.y+rnd(-.04,.035),q.z+R.z*rail,
+      -rnd(1.2,3.7)-CP*.26,R.y*rail+rnd(.55,1.95),R.z*Math.sign(rail)*rnd(.65,1.75)+rnd(-.18,.24),
+      rnd(.22,.48),.055,rnd(.13,.30),.48,8.3,.95);
+  }
+}
+/* Float on the visible breaking shoulder, not the submerged smooth lip tip.
+   Blend near-crown points in each column to avoid changing crests in steps. */
+function flCrown(s,o){
+  const fi=colIndex(s),a=Math.floor(fi),z=Math.min(a+1,NS-1),mix=fi-a;
+  let y=0,pz=0;
+  for(let k=0;k<2;k++){
+    const j0=(k?z:a)*NV,lo=NF+Math.floor(NQ*.67),hi=R_CUR+4;
+    let hp=-Infinity;
+    for(let j=lo;j<=hi;j++)hp=Math.max(hp,PY[j0+j]);
+    let zs=0,w=0;
+    for(let j=lo;j<=hi;j++){const q=Math.max(0,1-(hp-PY[j0+j])/.11);zs+=q*q*PZ[j0+j];w+=q*q}
+    const q=k?mix:1-mix;y+=hp*q;pz+=zs/Math.max(w,1e-3)*q;
+  }
+  return o.set(s,y+.083,pz+.16);
+}
+function flBehind(o){return flCrown(sf.s,o)}
 function flCur(){if(game.replay){const R=_flR;R.ph=sf.flPh===undefined?1:sf.flPh;R.t=sf.flT||0;R.T=sf.flTT||1;R.pL=sf.flPL||0;R.hop=sf.flHop||0;R.P0.set(sf.flPx||0,sf.flPy||0,sf.flPz||0);return R}return sf.fl}   /* (the replay keeps only plain numbers: the floater's phase is rebuilt from them, so it plays back exactly as it was surfed) */
 function stepFloat(dt){stepFloat0(dt);const F=sf.fl;if(F){sf.flPh=F.ph;sf.flT=F.t;sf.flTT=F.T;sf.flPL=F.pL;sf.flHop=F.hop;sf.flPx=F.P0.x;sf.flPy=F.P0.y;sf.flPz=F.P0.z}}
 function stepFloat0(dt){
   sf.fT+=dt;const F=sf.fl||(sf.fl={ph:0,t:0,T:0.6,pL:0,hop:0,P0:new V3(),sl:0,sg:1,lb:0});F.t+=dt;
   sampleSurf(sf.s,1e6,S);
-  if(F.ph<2){let n=Math.floor(dt*(F.ph===1?380:200)+Math.random());while(n-->0){const q=S.pos;emit(sf.s+rnd(-1.1,1.4),q.y-rnd(-0.08,0.40),q.z+rnd(-0.3,1.0),-CP*0.35+rnd(-0.8,0.8),rnd(0.0,1.8),rnd(0.3,2.2),rnd(0.8,1.6),rnd(0.5,0.9),rnd(1.8,3.4),0.5,3.2,1.0,1)}flSpray(dt,true)}   /* the lip breaking and boiling white under the board */
-  if(F.ph===0){sf.V=damp(sf.V,sf.fV||CP+1.8,2.5,dt);sf.s+=(sf.V-CP)*dt;sf.th=damp(sf.th,0.06,5,dt);sf.p=S.top;sf.burst=Math.max(sf.burst,0.5);if(F.t>=0.26){F.ph=1;F.t=0;sf.burst=Math.max(sf.burst,0.9);try{slugBoard(1.3,1.1)}catch(e){}}return}   /* PREPARATION: the last of the climb, the board coming up onto the top of the breaking section */
+  if(F.ph===0&&F.t<=dt*1.5)accFl=0;
+  if(F.ph<2){const load=F.ph===0?sstep(.07,.26,F.t):1;flSpray(dt,load);let n=Math.floor(dt*(45+65*S.foam)*load+Math.random());const q=flBehind(_flFoam);
+    while(n-->0)emit(q.x+rnd(-.75,.24),q.y+rnd(-.16,.02),q.z+rnd(-.14,.26),-CP*.24+rnd(-.65,.18),rnd(.15,.8),rnd(.25,1.05),rnd(.35,.72),.26,rnd(.65,1.28),.45,6.5,.72,1)
+  } /* contact trail on the crown, independent of the main wave foam */
+  if(F.ph===0){sf.V=damp(sf.V,sf.fV||CP+1.8,2.5,dt);sf.s+=(sf.V-CP)*dt;sf.th=damp(sf.th,0.06,5,dt);sf.p=S.top;sf.burst=Math.max(sf.burst,0.5);if(F.t>=0.26){F.ph=1;F.t=0;sf.burst=Math.max(sf.burst,0.52)}return}   /* PREPARATION: the last of the climb, the board coming up onto the top of the breaking section */
   if(F.ph===1){
-    sf.V=sf.fFoam?damp(sf.V,Math.max(sf.fV||0,CP+2.4)*1.06,3,dt):damp(sf.V,CP+3.0,2.4,dt);sf.s+=(sf.V-CP)*dt;sf.th=damp(sf.th,0.02,4,dt);sampleSurf(sf.s,1e6,S);sf.p=S.top;sf.burst=Math.max(sf.burst,0.35);
-    F.sl-=dt;if(F.sl<=0){F.sl=0.16;try{slugBoard(1.2,1.0)}catch(e){}}{const bph=(F.t*8.6)%PI;if(bph<F.lb){const P=sf.pos,R=sf.right||UPV,n=14;for(let i=0;i<n;i++){const sd=(i&1)?1:-1,o=rnd(1.4,3.4)*sd;emit(P.x+rnd(-0.4,0.4),P.y+rnd(0,0.15),P.z+rnd(-0.2,0.2),R.x*o-CP*0.3+rnd(-0.6,0.6),rnd(1.6,3.6),R.z*o+rnd(-0.4,0.4),rnd(0.6,1.1),rnd(0.12,0.24),rnd(0.6,1.2),rnd(0.5,0.7),9,0.9)}sf.burst=Math.max(sf.burst,0.6)}F.lb=bph}   /* 2026-12-03 (the user: "mais dinamico") each bounce over the foam throws spray off both rails */
+    sf.V=damp(sf.V,Math.max(sf.fV ? sf.fV*(sf.fFoam?.90:.94) : sf.V,CP+2.45),2.8,dt);sf.s+=(sf.V-CP)*dt;sf.th=damp(sf.th,0.02,4,dt);sampleSurf(sf.s,1e6,S);sf.p=S.top;sf.burst=Math.max(sf.burst,0.35);
+    /* No periodic jump or bilateral spray fountain: the rails skim the same support the deck rides. */
     if(sf.s<(sf.fFoam?-0.57:-5.7)){wipe();return}
     const busy=Math.abs(input.x)>0.3||input.y>0.3||input.crouch;
     const end=(input.y<-0.3&&sf.fT>0.4)||(sf.fFoam?((S.foam<0.3&&!(sf.fForce&&sf.fT<0.9))||sf.fT>(busy?1.9:1.35)):((S.aEnd<2.5&&sf.fT>0.5)||sf.fT>(busy?1.6:1.15)));
-    if(end){F.ph=2;F.t=0;flBehind(F.P0);F.pL=Math.max(0.25,0.20*S.top);sampleSurf(sf.s,F.pL,S2);F.T=clamp(Math.sqrt(2*Math.max(0.5,F.P0.y-S2.pos.y)/9.0)*1.12,0.5,0.92);F.hop=0.36+0.035*Math.min(S.H||2,8);sf.burst=1.0;sampleSurf(sf.s,1e6,S);splash(28,S.pos,1.0);try{slugBoard(1.4,1.2)}catch(e){}sfxNoise(0.3,1800,0.18)}
+    if(end){F.ph=2;F.t=0;flBehind(F.P0);F.pL=Math.max(0.25,0.20*S.top);sampleSurf(sf.s,F.pL,S2);F.hop=clamp(F.P0.y-S2.pos.y,.4,8);F.T=clamp(Math.sqrt(2*F.hop/9.81),.42,.98);sf.burst=.55;splash(11,F.P0,.60);sfxNoise(.18,1600,.16)}
     return}   /* FLOATING: flat on the top of the broken lip, low, arms out, carried along it; the down key, the end of the white water or of the lip, or time brings him down */
-  {const u=Math.min(1,F.t/F.T);sf.s+=(Math.max(sf.V*0.92,CP+2.2)-CP)*dt;sampleSurf(sf.s,1e6,S);sf.p=lerp(S.top,F.pL,Math.pow(u,1.6));sf.th=lerp(0.02,-0.22,sstep(0.2,1,u));
+  {const u=Math.min(1,F.t/F.T);sf.s+=(Math.max(sf.V*0.92,CP+2.2)-CP)*dt;sampleSurf(sf.s,1e6,S);sf.p=lerp(S.top,F.pL,Math.pow(u,1.6));sf.th=lerp(0.02,-0.26,sstep(0.09,.88,u));
    if(F.t<dt*1.5||Math.random()<dt*8){const q=S.pos;emit(sf.pos.x+rnd(-0.6,0.6),sf.pos.y+rnd(-0.2,0.2),sf.pos.z+rnd(-0.2,0.6),rnd(-0.6,0.6)-CP*0.3,rnd(-1.4,0.4),rnd(0.2,1.6),rnd(0.7,1.3),rnd(0.4,0.75),rnd(1.4,2.6),0.5,4,1.0,1)}   /* the foam coming down the face with him */
    if(u>=1){sf.mode='ride';sf.p=F.pL;sf.th=-0.26;sf.om=0;sf.pivot=0;sf.lastTop=game.waveAge;sf.glideT=0.7;sf.V=Math.max(sf.V,CP+4.2);sf.fFoam=false;sf.fForce=false;sf.landT=0.55;
      const nm=sf.fT>1.9?'Long Floater':'Floater',pt=Math.round(650+650*sf.fT+150*F.T);award(nm,pt);if(game.state==='ride'&&game.list.length)game.list[game.list.length-1].dur=sf.fT;reqShot(nm,pt,0);
-     sampleSurf(sf.s,sf.p,S);mvSplash(72,S.pos,1.35);waterSlug(S.pos.x,S.pos.y+0.05,S.pos.z,sf.f.x*0.5+S.n.x*0.3,1+S.n.y*0.3,sf.f.z*0.5+S.n.z*0.3+0.2,0.9*clamp(0.6+0.22*(S.H||2),0.8,1.4),1,Math.sign(sf.om)||1);A.impact=1.0;game.shake=0.6;sf.rail=0;
+     sampleSurf(sf.s,sf.p,S);const load=sstep(.6,3.7,F.hop);mvSplash(Math.round(lerp(27,64,load)),S.pos,lerp(.78,1.25,load));
+     waterSlug(S.pos.x,S.pos.y+.045,S.pos.z,sf.f.x*.65+S.n.x*.2,.65+load*.55,sf.f.z*.65+S.n.z*.25+.15,lerp(.60,1.10,load),1,Math.sign(sf.om)||1);
+     A.impact=lerp(.65,1,load);game.shake=lerp(.20,.44,load);sf.rail=0;
      if(sf.fT>1.2&&!game.attract&&Math.random()<0.055)sf.fallAt=game.waveAge+0.22;sf.fl=null}}}   /* LANDING: down the front with the falling white water, the board under his feet the whole way, onto the flat at the foot of the wave: a deep crouch takes the landing and he rides off down the line */
 
 /* ───────────────────────── board/rider placement ───────────────────────── */
-const _flTop=new V3(),_flL=new V3(),_flS=mkS(),_flR={ph:1,t:0,T:1,pL:0,hop:0,P0:new V3()};const bX=new V3,bY=new V3,bZ=new V3,bP=new V3,tL=new V3,qT=new THREE.Quaternion,mB=new THREE.Matrix4,qS=new THREE.Quaternion,qBase=new THREE.Quaternion;let accHand=0;
+const _flTop=new V3(),_flL=new V3(),_flFoam=new V3(),_flC0=new V3(),_flC1=new V3(),_flR={ph:1,t:0,T:1,pL:0,hop:0,P0:new V3()};const bX=new V3,bY=new V3,bZ=new V3,bP=new V3,tL=new V3,qT=new THREE.Quaternion,mB=new THREE.Matrix4,qS=new THREE.Quaternion,qBase=new THREE.Quaternion;let accHand=0;
 /* Shared load envelope for the surfing rail and the water it displaces. */
 function carveRailLoad(C,V,turn){
   if(!C||C.ph===0)return 0;
@@ -14865,7 +14894,11 @@ function verifyDeckStamp(){
 function riderCut(){const U=waveMat.uniforms,externalReplayTube=game.replay&&game.inTube&&lastShot!=='gopro'&&lastShot!=='follow',on=sf.visible&&riderG.visible&&boardG.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float');
   if(RSTEN.on){if((RSTEN.n++%20)===0)rStenMark();const rimAttack=rimVisibilityContact();/* If the actual curtain hides the entire deck and body, do not punch the opaque board through it. */
   const behindCurtain=XR.bh===3&&XR.hid>=.8&&XR.bf<.54&&XR.fo<.6&&XR.mat.visible;
-  const boardOnly=!!on&&lipBoardGrace();
+  const F_=sf.mode==='float'?flCur():null;
+  // The fine, front-facing deck touches the crown. Foam can cover its edges,
+  // not erase the whole board through the thickness of the crest shader.
+  const crestDeck=F_&&F_.ph===1&&boardG.position.y>=flBehind(_flFoam).y-.16;
+  const boardOnly=!!on&&(lipBoardGrace()||crestDeck);
   if(boardOnly)verifyDeckStamp();
   for(const mat of [waveMat,curMat]){
     mat.stencilFunc=THREE.EqualStencilFunc;
@@ -15032,27 +15065,66 @@ const _fl=new V3();function placeSurfer(dt,time){
     sampleSurf(sf.s,S.top-0.5,S2);setShadow(S2,S2.ts,0.30/(1+sf.h*0.6),1+sf.h*0.25);
   }else if(sf.mode==='float'){
     sampleSurf(sf.s,1e6,S);
-    bY.set(0,1,0.12).normalize();bX.set(1,0.04,0).normalize();
-    {const F=flCur()||{ph:1,t:1,T:1};flBehind(_flTop);if(F.ph===0){const k=sstep(0,0.26,F.t),k1=1-k;sampleSurf(sf.s,S.top,S2);_flL.copy(S2.pos).addScaledVector(S2.n,0.07).addScaledVector(UPV,0.25);sampleSurf(sf.s,Math.max(0,S.top-0.3),S2);bP.copy(S2.pos).addScaledVector(S2.n,0.07).multiplyScalar(k1*k1).addScaledVector(_flL,2*k1*k).addScaledVector(_flTop,k*k);bY.copy(S2.n).lerp(UPV,0.2+0.6*k).normalize();bX.copy(S2.ts).addScaledVector(UPV,0.22*Math.sin(PI*k)).normalize();bX.addScaledVector(bY,-bX.dot(bY)).normalize()}else if(F.ph===1){bP.copy(_flTop);sampleSurf(sf.s,S.top,S2);bY.copy(S2.n).lerp(UPV,0.85).normalize();bX.copy(S2.ts).addScaledVector(UPV,0.06+0.03*Math.sin(sf.fT*7.3)).normalize();bX.addScaledVector(bY,-bX.dot(bY)).normalize()}else{const u=Math.min(1,F.t/F.T),e=Math.pow(u,1.6);sampleSurf(sf.s,lerp(S.top,F.pL,e),S2);bP.copy(S2.pos).addScaledVector(S2.n,0.07+F.hop*Math.sin(PI*Math.min(1,u*1.15))).lerp(F.P0,(1-u)*(1-u)*(1-u));bY.copy(UPV).lerp(S2.n,sstep(0.15,0.85,u)).normalize();bX.copy(S2.ts).addScaledVector(UPV,-0.48*sstep(0.05,0.5,u)*(1-sstep(0.75,1,u))).normalize();bX.addScaledVector(bY,-bX.dot(bY)).normalize()}}   /* 2026-12-02 (the user's floater video: preparation, floating, landing) up onto the top of the breaking section, flat on the white water riding along the crest, then down the front with the foam onto the flat, the nose dipping and coming level for the landing */   /* and over the lip: higher, right on top of the wave */
-    sf.lam=damp(sf.lam,-0.1,6,dt);
-    AT.crouch=0.55;AT.snap=0;AT.intent=0;AT.vup=0;AT.drive=0;AT.tube=0;AT.speed=sf.V;AT.tw=0.75;AT.look=0.1;AT.shiftX=-0.03;AT.rail=-0.15;AT.lt=0;AT.drag=0;AT.hip=0.1;AT.claim=0;if(sf.fFoam){AT.crouch=0.20;AT.shiftX=0.02}}   // on the foam he stretches up, legs long
+    const F=flCur()||{ph:0,t:0,T:.6},top=S.top,fo=S.foam||0;
+    flBehind(_flTop);flCrown(sf.s-.68,_flC0);flCrown(sf.s+.68,_flC1);
+    const tc=bX.subVectors(_flC1,_flC0);tc.y=clamp(tc.y,-.22,.22);tc.z=clamp(tc.z,-.39,.39);tc.normalize();
+    bY.copy(UPV);AT.flBal=0;
+    if(F.ph===0){
+      const u=sstep(0,.26,F.t);
+      sampleSurf(sf.s,Math.max(.1,top-.22),S2);
+      bP.copy(S2.pos).addScaledVector(S2.n,.065).lerp(_flTop,u);
+      bY.copy(S2.n).lerp(UPV,u).normalize();
+      bX.copy(S2.ts).lerp(_flC1.sub(_flC0).normalize(),u*.85).addScaledVector(UPV,.12*Math.sin(PI*u)).normalize();
+    }else if(F.ph===1){
+      bP.copy(_flTop);bY.set(0,1,clamp((_flC1.z-_flC0.z)*.06,-.055,.055)).normalize();
+    }else{
+      const u=clamp(F.t/F.T,0,1),d=Math.pow(u,1.8),aim=sstep(.08,.52,u),exit=sstep(.68,1,u);
+      sampleSurf(sf.s,F.pL,S2);
+      const shore=clamp(S2.pos.z-F.P0.z,-5,8);
+      bP.copy(S2.pos).addScaledVector(S2.n,.065);
+      bP.y=lerp(F.P0.y,bP.y,d);
+      bP.z=lerp(F.P0.z,bP.z,d)+Math.sign(shore)*Math.min(.18,Math.abs(shore)*.14)*Math.sin(PI*u);
+      bY.copy(UPV).lerp(S2.n,exit).normalize();
+      _flL.copy(S2.ts).multiplyScalar(Math.cos(sf.th)).addScaledVector(S2.tp,Math.sin(sf.th));
+      bX.lerp(_flL,.65*aim+.35*exit).addScaledVector(UPV,-.31*aim*(1-exit));bX.z+=Math.sign(shore)*.44*aim*(1-exit);bX.normalize();
+    }
+    bX.addScaledVector(bY,-bX.dot(bY)).normalize();
+    sf.lam=damp(sf.lam,-.075,7,dt);
+    AT.snap=0;AT.intent=0;AT.vup=0;AT.drive=0;AT.tube=0;AT.speed=sf.V;AT.rail=0;AT.lt=0;AT.drag=0;AT.claim=0;
+    AT.tw=.68;AT.look=.16;AT.shiftX=.032;AT.hip=.065;AT.crouch=.68+.07*fo;
+  }
   if(sf.mode==='ride'&&(A.pend||0)>0.05&&!(A.pmpW>0.05))AT.crouch=Math.max(AT.crouch||0,0.6+0.2*A.pend);   /* pm1205 (not while pumping) */   /* low through the drawn turn */
   if(sf.mode==='ride'&&(sf.blowT||0)>0){sf.blowT-=dt;const k=Math.sin(PI*clamp(1-sf.blowT/0.6,0,1));AT.crouch=Math.max(AT.crouch||0,0.6+0.25*k);AT.look=(AT.look||0)-0.25*k;A.impact=Math.max(A.impact||0,0.25*k)}   /* the blast hits him: he ducks into it for a moment */
   AT.hipBack=0;if(sf.mode==='ride'&&(sf.bsRec||0)>0){const k=Math.sin(PI*clamp(1-sf.bsRec/0.75,0,1));AT.hipBack=k;AT.crouch=Math.max(AT.crouch||0,0.66+0.22*k);AT.shiftX=(AT.shiftX||0)-0.07*k;AT.drive=Math.max(AT.drive||0,0.6*k);slip+=Math.sign(sf.om||1)*0.26*k;AT.slipYaw=slip;sf.burst=Math.max(sf.burst||0,0.9*k)}   /* backside snap, coming round to face the wave again: he sinks low, weight on the back foot, the tail slides out a little and comes back */
-  AT.flo=sf.mode==='float'?1:0;A.flC=damp(A.flC||0,sf.mode==='float'?1:0,sf.mode==='float'?4:1.6,dt);
+  AT.flo=sf.mode==='float'?1:0;if(sf.mode!=='float')AT.flBal=0;A.flC=damp(A.flC||0,sf.mode==='float'?1:0,sf.mode==='float'?4:1.6,dt);
   if(sf.mode==='ride'&&sf.standT&&sf.endCl){AT.flo=1;AT.crouch=0.06;AT.claim=0;AT.gz=0.12;AT.tw=0.62;AT.shiftX=0}   /* 2026-11-18 standing tall on the board, arms at his sides, riding it in */
   if(sf.mode!=='ride'){AT.slipYaw=slip=0;rootYaw=0;AT.rev=0;AT.lay=0;AT.gz=0}
-  if(sf.mode==='float'){const f=sf.fT||0,L=sf.fFoam?1.2:1.3,u=clamp(f/L,0,1),pm=Math.sin(4*PI*u);   // old-school rock and roll floater: two pumps over the white water, the board sliding sideways under him
-    slip=0.30*sstep(0,0.22,u)*(1-sstep(0.82,1,u));AT.slipYaw=slip;rootYaw=0.3*slip;   /* across the top of the lip: stretched up tall over the board, arms at his sides, the board nearly straight; he sinks to absorb the drop with the white water */
-    AT.crouch=0.24-0.04*pm+0.24*sstep(0.85,1,u);AT.tw=0.55+0.08*Math.sin(f*3.2);AT.look=0.25;AT.hip=0.04+0.04*Math.sin(f*2.4);AT.rail=-0.3;sf.lam=damp(sf.lam,-0.22,6,dt);
-    bP.y+=0.04*Math.max(0,pm)*(sf.fFoam?1:0.6);{const F=flCur();if(F&&F.ph===2){const u=Math.min(1,F.t/F.T);AT.crouch=u<0.6?lerp(0.74,0.58,sstep(0,0.6,u)):lerp(0.58,0.96,sstep(0.6,1,u));AT.look=0.12;AT.gz=-0.34;AT.tw=0.62;AT.shiftX=0;slip=(F.sg||1)*0.18*(1-sstep(0,0.45,u));AT.slipYaw=slip;rootYaw=0.5*slip;A.flRo=0;A.flPi=0}else if(F&&F.ph===0){const k=sstep(0,0.26,F.t);AT.crouch=lerp(0.55,0.80,k);AT.gz=-0.12;AT.shiftX=0;slip=(F.sg||1)*0.44*k;AT.slipYaw=slip;rootYaw=0.5*slip;A.flRo=0;A.flPi=-0.14*Math.sin(PI*k)}else if(F){const t=F.t||0,fo=sf.fFoam?1:0.75,bo=Math.abs(Math.sin(t*8.6));slip=(F.sg||1)*(0.44*Math.exp(-2.4*t)+0.15*Math.sin(t*9.4+0.6));AT.slipYaw=slip;rootYaw=0.55*slip;AT.crouch=0.64+0.18*(1-bo)+0.05*Math.sin(t*5.1);AT.look=0.18;AT.gz=-0.16-0.10*(1-bo);AT.tw=0.62+0.10*Math.sin(t*4.7);AT.shiftX=0.035*Math.sin(t*6.3);AT.rail=0;A.flRo=0.17*fo*Math.sin(t*7.1);A.flPi=0.07*Math.sin(t*8.6+1.2);bP.y+=0.10*fo*bo}   /* 2026-12-03 (the user: "melhore muito o floater, precisa ser mais dinamico") across the foam: the board skids, the tail swinging out and back, bounces over the lumps (the knees take each one), rocks rail to rail, the body counters it */}}   /* 2026-12-02 (the user's floater video) on the foam: low and compact, the weight even between the feet, eyes down on the white water ahead; the drop: the legs let out a little, then fold deep to take the landing; the climb: sinking down onto the top */
+  if(sf.mode==='float'){
+    const F=flCur()||{ph:0,t:0,T:.6}; A.flRo=0;A.flPi=0;
+    if(F.ph===0){
+      const u=sstep(0,.26,F.t);AT.crouch=lerp(.52,.76,u);AT.flBal=lerp(.28,.71,u);
+      AT.shiftX=lerp(-.042,.033,u);slip=.17*u;A.flPi=.075*Math.sin(PI*u);
+    }else if(F.ph===1){
+      const u=sstep(0,.34,F.t),micro=Math.sin(game.t*5.2+sf.s*.71);
+      AT.crouch=.76+.025*micro;AT.flBal=.74+.06*micro;
+      AT.tw=.66+.055*micro;slip=.17-.09*u+.026*micro;A.flRo=.037*micro;
+    }else{
+      const u=clamp(F.t/F.T,0,1);
+      AT.crouch=lerp(.76,.53,sstep(0,.48,u))+.39*sstep(.51,1,u);
+      AT.flBal=lerp(.74,.94,sstep(.07,.60,u));AT.look=lerp(.16,.34,sstep(0,.65,u));
+      AT.tw=lerp(.68,.97,sstep(.04,.62,u));AT.shiftX=.055;AT.hip=.12;slip=.10*(1-sstep(0,.55,u));
+      A.flPi=-.24*sstep(.08,.48,u)*(1-sstep(.79,1,u));
+    }
+    AT.gz=F.ph===2?-.22:-.13;
+    AT.slipYaw=slip;rootYaw=.42*slip;
+  }
   bZ.crossVectors(bX,bY).normalize();
   if(spin!==0){bX.applyAxisAngle(bY,spin);bZ.crossVectors(bX,bY).normalize()}
   const pt=A.pitch.step(pitchT,dt,3,0.65);if(Math.abs(pt)>1e-3)bX.applyAxisAngle(bZ,pt);
   bX.normalize();bY.crossVectors(bZ,bX).normalize();
   mB.makeBasis(bX,bY,bZ);qT.setFromRotationMatrix(mB);
   {const fzT=sf.mode==='float'?1:sf.mode==='ride'?Math.max(clamp((S.foam-0.2)/0.5,0,1),game.inTube?0.75:0):0;A.fz=damp(A.fz||0,fzT,fzT>(A.fz||0)?5:2.5,dt)}   // on the white water the board rides over the lumps instead of copying each one
-  sf.landT=Math.max(0,(sf.landT||0)-dt);qBase.slerp(qT,1-Math.exp(-lerp(28,6,Math.max(A.fz,sstep(0,0.45,sf.landT)))*dt));boardG.quaternion.copy(qBase).multiply(qS.setFromAxisAngle(UPV,slip));if(sf.mode==='float'){const r_=A.flRo||0,p_=A.flPi||0;if(r_)boardG.quaternion.multiply(qS.setFromAxisAngle(XV,r_));if(p_)boardG.quaternion.multiply(qS.setFromAxisAngle(ZV,p_))}   /* (the floater's rock and pitch go on after the smoothing, so they show) */
+  sf.landT=Math.max(0,(sf.landT||0)-dt);qBase.slerp(qT,1-Math.exp(-(sf.mode==='float'?18:lerp(28,6,Math.max(A.fz,sstep(0,0.45,sf.landT))))*dt));boardG.quaternion.copy(qBase).multiply(qS.setFromAxisAngle(UPV,slip));if(sf.mode==='float'){const r_=A.flRo||0,p_=A.flPi||0;if(r_)boardG.quaternion.multiply(qS.setFromAxisAngle(XV,r_));if(p_)boardG.quaternion.multiply(qS.setFromAxisAngle(ZV,p_))}   /* (the floater's rock and pitch go on after the smoothing, so they show) */
   if(sf.mode==='float')sf.blendT=0.4;else sf.blendT=Math.max(0,sf.blendT-dt);
   {const fk=sf.mode==='float'?1-Math.exp(-((F_=>F_&&F_.ph===2?24:F_&&F_.ph===1?18:sf.fFoam?7:12)(flCur()))*dt):sf.blendT>0?1-Math.exp(-lerp(40,9,sf.blendT/0.4)*dt):A.fz>0.03?1-Math.exp(-lerp(60,14,A.fz)*dt):1;
    if(!A.bBase||A.bW!==game.waveId||!(fk<1)){A.bBase=(A.bBase||new V3()).copy(bP);A.bW=game.waveId}else A.bBase.lerp(bP,fk);boardG.position.copy(A.bBase)}
@@ -16123,7 +16195,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     if(rp.rt>=R[R.length-1].age){rp.rt=R[0].age;rp.i=0;wake.length=0;camInit=false;A.hF.init=false;A.hB.init=false}
     while(rp.i<R.length-2&&R[rp.i+1].age<=rp.rt)rp.i++;
     const f=R[rp.i],g=R[rp.i+1],tween=clamp((rp.rt-f.age)/Math.max(g.age-f.age,1e-5),0,1),a=f.sf.mode===g.sf.mode?tween:0;
-    game.rpF=f;Object.assign(sf,f.sf);for(const k of REC_LERP)sf[k]=lerp(f.sf[k],g.sf[k],a);sf.th=f.sf.th+wrapPi(g.sf.th-f.sf.th)*a;sf.slip=f.sf.slip+wrapPi(g.sf.slip-f.sf.slip)*a;
+    game.rpF=f;Object.assign(sf,f.sf);for(const k of REC_LERP)sf[k]=lerp(f.sf[k],g.sf[k],a);if(sf.mode==='float'&&f.sf.flPh===g.sf.flPh&&Number.isFinite(f.sf.flT)&&Number.isFinite(g.sf.flT))sf.flT=lerp(f.sf.flT,g.sf.flT,a);sf.th=f.sf.th+wrapPi(g.sf.th-f.sf.th)*a;sf.slip=f.sf.slip+wrapPi(g.sf.slip-f.sf.slip)*a;
     game.secAge=rp.rt;if(SPOT.id===6)campG.position.set(236-CP*Math.min(rp.rt,game.waveDur||30),0,81);game.t=lerp(f.t,g.t,tween);game.Hbase=lerp(f.H,g.H,tween);game.rhK=lerp(f.rk||0,g.rk||0,tween);game.inTube=f.tube;input.x=f.ix;input.y=0;input.crouch=f.cr;input.stall=f.st;
   }else{
     game.secAge=game.state==='ride'||game.state==='end'?game.waveAge:-1;   /* once the ride is over the wave carries on as it was, its white water and all, instead of standing up clean again */
