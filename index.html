@@ -14579,7 +14579,7 @@ function airHeightFromPumps(now,p){
 }
 const _lipA=mkS(),_lipLand=mkS();
 function tryLipRebound(top,up,pressed){
-  if(window.__lr9!==0)return false;   /* lr1209: no flight off the lip by the tube */
+  if(window.__lr9!==0&&!(window.__hl10!==0))return false;   /* lr1209: no flight off the lip by the tube; hl1210: a short one on a hollow lip */
   if(game.state!=='ride'||game.attract||game.replay||sf.mode!=='ride'||sf.straight||sf.endCl||sf.belly||sf.introT>0||
      sf.cv||sf.rh||sf.c360||sf.ar||(sf.tt&&sf.tt.ph>0)||S.foam>.44||sf.V<5.1||
      up<(pressed?.53:.71)||sf.p<top-Math.min(pressed?.65:.40,top*(pressed?.15:.11))||
@@ -14595,10 +14595,10 @@ function tryLipRebound(top,up,pressed){
   sf.lipY0=_lipA.pos.y+_lipA.n.y*.05+.055;
   sf.lipZ0=_lipA.pos.z+_lipA.n.z*.075;
   sf.lipPY=sf.lipY0;sf.lipPZ=sf.lipZ0;
-  const x=_lipA.pos.x,carrier=clamp(sf.V*.53+1.5,4.6,9.0)-CP*.20;
+  const HL=(window.__hl10!==0),x=_lipA.pos.x,carrier=HL?clamp(sf.V*.10+.5,.6,1.5):clamp(sf.V*.53+1.5,4.6,9.0)-CP*.20;
   sampleSurf(x+carrier*.65,0,_lipLand);
   sampleSurf(x+carrier*.65,.21*_lipLand.top,_lipLand);
-  sf.lipVY=clamp(.78+sf.V*up*.15,1.36,2.64);
+  sf.lipVY=HL?clamp(.6+sf.V*up*.09,1.0,1.7):clamp(.78+sf.V*up*.15,1.36,2.64);
   const dY=Math.max(.52,sf.lipY0-_lipLand.pos.y-.055),g=12.8;
   const T=clamp((sf.lipVY+Math.sqrt(sf.lipVY*sf.lipVY+2*g*dY))/g,.54,1.50);
   sf.p=topP;
@@ -14607,10 +14607,10 @@ function tryLipRebound(top,up,pressed){
   // Register the rail hit before clearing the snap state, while the contact
   // measurement is still on the correct part of the crest.
   const hadPivot=sf.pivot;sf.pivot=Math.max(.08,sf.pivot);lipBreak(.60+.16*up,sf.s);sf.pivot=hadPivot;
-  sf.lipVert=sf.vertAim||0;sf.lipAir=true;sf.lipAirT=sf.airT=0;sf.airDur=T;sf.mode='air';sf.h=.055;sf.vh=sf.lipVY;
-  sf.vsAir=carrier;sf.airLift=1;sf.th0=sf.th;sf.lipLandTh=bk?-1.15:-.84;
+  sf.lipVert=HL?Math.max(sf.vertAim||0,.9):sf.vertAim||0;sf.lipAir=true;sf.lipAirT=sf.airT=0;sf.airDur=T;sf.mode='air';sf.h=.055;sf.vh=sf.lipVY;
+  sf.vsAir=carrier;sf.airLift=1;sf.th0=sf.th;sf.lipLandTh=HL?(bk?-1.32:-1.22):bk?-1.15:-.84;
   sf.spin=sf.spinVis=sf.flip=sf.grabT=sf.slip=0;sf.np=sf.alley=false;sf.hMax=0;
-  sf.lipSideGain=clamp(3.4+.17*sf.V,4.3,6.0);sf.lipLandP=.21;
+  sf.lipSideGain=HL?clamp(.6+.06*sf.V,.8,1.5):clamp(3.4+.17*sf.V,4.3,6.0);sf.lipLandP=HL?.40:.21;
   sf.wantAirShot=false;sf.airShot=null;sf.bsHit=0;sf.ffArm=0;sf.ffU=0;
   sf.snapRet=sf.snapQ=sf.fsSnapExit=sf.pivot=0;sf.tt=null;sf.tsSnap=null;sf.tsA=0;sf.lastTop=game.waveAge;sf.upT=0;sf.fallAt=0;
   sf.hideT=0;game.airReq=0;sf.burst=Math.max(sf.burst||0,1.32);
@@ -15545,7 +15545,7 @@ function ntLockPulse(o){try{let hit=false;document.querySelectorAll('.wmInfo .nt
 {const _sw=startWave;startWave=function(att){const r=_sw.apply(this,arguments);try{if(att&&game.attract&&typeof WZ!=='undefined'&&WZ&&WZ.s===4&&MIRROR!==1)setWaveDir(1)}catch(e){}if(!att&&!game.attract)carNagArm();return r}}
 {const _wg=wzGo;wzGo=function(n){const r=_wg.apply(this,arguments);try{if(WZ.s===4&&game.attract&&MIRROR!==1){startWave(true);setWaveDir(1)}}catch(e){}return r}}
 /* ───────────────────────── camera ───────────────────────── */
-const camP=new V3(18,1.8,13),camL=new V3(4,1.6,0),cT1=new V3,cT2=new V3;let camBlend=0,camFov=30,camInit=false,camFocus=20,lastShot='',camShotT=9,blendFrom='',blendDur=1.2,camRP=3.2,camRL=7,camGP=0;const _oT1=new V3,_oT2=new V3;
+const camP=new V3(18,1.8,13),camL=new V3(4,1.6,0),cT1=new V3,cT2=new V3;let camBlend=0,camFov=30,camInit=false,camFocus=20,lastShot='',camShotT=9,blendFrom='',blendDur=1.2,camRP=3.2,camRL=7,camGP=0;const _oT1=new V3,_oT2=new V3,_kfV=new V3,_kfT=new V3;
 const REPLAY_SHOTS=['tele','drone'];   // replays cut between the side camera and a drone take: no chase cut on a move (2026-11-20)
 const SCam=mkS(),_bd=new V3(),_gf=new V3(),_gu=new V3(),_gfS=new V3(1,0,0),_guS=new V3(0,1,0),_gT=new V3();
 function shot(kind,p,tk,ak){
@@ -15690,6 +15690,9 @@ function updateCamera(dt,time){
   camGP=damp(camGP,lastShot==='gopro'?1:0,5,dt);if(camGP>0.01)camera.up.lerp(_guS,0.28*camGP).normalize();gradePass.uniforms.uFish.value=camGP*0.36;   // the GoPro rolls with the board; fisheye lens
   camera.lookAt(camL.x+hx*0.4,camL.y+hy*0.3,camL.z);
   if(Math.abs(camera.fov-camFov)>0.01){camera.fov=camFov;camera.updateProjectionMatrix()}
+  if(window.__kf10!==0&&game.state==='ride'&&!game.attract&&sf.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')&&lastShot!=='gopro'&&lastShot!=='barrel'){camera.updateMatrixWorld();let m=0;   /* kf1210: never lose him off the edge of the frame */
+    for(let k=0;k<2;k++){if(k===0)_kfV.copy(boardG.position);else{_kfV.copy(riderG.position);_kfV.y+=1.35*Math.abs(riderG.scale.y||1)}_kfV.project(camera);if(_kfV.z>1||_kfV.z<-1)continue;m=Math.max(m,Math.abs(_kfV.x)/0.80,Math.abs(_kfV.y)/0.62)}
+    if(m>0.78){const w=Math.min(1,(m-0.78)/0.3)*Math.min(1,dt*12);_kfT.copy(boardG.position).lerp(riderG.position,0.5);_kfT.y+=0.55;camL.lerp(_kfT,w);if(camP.y>_kfT.y+3.4)camP.y=lerp(camP.y,_kfT.y+3.4,w);camera.lookAt(camL.x,camL.y,camL.z)}}
   camFocus=camera.position.distanceTo(game.state==='menu'?cT2:p);partMat.uniforms.uRZ.value=game.state==='menu'||!sf.visible?1e3:camFocus;{const on=game.state!=='menu'&&sf.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float');if(on)partMat.uniforms.uRP.value.copy(sf.pos).addScaledVector(sf.up||UPV,0.9);else partMat.uniforms.uRP.value.set(0,-99,0)}
   sky.position.copy(camera.position)}
 
