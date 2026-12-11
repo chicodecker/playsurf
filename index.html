@@ -810,7 +810,7 @@ html body #rkTk.on{height:32px}#rkTk button.tkB{border:0;background:transparent;
 /* 2026-12-03 up-1203b (the user: "Faixa rolando") the WORLD RANKING TOP 36 crawling along the bottom */
  var tk=null,tkKey='';
  function tkEl(){if(tk)return tk;var U=document.getElementById('ui');if(!U)return null;if(!document.getElementById('rkTkCss')){var c=document.createElement('style');c.id='rkTkCss';c.textContent='#rkTk{position:absolute;left:12px;right:12px;bottom:max(4px,env(safe-area-inset-bottom));height:20px;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(4,10,26,.78),rgba(8,16,40,.62));border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 10.5px/1 var(--ps-f);font-style:italic;letter-spacing:.12em;color:rgba(255,255,255,.92);pointer-events:none;opacity:0;transition:opacity .4s;contain:layout paint}#rkTk.on{opacity:1}#rkTk .tkB{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 9px;background:var(--ps-grad);color:#fff;font-weight:900;letter-spacing:.16em;white-space:nowrap}#rkTk .tkB small{font:900 8.5px/1 var(--ps-f);font-style:italic;letter-spacing:.14em;opacity:.85}#rkTk .tkV{position:relative;flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}#rkTk .tkT{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:rkTk var(--tkd,90s) linear infinite}#rkTk .tkT>span{display:inline-flex;align-items:center}#rkTk .tkI{display:inline-flex;align-items:center;gap:5px;padding:0 14px 0 0}#rkTk .tkI i{font-style:normal;opacity:.55}#rkTk .tkI.g1 i{color:#ffd76a;opacity:1}#rkTk .tkI.g2 i{color:#e9eef5;opacity:1}#rkTk .tkI.g3 i{color:#f0b07a;opacity:1}#rkTk .tkI u{text-decoration:none;font-style:normal;font-size:12px}#rkTk .tkI em{font-style:normal;color:#ffd27a}#rkTk .tkI.me{padding:2px 8px;margin-right:14px;border-radius:999px;background:linear-gradient(90deg,rgba(247,90,120,.75),rgba(255,171,61,.6))}#rkTk .tkI.me em{color:#fff}#rkTk .tkS{padding:0 14px 0 0;opacity:.35}@keyframes rkTk{to{transform:translateX(-50%)}}#rkTk.still .tkT{animation:none;left:12px}#rkTk .tkH{padding:0 12px 0 0;color:#7fe3ff;letter-spacing:.16em}@media (prefers-reduced-motion:reduce){#rkTk .tkT{animation-duration:calc(var(--tkd,90s)*2.5)}}@media (max-width:640px),(max-height:420px){#rkTk{height:18px;font-size:9.5px}#rkTk .tkB{padding:0 8px}#rkTk .tkB small{display:none}#rkTk .tkI u{font-size:11px}}';document.head.appendChild(c)}
-  homeRankStyle();tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<button type="button" class="tkB" aria-label="View full ranking" aria-haspopup="dialog" tabindex="-1">&#127942;&#xFE0E; FULL RANKING</button><div class="tkV" aria-hidden="true"><div class="tkT"></div></div>';tk.querySelector('button').onclick=homeRankOpen;var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
+  homeRankStyle();tk=document.createElement('div');tk.id='rkTk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<button type="button" class="tkB" aria-label="Best Wave World Ranking" aria-haspopup="dialog" tabindex="-1">&#127942;&#xFE0E; BEST WAVE WORLD RANKING</button><div class="tkV" aria-hidden="true"><div class="tkT"></div></div>';tk.querySelector('button').onclick=homeRankOpen;var bz=document.getElementById('bars');U.insertBefore(tk,bz&&bz.parentNode===U?bz.nextSibling:U.firstChild);return tk}
  var tkOld=null,tkOh=-1;
  function tkOldLoad(){var h=Math.floor(Date.now()/36e5);if(tkOh===h)return;tkOh=h;fetch('/ranking.json?h='+h,{cache:'no-store'}).then(function(x){return x.ok?x.json():null}).then(function(j){tkOld=(j&&j.all)||[];tkKey='';try{tkBuild()}catch(e){}}).catch(function(){tkOld=[]})}
  function tkBuild(){var T=tkEl();if(!T)return;tkOldLoad();var L=list('all'),top=L,mi=-1;L.forEach(function(e,i){if(e.me)mi=i});
@@ -11616,7 +11616,7 @@ function globeInfo(root,o,inf,lab){
   inf.querySelector('.psGlobeQuality').textContent=q;
   const thumb=inf.querySelector('.psWaveTh img');
   thumb.addEventListener('error',()=>{thumb.hidden=true},{once:true});
-  if(Number.isInteger(o.id)&&o.id>=1&&o.id<=24)thumb.src='wave-thumbs/'+o.id+'.jpg';
+  if(Number.isInteger(o.id)&&o.id>=1&&o.id<=29)thumb.src='wave-thumbs/'+o.id+'.jpg';
   else thumb.hidden=true;
   if(!open){const lock=inf.querySelector('.req');lock.textContent+=' · '+(o.soon?(pt?'Em breve':'Coming soon'):reqText(o.req))}
   if(anchor&&!tap){
@@ -11682,7 +11682,7 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
     const o=wmSpot(b.dataset.planetSpot||b.dataset.dot);if(!o)return false;
     if(root._preview!==o.id){
       root._preview=o.id;
-      if(!o.planet){
+      if(!o.planet&&type!=='hover'){
         const G=root._glb;
         if(G){
           G.key=(root._ct&&root._ct!=='pl'?root._ct:'')+'|'+o.id;
@@ -11706,7 +11706,14 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
     if(!root.classList.contains('psGlobeOnly'))return;
     if(press&&press.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){
       root._preview=0;mapInfo(root,null);press=null;
+      return;
     }
+    // Mouse previews stay open while moving from the marker to GO SURF.
+    if(e.pointerType!=='mouse'||e.buttons!==0||press||root._zoom||
+       !e.target.closest('.wmBox')||e.target.closest('.psGlobeTip,.wmzW,.wmzP,.wmzM')||
+       performance.now()-(root._dragT||-500)<220)return;
+    const pin=targetAt(e,10);
+    if(pin&&(pin.dataset.dot||pin.dataset.planetSpot))activate(pin,'hover');
   },true);
   root.addEventListener('pointerup',e=>{
     if(!press||press.id!==e.pointerId)return;
