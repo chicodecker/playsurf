@@ -11546,6 +11546,69 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   return orig(sc,cam)};
  window.__lpHook=hook;
 })();
+/* a2h1212 add-to-home-screen pop-up at the end of the game */
+(()=>{if(window.__a2h===0)return;let inst=null;
+ try{if(window.top!==window)return}catch(e){return}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+ const K='psA2H',standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const st=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},put=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+ const gc=(p,t)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:t,event:true})}catch(e){}};
+ addEventListener('appinstalled',()=>{put({done:1});gc('app-feito','App instalado')});
+ const pt=/^pt(?:-|$)/i.test(navigator.language||''),ua=navigator.userAgent||'';
+ const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+ const touch=matchMedia('(pointer:coarse)').matches||ios||and;
+ let shown=false,waves=0,last='',sawEnd=false;
+ function can(){if(shown||standalone())return false;const o=st();if(o.done)return false;if(o.t&&Date.now()-o.t<2*864e5)return false;return waves>=1&&(game.state!=='ride'||game.attract)}
+ function T(p,e){return pt?p:e}
+ function steps(){
+  if(ios)return T('<li>Toque em <b>Compartilhar</b> <span class="a2hI">⬆︎</span> na barra do Safari</li><li>Escolha <b>“Adicionar à Tela de Início”</b></li><li>Toque em <b>Adicionar</b></li>',
+   '<li>Tap <b>Share</b> <span class="a2hI">⬆︎</span> in the Safari bar</li><li>Choose <b>“Add to Home Screen”</b></li><li>Tap <b>Add</b></li>');
+  if(and)return T('<li>Toque no menu <span class="a2hI">⋮</span> do Chrome</li><li>Escolha <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b></li><li>Confirme em <b>Instalar</b></li>',
+   '<li>Tap the Chrome menu <span class="a2hI">⋮</span></li><li>Choose <b>“Install app”</b> or <b>“Add to Home screen”</b></li><li>Confirm with <b>Install</b></li>');
+  return T('<li>No celular, abra <b>playsurfgame.com</b></li><li>iPhone: <b>Compartilhar</b> <span class="a2hI">⬆︎</span> → <b>“Adicionar à Tela de Início”</b></li><li>Android: menu <span class="a2hI">⋮</span> → <b>“Instalar app”</b></li>',
+   '<li>On your phone, open <b>playsurfgame.com</b></li><li>iPhone: <b>Share</b> <span class="a2hI">⬆︎</span> → <b>“Add to Home Screen”</b></li><li>Android: menu <span class="a2hI">⋮</span> → <b>“Install app”</b></li>')}
+ function show(){if(!can())return;shown=true;put({t:Date.now()});gc('app-popup','Pop-up do app');
+  const st0=document.createElement('style');st0.textContent='#a2h{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(4,12,28,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:var(--ps-f,inherit);animation:a2hIn .25s ease-out}@keyframes a2hIn{from{opacity:0}to{opacity:1}}#a2h .a2hC{width:min(420px,calc(100vw - 32px));background:linear-gradient(160deg,#10284f,#0a1a36);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);text-align:left}#a2h h3{margin:0 0 6px;font-size:22px;font-style:italic;font-weight:800;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(90deg,#ff5fa2,#ffb03b);-webkit-background-clip:text;background-clip:text;color:transparent}#a2h p{margin:0 0 12px;font-size:15px;line-height:1.35;opacity:.9}#a2h ol{margin:0 0 16px;padding-left:22px;font-size:15px;line-height:1.5}#a2h li{margin:3px 0}#a2h .a2hI{display:inline-block;min-width:22px;text-align:center;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.14);font-style:normal}#a2h .a2hB{display:flex;gap:10px;flex-wrap:wrap}#a2h button{flex:1 1 auto;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:800;font-style:italic;letter-spacing:.03em;cursor:pointer;text-transform:uppercase}#a2h .a2hY{background:linear-gradient(90deg,#ff5fa2,#ffb03b);color:#0a1a36}#a2h .a2hN{background:rgba(255,255,255,.12);color:#fff}#a2h .a2hD{flex-basis:100%;background:none;color:rgba(255,255,255,.6);font-size:13px;padding:4px;font-weight:600;text-transform:none}';
+  const d=document.createElement('div');d.id='a2h';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML='<div class="a2hC"><h3>'+T('Adicione o PlaySurf como aplicativo','Add PlaySurf as an app')+'</h3><p>'+T('Surfe direto da tela inicial: um toque, tela cheia, sem baixar nada.','Surf straight from your home screen: one tap, full screen, nothing to download.')+'</p><ol>'+steps()+'</ol><div class="a2hB">'+(inst?'<button class="a2hY" data-a="i">'+T('Instalar','Install')+'</button><button class="a2hN" data-a="x">'+T('Agora não','Not now')+'</button>':'<button class="a2hY" data-a="x">'+T('Entendi','Got it')+'</button>')+'<button class="a2hD" data-a="d">'+T('Já adicionei','I already added it')+'</button></div></div>';
+  document.head.appendChild(st0);document.body.appendChild(d);
+  const close=()=>{d.remove();st0.remove()};
+  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===d)close();return}const a=b.dataset.a;
+   if(a==='i'&&inst){gc('app-instalar','Instalar app');try{inst.prompt();const r=await inst.userChoice;if(r&&r.outcome==='accepted')put({done:1})}catch(err){}inst=null;close();return}
+   if(a==='d')put({done:1});close()})}
+ setInterval(()=>{try{const s0=game.state,at=!!game.attract;if(s0==='end'&&!at&&last!=='end'){waves++;sawEnd=true}if(touch&&sawEnd&&(s0==='menu'||at)){sawEnd=false;setTimeout(show,700)}last=s0}catch(e){}},500);
+ document.addEventListener('mouseout',e=>{if(touch||e.relatedTarget||e.toElement)return;if(e.clientY<=0)show()});
+ window.__a2hShow=()=>{waves=Math.max(waves,1);shown=false;try{localStorage.removeItem(K)}catch(e){}show()};
+})();
+/* rec1212 REC button: record each ride of the game canvas to a video file (?rec=1) */
+(()=>{try{const q=new URLSearchParams(location.search).get('rec');if(q==='1')localStorage.setItem('psRec','1');if(q==='0')localStorage.removeItem('psRec');if(localStorage.getItem('psRec')!=='1')return}catch(e){return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return;
+ const R={arm:true,rec:null,chunks:[],t0:0,stopT:0,name:'',mime:''},pt=/^pt(?:-|$)/i.test(navigator.language||'');
+ const MIMES=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4'];   /* WebM first: Chrome's MP4 recorder can come out with sound only; Safari has only MP4 */
+ R.mime=MIMES.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
+ const st=document.createElement('style');st.textContent='#psRecB{position:fixed;left:12px;bottom:12px;z-index:2147482000;border:0;border-radius:999px;padding:8px 14px 8px 12px;font:800 italic 14px var(--ps-f,sans-serif);letter-spacing:.05em;color:#fff;background:rgba(10,26,54,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:8px}#psRecB i{width:12px;height:12px;border-radius:50%;background:#777;display:block}#psRecB.on i{background:#ff2d55}#psRecB.live i{animation:psRecP 1s infinite}#psRecB.live{background:rgba(160,0,30,.85)}@keyframes psRecP{50%{opacity:.25}}#psRecB small{font-weight:600;opacity:.8}';
+ document.head.appendChild(st);
+ const b=document.createElement('button');b.id='psRecB';b.type='button';document.body.appendChild(b);
+ const lbl=()=>{b.className=(R.arm?'on':'')+(R.rec?' live':'');b.innerHTML='<i></i>'+(R.rec?'REC <small>'+Math.floor((performance.now()-R.t0)/1000)+'s</small>':R.arm?'REC ON':'REC OFF')};
+ b.addEventListener('click',e=>{e.stopPropagation();R.arm=!R.arm;if(!R.arm&&R.rec)stop();lbl()});lbl();
+ function audioTracks(){const t=[];try{const C=audio.ctx;if(C&&audio.lp){if(!R.dest){R.dest=C.createMediaStreamDestination();audio.lp.connect(R.dest)}t.push(...R.dest.stream.getAudioTracks())}}catch(e){}
+  try{const el=MUS.el,cs=el.captureStream||el.mozCaptureStream;if(cs&&!el.paused){const s2=cs.call(el);t.push(...s2.getAudioTracks())}}catch(e){}return t}
+ function start(){if(R.rec)return;try{const cv=renderer.domElement,vs=cv.captureStream(60),at=audioTracks();
+  const ms=new MediaStream([...vs.getVideoTracks(),...(at.length?[at[0]]:[])]);
+  R.rec=new MediaRecorder(ms,R.mime?{mimeType:R.mime,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{videoBitsPerSecond:16e6});
+  R.chunks=[];R.rec.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};R.rec.onstop=save;R.rec.start(1000);R.t0=performance.now();
+  const d=new Date(),p=n=>String(n).padStart(2,'0');R.name='playsurf-'+String((SPOT&&SPOT.name)||'wave').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+  lbl()}catch(e){R.rec=null;R.err=String(e);console.warn('rec',e)}}
+ function stop(){R.stopT=0;try{if(R.rec&&R.rec.state!=='inactive')R.rec.stop()}catch(e){R.rec=null}}
+ function save(){const r=R.rec;R.rec=null;lbl();if(!R.chunks.length)return;const type=(r&&r.mimeType)||R.mime||'video/webm',ext=/mp4/.test(type)?'mp4':'webm';
+  const bl=new Blob(R.chunks,{type:type.split(';')[0]});R.chunks=[];const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=R.name+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  window.__recLast={name:a.download,size:bl.size,type,blob:bl}}
+ let last='';setInterval(()=>{try{const at=!!game.attract,s0=at?'menu':game.state;
+  if(R.arm&&s0==='ride'&&last!=='ride'&&!R.rec)start();
+  if(R.rec){if(at||s0==='menu')stop();else if(s0==='end'&&!R.stopT)R.stopT=performance.now()+2500;if(R.stopT&&performance.now()>R.stopT)stop();lbl()}
+  last=s0}catch(e){R.err2=String(e)}},100);
+ window.__rec=R;
+})();
 function qkRequest(){
  if(!QK.on||QK.pending||QK.starting)return;
  initAudio();
