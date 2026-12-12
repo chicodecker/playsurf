@@ -11199,7 +11199,7 @@ function wcWave(first){const ev=WCS.ev,id=WC_STOPS[ev.stop].id;wzGo(-1);$('menu'
     WC.drone={t:0,dur:first?6.2:4.6,first,seed:Math.random()};startWave(true);document.body.classList.add('wcDr');$('menu').classList.add('off');
     {const H=wcHeat();if(H)setLycra((H.a===0?H.jb:H.ja)||'blue')}   /* on the wave behind the drone: the opponent, in his jersey */
     wcSite.place();wcLow(true);if(first)wcSiren();try{musicGo()}catch(e){}},400)}
-function wcDroneEnd(){if(!WC.drone||WC.drone.end)return;WC.drone.end=1;washCut(()=>{WC.drone=null;$('menu').classList.add('off');document.body.classList.remove('wcDr');wcLow(false);WC.go=true;game.ts=1;startWave()},true)}
+function wcDroneEnd(){if(!WC.drone||WC.drone.end)return;WC.drone.end=1;washCut(()=>{WC.drone=null;$('menu').classList.add('off');document.body.classList.remove('wcDr');wcLow(false);WC.go=true;game.ts=1;if(window.__tw12!==0)try{const i=WCS.ev.stop,id=WC_STOPS[i].id;game.pickSpot=id}catch(e){}startWave()},true)}   /* tw1212 */
 /* startWave asks first: in a heat, the next wave goes through the drone, and after the third the heat result */
 function wcGate(){if(WC.go){WC.go=false;return false}const ev=WCS&&WCS.ev,H=wcHeat();if(!ev||!H){wcMenu();return true}
   if(ev.waves.length>=WC_WAVES){const R=wcHeatEnd();trCancel();startAttract();wzGo(-1);wcHr(R);return true}wcWave(false);return true}
@@ -12097,7 +12097,7 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0,hoverPin=
     const o=g?wmSpot(g.dataset.spot):b?wmSpot(b.dataset.spot):near(e,tchNow()?28:16);if(b)b.blur();if(!o)return;
     if(g){go(o);return}wave(o)})}
 function progUI(){
-  try{const po=SPOTS.find(q=>q.id===(game.pickSpot||SPOT.id));if(po&&!spotOpen(po))game.pickSpot=CAR_ORD[carUnl()]}catch(e){}
+  try{const po=SPOTS.find(q=>q.id===(game.pickSpot||SPOT.id));if(po&&!spotOpen(po)&&!(window.__tw12!==0&&tourOn()))game.pickSpot=CAR_ORD[carUnl()]}catch(e){}   /* tw1212: in a heat the stop's wave stays picked, open in the career or not */
   const PK=game.pickSpot||SPOT.id;{const t=document.getElementById('todN');if(t){t.style.display=nt12Ok(PK)?'':'none';if(t.parentNode)t.parentNode.style.display=t.style.display}}
   mapRender($('spotMap'),PK);
   const op=boardOpen(BOARD);$('bdName').textContent=BOARD.id==='soft'&&PROG.softRider!=='pro'&&!PROG.theo2?'SKETCH SOFTBOARD':BOARD.name;theoPage();{const nb=BOARDS.find(b=>!boardOpen(b)),el=$('bdGoal');if(el){el.innerHTML=nb?'NEXT BOARD &nbsp;<b>'+nb.name+'</b>&nbsp; · '+reqText(nb.req):'';el.style.display=nb?'':'none'}}$('bdInfo').innerHTML=BOARD.sub;
@@ -16100,7 +16100,7 @@ function ntLockPulse(o){try{let hit=false;document.querySelectorAll('.wmInfo .nt
 const camP=new V3(18,1.8,13),camL=new V3(4,1.6,0),cT1=new V3,cT2=new V3;let camBlend=0,camFov=30,camInit=false,camFocus=20,lastShot='',camShotT=9,blendFrom='',blendDur=1.2,camRP=3.2,camRL=7,camGP=0;const _oT1=new V3,_oT2=new V3,_kfV=new V3,_kfT=new V3;
 const REPLAY_SHOTS=['tele','drone'];   // replays cut between the side camera and a drone take: no chase cut on a move (2026-11-20)
 const SCam=mkS(),_bd=new V3(),_gf=new V3(),_gu=new V3(),_gfS=new V3(1,0,0),_guS=new V3(0,1,0),_gT=new V3();
-function shot(kind,p,tk,ak){
+function shot(kind,p,tk,ak){if(kind==='drone'&&window.__rp12!==0)kind='sidec';   /* rp1212: no view from above in the replays */
   if(kind==='sidec'){const f=shot('tele',p,tk,ak),k=lerp(0.7,1,tk);cT1.sub(cT2).multiplyScalar(k).add(cT2);return f}   /* cm1206 SIDE CLOSE: the SIDE, 30% closer (as it was in the barrel) */
   if(kind==='droc'){const f=shot('tele',p,tk,ak);if(tk>0.98)return f;const o1=shot.o1||(shot.o1=new V3());o1.copy(cT1);_bd.subVectors(cT1,cT2);_bd.y=0;_bd.normalize();
     const tx=cT2.x,ty=p.y+0.55,tz=cT2.z;cT2.set(lerp(p.x+0.5,tx,tk),lerp(ty,cT2.y,tk),lerp(p.z,tz,tk));
