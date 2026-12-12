@@ -3511,10 +3511,10 @@ void main(){vec2 u=vU,wp=vec2(vn(u*5.,5.),vn(u*5.+vec2(3.7,1.9),5.))-0.5,wq=vec2
 /* ───────────────────────── sky ───────────────────────── */
 const TOD={value:0};const RIM={value:new THREE.Color(0.30,0.36,0.42)};const RIMK={value:new THREE.Vector2(0.62,0.45)},RLR={value:new THREE.Vector4(0.30,1.0,0.60,0.50)};   /* up-1203h (the user): softer white edge lights on the surfers. RIMK: sky rim x scale, y own-colour tint; RLR: sun rim edge0, edge1, own-colour tint, fade on bright */
 window.__rimSet=function(v){v=!(v===0||v===false||v==="0");RIMK.value.set(v?0.62:1,v?0.45:0);RLR.value.set(v?0.30:0.38,v?1.0:0.95,v?0.60:0,v?0.50:0);try{RLK.x=v?1.1:2.3}catch(e){}return v};try{if(/[?&]rim=0/.test(location.search))setTimeout(()=>window.__rimSet(0),0)}catch(e){}   /* rim light on the surfer: sky and water light wrapping round his edges so he stands off the wave */   // 0 = day, 1 = night (shared by every shader)
-const DAWN={value:0};   /* 1 = first light (no spot uses it now) */
+const DAWN={value:0};const NTK={value:0},NTA={value:0};   /* nt1212 the floodlit night: NTK 1 = a stadium night on a wave of the Earth (black sky, the coast a dark silhouette), NTA 1 = no aurora */   /* 1 = first light (no spot uses it now) */
 const DUSK={value:0},RAIN={value:0},BOW={value:0},BOWC={value:new THREE.Vector3(0,-0.4,1).normalize()};const PLU={value:0};   /* 2026-11-21 KEPLER-452b: 0 the Earth, 1 the lava sea, 2 the acid sea */   /* Uluwatu's late afternoon; rain and a rainbow on some rides */
 const SKY_GLSL=`
-uniform vec3 uSun;uniform float uNight;uniform float uDawn;uniform float uDusk;uniform float uRain;uniform float uBow;uniform vec3 uBowC;uniform float uPl;
+uniform vec3 uSun;uniform float uNight;uniform float uDawn;uniform float uDusk;uniform float uRain;uniform float uBow;uniform vec3 uBowC;uniform float uPl;uniform float uNtK;
 vec3 skyC(vec3 d){   /* only the parts of the sky that show are worked out: day, dawn and night each cost as much as the rest of the water shader */
   float y=clamp(d.y,0.,1.);
   float sd=max(dot(d,uSun),0.);
@@ -3533,9 +3533,9 @@ vec3 skyC(vec3 d){   /* only the parts of the sky that show are worked out: day,
     w+=vec3(0.95,0.42,0.12)*pow(sd,9.)*0.34+vec3(1.0,0.62,0.24)*pow(sd,60.)*0.75+vec3(1.0,0.84,0.58)*pow(sd,700.)*2.6;   /* the glow round the sun, wide and orange, tight and gold */
     c=mix(c,w,uDawn);}
   if(uNight>0.001){
-    vec3 n=mix(vec3(0.045,0.065,0.125),vec3(0.008,0.014,0.045),smoothstep(0.0,0.55,y));
+    vec3 n=mix(vec3(0.045,0.065,0.125),vec3(0.008,0.014,0.045),smoothstep(0.0,0.55,y));n=mix(n,mix(vec3(0.020,0.028,0.050),vec3(0.003,0.005,0.014),smoothstep(0.0,0.35,y)),uNtK);   /* nt1212 */
     n+=vec3(0.30,0.36,0.50)*(pow(sd,10.)*0.25+pow(sd,200.)*0.9);
-    n+=vec3(0.10,0.08,0.05)*(1.-smoothstep(0.,0.10,y));
+    n+=vec3(0.10,0.08,0.05)*(1.-smoothstep(0.,0.10,y))*(1.-0.5*uNtK);
     c=mix(c,n,uNight);}
   if(uPl>0.5){float lv=step(uPl,1.5);   /* 2026-11-21 KEPLER-452b: lv 1 the lava sea, 0 the acid sea */
     vec3 hz=mix(vec3(0.62,0.78,0.20),vec3(0.95,0.34,0.09),lv),md=mix(vec3(0.20,0.28,0.12),vec3(0.40,0.07,0.11),lv),tp=mix(vec3(0.10,0.03,0.17),vec3(0.07,0.015,0.05),lv);
@@ -3555,9 +3555,9 @@ vec3 skyC(vec3 d){   /* only the parts of the sky that show are worked out: day,
   return c;
 }`;
 const skyMat=new THREE.ShaderMaterial({
-  uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uBow:BOW,uBowC:BOWC,uNoise:{value:noiseTex},uTime:{value:0},uEnv:{value:0},uIsl:{value:1},uPl:PLU},
+  uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uBow:BOW,uBowC:BOWC,uNoise:{value:noiseTex},uTime:{value:0},uEnv:{value:0},uIsl:{value:1},uPl:PLU,uNtK:NTK,uNtA:NTA},
   vertexShader:`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
-  fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D uNoise;uniform float uTime;uniform float uEnv;uniform float uIsl;${SKY_GLSL}
+  fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D uNoise;uniform float uTime;uniform float uEnv;uniform float uIsl;uniform float uNtA;${SKY_GLSL}
   void main(){vec3 d=normalize(vD);vec3 c=skyC(d);
     float sd=max(dot(d,uSun),0.);
     c+=(uPl>0.5?vec3(1.0,0.50,0.80):vec3(1.))*(1.-uDusk)*(1.-uRain)*mix(mix(vec3(1.,0.96,0.86)*30.*smoothstep(0.99945,0.9997,sd),vec3(1.,0.80,0.50)*46.*smoothstep(0.99955,0.99978,sd)+vec3(1.,0.58,0.24)*4.*smoothstep(0.9985,0.9997,sd),uDawn),vec3(0.95,0.97,1.0)*3.4*smoothstep(0.9990,0.9993,sd),uNight);
@@ -3578,7 +3578,7 @@ const skyMat=new THREE.ShaderMaterial({
         float leg=smoothstep(-0.10,0.55,dot(normalize(d.xz+1e-5),normalize(vec2(-uBowC.z,uBowC.x)+1e-5))),brk=smoothstep(0.30,0.62,texture2D(uNoise,cu*0.05+vec2(0.37,0.11)).b);   /* only a piece of it: one leg standing up out of the sea, broken where the cloud drifts over */
         c+=rb*0.30*uBow*leg*brk*(1.-0.92*cl)*smoothstep(-0.4,0.1,t)*smoothstep(1.4,0.9,t)*smoothstep(0.0,0.05,d.y)*(1.-smoothstep(0.18,0.42,d.y));}
       c+=vec3(0.025)*uBow*step(a,40.4)*smoothstep(0.0,0.05,d.y)*(1.-smoothstep(0.2,0.45,d.y))*(1.-cl);}   /* brighter sky inside the bow */
-    if(uNight>0.01&&d.y>0.){float az=atan(d.x,-d.z);vec3 au=vec3(0.);   // aurora: three slow curtains, green at the foot going violet up high, with fine vertical rays
+    if(uNight>0.01&&d.y>0.&&uNtA<0.5){float az=atan(d.x,-d.z);vec3 au=vec3(0.);   // aurora: three slow curtains, green at the foot going violet up high, with fine vertical rays
       for(int i=0;i<3;i++){float fi=float(i);
         float y0=0.09+0.05*fi+0.035*sin(az*2.+uTime*0.05+fi*1.7)+0.025*sin(az*(5.+fi*2.)+uTime*(0.11+0.04*fi)+fi*2.);
         float h=d.y-y0,cur=smoothstep(-0.012,0.018,h)*exp(-max(h,0.)*(6.5-fi*1.6));
@@ -4330,7 +4330,7 @@ vec3 psFoamRelief(vec3 white,float crown,float warmth){
 const cinemaWave=(()=>{try{return new URLSearchParams(location.search).get('ondas')==='cinema'}catch(_){return false}})();
 const waveDef={
   defines:cinemaWave?{CINEMA_WAVE:1}:{},
-  uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uPl:PLU,uNoise:{value:noiseTex},uTime:{value:0},uX:{value:0},uPool:{value:new THREE.Vector4(62,0.866,0.5,0)},
+  uniforms:{uSun:{value:SUN},uNight:TOD,uDawn:DAWN,uDusk:DUSK,uRain:RAIN,uPl:PLU,uNtK:NTK,uNoise:{value:noiseTex},uTime:{value:0},uX:{value:0},uPool:{value:new THREE.Vector4(62,0.866,0.5,0)},
     uWDk:{value:0},uRefT:{value:new V3(1,1,1)},uWA:{value:new V3},uWB:{value:new V3},uG1:{value:new V3},uG2:{value:new V3},uFl:{value:new V3},uFlL:{value:new V3},uSpecC:{value:new V3},uFoamA:{value:new V3},uFoamB:{value:new V3},uFlK:{value:1},uReef:{value:0},uShd:{value:new THREE.Vector4(0,0,1,0)},uShdK:{value:0},uRA:{value:new V3(0,-99,0)},uRB:{value:new V3(0,-99,0)},uBA:{value:new V3(0,-99,0)},uBB:{value:new V3(0,-99,0)},uBR:{value:0.11},uRR:{value:0},uRU:{value:new V3(0,1,0)},uRK:{value:(()=>{try{return /[?&]cut=0(&|$)/.test(location.search)?99:0.5}catch(e){return 0.5}})()},uRip:{value:ripTex},uFace:{value:new THREE.Vector4(1,1,1,1)},uFoamT:{value:foamTex},uHzC:{value:scene.fog.color},uScn:{value:new THREE.Vector4(1,1,1,0)},uScnH:{value:new THREE.Vector4(0.5,0.5,0.5,1)},uW2:{value:0},uW2S:{value:1}},
   vertexShader:`attribute vec4 aInfo;varying vec3 vP;varying vec3 vN;varying vec4 vI;
     void main(){vP=position;vN=normal;vI=aInfo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
@@ -5378,10 +5378,10 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 sunL.castShadow=true;sunL.shadow.mapSize.set(2048,2048);   /* covers 3.6 m round the rider: 1.8 mm a texel, no visible loss, a quarter of the fill */sunL.shadow.bias=-0.0012;sunL.shadow.normalBias=0.02;
 {const c=sunL.shadow.camera;c.left=-1.8;c.right=1.8;c.top=1.8;c.bottom=-1.8;c.near=1;c.far=30;c.updateProjectionMatrix()}
 const envScene=new THREE.Scene(),pmrem=new THREE.PMREMGenerator(renderer);
-{const m=skyMat.clone();m.uniforms.uEnv.value=1;m.uniforms.uNoise.value=noiseTex;m.uniforms.uSun=skyMat.uniforms.uSun;m.uniforms.uNight=TOD;m.uniforms.uDawn=DAWN;m.uniforms.uDusk=DUSK;m.uniforms.uRain=RAIN;m.uniforms.uBow={value:0};m.uniforms.uIsl=skyMat.uniforms.uIsl;m.uniforms.uPl=PLU;const e=new THREE.Mesh(sky.geometry,m);e.frustumCulled=false;envScene.add(e)}
+{const m=skyMat.clone();m.uniforms.uEnv.value=1;m.uniforms.uNoise.value=noiseTex;m.uniforms.uSun=skyMat.uniforms.uSun;m.uniforms.uNight=TOD;m.uniforms.uDawn=DAWN;m.uniforms.uDusk=DUSK;m.uniforms.uRain=RAIN;m.uniforms.uBow={value:0};m.uniforms.uIsl=skyMat.uniforms.uIsl;m.uniforms.uPl=PLU;m.uniforms.uNtK=NTK;m.uniforms.uNtA=NTA;const e=new THREE.Mesh(sky.geometry,m);e.frustumCulled=false;envScene.add(e)}
 function bakeEnv(){const old=scene.environment;scene.environment=pmrem.fromScene(envScene,0,0.1,1000).texture;if(old)old.dispose()}
 /* day / night: one switch re-lights sky, water, venue and rider */
-function setTOD(n,save){const md=n===2?2:n?1:0;n=md===1?1:0;game.tod=md;TOD.value=n;game.night=n;if(save!==false)try{localStorage.setItem('surfpool_night',md)}catch(e){}   /* 2026-11-18 three times of day: 0 day, 1 night (the pool only), 2 late afternoon (any wave) */
+function setTOD(n,save){if(n===1&&nt12Fl())nt12Day();   /* nt1212 first the wave's own day look, to light it at night */const md=n===2?2:n?1:0;n=md===1?1:0;game.tod=md;TOD.value=n;game.night=n;if(save!==false)try{localStorage.setItem('surfpool_night',md)}catch(e){}   /* 2026-11-18 three times of day: 0 day, 1 night (the pool only), 2 late afternoon (any wave) */
   const U=waveMat.uniforms,S3=(u,r,g,b)=>u.value.set(r,g,b);
   if(n){SUN.set(0.30,0.62,-0.72).normalize();sunL.color.set(0xcfe0ff);sunL.intensity=2.3;hemiL.color.set(0x3a4c80);hemiL.groundColor.set(0x0c3a66);hemiL.intensity=0.55;fillL.color.set(0xcfe0ff);fillL.intensity=2.0;fillL.position.set(0.25,0.6,1);
     scene.fog.color.setRGB(0.030,0.045,0.085);renderer.toneMappingExposure=1.05;bloom.strength=0.62;
@@ -5393,8 +5393,8 @@ function setTOD(n,save){const md=n===2?2:n?1:0;n=md===1?1:0;game.tod=md;TOD.valu
     S3(U.uWA,0.0,0.030,0.068);S3(U.uWB,0.003,0.200,0.250);S3(U.uG1,0.01,0.32,0.38);S3(U.uG2,0.16,1.0,0.86);S3(U.uFl,0.36,0.56,0.52);S3(U.uFlL,0.08,0.24,0.27);S3(U.uSpecC,1.1,1.0,0.86);   /* clear Caribbean turquoise where the light comes through, deep blue at the base */
     S3(U.uFoamA,0.68,0.80,0.90);S3(U.uFoamB,1.12,1.10,1.05);U.uFlK.value=1.0;partMat.uniforms.uTint.value.set(1,1,1);
     RIM.value.setRGB(0.30,0.36,0.42);palmMat.color.set(0xd0d4c2);lampMat.color.set(0x44484c);BAN.forEach(m=>m.material.color.setRGB(0.92,0.92,0.92));BILL.forEach(m=>m.material.color.setRGB(0.95,0.95,0.95))}
-  if(typeof cityNight==='function')cityNight(n);spotTint(n);dawnTint(md===2);goldenTint(!n&&md!==2&&SPOT.id===2);coverTint(n);weatherTint(n||md===2);try{planetTint()}catch(e){console.warn('planet',e)}bakeEnv();   /* late afternoon: the low gold sun out over the sea behind the wave, the lip glowing, a gold road on the water (and no rain) */   /* Pipeline: the same sunny day as the pool */{const d=document.getElementById('todD'),e=document.getElementById('todN'),f=document.getElementById('todS');if(d){d.classList.toggle('on',md===0);e.classList.toggle('on',md===1);if(f)f.classList.toggle('on',md===2)}}}
-function todFor(id){const p=game.nightPref|0;if(plIs(id))return 0;return p===1&&id===1?1:0}   /* 2026-11-25 no SUNSET pick any more: day, or night at the pool */   /* the time of day picked, on this wave: night only at the pool */
+  if(typeof cityNight==='function')cityNight(n);spotTint(n);dawnTint(md===2);goldenTint(!n&&md!==2&&SPOT.id===2);coverTint(n);weatherTint(n||md===2);try{planetTint()}catch(e){console.warn('planet',e)}try{nt12Night(n)}catch(e){console.warn('nt12',e)}if(!(NT12&&NT12.in))bakeEnv();   /* late afternoon: the low gold sun out over the sea behind the wave, the lip glowing, a gold road on the water (and no rain) */   /* Pipeline: the same sunny day as the pool */{const d=document.getElementById('todD'),e=document.getElementById('todN'),f=document.getElementById('todS');if(d){d.classList.toggle('on',md===0);e.classList.toggle('on',md===1);if(f)f.classList.toggle('on',md===2)}}}
+function todFor(id){const p=game.nightPref|0;if(!nt12Ok(id))return 0;return p===1?1:0}   /* nt1212 night on every wave of the Earth (window.__nt12=0: the pool only) */   /* 2026-11-25 no SUNSET pick any more: day, or night at the pool */   /* the time of day picked, on this wave: night only at the pool */
 
 /* the PlaySurf cover palette, laid over every wave once its own look is set: deep navy water, cobalt-teal face, cyan-blue light through the lip, lavender shade in the foam, a rose glint */
 /* 2026-11-21 THE THAMES (the user: "a água tem que ser verde escuro, tá? A verde escuro, quase uma água de rio"): murky dark-green river water in the face and the flat,
@@ -6228,7 +6228,7 @@ function planetTint(){const P=SPOT&&SPOT.planet?SPOT.pk:0;PLU.value=P;document.b
   scene.fog.density=0.0011;renderer.toneMappingExposure=1.0;bloom.threshold=0.9}
 function setSpot(id){SPOT=SPOTS.find(o=>o.id===id&&!o.soon)||SPOTS[0];try{w2Sync()}catch(e){}{const T=TUBE[SPOT.id]||{};TUBE_W=T.tw||1;TUBE_SP=T.sp||0}VMAX=clamp(11.4+3.2*(SPOT.hK||1),13.6,15.5);BIGK=sstep(1.8,3.0,SPOT.hK||1);VMAX+=5.5*BIGK;   /* 2026-11-22 the giant waves are fast: up to ~76 km/h at Nazare */{const wn=document.getElementById('waveNow');if(wn)wn.textContent=SPOT.name}SEC.length=0;SEC_BY[SPOT.id].forEach(C=>SEC.push({...C,c00:C.c0}));
   PROG.spot=SPOT.id;progSave();if(game.nightPref===undefined)game.nightPref=game.tod||0;setTOD(todFor(SPOT.id),false);   /* night only at the pool */
-  {const t=document.getElementById('todN');if(t){t.style.display=SPOT.id===1?'':'none';if(t.parentNode)t.parentNode.style.display=t.style.display}}if(typeof progUI==='function')progUI()}
+  {const t=document.getElementById('todN');if(t){t.style.display=nt12Ok(SPOT.id)?'':'none';if(t.parentNode)t.parentNode.style.display=t.style.display}}if(typeof progUI==='function')progUI()}
 /* Pororoca: the tidal bore of the Amazon. A brown river a few hundred metres wide between two walls of rainforest; the wave comes up the river with no
    barrel at all, one endless wall of white water on top, and the river brings what it carries: logs, branches, and canoes of fishermen and photographers */
 const amzG=new THREE.Group();amzG.visible=false;scene.add(amzG);const AMZ={logs:[],canoe:null,next:4};
@@ -6350,9 +6350,9 @@ const FARL=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.heigh
   return {set,M}})();
 function bgpMesh(i){if(BGP.m[i])return BGP.m[i];const N=96,pos=[],uv=[],idx=[];for(let k=0;k<=N;k++)for(let j=0;j<=1;j++){pos.push(k/N,j,0);uv.push(k/N,j)}for(let k=0;k<N;k++){const a=k*2,b=a+2;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
-  const mt=new THREE.ShaderMaterial({uniforms:{map:{value:null},uAz:{value:0},uSpan:{value:1.8},uH0:{value:0},uH1:{value:0.2},uFog:{value:scene.fog.color},uHz:{value:0.3},uFl:{value:0.06},uFr:{value:0.06},uNight:TOD,uDawn:DAWN,uPS:{value:new THREE.Color(0.7,0.75,0.8)},uNoise:{value:noiseTex},uTime:skyMat.uniforms.uTime,uBl:{value:0},uBf:{value:0.62},uTx:{value:new THREE.Vector2(0.001,0.001)}},transparent:true,depthWrite:false,depthTest:true,fog:false,side:THREE.DoubleSide,
+  const mt=new THREE.ShaderMaterial({uniforms:{map:{value:null},uAz:{value:0},uSpan:{value:1.8},uH0:{value:0},uH1:{value:0.2},uFog:{value:scene.fog.color},uHz:{value:0.3},uFl:{value:0.06},uFr:{value:0.06},uNight:TOD,uDawn:DAWN,uPS:{value:new THREE.Color(0.7,0.75,0.8)},uNoise:{value:noiseTex},uTime:skyMat.uniforms.uTime,uBl:{value:0},uBf:{value:0.62},uTx:{value:new THREE.Vector2(0.001,0.001)},uNtK:NTK,uNtC:{value:new THREE.Vector2(0,0)}},transparent:true,depthWrite:false,depthTest:true,fog:false,side:THREE.DoubleSide,
     vertexShader:'uniform float uAz,uSpan,uH0,uH1;varying vec2 vU;void main(){vU=uv;float a=uAz-(position.x-0.5)*uSpan,e=mix(uH0,uH1,position.y);vec3 d=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e));vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+d*1000.,1.);gl_Position=p;gl_Position.z=p.w*0.999999;}',
-    fragmentShader:'uniform sampler2D map,uNoise;uniform vec3 uFog,uPS;uniform float uHz,uNight,uDawn,uFl,uFr,uTime,uSpan,uH0,uH1,uBl,uBf;uniform vec2 uTx;varying vec2 vU;vec4 tp(vec2 u){vec4 t=texture2D(map,u);return vec4(t.rgb*t.a,t.a);}void main(){vec4 c=texture2D(map,vU);if(uBl>0.){vec2 o=uTx*uBl,p=vec2(o.x,-o.y);vec4 q=tp(vU)*0.25+(tp(vU+vec2(o.x,0.))+tp(vU-vec2(o.x,0.))+tp(vU+vec2(0.,o.y))+tp(vU-vec2(0.,o.y)))*0.125+(tp(vU+o)+tp(vU-o)+tp(vU+p)+tp(vU-p))*0.0625;c=vec4(q.rgb/max(q.a,1e-4),q.a);}if(c.a<0.02)discard;float edge=smoothstep(0.,uFl,vU.x)*smoothstep(1.,1.-uFr,vU.x);vec3 col=c.rgb;float hk=1.-smoothstep(0.03,0.22,length(col-uPS));col+=(uFog-uPS)*hk;vec2 w=vec2(vU.x*abs(uSpan)*2.2,mix(uH0,uH1,vU.y)*7.)+vec2(uTime*0.0035,uTime*0.0011);float n=texture2D(uNoise,w).b*0.65+texture2D(uNoise,w*2.3+0.37).b*0.35;col*=1.-0.24*smoothstep(0.50,0.68,n)*(1.-uNight)*(1.-0.6*uDawn)*(1.-hk);col*=0.95;col=mix(col,uFog,uHz);col=mix(col,uFog,uBf*(1.-smoothstep(0.,0.011,mix(uH0,uH1,vU.y))));col*=mix(vec3(1.),vec3(0.94,0.68,0.54),uDawn*0.6);col=mix(col,col*0.10+vec3(0.004,0.006,0.012),uNight);gl_FragColor=vec4(col,c.a*edge);}'});
+    fragmentShader:'uniform sampler2D map,uNoise;uniform vec3 uFog,uPS;uniform float uHz,uNight,uDawn,uFl,uFr,uTime,uSpan,uH0,uH1,uBl,uBf,uNtK;uniform vec2 uTx,uNtC;varying vec2 vU;vec4 tp(vec2 u){vec4 t=texture2D(map,u);return vec4(t.rgb*t.a,t.a);}void main(){vec4 c=texture2D(map,vU);if(uBl>0.){vec2 o=uTx*uBl,p=vec2(o.x,-o.y);vec4 q=tp(vU)*0.25+(tp(vU+vec2(o.x,0.))+tp(vU-vec2(o.x,0.))+tp(vU+vec2(0.,o.y))+tp(vU-vec2(0.,o.y)))*0.125+(tp(vU+o)+tp(vU-o)+tp(vU+p)+tp(vU-p))*0.0625;c=vec4(q.rgb/max(q.a,1e-4),q.a);}if(c.a<0.02)discard;float edge=smoothstep(0.,uFl,vU.x)*smoothstep(1.,1.-uFr,vU.x);vec3 col=c.rgb;float hk=1.-smoothstep(0.03,0.22,length(col-uPS));col+=(uFog-uPS)*hk;vec2 w=vec2(vU.x*abs(uSpan)*2.2,mix(uH0,uH1,vU.y)*7.)+vec2(uTime*0.0035,uTime*0.0011);float n=texture2D(uNoise,w).b*0.65+texture2D(uNoise,w*2.3+0.37).b*0.35;col*=1.-0.24*smoothstep(0.50,0.68,n)*(1.-uNight)*(1.-0.6*uDawn)*(1.-hk);col*=0.95;col=mix(col,uFog,uHz);col=mix(col,uFog,uBf*(1.-smoothstep(0.,0.011,mix(uH0,uH1,vU.y))));col*=mix(vec3(1.),vec3(0.94,0.68,0.54),uDawn*0.6);col=mix(col,mix(col*0.10+vec3(0.004,0.006,0.012),mix(vec3(dot(col,vec3(0.2126,0.7152,0.0722))),col,0.35)*vec3(0.050,0.058,0.080)+vec3(0.002,0.003,0.007),uNtK),uNight);if(uNtK*uNtC.y>0.5&&vU.y>uNtC.x&&c.a>0.9){vec2 q=vU/(uTx*vec2(3.,4.)),fq=fract(q);float h=fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);col+=vec3(1.0,0.76,0.46)*step(0.80,h)*step(0.2,fq.x)*step(fq.x,0.8)*step(0.2,fq.y)*step(fq.y,0.8)*(0.10+0.22*fract(h*13.7))*uNight*smoothstep(uNtC.x,uNtC.x+0.04,vU.y);}gl_FragColor=vec4(col,c.a*edge);}'});
   const M=new THREE.Mesh(g,mt);M.frustumCulled=false;M.renderOrder=-20;M.visible=false;scene.add(M);return BGP.m[i]=M}
 /* 1121 each wave's water takes the tone of its painted scenery (the user: "a mesma tonalidade e padrao cromatico do cenario"): per wave the picture's mean colour
    over its own brightness (the tint), how saturated the water may be (from the picture's saturation) and the colour of the picture's lowest band (the haze
@@ -10462,7 +10462,7 @@ addEventListener('keydown',e=>{
   if(!$('manual').classList.contains('off'))return;
   if(e.code==='KeyU'&&BOARD.id==='soft'){riderSwap();return}
   if(e.code==='KeyC')camNext(1);
-  if(e.code==='KeyN'&&SPOT.id===1){setTOD(game.night?0:1);game.nightPref=game.tod}if(e.code==='Space'&&game.state==='ride'&&!game.attract&&sf.mode==='ride')game.airReq=game.waveAge;   /* 2026-11-19 (the user: airs not working) AIR held ready for a moment, see the lip */
+  if(e.code==='KeyN'&&nt12Ok(SPOT.id)&&(SPOT.id===1||!WC.on)){setTOD(game.night?0:1);game.nightPref=game.tod}if(e.code==='Space'&&game.state==='ride'&&!game.attract&&sf.mode==='ride')game.airReq=game.waveAge;   /* 2026-11-19 (the user: airs not working) AIR held ready for a moment, see the lip */
   
   if(e.code==='Digit1')setCam(0);if(e.code==='Digit2')setCam(1);if(e.code==='Digit3')setCam(2);
   if(e.code==='Escape'&&game.state==='end'&&!game.attract){toMenu();return}
@@ -10789,7 +10789,7 @@ function wzpPlace(){const n=document.getElementById('wzNx');if(!n||!n.classList.
   if(fr&&t<fr.bottom+4&&innerWidth-rt>fr.left-4)rt=innerWidth-fr.left+10;   /* on the title's line, left of the full-screen button */
   n.style.top=Math.round(Math.max(4,t))+'px';n.style.right=Math.round(rt)+'px'}
 addEventListener('resize',wzpPlace);
-document.addEventListener('click',e=>{if(WZP.pass)return;if(e.target&&e.target.closest&&e.target.closest('.svTabs button')){const p=document.querySelector('.surfBtns .pk');if(p){p.classList.remove('pk');WZP.b=null;WZP.go=null;const n=document.getElementById('wzNx');if(n)n.classList.remove('on')}return}const b=e.target&&e.target.closest&&e.target.closest(WZP_Q);if(!b||!b.closest('.wzS.on')||b.disabled||b.classList.contains('lock'))return;
+document.addEventListener('click',e=>{if(WZP.pass)return;if(e.target&&e.target.closest&&e.target.closest('.svTabs button')){const p=document.querySelector('.surfBtns .pk');if(p){p.classList.remove('pk');WZP.b=null;WZP.go=null;const n=document.getElementById('wzNx');if(n)n.classList.remove('on')}return}const b=e.target&&e.target.closest&&e.target.closest(WZP_Q);if(!b||!b.closest('.wzS.on')||b.disabled||b.classList.contains('lock'))return;if(window.__mb12!==0&&document.body.classList.contains('touch')&&b.closest('.svGroups'))return;   /* mb1212 */
   e.stopImmediatePropagation();e.preventDefault();if(WZP.tm)return;   /* (a second click while it goes on does nothing) */
   const go=()=>{WZP.go=null;if(!b.isConnected||!b.closest('.wzS.on'))return;WZP.pass=1;try{b.click()}finally{WZP.pass=0}b.classList.remove('pk');if(WZP.b===b)WZP.b=null;const n=document.getElementById('wzNx');if(n&&!WZP.go)n.classList.remove('on')};
   if(document.body.classList.contains('touch')){if(WZP.b===b&&WZP.go){WZP.go=null;setTimeout(go,0);return}   /* (later: a button's click() does nothing while its own click is still running) */
@@ -11425,6 +11425,140 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
  document.addEventListener('mouseout',e=>{if(touch||e.relatedTarget||e.toElement)return;if(e.clientY<=0)show()});
  window.__a2hShow=()=>{waves=Math.max(waves,1);shown=false;try{localStorage.removeItem(K)}catch(e){}show()};
 })();
+/* mb1212 */try{if(window.__mb12!==0)document.body.classList.add('mb12')}catch(_){}
+/* kp1212 KEPLER-452b drawn live: three seas (lava, acid, pink gas), a small globe beside the Earth */
+const KP12={W:640,H:320,tex:null,gen:0,big:null,mini:null,raf:0,t0:performance.now(),C:null};
+(function(){const S=[[-0.40,-0.40],[0.48,0.04],[-0.20,0.54]];KP12.C=S.map(([sx,sy])=>{const x=sx,y=-sy,z=Math.sqrt(Math.max(0,1-x*x-y*y));return [x,y,z]})})();
+const KP12_P=(()=>{const p=new Uint8Array(512);let a=1234567;for(let i=0;i<256;i++)p[i]=i;for(let i=255;i>0;i--){a=(a*1103515245+12345)&0x7fffffff;const j=a%(i+1);const t=p[i];p[i]=p[j];p[j]=t}for(let i=0;i<256;i++)p[i+256]=p[i];return p})();
+function kpN(x,y,z){const P=KP12_P,X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),xi=X&255,yi=Y&255,zi=Z&255,xf=x-X,yf=y-Y,zf=z-Z,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+  const h=(a,b,c)=>P[P[P[a]+b]+c]/255,x1=(xi+1)&255,y1=(yi+1)&255,z1=(zi+1)&255;
+  const a0=h(xi,yi,zi)+(h(x1,yi,zi)-h(xi,yi,zi))*u,a1=h(xi,y1,zi)+(h(x1,y1,zi)-h(xi,y1,zi))*u,b0=h(xi,yi,z1)+(h(x1,yi,z1)-h(xi,yi,z1))*u,b1=h(xi,y1,z1)+(h(x1,y1,z1)-h(xi,y1,z1))*u;
+  const c0=a0+(a1-a0)*v,c1=b0+(b1-b0)*v;return c0+(c1-c0)*w}
+function kpF(x,y,z,o){let s=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*kpN(x*f+i*17.3,y*f-i*9.1,z*f+i*4.7);n+=a;a*=.5;f*=2.03}return s/n}
+const kpMix=(a,b,t)=>a+(b-a)*t,kpSm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
+function kpGenRows(v0,v1){const W=KP12.W,H=KP12.H,T=KP12.tex,C=KP12.C;
+  const st=[[0.30,0.20],[0.62,0.10]].map(([a,b])=>{const c=C[1],x=c[0]+a*0.5-0.2,y=c[1]+b,z=c[2];const l=Math.hypot(x,y,z);return [x/l,y/l,z/l]});   /* two storms on the acid sea */
+  for(let v=v0;v<v1;v++){const lat=(0.5-(v+.5)/H)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+    for(let u=0;u<W;u++){const lon=((u+.5)/W)*2*Math.PI-Math.PI,x=cl*Math.sin(lon),y=sl,z=cl*Math.cos(lon),k=v*W+u;
+      const jn=(kpF(x*2.1+3,y*2.1,z*2.1,3)-.5)*.5+(kpF(x*7+1,y*7,z*7,3)-.5)*.16;const d=C.map((c,i)=>1-(x*c[0]+y*c[1]+z*c[2])+(i===0?jn:i===1?-jn*.6:jn*.3));
+      let r=0;if(d[1]<d[r])r=1;if(d[2]<d[r])r=2;const s2=Math.min(...d.filter((_,i)=>i!==r));const edge=kpSm(0.0,0.05,s2-d[r]),glow=1-kpSm(0.0,0.018,s2-d[r]);
+      let R=0,G=0,B=0,eR=0,eG=0,eB=0,ph=(kpN(x*9,y*9,z*9)*255)|0,sp=0;
+      if(r===0){const n1=kpF(x*3+1,y*3,z*3,4),cr=Math.pow(1-Math.abs(2*kpF(x*6.5,y*6.5+2,z*6.5,3)-1),7),lake=kpSm(.57,.64,n1);
+        R=kpMix(kpMix(18,62,n1),255,lake);G=kpMix(kpMix(9,28,n1),140,lake);B=kpMix(kpMix(8,20,n1),30,lake);
+        eR=255*(lake*.95+cr*(1-lake)*.85);eG=150*lake+70*cr*(1-lake);eB=40*lake+10*cr*(1-lake)}
+      else if(r===1){const n1=kpF(x*2.6+5,y*2.6,z*2.6,4),sea=kpSm(.45,.53,1-n1),f8=kpF(x*8,y*8,z*8,2);
+        R=kpMix(kpMix(14,40,f8),kpMix(60,190,f8),sea);G=kpMix(kpMix(42,78,f8),kpMix(215,255,f8),sea);B=kpMix(kpMix(20,32,f8),kpMix(60,70,f8),sea);
+        eR=sea*70;eG=sea*200;eB=sea*40;sp=sea*220;
+        for(const s of st){const dd=1-(x*s[0]+y*s[1]+z*s[2]);if(dd<0.06){const rr=Math.sqrt(dd/0.06);const tx=x-s[0],ty=y-s[1],tz=z-s[2];const ang=Math.atan2(ty,tx+tz*.5);const arm=0.5+0.5*Math.sin(ang*2+rr*14);const cl2=Math.pow(arm,3)*(1-rr)*kpSm(0,.2,rr)*1.2+(rr<.12?0:0);
+          R=kpMix(R,232,cl2);G=kpMix(G,255,cl2);B=kpMix(B,226,cl2);eR*=1-cl2*.7;eG*=1-cl2*.7;eB*=1-cl2*.7;sp*=1-cl2}}
+        if(sea>.5&&kpN(x*55,y*55,z*55)>.86){R=210;G=255;B=170;eR=120;eG=255;eB=110;ph=245}}
+      else{const w=kpF(x*3+9,y*3,z*3,3),b=0.5+0.5*Math.sin(lat*15+w*6.5),f2=kpF(x*5,y*5+4,z*5,3);
+        R=kpMix(kpMix(255,255,b),150,f2*.6);G=kpMix(kpMix(70,175,b),55,f2*.6);B=kpMix(kpMix(195,238,b),255,f2*.6);
+        eR=R*.28;eG=G*.22;eB=B*.3;if(kpN(x*60,y*60,z*60)>.86){ph=250}else ph=Math.min(ph,239)}
+      const dk=kpMix(.5,1,edge);eR+=glow*(r===0?120:r===1?60:150);eG+=glow*(r===0?60:r===1?140:70);eB+=glow*(r===0?20:r===1?50:170);R*=dk;G*=dk;B*=dk;eR*=kpMix(.3,1,edge);eG*=kpMix(.3,1,edge);eB*=kpMix(.3,1,edge);
+      T.alb[k*3]=R;T.alb[k*3+1]=G;T.alb[k*3+2]=B;T.emi[k*3]=Math.min(255,eR);T.emi[k*3+1]=Math.min(255,eG);T.emi[k*3+2]=Math.min(255,eB);T.ph[k]=ph;T.sp[k]=sp;T.reg[k]=r}}}
+function kpGen(){if(KP12.tex)return;const n=KP12.W*KP12.H;KP12.tex={alb:new Uint8ClampedArray(n*3),emi:new Uint8ClampedArray(n*3),ph:new Uint8Array(n),sp:new Uint8Array(n),reg:new Uint8Array(n)};
+  let v=0;const t0=performance.now();const step=()=>{const v1=Math.min(KP12.H,v+24);kpGenRows(v,v1);v=v1;if(v<KP12.H)setTimeout(step,0);else{KP12.gen=1;KP12.genMs=Math.round(performance.now()-t0)}};step()}
+const KP12_S=(()=>{const a=new Float32Array(256);for(let i=0;i<256;i++)a[i]=Math.sin(i/256*2*Math.PI);return a})();
+function kpView(cv,N,rf){const R=N*(rf||1/2.28),c=N/2,W=KP12.W,H=KP12.H,L=[-0.55,0.45,0.70],ll=Math.hypot(...L);L[0]/=ll;L[1]/=ll;L[2]/=ll;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(N,N),d=img.data,idx=[],tv=[],tu=[],dif=[],rim=[],spc=[],al=[];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const sx=(i+.5-c)/R,sy=(j+.5-c)/R,r2=sx*sx+sy*sy,o=(j*N+i)*4,r=Math.sqrt(r2);
+    if(r<1.0+1/R){const x=sx,y=-sy,z=Math.sqrt(Math.max(0,1-Math.min(1,r2)));const lat=Math.asin(Math.max(-1,Math.min(1,y))),lon=Math.atan2(x,z);
+      idx.push(o);tv.push(Math.min(H-1,Math.max(0,Math.floor((0.5-lat/Math.PI)*H))));tu.push((lon+Math.PI)/(2*Math.PI)*W);
+      const nl=x*L[0]+y*L[1]+z*L[2];dif.push(kpSm(-0.18,1,nl));rim.push(Math.pow(1-z,2.6));
+      const hx=L[0],hy=L[1],hz=L[2]+1,hl=Math.hypot(hx,hy,hz),nh=Math.max(0,(x*hx+y*hy+z*hz)/hl);spc.push(Math.pow(nh,40));al.push(Math.max(0,Math.min(1,(1-r)*R+.5)))}
+    else if(r<1.14){const t=(r-1)/0.14,a=Math.pow(1-t,2.2)*0.55;d[o]=200;d[o+1]=110;d[o+2]=255;d[o+3]=a*255}}   /* the violet air around it */
+  return {cv,ctx,img,d,N,idx:Int32Array.from(idx),tv:Int32Array.from(tv),tu:Float32Array.from(tu),dif:Float32Array.from(dif),rim:Float32Array.from(rim),spc:Float32Array.from(spc),al:Float32Array.from(al)}}
+function kpDraw(V,t,ang){const T=KP12.tex,W=KP12.W,d=V.d,du=ang/(2*Math.PI)*W,gas=t*1.6,SN=KP12_S,tp=(t*40)|0;
+  for(let q=0;q<V.idx.length;q++){const o=V.idx[q],row=V.tv[q]*W;let u=(V.tu[q]-du)%W;if(u<0)u+=W;let k=row+(u|0);
+    if(T.reg[k]===2){let u2=(u+gas)%W;k=row+(u2|0)}
+    const k3=k*3,df=V.dif[q],rm=V.rim[q],ph=T.ph[k];let pl=0.82+0.18*SN[(ph+tp)&255];if(ph>=245)pl=1.2+1.4*Math.max(0,SN[(ph*7+tp*3)&255]);
+    const ni=1.15-df*.55,lit=0.10+df*1.0,sp=V.spc[q]*T.sp[k]/255*230;
+    let R=T.alb[k3]*lit+T.emi[k3]*pl*ni+rm*120*df+sp,G=T.alb[k3+1]*lit+T.emi[k3+1]*pl*ni+rm*60*df+sp,B=T.alb[k3+2]*lit+T.emi[k3+2]*pl*ni+rm*200*(.3+df)+sp;
+    d[o]=R>255?255:R;d[o+1]=G>255?255:G;d[o+2]=B>255?255:B;d[o+3]=V.al[q]*255}
+  V.ctx.putImageData(V.img,0,0)}
+function kpAngle(t){return 0.32*Math.sin(t*0.16)}
+function kpPins(root,ang){const c=Math.cos(ang),s=Math.sin(ang);
+  const order={20:0,21:1,24:2};root.querySelectorAll('.wmPlanet .psPlanetPin').forEach(b=>{const i=order[b.dataset.planetSpot];if(i===undefined)return;const v=KP12.C[i],x=v[0]*c+v[2]*s,y=v[1],z=-v[0]*s+v[2]*c;
+    b.style.left=(50+x*50)+'%';b.style.top=(50-y*50)+'%';b.style.opacity=z>0.1?'':'0'})}
+function kpSize(el){const r=el.getBoundingClientRect();return Math.max(2,Math.round(Math.min(380,r.width*Math.min(2,devicePixelRatio||1))))}
+function kpTick(){KP12.raf=0;const root=document.getElementById('spotMap');if(!root||!root.isConnected)return;const vis=document.body.dataset.wz==='3'&&root.offsetParent;
+  if(!vis){return}KP12.raf=requestAnimationFrame(kpTick);if(!KP12.gen)return;const now=performance.now();if(now-(KP12.last||0)<33)return;KP12.last=now;
+  const t=(now-KP12.t0)/1000,ang=kpAngle(t),open=root.classList.contains('wmPlH');
+  try{if(open){const cv=root.querySelector('.wmPlanet .pl canvas.kpBig');if(cv){const N=Math.round(kpSize(cv.parentNode)*1.28);if(!KP12.big||KP12.big.cv!==cv||KP12.big.N!==N){cv.width=N;cv.height=N;KP12.big=kpView(cv,N,0.5/1.28)}kpDraw(KP12.big,t,ang);kpPins(root,ang)}}
+    else{const cv=root.querySelector('.wmPlB canvas.kpMini');if(cv&&cv.offsetParent){const N=Math.max(64,kpSize(cv));if(!KP12.mini||KP12.mini.cv!==cv||KP12.mini.N!==N){cv.width=N;cv.height=N;KP12.mini=kpView(cv,N)}kpDraw(KP12.mini,t,ang*1.6+t*0.05)}}}catch(e){console.warn('kp1212',e)}}
+function kpWire(){if(window.__kp12===0)return;const root=document.getElementById('spotMap');if(!root||!root.classList.contains('psGlobeOnly'))return;
+  const pl=root.querySelector('.wmPlanet .pl'),btn=root.querySelector('.wmPlB');if(!pl||!btn)return;kpGen();
+  if(!pl.querySelector('canvas.kpBig')){const c=document.createElement('canvas');c.className='kpBig';c.setAttribute('aria-hidden','true');pl.appendChild(c);pl.classList.add('kpOn')}
+  if(!btn.querySelector('canvas.kpMini')){const c=document.createElement('canvas');c.className='kpMini';c.setAttribute('aria-hidden','true');btn.insertBefore(c,btn.firstChild);btn.classList.add('kp12')}
+  if(!KP12.raf&&document.body.dataset.wz==='3')KP12.raf=requestAnimationFrame(kpTick)}
+try{window.__kp=KP12}catch(e){}
+setInterval(()=>{try{kpWire()}catch(e){}},400);
+/* sn1212: the snap up in a hollow lip (tryLipRebound, hl1210) - board just past vertical, the tail whips round, then he drops down the wall to
+   its base right below the spot of the snap (was: ~1 m along and ~1.5 m out, landing halfway up). window.__sn12=0 = the hl1210 rebound. */
+const _snA=mkS(),_snB=mkS(),_snPV=new V3(),_snU=new V3();
+function snPast(n){_snPV.set(-.30*n.x,1,-.30*n.z);return _snPV.normalize()}   /* nose a little past vertical, leaning back over the lip */
+function snFaceY(x,y,lo,hi,o){for(let i=0;i<18;i++){const m=(lo+hi)*.5;sampleSurf(x,m,o);if(o.pos.y>y)hi=m;else lo=m}const p=(lo+hi)*.5;sampleSurf(x,p,o);return p}   /* the wall at height y */
+function snStart(bk,topP){
+  sampleSurf(sf.s,0,_snB);const tp=Math.max(_snB.top,.12),pL=.06*tp;sampleSurf(sf.s,pL,_snB);sampleSurf(sf.s,topP,_snA);
+  const yT=_snA.pos.y,yL=_snB.pos.y,tA=clamp(.30+.008*sf.V,.33,.42),hop=clamp(.08+.012*sf.V,.14,.28),tF=.55*tA,g=12.8;
+  sf.snOn=1;sf.snTA=tA;sf.snTF=tF;sf.snHop=hop;sf.snY0=yT;sf.snPT=topP;sf.snG=g;sf.snNose=sf.snUp=0;
+  sf.snT=tF+Math.sqrt(2*Math.max(.3,yT+hop-yL)/g);sf.airDur=sf.snT;
+  sf.vsAir=clamp(.025*sf.V,.08,.32);   /* only a little along the wave: he falls where he hit */
+  sf.snTh0=sf.th;sf.snThD=bk?-1.32:-1.48;sf.snDTh=bk?wrapPi(sf.snThD-sf.th):sf.snThD-sf.th;   /* frontside the tail goes round through the line (as every snap), to nose straight down */
+  sf.lipLandTh=bk?-1.32:-1.08;sf.lipLandP=.06;sf.lipVert=1;sf.lipPY=yT;sf.lipPZ=_snA.pos.z;
+}
+function snStep(dt){
+  const t=sf.lipAirT+=dt;sf.airT=t;sf.s+=sf.vsAir*dt;
+  const uA=clamp(t/sf.snTA,0,1),tb=Math.max(0,t-sf.snTF),uB=clamp(tb/Math.max(.05,sf.snT-sf.snTF),0,1);
+  sf.th=wrapPi(sf.snTh0+sf.snDTh*sstep(.26,1,uA)+(sf.lipLandTh-sf.snThD)*sstep(.62,1,uB));   /* a beat stood up in the lip, the snap, then down the wall */
+  sf.snNose=sstep(0,.12,uA)*(1-sstep(.30,.62,uA));
+  sf.snUp=.42*sstep(0,.3,uB)*(1-sstep(.7,1,uB));   /* falling, the deck opens a little to the sky: he stays over his board */
+  sampleSurf(sf.s,0,_snB);const tp=Math.max(_snB.top,.12),pL=sf.lipLandP*tp,pT=Math.max(pL+.05,Math.min(sf.snPT,tp+.06));
+  sampleSurf(sf.s,pT,_snA);const yTop=_snA.pos.y,y=sf.snY0+sf.snHop*sstep(0,sf.snTF,t)-.5*sf.snG*tb*tb,yPrev=sf.lipPY;
+  let p=pT,lift=0;if(y>=yTop)lift=y-yTop;else p=snFaceY(sf.s,y,pL,pT,_snA);
+  _snU.copy(_snA.n).lerp(UPV,sf.snUp).normalize();const tilt=_snU.cross(_snA.n).length();
+  const off=Math.max(.07+.24*Math.sin(PI*uB),.06+.95*tilt);   /* a hand off the wall (the tail clear of it), never out over the flat */
+  sf.lipPY=_snA.pos.y+_snA.n.y*off+lift;sf.lipPZ=_snA.pos.z+_snA.n.z*off;
+  sf.p=p;sf.h=off+lift;sf.vh=dt>0?(sf.lipPY-yPrev)/dt:0;
+  if(t<sf.snTF||p>pL+.002&&t<sf.snT+.3)return;
+  sampleSurf(sf.s,pL,_snB);
+  sf.mode='ride';sf.lipAir=false;sf.snOn=0;sf.snNose=sf.snUp=0;sf.lipVert=sf.vertAim=0;sf.lipAirT=0;sf.p=pL;sf.th=sf.lipLandTh;
+  sf.h=sf.vh=sf.om=sf.rail=sf.pivot=0;sf.landT=.30;sf.blendT=.12;   /* it comes down already on the water line: a short settle */
+  sf.V=Math.max(CP+3.4,sf.V*.9);sf.burst=.9;sf.lastTop=game.waveAge;
+  A.impact=Math.max(A.impact,.88);game.shake=Math.max(game.shake||0,.48);
+  mvSplash(39,_snB.pos,1.08);
+  sfxPlay('splash',{vol:.494,rate:1.08,dur:.9,fo:.42});
+}
+
+/* nt1212 (2026-12-12, the user: "habilite tb a opção noturna pra todas as ondas, com iluminação de refletores, como um estádio. Todas as ondas. A luz pode ser sempre frontal,
+   nenhuma estrutura atras das ondas") NIGHT on every wave of the Earth, lit like a stadium: white floodlights from the front, aimed with the camera, never a light or a tower
+   behind the wave. Each wave keeps its own water (its own day look, re-lit), white foam and spray, the surfer lit from the front, a black sky with stars (the aurora only in
+   Iceland), the painted coast a dark silhouette. The PlaySurf pool keeps the night it had. Kepler stays day-only. window.__nt12=0 = night only at the pool, as before */
+var NT12={in:0,on:0,d:null,f:null,
+  K:{wa:[0.45,0.53,0.67],wb:[0.50,0.59,0.73],g1:[0.58,0.66,0.78],g2:[0.58,0.66,0.78],fl:[0.18,0.21,0.27],fa:[0.70,0.75,0.82],fb:[0.92,0.95,1.0],sp:[0.40,0.42,0.46],pt:0.92,
+     sc:0xf4f7ff,si:2.0,fc:0xc8d6ff,fi:0.55,hc:0x2a3a5c,hg:0x0a2436,hi:0.42,ex:1.06,bl:0.42,az:0.30,el:0.62}};   /* the night look: multipliers on the wave's own day colours; the key light (sc/si), a cool fill, a dark sky fill; the lights' bearing off the camera (az) and height (el, radians) */
+function nt12Ok(id){if(id===1)return true;if(window.__nt12===0)return false;const o=SPOTS.find(q=>q.id===id);return !!o&&!o.planet&&!o.soon}   /* may this wave be surfed at night */
+function nt12Fl(){return window.__nt12!==0&&!!NT12&&!NT12.in&&!!SPOT&&SPOT.id!==1&&!SPOT.planet}   /* the floodlit night (the pool keeps its own) */
+function nt12Day(){const U=waveMat.uniforms,wx=game.wx;NT12.in=1;game.wx='';try{setTOD(0,false)}finally{game.wx=wx;NT12.in=0}   /* the wave's own clear day, never its rain */
+  const d={};['uWA','uWB','uG1','uG2','uFl','uFlL','uFoamA','uFoamB','uSpecC','uRefT'].forEach(k=>d[k]=U[k].value.clone());d.flk=U.uFlK.value;d.pt=partMat.uniforms.uTint.value.clone();d.id=SPOT.id;NT12.d=d}
+function nt12Night(n){if(NT12.in)return;const on=!!n&&nt12Fl()&&!!NT12.d&&NT12.d.id===SPOT.id;NT12.on=on;NTK.value=on?1:0;NTA.value=on&&SPOT.id!==8?1:0;nt12Poles(on&&!!SPOT.pool);if(!on)return;   /* (Iceland keeps its aurora) */
+  const K=NT12.K,d=NT12.d,U=waveMat.uniforms,M=(k,m,s)=>{const v=d[k];U[k].value.set(v.x*m[0],v.y*m[1],v.z*m[2])};
+  M('uWA',K.wa);M('uWB',K.wb);M('uG1',K.g1);M('uG2',K.g2);M('uFl',K.fl);M('uFlL',K.fl);M('uFoamA',K.fa);M('uFoamB',K.fb);M('uSpecC',K.sp);U.uFlK.value=d.flk;U.uRefT.value.copy(d.uRefT);   /* the wave's own water under white light; the foam white */
+  partMat.uniforms.uTint.value.copy(d.pt).multiplyScalar(K.pt);   /* the spray white in the lights */
+  sunL.color.setHex(K.sc);sunL.intensity=K.si;fillL.color.setHex(K.fc);fillL.intensity=K.fi;hemiL.color.setHex(K.hc);hemiL.groundColor.setHex(K.hg);hemiL.intensity=K.hi;   /* the floodlights: one hard white key from the front, a soft cool fill, almost nothing from the black sky */
+  renderer.toneMappingExposure=K.ex;bloom.strength=K.bl;bloom.threshold=0.9;RIM.value.setRGB(0.12,0.16,0.26);
+  if(SPOT.pool)lampMat.color.set(0x44484c);   /* (the Thames and Dubai: their light towers come down for the night, see nt12Poles) */{const C={22:0.10,23:0.28,28:0.45}[SPOT.id];BGP.m.forEach(m=>m.material.uniforms.uNtC.value.set(C||0,C?1:0))}   /* London, Dubai and the Gold Coast: their towers' windows lit */   /* (the Thames and Dubai: the pool's lamps stay off, no light behind the wave) */
+  nt12Aim(0)}
+function nt12Aim(dt){const f=NT12.f||(NT12.f=new THREE.Vector3());camera.getWorldDirection(f);let x=-f.x,z=-f.z;const h=Math.hypot(x,z);if(h<1e-4)return;x/=h;z/=h;
+  const K=NT12.K,ca=Math.cos(K.az),sa=Math.sin(K.az),ce=Math.cos(K.el),tx=(x*ca-z*sa)*ce,tz=(x*sa+z*ca)*ce,ty=Math.sin(K.el),k=dt>0?1-Math.exp(-dt*5):1;
+  SUN.set(SUN.x+(tx-SUN.x)*k,SUN.y+(ty-SUN.y)*k,SUN.z+(tz-SUN.z)*k).normalize()}   /* behind the camera, high up and a little to one side, so he is modelled, not flat */
+function nt12Tick(dt){if(NT12.on)nt12Aim(dt)}
+function nt12Poles(off){if(!NT12.pl)NT12.pl=BOX.filter(b=>b.col===0x2a2d30&&b.sy>=12).map(b=>[b,b.sx,b.sy,b.sz]);if(!!NT12.plOff===off)return;NT12.plOff=off;   /* no tower behind the wave: the pool's lamp posts (the Thames, Dubai) are taken down for the floodlit night, put back after */
+  NT12.pl.forEach(([b,x,y,z])=>{b.sx=off?0:x;b.sy=off?0:y;b.sz=off?0:z});lampI.visible=!off}
+window.__nt12K=NT12.K;   /* (for tuning: change a value, then setTOD(1,false)) */
+function nt12Btn(){if(nt12Ok(SPOT.id)&&(SPOT.id===1||!WC.on))return true;const pk=game.pickSpot||SPOT.id;if(window.__nt12===0||!nt12Ok(pk))return false;   /* NIGHT picked for a wave the scene is not showing yet: kept for the ride */
+  game.nightPref=1;try{localStorage.setItem('surfpool_night',1)}catch(e){}const d=document.getElementById('todD'),e=document.getElementById('todN');if(d)d.classList.remove('on');if(e)e.classList.add('on');return false}
 function qkRequest(){
  if(!QK.on||QK.pending||QK.starting)return;
  initAudio();
@@ -11747,7 +11881,7 @@ function mapWire(root){let pt='mouse',ht=0,press=null,lastActivation=0;
     if(g){go(o);return}wave(o)})}
 function progUI(){
   try{const po=SPOTS.find(q=>q.id===(game.pickSpot||SPOT.id));if(po&&!spotOpen(po))game.pickSpot=CAR_ORD[carUnl()]}catch(e){}
-  const PK=game.pickSpot||SPOT.id;{const t=document.getElementById('todN');if(t){t.style.display=PK===1?'':'none';if(t.parentNode)t.parentNode.style.display=t.style.display}}
+  const PK=game.pickSpot||SPOT.id;{const t=document.getElementById('todN');if(t){t.style.display=nt12Ok(PK)?'':'none';if(t.parentNode)t.parentNode.style.display=t.style.display}}
   mapRender($('spotMap'),PK);
   const op=boardOpen(BOARD);$('bdName').textContent=BOARD.id==='soft'&&PROG.softRider!=='pro'&&!PROG.theo2?'SKETCH SOFTBOARD':BOARD.name;theoPage();{const nb=BOARDS.find(b=>!boardOpen(b)),el=$('bdGoal');if(el){el.innerHTML=nb?'NEXT BOARD &nbsp;<b>'+nb.name+'</b>&nbsp; · '+reqText(nb.req):'';el.style.display=nb?'':'none'}}$('bdInfo').innerHTML=BOARD.sub;
   const lv=lvlOf(PROG.xp);$('lvl').textContent='LEVEL '+lv;$('xpFill').style.width=(clamp((PROG.xp-lvlXP(lv))/(lvlXP(lv+1)-lvlXP(lv)),0,1)*100).toFixed(1)+'%';$('xpTxt').textContent=PROG.xp.toLocaleString('en-US')+' XP';
@@ -12006,7 +12140,7 @@ vin.addEventListener('playing',()=>$('intro').classList.add('live'));
 setTimeout(()=>{if(vin.paused||vin.readyState<2)introEnd()},9000);   // never stuck on the opening
 $('intro').addEventListener('click',()=>{if(!$('intro').classList.contains('snd')){$('intro').classList.add('snd');initAudio();musicGo()}else introEnd()});   // first click: the song (the vignette stays muted under it); second click skips
 $('rdN').addEventListener('click',e=>{e.stopPropagation();setRider(1);e.target.blur()});$('rdC').addEventListener('click',e=>{e.stopPropagation();setRider(0);e.target.blur()});
-$('todD').addEventListener('click',e=>{e.stopPropagation();setTOD(0);game.nightPref=0;e.target.blur()});$('todN').addEventListener('click',e=>{e.stopPropagation();if(SPOT.id!==1)return;setTOD(1);game.nightPref=1;e.target.blur()});
+$('todD').addEventListener('click',e=>{e.stopPropagation();setTOD(0);game.nightPref=0;e.target.blur()});$('todN').addEventListener('click',e=>{e.stopPropagation();if(!nt12Btn())return;setTOD(1);game.nightPref=1;e.target.blur()});
 $('end').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();if(game.state!=='end')return;if(ADS.busy)return;if(b.id==='eMenu')adShow('browse','end-menu',()=>{if(PARTY.on){ptEnd();startAttract();wzGo(-1)}else toMenu()});else{const sp=b.dataset.spot;adShow('next','next-wave',()=>{if(game.state!=='end')return;if(sp){game.pickSpot=1;setSpot(1)}startWave()})}return}if(game.state==='end'&&game.endT>1.2)startWave()});
 function toMenu(){if(WC.on){wcMenu();return}startAttract();wzGo(3)}   /* back to the start screen: pick a spot or a board you just opened */
 /* change wave in the middle of a ride: the wave pauses, pick a spot, a new wave starts there */
@@ -14677,6 +14811,7 @@ function tryLipRebound(top,up,pressed){
   sf.vsAir=carrier;sf.airLift=1;sf.th0=sf.th;sf.lipLandTh=HL?(bk?-1.32:-1.22):bk?-1.15:-.84;
   sf.spin=sf.spinVis=sf.flip=sf.grabT=sf.slip=0;sf.np=sf.alley=false;sf.hMax=0;
   sf.lipSideGain=HL?clamp(.6+.06*sf.V,.8,1.5):clamp(3.4+.17*sf.V,4.3,6.0);sf.lipLandP=HL?.40:.21;
+  sf.snOn=0;if(HL&&window.__sn12!==0)snStart(bk,topP);   /* sn1212 */
   sf.wantAirShot=false;sf.airShot=null;sf.bsHit=0;sf.ffArm=0;sf.ffU=0;
   sf.snapRet=sf.snapQ=sf.fsSnapExit=sf.pivot=0;sf.tt=null;sf.tsSnap=null;sf.tsA=0;sf.lastTop=game.waveAge;sf.upT=0;sf.fallAt=0;
   sf.hideT=0;game.airReq=0;sf.burst=Math.max(sf.burst||0,1.32);
@@ -14686,6 +14821,7 @@ function tryLipRebound(top,up,pressed){
   return true;
 }
 function stepLipRebound(dt){
+  if(sf.snOn){snStep(dt);return}   /* sn1212 */
   const t=sf.lipAirT+=dt;sf.airT=t;sf.s+=sf.vsAir*dt;
   sampleSurf(sf.s,0,_lipLand);const top=Math.max(_lipLand.top,.12),pL=sf.lipLandP*top;
   sampleSurf(sf.s,pL,_lipLand);
@@ -14982,11 +15118,11 @@ const _fl=new V3();function placeSurfer(dt,time){
       bP.set(sf.s,sf.lipPY,sf.lipPZ);
       // Keep the deck nearly vertical on contact, open into the fall, then
       // match the normal of the landing rather than flipping into an aerial.
-      bY.copy(S2.n).lerp(UPV,.80*Math.sin(PI*u)).normalize();
+      bY.copy(S2.n).lerp(UPV,sf.snOn?(sf.snUp||0):.80*Math.sin(PI*u)).normalize();   /* sn1212: down the wall, the deck on it, opened a little */
       bX.copy(S2.ts).multiplyScalar(Math.cos(sf.th)).addScaledVector(S2.tp,Math.sin(sf.th));
       bX.addScaledVector(bY,-bX.dot(bY)).normalize();
-      const nose=(sf.lipVert||0)*(1-sstep(.02,.19,u));
-      if(nose>.001){bX.lerp(UPV,nose*.96).normalize();bY.addScaledVector(bX,-bY.dot(bX)).normalize();}
+      const nose=sf.snOn?(sf.snNose||0):(sf.lipVert||0)*(1-sstep(.02,.19,u));
+      if(nose>.001){bX.lerp(sf.snOn?snPast(S2.n):UPV,nose*(sf.snOn?1:.96)).normalize();   /* sn1212: past vertical */bY.addScaledVector(bX,-bY.dot(bX)).normalize();}
 
     }
     if(sf.flip){tL.crossVectors(bX,bY).normalize();bP.addScaledVector(bY,0.6);bX.applyAxisAngle(tL,sf.flip);bY.applyAxisAngle(tL,sf.flip);bP.addScaledVector(bY,-0.6)}   // rotate about the body, not the board
@@ -14995,7 +15131,7 @@ const _fl=new V3();function placeSurfer(dt,time){
     AT.crouch=lerp(0.72,0.45,sstep(0.62,1,u));AT.snap=0;AT.intent=0;AT.vup=0;AT.drive=0;AT.tube=0;AT.speed=sf.V;AT.tw=0.75-input.x*0.1;AT.look=0.3-input.x*0.08;AT.shiftX=0;AT.rail=0;AT.lt=0;AT.drag=0;AT.hip=-input.x*0.1;
     if(sf.np){AT.crouch=0.97-0.22*sstep(0.78,1,u);AT.tw=0.75+0.55*sstep(0.04,0.42,u);AT.look=0.55;AT.hip=0.3;AT.shiftX=-0.04}   /* nose pick: knees right up, shoulders opened into the turn, eyes back over the lead shoulder; airs and alley-oops: relaxed, not wrung out */AT.claim=0;
     airT=1;grabT=input.crouch?1:0;
-    sampleSurf(sf.s,S.top-0.5,S2);setShadow(S2,S2.ts,0.30/(1+sf.h*0.6),1+sf.h*0.25);
+    sampleSurf(sf.s,sf.lipAir&&sf.snOn?sf.p:S.top-0.5,S2);setShadow(S2,S2.ts,0.30/(1+sf.h*0.6),1+sf.h*0.25);
   }else if(sf.mode==='float'){
     sampleSurf(sf.s,1e6,S);
     bY.set(0,1,0.12).normalize();bX.set(1,0.04,0).normalize();
@@ -15941,8 +16077,8 @@ function grab(){const c=renderer.domElement,zoom=1.2;let sw=c.width/zoom,sh=sw*9
 /* ───────────────────────── main loop ───────────────────────── */
 const elScore=$('score').querySelector('b'),elSpeed=$('speed').querySelector('b'),elCombo=$('combo'),elTube=$('tube'),elTubeB=elTube.querySelector('b'),elBar=$('wavebar').querySelector('i');
 let tkErr=0,last=performance.now(),lastRaf=last,rafD=16.7,cadN=0,cadHold=4,cadBack=6,prPend=false,prOk=0,prN=0,clockT=0,hudAcc=0,hudPts=-1,hudSpd=-1,hudCmb=null,hudTube='',hudBar='';
-const REC_KEYS=['rhFanTime','lipDeckT','vertAim','lipVert','lipAir','lipAirT','lipHX','lipHY','lipHZ','lipPY','lipPZ','straight','endCl','claimV','ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
-      REC_LERP=['lipDeckT','vertAim','lipVert','lipAirT','lipPY','lipPZ','tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
+const REC_KEYS=['snOn','snNose','snUp','rhFanTime','lipDeckT','vertAim','lipVert','lipAir','lipAirT','lipHX','lipHY','lipHZ','lipPY','lipPZ','straight','endCl','claimV','ffU','tsA','tsY','tsZ','exV','exT','gag','standT','s','p','V','th','om','rail','steer','lam','lamG','mode','h','vh','spin','spinVis','airT','airDur','th0','pivot','introT','wT','burst','visible','splashed','tube','claimT','slip','fFoam','flip','layT','hit','fwT','pumpK','hideT','belly','fT','flPh','flT','flTT','flPL','flHop','flPx','flPy','flPz'],   /* (hideT, belly: an exit's hide-and-reappear and the belly ride, so the replay never starts with him hidden or lying down) */
+      REC_LERP=['snNose','snUp','lipDeckT','vertAim','lipVert','lipAirT','lipPY','lipPZ','tsA','tsY','tsZ','s','p','V','om','rail','steer','lam','lamG','h','vh','spin','spinVis','airT','wT','flip','fwT','pumpK'];
 let psFrameShown=false;
 /* Rotation is its own suspension, not a toggle of the user's pause setting. */
 let psRotateSuspended=false;
@@ -16145,7 +16281,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     game.brT=(game.brT===undefined?2:game.brT)-dtR;if(game.brT<=0){game.brT=rnd(2.6,5.2)/(0.4+0.6*TUBE_SP);const m=tubeMouth(0.6,9.5*SPOT.eL+3);if(m!==null&&m>2.5)tubeSpit(m-0.8,TUBE_SP*rnd(0.55,1))}   /* the barrel at the curl, every few seconds */
     const a0=game.spPrev===undefined?game.secAge:game.spPrev,a1=game.secAge;if(a1>a0&&a1-a0<0.5)for(const C of SEC){if(C.k!==0||!C.d)continue;const T=C.t0+C.d+0.2;if(a0<T&&a1>=T&&C.c>2){const m=tubeMouth(C.c-C.h*0.7,C.c+C.h*0.8);if(m!==null)tubeSpit(m-0.8,Math.min(1,TUBE_SP*1.15))}}}   /* and a barrel section closing down blows out of its end, the big one */
   game.spPrev=game.secAge;
-  sunL.target.position.copy(sf.pos);sunL.position.copy(sf.pos).addScaledVector(SUN,14);
+  nt12Tick(dtR);sunL.target.position.copy(sf.pos);sunL.position.copy(sf.pos).addScaledVector(SUN,14);
   emitWave(dt);plumeTick(dt);FANP=fanMv();RIDEP=FANP?0:(sf.tt||sf.rh?2:1);LIPHI=sf.p>0.55*(S.top||1)?1:0;btSpray=RIDEP===1&&sf.mode==='ride'&&!game.inTube&&!sf.cv&&!sf.c360&&sf.p<.42*(S.top||1)&&Math.abs(sf.om)*sf.V>6?1:0;
   try{boardSpray(dt)}finally{FANP=0;RIDEP=0;btSpray=0}slugTick(dt);mk_('emit');updateJet(dt,clockT);updateParticles(dt);mk_('parts');updateWake(dt);mk_('wake');
   updateCamera(dt,clockT);if(WC.drone)wcCam(dtR);if(BOW.value>0&&game.bowT!==undefined&&(game.bowT-=dtR)<=0){game.bowT=undefined;camera.getWorldDirection(_bowF);const h=Math.hypot(_bowF.x,_bowF.z)||1,top=Math.asin(clamp(_bowF.y,-1,1))/DEG+camera.fov*0.40,E=clamp(42-top,12,41)*DEG;BOWC.value.set(_bowF.x/h*Math.cos(E),-Math.sin(E),_bowF.z/h*Math.cos(E))}   /* at each cut the rainbow is set where this shot sees sky, then it stays put in the world */
@@ -17108,5 +17244,75 @@ window.psGloryAdd=function(host,img){if(!host||host.querySelector(':scope>.psGlo
  const g=document.createElement('span');g.className='psGlory';g.setAttribute('aria-hidden','true');const b=document.createElement('span');b.className='psBloom';b.setAttribute('aria-hidden','true');host.append(g);host.prepend(b)};
 function ld(){const f=document.querySelector('#ld .psFillLogo')||document.querySelector('#ld .psRipple')||document.querySelector('#ld .psBootTitle');if(!f)return;const im=f.querySelector('img');if(!im)return;window.psGloryAdd(f,im);f.classList.remove('psGloryOn');void f.offsetWidth;f.classList.add('psGloryOn')}
 document.querySelectorAll('.psLogoMotion').forEach(h=>{const im=h.querySelector('img');if(im)window.psGloryAdd(h,im)});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ld);else ld();})();</script></body>
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ld);else ld();})();</script><style id="mb1212">
+/* mb1212 phones: colour only on what goes on (NEXT / GO SURF) and on what was tapped; everything else neutral glass */
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) #ui :where(.pbtn,.hmC,.tod button,.lyc,.svTabs button,#wmPlB,#wmzP,#wmzM,#tlPrev,#tlSkip,#tlNext),
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) #fsBtn{
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),rgba(12,20,38,.62)!important;
+ border:1px solid rgba(255,255,255,.26)!important;color:#eef3fb!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 10px rgba(0,0,0,.38)!important;text-shadow:none!important;filter:none!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) #ui :where(.pbtn,.hmC) i{color:rgba(238,243,251,.72)!important;text-shadow:none!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) #ui :where(.pbtn,.hmC)::before{opacity:0!important}
+/* the one tapped, or chosen */
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4):not(#m5) #ui :where(.pbtn.pk,.pbtn.sel,.tod button.on,.lyc.sel,.svTabs button.on,.svGB.sel):not(#bdName){
+ background:linear-gradient(135deg,#ff4f9a 0%,#ff7a59 52%,#ffbf3c 100%)!important;border:1px solid rgba(255,240,222,.95)!important;color:#fff!important;
+ box-shadow:0 0 0 2px rgba(255,255,255,.88),0 8px 22px rgba(255,96,110,.42)!important;text-shadow:0 1px 2px rgba(110,20,40,.45)!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4):not(#m5) #ui :where(.pbtn.pk,.pbtn.sel):not(#bdName) i{color:#fff!important}
+/* the button that goes on */
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4) #ui :where(#wzNx,.wzGo .pbtn,.psGlobeSelect,#hmPlay,#ptGo,#chAgain,#tlNext,#goPlay){
+ background:linear-gradient(135deg,#ff4f9a 0%,#ff7a59 52%,#ffbf3c 100%)!important;border:1px solid rgba(255,240,222,.95)!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(255,96,110,.48)!important;text-shadow:0 1px 2px rgba(110,20,40,.5)!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4) #ui #hmPlay i{color:#fff!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4) #ui #hmPlay::before{opacity:1!important}
+/* the board's name is a label, not a button */
+html body.touch.mb12:not(#m1):not(#m2):not(#m3):not(#m4):not(#m5) #ui #bdName{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px #000a!important}
+/* NEXT / GO SURF: always the bottom right corner */
+html body.touch.mb12 #wzNx{top:auto!important;left:auto!important;right:max(14px,calc(env(safe-area-inset-right,0px) + 10px))!important;bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 12px))!important;min-height:52px;padding:0 26px 0 30px!important;font-size:17px!important;transform:none}
+html body.touch.mb12 .wzS.on .wzGo{position:fixed!important;z-index:8;top:auto!important;left:auto!important;right:max(14px,calc(env(safe-area-inset-right,0px) + 10px))!important;bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 12px))!important;margin:0!important;width:auto!important;justify-content:flex-end}
+html body.touch.mb12 .wzS.on .wzGo .pbtn{min-height:52px!important;margin:0!important;padding:0 26px 0 30px!important;font-size:17px!important;width:auto!important;min-width:0!important}
+html body.touch.mb12 .psGlobeSelect{display:block!important;width:auto!important;min-width:58%;margin-left:auto!important;min-height:46px!important;padding:0 22px!important;border-radius:14px!important;font-size:15px!important;letter-spacing:.1em}
+/* the music player only on the home screen (on the steps it covered NEXT and DAY/NIGHT) */
+html body.touch.mb12:not(.riding):not([data-wz="-1"]) #music{display:none!important}
+html body.touch.mb12:not(.riding) #music button{padding:9px!important}
+/* touch targets */
+html body.touch.mb12 #ui :where(.pbtn.sm,#wzBack,#wmPlB,#tlPrev,#tlSkip,#tlNext,#chAgain,#chMenu,#ptBack,#ptGo,#trClose,#wpClose,#mnClose,.svTabs button){min-height:44px!important}
+html body.touch.mb12 #ui .tod button{min-height:40px!important;padding:0 16px!important}
+html body.touch.mb12 #ui :where(#wmzP,#wmzM){min-width:44px!important;min-height:44px!important;font-size:20px!important}
+html body.touch.mb12 #ui :where(#bdPrev,#bdNext){min-width:48px!important;min-height:48px!important}
+html body.touch.mb12 #fsBtn{width:44px!important;height:44px!important;border-radius:14px!important}
+/* surfer groups in portrait: 2 x 2, names whole */
+@media (orientation:portrait){
+ html body.touch.mb12 .svGroups{flex-wrap:wrap!important;gap:10px!important}
+ html body.touch.mb12 .svGroups .svGB{flex:1 1 calc(50% - 10px)!important;min-height:70px;padding:12px 14px!important;font-size:17px!important;letter-spacing:.04em!important;white-space:normal!important;overflow:visible!important}
+}
+/* the top bar is no longer dimmed on a phone (NEXT lives in it and was dimmed with it) */
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) .wzTop{opacity:1!important}
+html body.touch.mb12:not(#m1):not(#m2):not(#m3) .tlBox{padding:14px 16px 12px!important;box-sizing:border-box!important}
+/* CHOOSE YOUR WAVE: the wave's card has its own GO SURF (on the right): no second NEXT */
+html body.touch.mb12[data-wz="3"]:not(#m1):not(#m2):not(#m3) #wzNx{display:none!important}
+/* CHOOSE YOUR SURFER lying down: the turning surfer ends above NEXT */
+@media (orientation:landscape){html body.touch.mb12:not(#m1):not(#m2):not(#m3) .wzS[data-s="4"] .svRow{max-height:calc(100vh - 206px)!important}html body.touch.mb12:not(#m1):not(#m2):not(#m3) .wzS[data-s="4"] :is(.svStage,#svView){max-height:calc(100vh - 206px)!important;object-fit:contain}}
+</style>
+<style id="kp1212">
+/* kp1212 the planet on its canvas */
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet .pl.kpOn{background:none!important;box-shadow:none!important}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet .pl canvas.kpBig{position:absolute;left:-14%;top:-14%;width:128%;height:128%;z-index:0;pointer-events:none;display:block}
+/* the small globe beside the Earth */
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12{position:absolute!important;left:2.6%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;width:clamp(84px,11.5vw,150px)!important;height:auto!important;min-height:0!important;
+ padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;cursor:pointer;z-index:4;transition:transform .2s}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12:active{transform:translateY(-50%) scale(.96)!important}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12 canvas.kpMini{display:block;width:100%;height:auto;aspect-ratio:1;margin:0 0 -4px;filter:drop-shadow(0 0 14px rgba(255,90,170,.35))}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12>i{display:none!important}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12>b{display:block!important;font:900 italic clamp(10px,1.05vw,14px)/1 var(--ps-f,system-ui)!important;letter-spacing:.06em!important;color:transparent!important;
+ background:linear-gradient(90deg,#ffb35c,#ffe27a 45%,#b8ff5a)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 1px 4px #000c)}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12>span{display:block!important;font:800 clamp(7px,.7vw,9px)/1.2 var(--ps-f,system-ui)!important;letter-spacing:.16em!important;color:#ffd0ef!important;opacity:.9;text-shadow:0 1px 3px #000;white-space:nowrap}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12>span::after{content:'TAP TO VISIT';display:block;margin-top:2px;color:#ffb35c;letter-spacing:.2em;font-size:.95em}
+body:not(.touch) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12>span::after{content:'CLIChtml body:not(#k1):not(#k2):not(#k3) TO VISIT'}
+html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly.wmPlH .wmPlB.kp12 canvas.kpMini{display:none}
+@media (orientation:portrait){html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet .m1{left:7%!important;top:74%!important;height:6.5%!important}html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet .m2{height:6%!important;right:12%!important;top:20%!important}html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet>small::after{content:''!important}html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly .wmPlanet>small{max-width:72%}
+ html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12{left:3%!important;top:11%!important;transform:none!important;width:74px!important}
+ html body:not(#k1):not(#k2):not(#k3) .psGlobeOnly:not(.wmPlH) .wmPlB.kp12:active{transform:scale(.96)!important}}
+</style>
+</body>
 </html>
