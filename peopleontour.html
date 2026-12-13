@@ -12255,14 +12255,14 @@ function initAudio(){
     const src=C.createBufferSource();src.buffer=buf;src.loop=true;
     audio.master=C.createGain();audio.master.gain.value=audio.muted?0:0.55;audio.lp=C.createBiquadFilter();audio.lp.type='lowpass';audio.lp.frequency.value=16000;
     audio.master.connect(audio.lp);audio.lp.connect(C.destination);
-    const mk=(type,f,q,g)=>{const fl=C.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=C.createGain();gn.gain.value=g;src.connect(fl);fl.connect(gn);gn.connect(audio.master);return gn};
-    audio.roar=mk('lowpass',380,0.3,0.5);audio.hiss=mk('bandpass',1500,0.7,0);   /* sf1205 softer rail hiss */audio.wind=mk('bandpass',900,0.8,0);audio.rain=mk('bandpass',5200,0.35,0);audio.wash=mk('highpass',1800,0.3,0.05);
+    const mk=(type,f,q,g)=>{const fl=C.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=C.createGain();gn.gain.value=g;src.connect(fl);fl.connect(gn);gn.connect(audio.master);gn._f=fl;return gn};
+    audio.roar=mk('lowpass',380,0.3,0.5);audio.hiss=mk('bandpass',1500,0.7,0);audio.fizz=mk('bandpass',2600,0.9,0);   /* sd1212 foam fizz */   /* sf1205 softer rail hiss */audio.wind=mk('bandpass',900,0.8,0);audio.rain=mk('bandpass',5200,0.35,0);audio.wash=mk('highpass',1800,0.3,0.05);
     {const mo=C.createGain();mo.gain.value=0;const ml=C.createBiquadFilter();ml.type='lowpass';ml.frequency.value=210;ml.Q.value=0.7;mo.connect(audio.master);   /* 2026-11-18 the pool's wave machine: a low motor hum under the surf, the carriage running along the rail and pushing the wave */
      const os=[[38,'sawtooth',0.22],[57,'triangle',0.30],[76.5,'sine',0.16],[114,'sine',0.05]].map(([f,ty,g])=>{const o=C.createOscillator();o.type=ty;o.frequency.value=f;const gn=C.createGain();gn.gain.value=g;o.connect(gn);gn.connect(ml);o.start();return o});
      const nf=C.createBiquadFilter();nf.type='lowpass';nf.frequency.value=150;const ng=C.createGain();ng.gain.value=0.55;src.connect(nf);nf.connect(ng);ng.connect(ml);   /* the rumble of the rail */
      const am=C.createGain();am.gain.value=0.75;ml.connect(am);am.connect(mo);const lf=C.createOscillator();lf.frequency.value=7.3;const lg=C.createGain();lg.gain.value=0.22;lf.connect(lg);lg.connect(am.gain);lf.start();   /* the chug of the motor */
      audio.motor=mo;audio.motorO=os}
-    audio.buf=buf;src.start();sfxLoad();sfInit()}catch(e){}}
+    audio.buf=buf;src.start();sfxLoad();sfInit();setTimeout(()=>{try{if(window.__sd!==0)sdBankStep(C)}catch(e){}},400)}catch(e){}}
 /* recorded sound effects (public domain / CC0): fetched once the audio is running; until they arrive, and if one fails, the synthesized sound stands in */
 const SFX_FILES={roar:'sfx/surf-roar.mp3',spray:'sfx/spray.mp3',splash:'sfx/splash.mp3',gull:'sfx/gull.mp3',dolphin:'sfx/dolphin.mp3',crowd:'sfx/crowd.mp3',steps:'sfx/steps.mp3',ouch:'sfx/ouch.mp3',wind:'sfx/wind.mp3'};
 function sfxLoad(){const C=audio.ctx;if(!C||audio.sfxLoading)return;audio.sfxLoading=true;audio.bufs={};
@@ -12286,7 +12286,7 @@ function sprayFx(big){const C=audio.ctx;if(!C||!audio.sfW||game.attract)return f
   return true}
 /* The rail displaces water in one soft swell; no slap, fin buzz, or separate spray tail. */
 function carveFx(pw){
-  const C=audio.ctx;if(!C||!audio.master||audio.muted||game.attract||window.__ks===0)return false;
+  const C=audio.ctx;if(!C||!audio.master||audio.muted||game.attract||window.__ks===0)return false;try{sdCarve(pw,Math.sign(sf.om||-sf.th||0))}catch(e){}
   if(!audio.sfW)sfInit();if(!audio.sfW)return false;
   const t=C.currentTime+.012,L=pw?.83:.68,k=pw?1.14:1;
   const envelope=(gain,level,offset,duration)=>{
@@ -12318,8 +12318,112 @@ function carveFx(pw){
   water.start(e,Math.random()*1.05,D);
   return true;
 }
+/* sd1212 (2026-12-12, the user: "faça uma profunda pesquisa sobre os sons do surf, e aplique, pra dar mais intensidade nas manobras. Mas precisa ser muito fiel"):
+   the maneuver sound rebuilt from the physics of bubbles and drops (up-1212c/sons/pesquisa_sons_do_surf.md). Water is heard through its bubbles:
+   each drop that lands rings as a tiny damped tone that glides up (Minnaert pitch f·r≈3.26 m/s, van den Doel damping), so the spray is mixed from
+   real-sized drops instead of looped noise. A lip hit gets a hard crack (click + burst + slap body) with a short low thump and a wide spray burst;
+   the spray rains back onto the face 0.25–0.6 s later as ticks and small rising plinks; a carve tears with a gritty rip (900 Hz + 3 kHz,
+   20–40 Hz roughness) and throws a sheet that rains down after the apex; a landing is a slap + thump + splash; the rail hiss stops the instant
+   the board leaves the water, rises in pitch with speed and drops lower and heavier through a bottom turn; a floater fizzes on the foam;
+   the surf ducks under every impact. Everything is randomized (seeds, rate, level) so no two maneuvers sound the same. window.__sd=0: off. */
+const SD={bank:null,bus:null,lastCrack:-9,lastLand:-9,duckT:-9,hissTg:0,rainEnd:[],n:{snap:0,carve:0,land:0,rain:0}};
+function sdBQ(type,f,Q,sr){const w=2*Math.PI*Math.min(f,sr*0.45)/sr,cs=Math.cos(w),sn=Math.sin(w),al=sn/(2*Q);let b0,b1,b2;
+  if(type==='hp'){b0=(1+cs)/2;b1=-(1+cs);b2=(1+cs)/2}else if(type==='lp'){b0=(1-cs)/2;b1=1-cs;b2=(1-cs)/2}else{b0=al;b1=0;b2=-al}
+  const a0=1+al;return [b0/a0,b1/a0,b2/a0,-2*cs/a0,(1-al)/a0]}
+function sdF(x,c){let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],y=c[0]*v+c[1]*x1+c[2]*x2-c[3]*y1-c[4]*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}return x}
+/* the sound bank is built in small steps after the sound starts (≈5–15 ms each), so the menu never stutters; an event that comes first builds the rest at once */
+function sdBankStages(C){
+  const sr=C.sampleRate,R=Math.random,B={sr,tick:[],pl:[],hi:[],fz:[],crack:[],land:[],thr:[],rip:[],bed:null,pool:{rain:[],big:[],fizz:[]}},st=[];
+  const N=n=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=R()*2-1;return a};
+  const nrm=x=>{let m=1e-9;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));for(let i=0;i<x.length;i++)x[i]/=m;return x};
+  const buf=(L,Rr)=>{const b=C.createBuffer(2,L.length,sr);b.getChannelData(0).set(L);b.getChannelData(1).set(Rr||L);return b};
+  /* one bubble: a damped sine that glides up, f(t)=f0(1+0.1·d·t), d from the bubble's radius r=3.26/f0 */
+  const bub=f0=>{const r=3.26/f0,d=(0.13/r+0.0072*Math.pow(r,-1.5))*(0.8+0.4*R()),tau=1/d,n=Math.max(8,Math.round(sr*tau*5)),x=new Float32Array(n);let ph=R()*6.283;
+    for(let i=0;i<n;i++){const t=i/sr;ph+=6.2832*f0*(1+0.1*d*t)/sr;x[i]=Math.sin(ph)*Math.exp(-t*d)*Math.min(1,i/(sr*0.00015))}return nrm(x)};
+  st.push(()=>{
+  for(let k=0;k<10;k++){const n=Math.round(sr*0.003),x=N(n);for(let i=0;i<n;i++)x[i]*=Math.exp(-i/(sr*0.0002));B.tick.push(nrm(sdF(x,sdBQ('hp',2000+1500*R(),0.7,sr))))}   // a drop that only ticks: a 0.3 ms click above 2 kHz
+  for(let k=0;k<16;k++)B.pl.push(bub(2000*Math.pow(4,k/15)));                         // drops that trap a bubble: 2–8 kHz (sorted low → high, the low ones are the big drops)
+  for(let k=0;k<6;k++)B.hi.push(bub(10000+5000*R()));                                 // the smallest drops: 10–15 kHz
+  for(let k=0;k<12;k++)B.fz.push(bub(700*Math.pow(4.3,k/11)));                        // foam bubbles, 0.7–3 kHz
+  {const n=Math.round(sr*1.6);B.bed=[nrm(sdF(N(n),sdBQ('bp',5000,0.9,sr))),nrm(sdF(N(n),sdBQ('bp',5000,0.9,sr)))]}});
+  /* the crack of the board on the lip: 1–2 ms click + 4–8 ms burst above 800 Hz + slap body 400–700 Hz + thump 180→70 Hz (with its octave, so a phone plays it) + the spray bursting up above 1.5 kHz, wide */
+  for(let k=0;k<6;k++)st.push(()=>{const n=Math.round(sr*0.5),L=new Float32Array(n),Rr=new Float32Array(n);
+    const cn=Math.round(sr*(0.001+0.001*R()));for(let i=0;i<cn;i++){const v=(R()*2-1)*(1-i/cn)*0.9;L[i]+=v;Rr[i]+=v}
+    {const bn=Math.round(sr*(0.004+0.004*R())),x=sdF(N(bn),sdBQ('hp',800,0.7,sr));for(let i=0;i<bn;i++){const e=Math.exp(-i/(bn*0.3))*0.9;L[i]+=x[i]*e;Rr[i]+=x[i]*e}}
+    {const sn=Math.round(sr*0.1),x=sdF(N(sn),sdBQ('bp',400+300*R(),1.5,sr));for(let i=0;i<sn;i++){const t=i/sr,e=Math.min(1,t/0.0008)*Math.exp(-t/0.009)*2.2;L[i]+=x[i]*e;Rr[i]+=x[i]*e}}
+    {let ph=0;const tn=Math.round(sr*0.2);for(let i=0;i<tn;i++){const t=i/sr,f=70+110*Math.exp(-t/0.012);ph+=6.2832*f/sr;const v=(Math.sin(ph)+0.5*Math.sin(2*ph))*Math.min(1,t/0.002)*Math.exp(-t/0.026)*0.5;L[i]+=v;Rr[i]+=v}}
+    {const a=sdF(N(n),sdBQ('hp',1500,0.7,sr)),b=sdF(N(n),sdBQ('hp',1500,0.7,sr));for(let i=0;i<n;i++){const t=i/sr,e=Math.min(1,t/0.005)*Math.exp(-t/0.09)*0.55;L[i]+=a[i]*e;Rr[i]+=b[i]*e}}
+    B.crack.push(buf(L,Rr))});
+  /* a landing: click + 6–12 ms slap at 1–2.5 kHz + thump 140→55 Hz + a splash whose lowpass sweeps 8 → 2 kHz */
+  for(let k=0;k<6;k++)st.push(()=>{const n=Math.round(sr*0.55),L=new Float32Array(n),Rr=new Float32Array(n);
+    const cn=Math.round(sr*0.001);for(let i=0;i<cn;i++){const v=(R()*2-1)*(1-i/cn)*0.6;L[i]+=v;Rr[i]+=v}
+    {const bn=Math.round(sr*0.05),D=0.006+0.006*R(),x=sdF(N(bn),sdBQ('bp',1000+1500*R(),1,sr));for(let i=0;i<bn;i++){const t=i/sr,e=Math.min(1,t/0.0005)*Math.exp(-t/(D/3))*2.4;L[i]+=x[i]*e;Rr[i]+=x[i]*e}}
+    {let ph=0;const tn=Math.round(sr*0.35);for(let i=0;i<tn;i++){const t=i/sr,f=55+85*Math.exp(-t/0.02);ph+=6.2832*f/sr;const v=(Math.sin(ph)+0.45*Math.sin(2*ph))*Math.min(1,t/0.003)*Math.exp(-t/0.04)*0.55;L[i]+=v;Rr[i]+=v}}
+    for(const o of [L,Rr]){const x=N(n);let x1=0,x2=0,y1=0,y2=0,c=null;for(let i=0;i<n;i++){const t=i/sr;if(i%64===0)c=sdBQ('lp',2000+6000*Math.exp(-t/0.12),0.7,sr);
+      const v=x[i],y=c[0]*v+c[1]*x1+c[2]*x2-c[3]*y1-c[4]*y2;x2=x1;x1=v;y2=y1;y1=y;o[i]+=y*Math.min(1,t/0.003)*Math.exp(-t/0.11)*0.7}}
+    B.land.push(buf(L,Rr))});
+  /* the sheet of spray thrown at the apex of a turn: above 2 kHz, 15 ms attack, ~250 ms decay, wide */
+  st.push(()=>{for(let k=0;k<4;k++){const n=Math.round(sr*0.7),a=sdF(N(n),sdBQ('hp',2000,0.7,sr)),b=sdF(N(n),sdBQ('hp',2000,0.7,sr));for(let i=0;i<n;i++){const t=i/sr,e=Math.min(1,t/0.015)*Math.exp(-t/0.075);a[i]*=e;b[i]*=e}B.thr.push(buf(a,b))}});
+  /* the rip of a buried rail: 900 Hz + 3 kHz bands with a 20–40 Hz roughness at 25 % (the "steam iron" grit), a little stereo width */
+  for(let k=0;k<3;k++)st.push(()=>{const n=Math.round(sr*1.8),L=new Float32Array(n),Rr=new Float32Array(n);
+    const mk=()=>{const a=sdF(N(n),sdBQ('bp',900,1,sr)),b=sdF(N(n),sdBQ('bp',3000,0.8,sr));for(let i=0;i<n;i++)a[i]+=0.8*b[i];return a};
+    const m=mk(),dl=mk(),dr=mk();let g=1,tg=1,cnt=0;
+    for(let i=0;i<n;i++){if(--cnt<=0){cnt=Math.round(sr/(20+20*R()));tg=1+0.25*(R()*2-1)}g+=(tg-g)*0.004;L[i]=(m[i]+0.45*dl[i])*g;Rr[i]=(m[i]+0.45*dr[i])*g}
+    nrm(L);nrm(Rr);B.rip.push(buf(L,Rr))});
+  return {B,st}}
+function sdBank(C){if(SD.bank)return SD.bank;if(!SD.bb)SD.bb=sdBankStages(C);while(SD.bb.st.length)SD.bb.st.shift()();SD.bank=SD.bb.B;setTimeout(sdFill,200);return SD.bank}
+function sdBankStep(C){if(SD.bank)return;if(!SD.bb)SD.bb=sdBankStages(C);const f=SD.bb.st.shift();if(f)f();if(SD.bb.st.length)setTimeout(()=>{try{sdBankStep(C)}catch(e){}},40);else{SD.bank=SD.bb.B;setTimeout(sdFill,60)}}
+/* two rain buffers of each kind are kept ready, so a maneuver never waits for one to be mixed; the next is mixed a moment later */
+const SD_RAIN={rain:[0.8,300],big:[0.85,330],fizz:[0.45,420]};
+function sdFill(){try{const C=audio.ctx,B=SD.bank;if(!C||!B||window.__sd===0)return;for(const m in SD_RAIN)if(B.pool[m].length<2){B.pool[m].push(sdRainBuf(C,SD_RAIN[m][0],SD_RAIN[m][1],m));setTimeout(sdFill,60);return}}catch(e){}}
+/* the drops coming back down, mixed into one stereo buffer: Poisson arrivals whose rate rises and falls, each drop a tick or a bubble,
+   panned at random and spreading wider as the spray comes down; mode 'big' = more big drops (a lip hit), 'fizz' = foam bubbles */
+function sdRainBuf(C,dur,rate,mode){const B=sdBank(C),sr=B.sr,n=Math.round(sr*(dur+0.06)),L=new Float32Array(n),Rr=new Float32Array(n),R=Math.random;
+  let t=0,cnt=0;const pick=a=>a[(R()*a.length)|0];
+  while(cnt<480){t+=-Math.log(1-R())/rate;if(t>=dur)break;const u=t/dur,sh=Math.sin(Math.PI*Math.pow(u,0.7));if(R()>sh)continue;cnt++;
+    const q=R();let g,a;
+    if(mode==='fizz'){g=q<0.25?pick(B.tick):pick(B.fz);a=q<0.25?0.5:0.6}
+    else if(mode==='big'){if(q<0.45){g=pick(B.tick);a=0.75}else if(q<0.9){g=B.pl[(R()*R()*B.pl.length)|0];a=0.6}else{g=pick(B.hi);a=0.35}}
+    else{if(q<0.6){g=pick(B.tick);a=0.75}else if(q<0.9){g=pick(B.pl);a=0.55}else{g=pick(B.hi);a=0.35}}
+    a*=Math.pow(10,-R()*12/20);const p=(R()*2-1)*(0.3+0.5*u),gl=Math.cos((p+1)*Math.PI/4)*a,gr=Math.sin((p+1)*Math.PI/4)*a,i0=Math.round(t*sr);
+    for(let j=0,m=Math.min(g.length,n-i0);j<m;j++){L[i0+j]+=g[j]*gl;Rr[i0+j]+=g[j]*gr}}
+  const bed=B.bed,bl=mode==='fizz'?0.05:0.08;let sh=0;for(let i=0;i<n&&i<bed[0].length;i++){if((i&63)===0){const u=i/sr/dur;sh=u<1?Math.sin(Math.PI*Math.pow(u,0.7))*bl:0}L[i]+=bed[0][i]*sh;Rr[i]+=bed[1][i]*sh}
+  const b=C.createBuffer(2,n,sr);b.getChannelData(0).set(L);b.getChannelData(1).set(Rr);return b}
+function sdOK(){return !!(audio.ctx&&audio.master&&!game.attract&&!audio.muted&&window.__sd!==0)}
+function sdBus(C){if(SD.bus)return SD.bus;const g=C.createGain();g.gain.value=1;let o=g;
+  if(C.createDynamicsCompressor){const c=C.createDynamicsCompressor();c.threshold.value=-3;c.knee.value=0;c.ratio.value=20;c.attack.value=0.0008;c.release.value=0.09;g.connect(c);o=c}   /* only a safety limiter: the crack keeps its edge */
+  o.connect(audio.master);return SD.bus=g}
+function sdPlay(b,when,vol,rate,pan){const C=audio.ctx,s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol;s.connect(g);let o=g;
+  if(pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);o=p}o.connect(sdBus(C));s.start(when);return s}
+const sdDb=r=>Math.pow(10,(Math.random()*2-1)*r/20);
+function sdRain(when,dur,rate,vol,mode){const C=audio.ctx,B=sdBank(C);SD.rainEnd=SD.rainEnd.filter(e=>e>C.currentTime);if(SD.rainEnd.length>=3)return;
+  const b=B.pool[mode].pop()||sdRainBuf(C,dur,rate,mode);SD.rainEnd.push(when+b.duration);SD.n.rain++;setTimeout(sdFill,150);
+  sdPlay(b,when,vol*Math.sqrt(rate/SD_RAIN[mode][1]),0.94+0.12*Math.random(),0)}
+function sdSnap(k,side,foam){if(!sdOK())return;const C=audio.ctx,B=sdBank(C),R=Math.random,t=C.currentTime+0.004;if(t-SD.lastCrack<0.16)return;SD.lastCrack=t;SD.n.snap++;
+  const v=Math.max(0.5,Math.min(1.25,k||1))*sdDb(2);
+  sdPlay(B.crack[(R()*B.crack.length)|0],t,(foam?0.5:0.95)*v,0.92+0.16*R(),(side||0)*0.15);SD.duckT=t+0.3;
+  if(foam)sdRain(t+0.01,0.3+0.1*R(),520,0.5*v,'fizz');
+  sdRain(t+0.25+0.25*R(),0.6+0.4*R(),(foam?200:330)*(0.85+0.3*R()),0.55*v,foam?'rain':'big')}
+function sdCarve(pw,side){if(!sdOK())return;const C=audio.ctx,B=sdBank(C),R=Math.random,t=C.currentTime+0.004,arc=(pw?0.75:0.5)*(0.85+0.3*R()),v=(pw?1:0.82)*sdDb(2);SD.n.carve++;
+  const s=C.createBufferSource(),g=C.createGain(),r0=0.9+0.12*R(),A=0.06+0.06*R(),lv=0.34*v;s.buffer=B.rip[(R()*B.rip.length)|0];
+  s.playbackRate.setValueAtTime(r0,t);s.playbackRate.linearRampToValueAtTime(r0*1.2,t+arc);   /* the tone rises through the arc */
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(lv,t+A);g.gain.setValueAtTime(lv,t+arc);g.gain.setTargetAtTime(0.0001,t+arc,0.07);
+  s.connect(g);let o=g;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=(side||0)*0.25;g.connect(p);o=p}o.connect(sdBus(C));s.start(t,R()*0.2);s.stop(t+arc+0.6);
+  const ap=t+arc*0.6;sdPlay(B.thr[(R()*B.thr.length)|0],ap,0.55*v,0.95+0.1*R(),-(side||0)*0.4);SD.duckT=Math.max(SD.duckT,ap+0.2);
+  sdRain(ap+0.35+0.25*R(),0.5+0.5*R(),(pw?360:230)*(0.85+0.3*R()),0.5*v,'rain')}
+function sdLand(k){if(!sdOK())return;const C=audio.ctx,B=sdBank(C),R=Math.random,t=C.currentTime+0.004;if(t-SD.lastLand<0.25)return;SD.lastLand=t;SD.n.land++;
+  const soft=k<1,v=Math.max(0.5,Math.min(1.3,k||1))*sdDb(2);
+  sdPlay(B.land[(R()*B.land.length)|0],t,(soft?0.45:0.85)*v,0.93+0.14*R(),0);SD.duckT=Math.max(SD.duckT,t+0.24);
+  if(soft)sdRain(t+0.02,0.4+0.2*R(),300,0.45*v,'fizz');else sdRain(t+0.2+0.15*R(),0.35+0.25*R(),240,0.42*v,'rain')}
+function sdAward(kind,k,side){if(!sdOK())return;const C=audio.ctx,B=sdBank(C),R=Math.random,t=C.currentTime+0.004;
+  if(kind==='snap'||kind==='vertical'||kind==='backside')sdSnap(k*(kind==='vertical'?1.1:1),side,false);
+  else if(kind==='foam')sdSnap(k*0.75,side,true);
+  else if(kind==='roundhouse')sdSnap(k*0.55,side,true);                       /* the rebound off the foam after the carve: the crack at −6 dB, foam fizz */
+  else if(kind==='slide'){sdPlay(B.thr[(R()*B.thr.length)|0],t,0.45*k,0.95+0.1*R(),-(side||0)*0.4);sdRain(t+0.4+0.2*R(),0.5,200,0.4*k,'rain')}
+  else if(kind==='bottom')sdPlay(B.thr[(R()*B.thr.length)|0],t+0.18,0.28*k,0.85+0.1*R(),-(side||0)*0.3)}   /* the release of a bottom turn: a low sheet, hardly any rain */
+window.__sdx={sdSnap,sdCarve,sdLand,sdAward,sdRainBuf,sdBank,sdBankStages,SD,audio};
 let KS_CV=0;
-function hitFx(k){const C=audio.ctx;if(!C||game.attract||window.__hit===0)return;if(!audio.sfW)sfInit();if(!audio.sfW)return;const t=C.currentTime+0.01;k=k||1;
+function hitFx(k){const C=audio.ctx;if(!C||game.attract||window.__hit===0)return;try{sdLand(k)}catch(e){}if(!audio.sfW)sfInit();if(!audio.sfW)return;const t=C.currentTime+0.01;k=k||1;
   {const o=C.createOscillator();o.type='sine';o.frequency.setValueAtTime(80,t);o.frequency.exponentialRampToValueAtTime(38,t+0.18);const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5*k,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);o.connect(g);sfOut(C,g,0);o.start(t);o.stop(t+0.26)}   /* the board meeting the wave */
   {const s=C.createBufferSource();s.buffer=audio.sfW;const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(420,t+0.35);const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.75*k,t+0.012);g.gain.exponentialRampToValueAtTime(0.001,t+0.42);s.connect(f);f.connect(g);sfOut(C,g,0);s.start(t,Math.random()*1.4,0.45)}   /* the slap of water */
   for(let i=0;i<14;i++){const tk=t+0.08+Math.random()*0.5,du=0.012+Math.random()*0.025,s=C.createBufferSource();s.buffer=audio.sfW;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*3000;f.Q.value=2.5;const g=C.createGain(),v=(0.10+Math.random()*0.10)*k;
@@ -12338,7 +12442,7 @@ function sfxChime(n){if(!audio.ctx||game.attract)return;const C=audio.ctx,t=C.cu
 function updateAudio(){
   if(!audio.ctx)return;const t=audio.ctx.currentTime,rd=game.state==='ride'||game.state==='end';
   const prox=rd?clamp(1-sf.s/22,0.15,1):0.5,spr=rd&&sf.mode==='ride'?clamp(Math.abs(sf.om)*sf.V/26,0,1):0;
-  audio.roar.gain.setTargetAtTime((0.28+0.5*prox)*(audio.bed?0.35:1),t,0.15);if(audio.bed)audio.bed.gain.setTargetAtTime(0.32+0.62*prox,t,0.25);audio.hiss.gain.setTargetAtTime(spr*spr*0.30,t,0.08);
+  audio.roar.gain.setTargetAtTime((0.28+0.5*prox)*(audio.bed?0.35:1),t,0.15);if(audio.bed){const dk=window.__sd!==0&&t<SD.duckT;audio.bed.gain.setTargetAtTime((0.32+0.62*prox)*(dk?0.62:1),t,dk?0.03:0.25)}if(window.__sd!==0){const md=sf.mode,up=!rd||md==='air'||md==='float',s9=clamp(((sf.V||7)-3)/9,0,1),bt=rd&&!up&&sf.p<0.45*((typeof S!=='undefined'&&S&&S.top)||1)?spr:0,fc=(1500+2500*s9)*(1-0.3*bt);const tg=up?0:spr*spr*0.30*Math.sqrt(1500/fc)*(1+0.22*bt)*(1+0.28*(Math.sin(t*2.1)*0.5+Math.sin(t*5.3+1)*0.3+Math.sin(t*11.7+2)*0.2));audio.hiss.gain.setTargetAtTime(tg,t,up?0.01:(SD.hissTg<0.002&&tg>0.002?0.027:0.08));SD.hissTg=tg;if(audio.hiss._f)audio.hiss._f.frequency.setTargetAtTime(fc,t,0.06);if(audio.fizz)audio.fizz.gain.setTargetAtTime(rd&&md==='float'?0.16*(0.55+0.9*Math.random()):0,t,0.012)}else audio.hiss.gain.setTargetAtTime(spr*spr*0.30,t,0.08);   /* sd1212 */
   if(audio.rain)audio.rain.gain.setTargetAtTime((game.wx&&!game.attract?RAIN.value:0)*0.20,t,0.5);audio.wind.gain.setTargetAtTime(rd?clamp(sf.V/15,0,1)*0.12:0.02,t,0.2);
   audio.lp.frequency.setTargetAtTime(game.inTube?750:16000,t,0.12);
   if(audio.motor){const on=SPOT.id===1&&rd&&!game.attract;audio.motor.gain.setTargetAtTime(on?0.085*(game.inTube?1.5:1):0,t,on?0.6:0.3);   /* the pool's machine, low; in the barrel the surf is muffled and the motor comes through */
@@ -12562,7 +12666,7 @@ function autoPilot(dt){AP.t-=dt;sampleSurf(sf.s,1e6,S_AP);const top=Math.max(S_A
   else if(AP.ph==='snap'){k='D';if(AP.t<=0){AP.ph='glide';AP.t=0.7}}
   AP.k=k;input.x=(k.includes('R')?1:0)-(k.includes('L')?1:0);input.y=(k.includes('U')?1:0)-(k.includes('D')?1:0);input.crouch=false;input.stall=false}
 
-function award(name,pts,small,carveSoundDone=false){if(game.fin==='claim'&&name!=='Full Ride')return;
+function award(name,pts,small,carveSoundDone=false){if(game.fin==='claim'&&name!=='Full Ride')return;try{const kd=/^Backside Hit/.test(name)?'backside':/^(Vertical Hit|Tail Throw)/.test(name)?'vertical':/^(Snap|Off the Lip)/.test(name)?'snap':/^Roundhouse/.test(name)?'roundhouse':/^(Layback|360|Tail Slide)/.test(name)?'slide':/^Foam Hit/.test(name)?'foam':/^Bottom Turn/.test(name)?'bottom':null;if(kd)sdAward(kd,.83+.32*Math.max(0,Math.min(1,((sf.V||8)-6)/12)),Math.sign(sf.om||-sf.th||0))}catch(e){}   /* sd1212 */
   if(/^(Power )?Carve\b/.test(name)){if(!carveSoundDone&&name!=='Carve Slide')carveFx(name==='Power Carve'||sf.V>11)}
   else if(/^(Snap|Tail Throw|Roundhouse|Cutback|Off the Lip|Vertical Hit|Layback|Floater|Long Floater|360|Tail Slide)/.test(name))if(!sprayFx(/^(Roundhouse|Vertical Hit|Tail Throw)/.test(name)))sfxPlay('spray',{vol:0.46,off:2.0+rnd(0,0.4),dur:0.6,rate:rnd(0.95,1.08),fo:0.3});   /* the rail throwing water */
   try{if(game.state==='ride')EXP.until=(game.waveAge||0)+1.9}catch(e){}   /* she smiles after it */
@@ -16645,10 +16749,10 @@ function run(dt){if(mapUp())return;   /* (no spray off an unseen board behind th
 const K5={on:true,t0:-1,fo:1,fa:1e9,mt:0,tz:0,bk:7.5};const k5Main=partMat;
 const k5Spray=(()=>{
 const PN=60000,pP=new Float32Array(PN*3),pV=new Float32Array(PN*3),pSA=new Float32Array(PN*2),
-  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pMv=new Uint8Array(PN);let mfIn=0;
+  pLife=new Float32Array(PN),pMax=new Float32Array(PN),pS0=new Float32Array(PN),pS1=new Float32Array(PN),pAl=new Float32Array(PN),pGr=new Float32Array(PN),pDr=new Float32Array(PN),pFd=new Uint8Array(PN),pMv=new Uint8Array(PN);let mfIn=0;const pY0=new Float32Array(PN);   /* fg1212: the height each drop was thrown from */
 let pHead=0,pTot=0,pTail=0,pUpLo=0;   /* q1125 fps: pTot = drops ever written (absolute), pTail = oldest slot that may be alive, pUpLo = first slot changed since the last drawn frame */
 let pSkip=0;
-function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2)return;if(window.__lw9!==0&&!mfIn){if(K5.mt){if(window.__lf9!==0&&fd!==1)s1*=0.78}else if((K5.lw||1)<1){if(Math.random()>K5.lw)return;const q=0.6+0.4*K5.lw;vx*=q;vy*=q*0.85;vz*=q;s0*=0.7;s1*=0.6}}const i=pHead;pHead=(pHead+1)%PN;pTot++;pMv[i]=(K5.mt||fd===3)?1:0;
+function emit(x,y,z,vx,vy,vz,life,s0,s1,al,grav,drag,fd){if(pThin&&(++pSkip%5)<2)return;if(window.__lw9!==0&&!mfIn){if(K5.mt){if(window.__lf9!==0&&fd!==1)s1*=0.78}else if((K5.lw||1)<1){if(Math.random()>K5.lw)return;const q=0.6+0.4*K5.lw;vx*=q;vy*=q*0.85;vz*=q;s0*=0.7;s1*=0.6}}const i=pHead;pHead=(pHead+1)%PN;pTot++;pMv[i]=(K5.mt||fd===3)?1:0;pY0[i]=y;
   if(K5.mt&&!mfIn&&fd!==1&&window.__mic!==0){mfIn=1;const nm=(fd>=2?3:(Math.random()<0.6?2:1))+(window.__lw9!==0&&window.__lf9!==0?1:0);   /* mf1209: the fine drops that go with every drop of a maneuver's fan */
     for(let m=0;m<nm;m++){const j=0.88+0.26*Math.random();emit(x+(Math.random()-0.5)*0.16,y+(Math.random()-0.5)*0.12,z+(Math.random()-0.5)*0.16,vx*j+(Math.random()-0.5)*1.7,vy*(0.86+0.24*Math.random())+(Math.random()-0.5)*1.2,vz*j+(Math.random()-0.5)*1.7,Math.min(life,1.5)*(0.55+0.4*Math.random()),0.014,0.022+0.018*Math.random(),0.8+0.2*Math.random(),grav*0.92,Math.max(drag,0.30)+0.2*Math.random(),0);pMv[(pHead+PN-1)%PN]=2}mfIn=0}
   pP[i*3]=x;pP[i*3+1]=y;pP[i*3+2]=z;pV[i*3]=vx;pV[i*3+1]=vy;pV[i*3+2]=vz;pLife[i]=life;pMax[i]=life;pS0[i]=s0*EMS;pS1[i]=s1*EMS;pAl[i]=al;pGr[i]=grav;pDr[i]=drag;pFd[i]=fd|0}   /* fd: 0 spray, 1 white water, 2 a streak of the water fan */
@@ -16663,8 +16767,9 @@ const partMat=new THREE.ShaderMaterial({
 #ifdef SKIN
     varying float vSz;
 #endif
-    varying float vLpR,vLpOn;
-    void main(){vec4 mv=viewMatrix*vec4(position,1.);vLpR=0.5*aSA.x;vLpOn=${window.__lp10===0?'0.':'1.'}*step(0.6,aSA.x)*(1.-step(90.,aSA.y))*(1.-step(35.,aSA.y));float fanP=step(90.,aSA.y),sy=aSA.y-100.*fanP,mz0=mv.z;if(fanP>0.5&&uFanPull>0.){float Lm=length(mv.xyz),Ln=Lm-uFanPull;if(uRP.y>-90.)Ln=max(Ln,length((viewMatrix*vec4(uRP,1.)).xyz)+0.3);mv.xyz*=clamp(Ln/max(Lm,0.1),0.2,1.6);}else if(fanP<0.5){float Lp=length(mv.xyz),rp=${window.__lp10===0?'0.':'0.25'}*aSA.x*step(0.6,aSA.x);mv.xyz*=max(0.5,1.-rp/max(Lp,0.1));}gl_Position=projectionMatrix*mv;   /* lp1210 */mv.z=mz0;vS=aSeed;   /* fp1209: a maneuver's water is drawn in front of the lip */
+    varying float vFan;
+varying float vLpR,vLpOn;
+    void main(){vec4 mv=viewMatrix*vec4(position,1.);vLpR=0.5*aSA.x;vLpOn=${window.__lp10===0?'0.':'1.'}*step(0.6,aSA.x)*(1.-step(90.,aSA.y))*(1.-step(35.,aSA.y));float fanP=step(90.,aSA.y),sy=aSA.y-100.*fanP,mz0=mv.z;vFan=fanP;if(fanP>0.5&&uFanPull>0.){float Lm=length(mv.xyz),Ln=Lm-uFanPull;if(uRP.y>-90.)Ln=max(Ln,length((viewMatrix*vec4(uRP,1.)).xyz)+0.3);mv.xyz*=clamp(Ln/max(Lm,0.1),0.2,1.6);}else if(fanP<0.5){float Lp=length(mv.xyz),rp=${window.__lp10===0?'0.':'0.25'}*aSA.x*step(0.6,aSA.x);mv.xyz*=max(0.5,1.-rp/max(Lp,0.1));}gl_Position=projectionMatrix*mv;   /* lp1210 */mv.z=mz0;vS=aSeed;   /* fp1209: a maneuver's water is drawn in front of the lip */
 #ifdef SKIN
       vSz=aSA.x;
 #endif
@@ -16678,6 +16783,8 @@ const partMat=new THREE.ShaderMaterial({
 #ifdef SKIN
     varying float vSz;
 #endif
+    varying float vFan;
+    vec3 lcW(vec3 c,float k){vec3 wc=mix(uWd*1.3+0.10,uWl*0.8+0.16,0.35+0.65*vB);float L=dot(c,vec3(.299,.587,.114)),Lw=max(dot(wc,vec3(.299,.587,.114)),.04);return mix(c,wc*clamp(L/Lw,0.55,1.2),k*${window.__lc12===0?'0.':'1.'});}   /* lc1212: a maneuver's water is the colour of the wave, as bright as it was */
     void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;
       if(vK>0.5){float al=dot(c,vDir),ac=dot(c,vec2(-vDir.y,vDir.x));   /* 2026-11-18 a streak of the water fan: a thin sheet of water drawn out along its flight, in fine parallel strands with gaps between them */
         if(abs(al)>=0.5||abs(ac)>=0.3)discard;   /* perf 2026-11-19: outside its strip the streak is fully clear (sh = 0): skip the texture reads there */
@@ -16685,7 +16792,7 @@ const partMat=new THREE.ShaderMaterial({
         float strands=smoothstep(0.42,0.70,st*0.65+st2*0.35);
         float sh=(1.-smoothstep(0.30,0.50,abs(al)))*(1.-smoothstep(0.10,0.30,abs(ac)))*(0.35+0.65*strands);
         vec3 lit=mix(vec3(0.62,0.76,0.86),vec3(0.94,0.95,0.95),0.35+0.65*vB)*(0.80+0.24*strands);/* 2026-11-25 (the user) less contrast, less saturation: more realistic */
-        gl_FragColor=vec4(lit*uTint,sh*vA*1.3);return;}
+        gl_FragColor=vec4(vFan>0.5?lcW(lit*uTint,0.8):lit*uTint,sh*vA*1.3);return;}
       if(vW>0.5){float al=dot(c,vDir),ac=dot(c,vec2(-vDir.y,vDir.x));float dq=length(vec2(al*0.95,ac*1.7))*2.;if(dq>=1.)discard;   /* 2026-11-25 (the user) the bucket is fine rain: each bit a tiny clear drop, a little drawn out along its fall */
         float body=smoothstep(1.,0.45,dq),tl=clamp(0.5-ac*1.6+al*0.4,0.,1.);
         vec3 wc=mix(uWd*1.3+0.10,uWl*0.8+0.16,0.35+0.65*vB);wc=mix(wc,vec3(1.04,1.03,1.)*uTint,0.45+0.45*tl*tl);   /* water colour, a bright glint on the lit side */
@@ -16725,7 +16832,7 @@ const partMat=new THREE.ShaderMaterial({
 #ifdef SKIN
       col*=1.+0.25*vB*(1.-vF);/* 2026-11-25 (the user) less contrast, less saturation: more realistic */   /* WAVE SKIN: spray and the mist off the lip light up with the sun behind them */
 #endif
-      gl_FragColor=vec4(col,a*vA*mix(1.4,1.85,vF));if(vLpOn*lpOn>0.5){float zs=texture2D(lpDep,gl_FragCoord.xy/lpRes).x*2.-1.,zf=gl_FragCoord.z*2.-1.,K=2.*lpNF.x*lpNF.y,Q=lpNF.y+lpNF.x,D=lpNF.y-lpNF.x;float ls=K/(Q-zs*D),lf=K/(Q-zf*D);gl_FragColor.a*=clamp((ls-lf)/max(0.8,1.8*vLpR),0.,1.);}}`   /* lp1210b */,
+      if(vFan>0.5)col=lcW(col,mix(0.8,0.6,vF));gl_FragColor=vec4(col,a*vA*mix(1.4,1.85,vF));if(vLpOn*lpOn>0.5){float zs=texture2D(lpDep,gl_FragCoord.xy/lpRes).x*2.-1.,zf=gl_FragCoord.z*2.-1.,K=2.*lpNF.x*lpNF.y,Q=lpNF.y+lpNF.x,D=lpNF.y-lpNF.x;float ls=K/(Q-zs*D),lf=K/(Q-zf*D);gl_FragColor.a*=clamp((ls-lf)/max(0.8,1.8*vLpR),0.,1.);}}`   /* lp1210b */,
   transparent:true,depthWrite:false});
 const parts=new THREE.Points(partGeo,partMat);parts.frustumCulled=false;parts.renderOrder=5;scene.add(parts);
 let slSplat=0,slF=0;
@@ -16736,10 +16843,10 @@ function updateParticles(dt){const FP9=window.__fp9!==0;try{partMat.uniforms.uFa
       pV[i*3]*=d;pV[i*3+1]=pV[i*3+1]*d-pGr[i]*dt;pV[i*3+2]*=d;
       if(pMv[i]&&pV[i*3+1]<0&&K5.bk>0){const fz=pP[i*3+2]-K5.tz;if(fz>-1.2){const w=K5.bk*Math.min(1,(fz+1.2)/1.5);pV[i*3+2]-=w*dt*(pV[i*3+2]>0?1.6:1)}}   /* mf1209: once it comes down, a maneuver's water drifts back over the crest: onto the lip and behind the wave */
       pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt;
-      const SM=window.__sm10!==0;pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));if(SM&&pFd[i]===3){pSA[i*2]*=1-0.6*sstep(0.35,1,k);if(pV[i*3+1]<0&&((i+slF)&1)===0&&Math.random()<dt*5){mfIn=1;emit(pP[i*3]+rnd(-0.08,0.08),pP[i*3+1],pP[i*3+2]+rnd(-0.08,0.08),pV[i*3]*0.9+rnd(-0.6,0.6),pV[i*3+1]*0.8+rnd(-0.3,0.3),pV[i*3+2]*0.9+rnd(-0.6,0.6),rnd(0.35,0.7),0.012,rnd(0.02,0.035),0.75,8.5,0.5,0);mfIn=0}}   /* sm1210: finer as it falls, crumbling into fine drops */
+      const SM=window.__sm10!==0;pSA[i*2]=lerp(pS0[i],pS1[i],Math.sqrt(k));if(SM&&pFd[i]===3){pSA[i*2]*=1-0.6*sstep(0.35,1,k);if(pV[i*3+1]<0&&((i+slF)&1)===0&&Math.random()<dt*5){mfIn=1;emit(pP[i*3]+rnd(-0.08,0.08),pP[i*3+1],pP[i*3+2]+rnd(-0.08,0.08),pV[i*3]*0.9+rnd(-0.6,0.6),pV[i*3+1]*0.8+rnd(-0.3,0.3),pV[i*3+2]*0.9+rnd(-0.6,0.6),rnd(0.35,0.7),window.__fg12!==0?0.008:0.012,window.__fg12!==0?rnd(0.012,0.022):rnd(0.02,0.035),0.75,8.5,0.5,0);   /* fg1212: crumbs */mfIn=0}}   /* sm1210: finer as it falls, crumbling into fine drops */
       pSA[i*2+1]=pFd[i]===3?pAl[i]*Math.min(k*(SM?7:30),1)*(1-sstep(SM?0.55:0.88,1,k))+30:pFd[i]===2?pAl[i]*Math.min(k*(SM?7:12),1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(pFd[i]?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(pFd[i]?10:0);if(pFd[i]===3&&pV[i*3+1]<0)slugHit(i);if(K5.fo<1&&pFd[i]>=2&&pMax[i]-pLife[i]>K5.fa){pSA[i*2+1]=pFd[i]*10+(pSA[i*2+1]-pFd[i]*10)*K5.fo;if(window.__sm10!==0)pSA[i*2]*=0.4+0.6*K5.fo;if(K5.fo<=0){pLife[i]=0;pSA[i*2]=0}}
       if(pMv[i]===2){pSA[i*2+1]=pAl[i]*Math.min(k*14,1)*(1-sstep(0.62,1,k))}   /* mf1209: a fine drop stays bright most of its flight */
-      if(pMv[i]&&FP9)pSA[i*2+1]+=100;   /* fp1209: flag for the pull */
+      if(window.__fg12!==0&&pMv[i]&&pV[i*3+1]<0&&k>0.3){const ci=Math.round(colIndex(pP[i*3])),Hc=Math.max(0.6,colH[ci]||1),D=Math.max(0.7,0.3*Hc);pSA[i*2]*=1-(pFd[i]===1?0.8:0.7)*sstep(0.4,0.85,k);const lo=sstep(pY0[i]-D,pY0[i]-D-Math.max(0.5,0.2*Hc),pP[i*3+1]);if(lo>0){const o=pFd[i]*10;pSA[i*2+1]=o+(pSA[i*2+1]-o)*(1-lo);if(lo>=1)pLife[i]=Math.min(pLife[i],1e-3)}}   /* fg1212 */if(pMv[i]&&FP9)pSA[i*2+1]+=100;   /* fp1209: flag for the pull */
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
@@ -16784,17 +16891,17 @@ function slugHook(dt){slCD-=dt;slBtCD-=dt;const b=sf.burst||0,pv=sf.slPrev||0;
   if(b>=0.62&&(pv<0.62||b-pv>0.5))sf.slPend=1;else if(b<0.62)sf.slPend=0;   /* a maneuver starts: snap, re-entry, off the lip, cutback, roundhouse, carve, tail slide, layback, 360, grab snap, landing */
   if(slCD>0||!sf.slPend)return;sf.slPend=0;slCD=0.28;slugBoard(b)}   /* one that starts inside the cooldown throws as soon as it ends */
 let accArc=0,accSpr=0,accRail=0;
-function boardSpray__w5(dt){if(mapUp())return;   /* (no spray off an unseen board behind the wave map) */
-  if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float')){sf.slPrev=0;sf.slPend=0;return}
+function boardSpray__w5(dt){if(mapUp())return;const LH=window.__lh12!==0&&sf.mode==='air'&&!!sf.lipAir&&(sf.burst||0)>0.05;   /* lh1212: a hit right on the lip is 'air': its fan comes out there, at the hit */   /* (no spray off an unseen board behind the wave map) */
+  if(!sf.visible||(sf.mode!=='ride'&&sf.mode!=='float'&&!LH)){sf.slPrev=0;sf.slPend=0;return}
   if(sf.cv&&sf.cv.ph===1&&sf.mode==='ride'){const sg=Math.sign(sf.om)||1,u=clamp((sf.cv.t1||0)/0.9,0,1),k=Math.sin(PI*u)*(BOARD.spr||1);accArc=(accArc||0)+(sf.cv.op?1480:546)*k*dt;if(!sf.cv.wsl&&u>0.42){sf.cv.wsl=1;slugBoard(1.9,1.1)}   /* the carve's second half: hand on the rail, he pulls it round and the tail throws one long clean arc of water far out */
     while(accArc>=1){accArc--;const r=Math.random(),tx=sf.pos.x-sf.f.x*0.75,ty=sf.pos.y-sf.f.y*0.75+0.1,tz=sf.pos.z-sf.f.z*0.75,sp=(7+r*7)*(sf.cv.op?1.2:1),upv=(4.5+5.5*Math.random())*(sf.cv.op?1.3:1),sd=sf.cv.op?rnd(-0.75,0.75)*(7+r*7):0;
       emit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.0,1.7),0.05,rnd(0.12,0.3)*(sf.cv.op?1.3:1),rnd(0.42,0.62),9.2,0.25);if(Math.random()<0.35)emit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(1.2,1.9),rnd(0.06,0.1),rnd(0.14,0.28),0.9,9.6,0.2,3);
       if(Math.random()<0.35)emit(tx,ty,tz,sf.right.x*sg*sp+sf.up.x*upv-sf.f.x*(1.5+2*r-sd)-CP*0.3,sf.right.y*sg*sp+sf.up.y*upv+2.2-sf.f.y*(1.5+2*r-sd),sf.right.z*sg*sp+sf.up.z*upv-sf.f.z*(1.5+2*r-sd),rnd(0.5,0.9),rnd(0.2,0.32),rnd(0.8,1.4),rnd(0.30,0.45),9.2,0.3,2)}}
   slugHook(dt);
-  const inten=(clamp(Math.abs(sf.om)*sf.V/19-0.16,0,1)*(sf.cv&&sf.cv.ph===0?0.3:1)+sf.burst+(sf.pivot>0?0.9:0))*Math.max(1,BOARD.spr||1)*1.35*(1+0.30*wcK())*(sf.rh?1.5:1);   /* 2026-12-02 (the user: "o leke do cutback tb pode ser mais volumoso") */sf.burst=Math.max(0,sf.burst-dt*3.5);sf.slPrev=sf.burst;   /* every snap throws a big fan off the tail; boards with more foam up front throw more */
+  const inten=(LH?(sf.burst||0)*1.7:clamp(Math.abs(sf.om)*sf.V/19-0.16,0,1)*(sf.cv&&sf.cv.ph===0?0.3:1)+sf.burst+(sf.pivot>0?0.9:0))*Math.max(1,BOARD.spr||1)*1.35*(1+0.30*wcK())*(sf.rh?1.5:1);   /* 2026-12-02 (the user: "o leke do cutback tb pode ser mais volumoso") */sf.burst=Math.max(0,sf.burst-dt*3.5);sf.slPrev=sf.burst;   /* every snap throws a big fan off the tail; boards with more foam up front throw more */
   const sg=Math.sign(sf.om)||1,rel=clamp(sf.p/Math.max(S.top,0.1),0,1),btK=sf.mode==='ride'&&!game.inTube&&!sf.tt?sstep(0.45,0.12,rel)*clamp(Math.abs(sf.om)*sf.V/12-0.35,0,1):0,k=Math.min(Math.max(inten,1.25*btK),sf.rh?2.7:2.1),lowK=Math.max(lerp(0.30,1,sstep(0.25,0.6,rel)),0.95*btK);   /* the bottom turn: the rail buried at the base throws a tall fan of water up the face, from the middle of the board and forward, the way he is going (2026-11-18: more of it) */
   if(window.__k5bt===1&&btK>0.55&&!sf.slBt&&slBtCD<=0){sf.slBt=1;slBtCD=0.5;slugBoard(1.1+0.5*btK,1,0.95)}else if(btK<0.2)sf.slBt=0;   /* the bottom turn throws its bucket up the face */
-  accSpr+=(inten*2700*lerp(0.55,1,lowK)+btK*3000+(sf.V>4?80:0))*dt;
+  accSpr+=(inten*2700*lerp(0.55,1,lowK)+btK*3000+(sf.V>4&&!LH?80:0))*dt;
   while(accSpr>=1){accSpr--;const r=Math.random(),r2=Math.random();
     const rs=sg*0.22,off=lerp(0.6+r*0.3,0.02+r*0.38,btK),tx=sf.pos.x-sf.f.x*off+sf.right.x*rs,ty=sf.pos.y-sf.f.y*off+sf.right.y*rs,tz=sf.pos.z-sf.f.z*off+sf.right.z*rs;   /* off the working rail, not the middle of the tail; in the bottom turn (cavada) from the middle of the rail (2026-11-18) */
     const stp=sstep(0.35,0.9,1-Math.abs(sf.up.y))*sstep(0.35,0.7,rel),un=(0.5+r2*r2*2.4*k)*lowK*(1-0.85*stp),sd=sg*(1.1+r*4.6)*k*(1-0.4*stp),bk=lerp(-(0.8+r2*2.0),1.3+r2*3.4,btK),upf=rel>0.6?(0.9+r*2.4)*k:0,kv=Math.min(k,1.25),fan=(1.6+r2*2.4)*kv*stp,wd=(Math.random()-0.5)*5.2*kv*stp;   /* (kv: a harder hit throws more water, not water three times faster) */   /* 2026-11-17 a snap at the lip threw its water straight up in a column two or three times the height of the wave; now it goes about half as high and opens sideways and over the back: a fan */   /* low and close: a fan, not a column */   /* lower and closer than it was: the fan stays near him */
