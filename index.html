@@ -236,12 +236,19 @@ body.touch.riding #touch{display:block}
 #stick:before,#stick:after{content:'';position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:rgba(255,255,255,.18)}#stick:after{top:50%;left:8%;right:8%;width:auto;height:1px;bottom:auto}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.30);color:#fff;font:800 12px/1.15 inherit;font-family:inherit;letter-spacing:.12em;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;-webkit-user-select:none;user-select:none}
 .tb.on{background:rgba(255,170,70,.88);color:#0b1520;border-color:var(--ps-acc)}
-#tMoves{position:absolute;right:var(--ps-phone-r,max(12px,env(safe-area-inset-right,0px)));bottom:var(--ps-phone-b,calc(var(--bar,5.5vh) + 2vh));display:grid;grid-template-columns:repeat(4,var(--move-size));gap:clamp(4px,1.5dvh,8px);--move-size:clamp(46px,20dvh,82px)}
-#touch #tMoves .tb{position:relative;box-sizing:border-box;width:var(--move-size);height:var(--move-size);font-size:clamp(9px,2.4dvh,12px);line-height:1.04;letter-spacing:.045em;font-weight:800;border-radius:22%;border:2px solid rgba(255,255,255,.62);text-shadow:0 1px 3px #000;box-shadow:0 4px 16px #0005}
+/* Restore the old thumb fan: primary move in the corner, satellite
+   moves on staggered arcs. One diameter scales every touch target. */
+#tMoves{position:absolute;right:var(--ps-phone-r,max(12px,env(safe-area-inset-right,0px)));bottom:var(--ps-phone-b,calc(var(--bar,5.5vh) + 2vh));--move-size:clamp(54px,18dvh,88px);width:calc(3.12 * var(--move-size));height:calc(3.26 * var(--move-size));pointer-events:none}
+#touch #tMoves .tb{position:absolute;right:calc(var(--fan-x,0) * var(--move-size));bottom:calc(var(--fan-y,0) * var(--move-size));box-sizing:border-box;width:var(--move-size);height:var(--move-size);font-size:clamp(9px,2.45dvh,12px);line-height:1.04;letter-spacing:.03em;font-weight:800;border-radius:50%;border:2px solid rgba(255,255,255,.62);text-shadow:0 1px 3px #000;box-shadow:0 4px 16px #0005}
 #touch #tMoves .tb.on{color:#151027;text-shadow:none}
-#touch #tMoves :is(#tTail,#tFloat){border-color:#ffd24a}
-#touch #tMoves :is(#tCarve,#tOpen,#tLay){border-color:#c495ff}
-@media(max-height:360px){#touch #tMoves{--move-size:clamp(46px,18dvh,64px)}}
+#touch #tMoves #tAir{--fan-y:1.15;border-color:#ffd24a}
+#touch #tMoves #tOpen{--fan-x:1.15;border-color:#c495ff}
+#touch #tMoves #tCarve{--fan-x:1.10;--fan-y:1.08;border-color:#c495ff}
+#touch #tMoves #tRound{--fan-x:2.08;--fan-y:1.64}
+#touch #tMoves #tBrake{--fan-x:2.12;--fan-y:.52}
+#touch #tMoves #tLay{--fan-x:1.10;--fan-y:2.26;border-color:#ff8cca}
+#touch #tMoves #tFloat{--fan-y:2.26;border-color:#ffd24a}
+#touch #tMoves #tTail{border-color:#ffd24a}
 #tTop{position:absolute;left:50%;top:calc(var(--bar,5.5vh) + 4.2vh);transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
 #tTop .tb{position:static;border-radius:10px;height:34px;padding:0 12px;font-size:11px}
 #tHint{position:absolute;left:50%;bottom:calc(var(--bar,5.5vh) + 1vh);transform:translateX(-50%);font-size:11px;letter-spacing:.16em;text-align:center;opacity:0;transition:opacity 1s;text-shadow:0 1px 8px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none}
