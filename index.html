@@ -5861,10 +5861,14 @@ function thamesWater(){const U=waveMat.uniforms,M=(u,r,g,b,k)=>u.value.lerp(_tin
   M(U.uWA,0.020,0.042,0.024,0.95);M(U.uWB,0.030,0.066,0.036,0.95);M(U.uG1,0.028,0.064,0.032,0.94);M(U.uG2,0.12,0.20,0.08,0.94);U.uRefT.value.set(0.34,0.45,0.29);   /* deep olive at the foot, river green up the face, an olive glow through the lip */
   M(U.uFl,0.090,0.125,0.062,0.96);M(U.uFlL,0.078,0.110,0.055,0.96);U.uFlK.value=0.55;   /* no bottom to see: where it would show, the murk itself, olive (the pool's lane lines lost in it) */
   M(U.uFoamA,0.44,0.47,0.39,0.92);M(U.uFoamB,0.88,0.90,0.80,0.92);M(U.uSpecC,0.78,0.82,0.72,0.7);partMat.uniforms.uTint.value.set(0.88,0.90,0.80)}   /* grimy foam and spray, duller glints */
+const MAP_WATER_BLEND={2:0.35,3:0.22,4:0.64,5:0.44,6:0.48,8:0.28,9:0.58,10:0.44,11:0.68,12:0.44,13:0.55,14:0.46,15:0.46,16:0.67,17:0.62,18:0.3,19:0.66,23:0.42,25:0.68,26:0.76,27:0.62,28:0.56,29:0.59};
 function coverTint(n){waveMat.uniforms.uRefT.value.set(1,1,1);if(SPOT.id===22&&!n){thamesWater();return}const U=waveMat.uniforms,k=n?0.22:SPOT.id===2?0.2:SPOT.id===7||SPOT.id===10?0.04:SPOT.id===8?0.06:0.55,M=(u,r,g,b,kk)=>u.value.lerp(_tintV.set(r,g,b),kk===undefined?k:kk);
   if(n){M(U.uWA,0.004,0.020,0.075);M(U.uWB,0.010,0.090,0.250);M(U.uFoamA,0.20,0.20,0.40);return}
   const C={wa:[0.002,0.020,0.085],wb:[0.004,0.110,0.300],g1:[0.010,0.200,0.440],g2:[0.14,0.74,1.0],fl:[0.10,0.30,0.58],fll:[0.02,0.10,0.26],fa:[0.60,0.64,0.92],fb:[1.10,1.07,1.10],fog:[0.60,0.70,0.96],k:0.65};const kd=SPOT.id===2?0.2:SPOT.id===7?0.04:SPOT.id===10?0.04:SPOT.id===8?0.05:SPOT.id===14?0.0:SPOT.id===6||SPOT.id===15?0.28:C.k;   /* Iceland keeps its dark arctic water; Santa Catarina keeps its green water (Matadeiro green, Campeche and Rosa greenish) */
   M(U.uWA,...C.wa,kd);M(U.uWB,...C.wb,kd);M(U.uG1,...C.g1,kd);M(U.uG2,...C.g2,kd);M(U.uFl,...C.fl,kd);M(U.uFlL,...C.fll,kd);
+  /* Preserve each daytime spot's water palette after the shared cover grade. */
+  const w=MAP_WATER_BLEND[SPOT.id]||0,L=SPOT_LOOK[SPOT.id]||(SPOT.id===23?SPOT_LOOK[2]:null);
+  if(w&&L){M(U.uWA,...L.wa,w);M(U.uWB,...L.wb,w);M(U.uG1,...L.g1,w);M(U.uG2,...L.g2,w);M(U.uFl,...L.fl,w);M(U.uFlL,...L.fll,w);}
   M(U.uFoamA,...C.fa,kd);M(U.uFoamB,...C.fb,kd);M(U.uSpecC,1.15,0.98,0.92,kd*0.6);
   const f=scene.fog.color;f.lerp(_fogC.setRGB(...C.fog),kd*0.7)}
 const _fogC=new THREE.Color();
@@ -12551,7 +12555,7 @@ function globeInfo(root,o,inf,lab){
   inf.querySelector('.psGlobeQuality').textContent=q;
   const thumb=inf.querySelector('.psWaveTh img');
   thumb.addEventListener('error',()=>{thumb.hidden=true},{once:true});
-  if(Number.isInteger(o.id)&&o.id>=1&&o.id<=29)thumb.src='wave-thumbs/'+o.id+'.jpg';
+  if(Number.isInteger(o.id)&&o.id>=1&&o.id<=29)thumb.src='wave-thumbs/'+o.id+'.jpg'+(o.planet?'':'?v=mapcolor1221');
   else thumb.hidden=true;
   if(!open){const lock=inf.querySelector('.req');lock.textContent+=' · '+(o.soon?(pt?'Em breve':'Coming soon'):reqText(o.req))}
   if(anchor&&!tap){
@@ -15400,7 +15404,7 @@ function careerRevealShow(queue,wave){
   const render=()=>{
     const a=queue.shift(),isWave=a.kind==='wave',r=a.item,name=r.full||r.name,more=queue.length>0;
     d.innerHTML='<section class="crScreen'+(isWave?' crWave':'')+'">'+(isWave?'<img class="crBackdrop" alt=""><div class="crVeil"></div>':'')+'<div class="crBody"><p class="crKicker"></p><h2 id="crTitle"></h2><p class="crDesc"></p><button type="button" class="crPrimary" autofocus></button>'+(isWave&&!more?'<button type="button" class="crSecondary"></button>':'')+'</div></section>';
-    if(isWave&&Number.isInteger(r.id)&&r.id>=1&&r.id<=29){const im=d.querySelector('img');im.onerror=()=>im.remove();im.src='wave-thumbs/'+r.id+'.jpg'}else d.querySelector('img')?.remove();
+    if(isWave&&Number.isInteger(r.id)&&r.id>=1&&r.id<=29){const im=d.querySelector('img');im.onerror=()=>im.remove();im.src='wave-thumbs/'+r.id+'.jpg'+([20,21,24].includes(r.id)?'':'?v=mapcolor1221')}else d.querySelector('img')?.remove();
     if(!isWave){try{const cv=careerRevealBoards(r);cv.className='crDeck';cv.setAttribute('aria-hidden','true');d.querySelector('h2').before(cv)}catch(_){}}
     d.querySelector('.crKicker').textContent=isWave?careerText('Nova onda desbloqueada','New wave unlocked'):careerText('Nova prancha desbloqueada','New board unlocked');
     d.querySelector('h2').textContent=name;
@@ -17142,7 +17146,7 @@ function cr13Reveal(d,isWave,r,more){if(!cr13On()||!isWave||!r)return;const sc=d
   const k=body.querySelector('.crKicker');if(k){k.innerHTML='<span class="u13Lock">'+CR13_LOCK+'</span><span>'+ntEsc(pt('VOCÊ DESBLOQUEOU','YOU UNLOCKED'))+'</span>';
     if(SPOT&&SPOT.id!==r.id&&carIdx(SPOT.id)>=0&&carCnt(SPOT.id)>=CAR_N){const c=document.createElement('p');c.className='u13Done';c.innerHTML='<b>✓</b>'+ntEsc(carName(SPOT.id))+' <i>'+CAR_N+'/'+CAR_N+'</i>';k.before(c)}}   /* the wave just completed */
   if(Number.isInteger(r.id)&&r.id>=1&&r.id<=29){const fg=document.createElement('figure'),kind=String(r.sub||'').split('·').slice(1).join('·').trim();fg.className='u13Card';
-    fg.innerHTML='<img alt="" decoding="async"><i class="u13Sheen"></i>'+(kind?'<figcaption>'+ntEsc(kind)+'</figcaption>':'');const im=fg.querySelector('img');im.onerror=()=>fg.remove();im.src='wave-thumbs/'+r.id+'.jpg';
+    fg.innerHTML='<img alt="" decoding="async"><i class="u13Sheen"></i>'+(kind?'<figcaption>'+ntEsc(kind)+'</figcaption>':'');const im=fg.querySelector('img');im.onerror=()=>fg.remove();im.src='wave-thumbs/'+r.id+'.jpg'+([20,21,24].includes(r.id)?'':'?v=mapcolor1221');
     (body.querySelector('h2')||body.firstChild).before(fg)}
   const ds=body.querySelector('.crDesc');if(ds){ds.innerHTML=(SPOT_FLAG[r.id]?ntFlag(r.id):'')+'<span>'+ntEsc(r.loc||'')+'</span>';if(!r.loc&&!SPOT_FLAG[r.id])ds.remove()}
   const go=body.querySelector('.crPrimary');if(go&&!more)go.innerHTML=ntEsc(pt('SURFAR AGORA','GO SURF'))+' <span aria-hidden="true">&#9654;&#xFE0E;</span>';
