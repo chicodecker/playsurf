@@ -3461,7 +3461,7 @@ body #ld.psPremiere .psFillLogo .psWaveFill{
 </script>
 <script type="module">
 import * as THREE from 'three';
-/* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
+/* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -5887,7 +5887,7 @@ sunL.castShadow=true;sunL.shadow.mapSize.set(2048,2048);   /* covers 3.6 m round
 {const c=sunL.shadow.camera;c.left=-1.8;c.right=1.8;c.top=1.8;c.bottom=-1.8;c.near=1;c.far=30;c.updateProjectionMatrix()}
 const envScene=new THREE.Scene(),pmrem=new THREE.PMREMGenerator(renderer);
 {const m=skyMat.clone();m.uniforms.uEnv.value=1;m.uniforms.uNoise.value=noiseTex;m.uniforms.uSun=skyMat.uniforms.uSun;m.uniforms.uNight=TOD;m.uniforms.uDawn=DAWN;m.uniforms.uDusk=DUSK;m.uniforms.uRain=RAIN;m.uniforms.uBow={value:0};m.uniforms.uIsl=skyMat.uniforms.uIsl;m.uniforms.uPl=PLU;m.uniforms.uNtK=NTK;m.uniforms.uNtA=NTA;const e=new THREE.Mesh(sky.geometry,m);e.frustumCulled=false;envScene.add(e)}
-function bakeEnv(){const old=scene.environment;scene.environment=pmrem.fromScene(envScene,0,0.1,1000).texture;if(old)old.dispose()}
+function bakeEnv(){const old=scene.environment,rt=pmrem.fromScene(envScene,0,0.1,1000);scene.environment=rt.texture;if(WFL.__mf21!==0){const o=bakeEnv.rt;bakeEnv.rt=rt;if(o)o.dispose();else if(old)old.dispose()}else if(old)old.dispose()}   /* mf1221: the whole render target goes (6 MB a wave stayed on the graphics chip) */
 /* day / night: one switch re-lights sky, water, venue and rider */
 function setTOD(n,save){if(n===1&&nt12Fl())nt12Day();   /* nt1212 first the wave's own day look, to light it at night */const md=n===2?2:n?1:0;n=md===1?1:0;game.tod=md;TOD.value=n;game.night=n;if(save!==false)try{localStorage.setItem('surfpool_night',md)}catch(e){}   /* 2026-11-18 three times of day: 0 day, 1 night (the pool only), 2 late afternoon (any wave) */
   const U=waveMat.uniforms,S3=(u,r,g,b)=>u.value.set(r,g,b);
@@ -6905,7 +6905,8 @@ function bgpSet(id){try{scnSet(id)}catch(e){}const L=(WFL.__bg20===0&&id>=20&&id
   if(window.__bgpOff)return;
   L.forEach((C,i)=>{const M=bgpMesh(i),U=M.material.uniforms;M.userData.f=C.f;M.userData.az=C.az;
     const go=t=>{if(SPOT.id!==id||M.userData.f!==C.f||M.userData.az!==C.az)return;const W=t.image.width,H=t.image.height,S=Math.abs(C.span);U.map.value=t;U.uAz.value=C.az;U.uSpan.value=C.span;U.uH0.value=-(C.hb||4)/W*S;U.uH1.value=U.uH0.value+H/W*S;U.uHz.value=C.hz;U.uFl.value=C.fl||0.06;U.uFr.value=C.fr||0.06;U.uBl.value=C.bl||0;U.uBf.value=C.bf!=null?C.bf:0.62;U.uTx.value.set(1/W,1/H);if(C.ps)U.uPS.value.setRGB(C.ps[0]/255,C.ps[1]/255,C.ps[2]/255,THREE.SRGBColorSpace);M.visible=true};
-    if(BGP.tx[C.f])go(BGP.tx[C.f]);else new THREE.TextureLoader().load(C.f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;BGP.tx[C.f]=t;go(t)})});try{FARL.set(id)}catch(e){}}
+    if(WFL.__mf21!==0){let t=BGP.tx[C.f];if(t){if(t.userData.wait)t.userData.wait.push(go);else go(t)}else{t=new THREE.TextureLoader().load(C.f,q=>{const w=q.userData.wait||[];q.userData.wait=null;w.forEach(f=>f(q))});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData.wait=[go];BGP.tx[C.f]=t}}   /* mf1221: one copy of each picture, shared by both strips */
+    else if(BGP.tx[C.f])go(BGP.tx[C.f]);else new THREE.TextureLoader().load(C.f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;BGP.tx[C.f]=t;go(t)})});try{FARL.set(id)}catch(e){}}
 /* 2026-11-21 two wave pools, off the list of real waves (SPOTS.push, like the planet, so the title and the ads still say "19 Real Waves" until the user
    decides): THE THAMES in London and DUBAI. They ride like the PlaySurf pool (lefts & rights, picked at the start; the pool's deck and its PlaySurf sign),
    each with its own city round it in place of the pool's far shore: London's along the river, Dubai's on the Gulf (the user, via the Ads session: "uma onda
@@ -10720,7 +10721,7 @@ function rlPatch(m,bd){if(!m||!m.isMeshStandardMaterial||RLW.has(m))return;RLW.a
   m.onBeforeCompile=function(sh,r){ob.call(this,sh,r);const f=sh.fragmentShader;if(f.indexOf('#include <opaque_fragment>')<0||f.indexOf('#include <lights_fragment_end>')<0)return;
     sh.uniforms.uRLs=RLU.uRLs;sh.uniforms.uRLc=RLU.uRLc;sh.uniforms.uRLk=RLU.uRLk;sh.uniforms.uRLr=RLR;
     sh.fragmentShader='uniform vec3 uRLs;uniform vec3 uRLc;uniform vec4 uRLk;uniform vec4 uRLr;\n'+f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+RL_AO).replace('#include <opaque_fragment>',(bd?RL_WET+RL_RIM.replace('RLRK','0.30'):RL_RIM.replace('RLRK','1.0'))+'\n#include <opaque_fragment>')};
-  m.customProgramCacheKey=()=>k0+(bd?'|RLb':'|RL');m.needsUpdate=true}
+  m.customProgramCacheKey=()=>k0+(bd?'|RLb':'|RL');m.needsUpdate=true;try{AG.ok.delete(m)}catch(_){}}
 function rlScan(){const P=(m,bd)=>{if(Array.isArray(m))m.forEach(q=>rlPatch(q,bd));else rlPatch(m,bd)},S=(G,bd)=>{if(G)G.traverse(o=>{if(o.isMesh)P(o.material,!!(bd&&o.userData.board))})};
   S(riderG);S(boardG,1);try{S(npcG);S(npcBoard,1)}catch(e){}try{if(PAD.g){S(PAD.g);S(PAD.board,1)}}catch(e){}try{for(const k in BODIES){const B=BODIES[k];if(B&&B.prop&&B.prop.G)S(B.prop.G)}}catch(e){}}
 function rlWU(){const U=waveMat.uniforms;if(!U.uCsA){U.uCsA={value:new V3()};U.uCsB={value:new V3()};U.uCsL={value:new V3(0,1,0)};U.uCsK={value:0};const C=curMat.uniforms;if(C!==U){C.uCsA=U.uCsA;C.uCsB=U.uCsB;C.uCsL=U.uCsL;C.uCsK=U.uCsK}}return U}
@@ -17555,6 +17556,39 @@ const composer=new EffectComposer(renderer,rt);
 {const cr=composer.render.bind(composer),off=[];composer.render=d=>{if(WFL.__fl17===0||qCalRun)return cr(d);off.length=0;
   for(const c of scene.children){if(c===riderG||c===boardG||c.isCamera||c.isLight)continue;if(!c.visible){if(c.matrixWorldAutoUpdate){c.matrixWorldAutoUpdate=false;off.push(c)}}else for(const k of c.children)if(!k.visible&&k.matrixWorldAutoUpdate&&!k.isBone){k.matrixWorldAutoUpdate=false;off.push(k)}}
   const a=scene.matrixWorldAutoUpdate;try{scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;cr(d)}finally{scene.matrixWorldAutoUpdate=a;for(const c of off)c.matrixWorldAutoUpdate=true}}}
+/* ag1221 (2026-12-21, the user: "trava em muitas ondas ... precisa ficar mais harmonico e mais fluido"): something the ride has not drawn before
+   (another surfer paddling in, the crowd, a prop, the x-ray board, an effect) no longer stops the picture while the graphics chip builds its shader.
+   It is built on the side (the chip does that in parallel) and the thing shows up a few hundredths of a second later. window.__ag21=0 = the old way */
+const AG=window.__AG={ok:new WeakMap(),pend:new Map(),n:0,skip:0,late:0,cnt:new WeakMap(),vol:new WeakSet()};
+{const R=renderer,P=R.properties,rbd=R.renderBufferDirect;
+ const sig=o=>(o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.isInstancedMesh&&o.instanceColor?4:0)|(o.isPoints?8:0)|(o.isLine?16:0);
+ const good=(m,s)=>{const c=AG.ok.get(m);if(c&&c.v===m.version)c.s|=1<<s;else AG.ok.set(m,{v:m.version,s:1<<s})};
+ R.renderBufferDirect=function(cam,sc,geo,m,o,gr){
+  if(sc===scene&&m&&WFL.__ag21!==0&&!AG.vol.has(m)&&!(m.transparent&&m.side===THREE.DoubleSide&&!m.forceSinglePass)){
+   const s=sig(o),c=AG.ok.get(m);
+   if(!(c&&c.v===m.version&&(c.s>>s&1))){
+    if(c&&c.v!==m.version){c.v=m.version;c.s=1<<s}   /* drawn before and changed since (a new picture, a colour): three keeps its shader */
+    else{const p=P.get(m),cp=p.currentProgram;
+     if(cp&&p.__version===m.version&&p.skinning===!!o.isSkinnedMesh&&p.instancing===!!o.isInstancedMesh&&cp.isReady())good(m,s);   /* built before (the warm-up under LOADING) */
+     else{const k=m.id*128+s;if(!AG.pend.has(k))AG.pend.set(k,{o,m,s,t:performance.now(),pr:null,v:-1,ts:0,re:0});AG.skip++;return}}}}
+  return rbd.apply(this,arguments)};
+ AG.pump=function(){if(!AG.pend.size)return;const now=performance.now();let rt0=null,rl=false;
+  for(let round=0;round<24&&(round===0||performance.now()-now<5);round++){const L=[];   /* 24 at a time, as many rounds as fit in 5 ms: a shader three already has costs next to nothing */
+   for(const [k,e] of AG.pend){if(e.v===-1||(e.v!==e.m.version&&now-e.ts>400)){if(L.length>=24)break;if(e.v!==-1&&++e.re>3){AG.vol.add(e.m);AG.pend.delete(k);continue}L.push(e)}}
+   if(!L.length)break;
+   if(rt0===null){rt0=R.getRenderTarget();R.setRenderTarget(composer.readBuffer)}
+   if(!rl){rl=true;try{rlScan()}catch(_){}}   /* the rim light goes on first, so the shader is built once, with it */
+   const one={traverse(cb){for(const e of L)cb(e.o)},traverseVisible(){}};   /* (a batch in one go: the scene's lights are gathered once) */
+   try{R.compile(one,camera,scene)}catch(_){for(const e of L)AG.vol.add(e.m)}
+   for(const e of L){e.pr=P.get(e.m).currentProgram||null;e.v=e.m.version;e.ts=now}}
+  if(rt0!==null)R.setRenderTarget(rt0);
+  for(const [k,e] of AG.pend){if(e.v===-1)continue;
+   if(AG.vol.has(e.m)||!e.pr||e.pr.isReady()||now-e.t>8000){if(now-e.t>8000)AG.late++;good(e.m,e.s);AG.pend.delete(k);AG.n++;
+    const n=(AG.cnt.get(e.m)||0)+1;AG.cnt.set(e.m,n);if(n>8)AG.vol.add(e.m)}}};   /* (one that keeps changing is left to three) */
+ const cr2=composer.render;composer.render=function(d){const r=cr2.call(this,d);try{if(WFL.__ag21!==0)AG.pump()}catch(_){}return r}}
+/* ag1221: the sky's reflection is baked again whenever the light changes; three threw away the little shader it paints the background with every time and built it again. One is kept */
+{const MB=THREE.MeshBasicMaterial.prototype,d0=MB.dispose;let keep=null;MB.dispose=function(){if(this.name==='PMREM.Background'&&!keep&&WFL.__ag21!==0){keep=this;return}return d0.call(this)}}
+
 /* multisampling only where edges are drawn: the scene goes into its own multisampled target and is copied once into the post chain,
    instead of every post pass writing (and resolving) multisampled buffers */
 class MSScenePass extends RenderPass{constructor(sc,cam){super(sc,cam);this.ms=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:2,stencilBuffer:true});
@@ -17711,7 +17745,7 @@ async function flRun(meter,full){const gl=renderer.getContext(),px=new Uint8Arra
     const T=flTextures(objs);for(let i=0;i<T.length;i++){try{renderer.initTexture(T[i])}catch(e){}await lap(64+12*i/T.length)}
     mark('textures');
     if(full){let pick=QMIN;const a=[];const l0=FL.ok?Math.max(1,qLevel-1):1;FL.ok=1;setQuality(l0);for(let i=0;i<4;i++){tick(1e-4,true);sync();await flFrame()}
-      for(let l=l0;l<=QMIN;l++){psLoadProgress(meter,76+2*l,100);await flFrame();setQuality(l);for(let i=0;i<4;i++){tick(1e-4,true);sync()}a.length=0;for(let i=0;i<5;i++){const t1=performance.now();tick(1e-4,true);sync();a.push(performance.now()-t1)}a.sort((x,y)=>x-y);(lg.ms=lg.ms||[]).push(+a[2].toFixed(1));if(a[2]<=14){pick=l;break}}
+      for(let l=l0;l<=QMIN;l++){psLoadProgress(meter,76+2*l,100);await flFrame();setQuality(l);for(let i=0;i<4;i++){tick(1e-4,true);sync();if(WFL.__mf21!==0&&i&1)await flFrame()}a.length=0;for(let i=0;i<5;i++){const t1=performance.now();tick(1e-4,true);sync();a.push(performance.now()-t1);if(WFL.__mf21!==0)await flFrame()}a.sort((x,y)=>x-y);(lg.ms=lg.ms||[]).push(+a[2].toFixed(1));if(a[2]<=14){pick=l;break}}
       setQuality(pick);qSave()}
     mark('level');
     /* and drawn once, a few at a time, at the level the ride will use */
