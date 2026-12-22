@@ -3461,7 +3461,7 @@ body #ld.psPremiere .psFillLogo .psWaveFill{
 </script>
 <script type="module">
 import * as THREE from 'three';
-/* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
+/* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -10696,6 +10696,15 @@ function poseRider0(time,dt){
   if(A.gSnapT>0||A.gSnap>0.01){A.gSnapT=Math.max(0,(A.gSnapT||0)-dt);const gs=A.gSnap=damp(A.gSnap||0,A.gSnapT>0&&girlOn()&&sf.mode==='ride'?1:0,A.gSnapT>0?9:4,dt),gk=gs*(1-(A.prone||0))*(1-(A.flail||0));   /* 2026-11-19 (the user) THE GIRL after a snap: both arms thrown up high, open to the sky, a little sway of the wrists */
     if(gk>0.01){const X=_nxA.subVectors(J.shF,J.shB).normalize(),w=Math.sin(time*6.0);_nxB.copy(J.shF).addScaledVector(J.spine,0.50).addScaledVector(X,0.14+0.03*w).addScaledVector(J.front,0.05);J.hFt.lerp(_nxB,gk);
       _nxB.copy(J.shB).addScaledVector(J.spine,0.52).addScaledVector(X,-0.14+0.03*w).addScaledVector(J.front,0.02);J.hBt.lerp(_nxB,gk)}}   /* 2026-11-19 the six new surfers' arms */
+  {let tg=0;const T=sf.tt,now=game.waveAge;   /* sa1221 */
+   if(T&&!T.tail&&T.ph===0){const u=T.t*(window.__sr21===0?.80:.60),hit=lerp(.30,.39,T.sweep||0);tg=sstep(hit*.55,hit*.95,u)}
+   if(sf.snOn)tg=Math.max(tg,sstep(-.05,.12,(sf.lipAirT||0)-(sf.snTF||0)));
+   if((sf.fsSnapExit||0)>now)tg=1;
+   if(tg>.5)A.saH=.5;else if((A.saH||0)>0){A.saH-=dt;tg=Math.max(tg,1)}
+   const sa=A.sa=damp(A.sa||0,tg,tg>(A.sa||0)?7:1.7,dt),w=WFL.__sa21===0?0:sa*(1-pr)*(1-fl)*(1-Math.min(1,cl))*(1-Math.min(1,A.gSnap||0))*(sf.mode==='ride'||sf.snOn?1:0);
+   if(w>0.005){const br=0.012*Math.sin(time*2.3);
+    _b.copy(XV).multiplyScalar(0.62).addScaledVector(WU,-0.44+br).addScaledVector(J.front,0.30).normalize().multiplyScalar(0.43).add(J.shF);J.hFt.lerp(_b,w);   /* lead arm: down the line, waist high */
+    _c.copy(XV).multiplyScalar(-0.30).addScaledVector(WU,-0.80).addScaledVector(J.front,0.28).normalize().multiplyScalar(0.42).add(J.shB);J.hBt.lerp(_c,w*0.92)}}   /* trail arm: low beside the back hip */
   const champW=champQuietArms(time,dt,(1-pr)*(1-air)*(1-gr)*(1-fl)*(1-cl)*(1-pu)*(1-bh)*(1-wk)*(1-Math.abs(lay))*(AT.drag>0.32?0.15:1));
   if(sf.mode==='ride'&&sf.finishPose===3){
     const t=sf.finishPoseT||0,b=sstep(.47,.67,t)*(1-sstep(.94,1.12,t));
@@ -17422,7 +17431,8 @@ setTimeout(()=>{try{if(window.__g){__g.cr13={CR13,ride:cr13Ride,show:cr13Show,en
 const camP=new V3(18,1.8,13),camL=new V3(4,1.6,0),cT1=new V3,cT2=new V3;let camBlend=0,camFov=30,camInit=false,camFocus=20,lastShot='',camShotT=9,blendFrom='',blendDur=1.2,camRP=3.2,camRL=7,camGP=0;const _oT1=new V3,_oT2=new V3,_kfV=new V3,_kfT=new V3;
 const REPLAY_SHOTS=['tele','drone'];   // replays cut between the side camera and a drone take: no chase cut on a move (2026-11-20)
 const SCam=mkS(),_bd=new V3(),_gf=new V3(),_gu=new V3(),_gfS=new V3(1,0,0),_guS=new V3(0,1,0),_gT=new V3();
-function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';   /* rp1212: no view from above in the replays */
+function sc21On(){return WFL.__sc21!==0&&game.state==='ride'&&!game.attract&&!game.replay&&!game.camPicked&&(game.cam===1||!!game.mDir)&&!sf.openCam}   /* sc1221 (the user, 21/12: "a câmera side close ser a principal") */
+function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';if(kind==='tele'&&!shot.sc&&sc21On()){shot.sc=1;try{return shot('sidec',p,tk,ak)}finally{shot.sc=0}}   /* rp1212: no view from above in the replays */
   if(kind==='sidec'){const f=shot('tele',p,tk,ak),k=lerp(0.7,1,tk);cT1.sub(cT2).multiplyScalar(k).add(cT2);return f}   /* cm1206 SIDE CLOSE: the SIDE, 30% closer (as it was in the barrel) */
   if(kind==='droc'){const f=shot('tele',p,tk,ak);if(tk>0.98)return f;const o1=shot.o1||(shot.o1=new V3());o1.copy(cT1);_bd.subVectors(cT1,cT2);_bd.y=0;_bd.normalize();
     const tx=cT2.x,ty=p.y+0.55,tz=cT2.z;cT2.set(lerp(p.x+0.5,tx,tk),lerp(ty,cT2.y,tk),lerp(p.z,tz,tk));
@@ -17536,7 +17546,7 @@ function updateCamera(dt,time){
       if(lastShot==='gopro'&&sf.gpHold>0&&sf.mode!=='wipe')kind='gopro';   /* out of the barrel he rides clear with the spit before the camera leaves it */
       if(kind!==lastShot&&lastShot&&camShotT<2.4&&sf.mode!=='wipe'&&sf.mode!=='gag'&&!game.camPicked&&!(kind==='gopro'&&game.inTube&&sf.tube>0.3))kind=lastShot;   /* every shot stays up at least ~2.4 s: no quick back-and-forth cuts */
       if(finalFoamShot()){kind='foamFront';if(lastShot!==kind){camInit=false;camBlend=0}}
-      if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:'SIDE',follow:'CHASE',front:'FRONT',foamFront:'FRONT',jet:'JET SKI',jet2:'JET SKI 2',sidec:'SIDE CLOSE',droc:'DRONE'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
+      if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:sc21On()?'SIDE CLOSE':'SIDE',follow:'CHASE',front:'FRONT',foamFront:'FRONT',jet:'JET SKI',jet2:'JET SKI 2',sidec:'SIDE CLOSE',droc:'DRONE'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
       if(kind!==lastShot){const fb=(kind==='follow'&&lastShot==='barrel')||(kind==='barrel'&&lastShot==='follow');   // behind him <-> ahead of him: a clean cut (a glide would fly through him)
         if(kind==='gopro'){camInit=false;camBlend=0;camGP=1}else if(fb){camInit=false;camBlend=0}else if(kind==='follow'||lastShot==='follow'||kind==='barrel'||lastShot==='barrel'||lastShot==='gopro'){camBlend=camBlend>0?1-camBlend:1;blendFrom=lastShot;blendDur=lastShot==='gopro'?1.5:kind==='barrel'||lastShot==='barrel'?0.9:1.2}}}   // side <-> chase: a quick glide between the two, not a jump cut
     if(sf.mode==='ride')sf.camDir=damp(sf.camDir,clamp(Math.cos(sf.th)*1.4,-1,1),2.4,dt);
