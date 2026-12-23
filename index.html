@@ -15798,7 +15798,7 @@ function backPumpBeat(t){
    This does not arm the separate Tail Slide or change automatic lip rebounds. */
 function snapDepth(F,now=game.waveAge){const age=now-(F.snapDrawAt??-9);return age>=0&&age<.95?sstep(.14,.72,F.snapDraw||0)*(1-sstep(.58,.95,age)):0}
 function snapSweep(F,up){return clamp(.20+.58*snapDepth(F)+.22*sstep(.35,.92,up),0,1)}
-function sp22On(){return window.__sp22!==0}function sr23On(){return window.__sr23!==0}const SNAP_RATE=sp22On()?(sr23On()?(window.__sr23b===0?.432:.5616):.36):window.__sr21===0?.80:.60;   /* sp1222 (the user: "o snap continua muito rápido, faça ele ser da velocidade do carve"): the whip peaks near the carve's ~5 rad/s */   /* sr1221: the snap ~30% slower (the user: "snap continua mt rapido") */
+function sp22On(){return window.__sp22!==0}function sr23On(){return window.__sr23!==0}const SNAP_RATE=sp22On()?(sr23On()?(window.__sr23b===0?.432:window.__sr23c===0?.5616:.6739):.36):window.__sr21===0?.80:.60;   /* sp1222 (the user: "o snap continua muito rápido, faça ele ser da velocidade do carve"): the whip peaks near the carve's ~5 rad/s */   /* sr1221: the snap ~30% slower (the user: "snap continua mt rapido") */
 function snapArc(t,sweep){t*=SNAP_RATE;const hit=lerp(.30,.39,sweep),recover=lerp(.36,.44,sweep);return {angle:lerp(.80,1.42,sweep)*sstep(0,hit,t)*(1-sstep(hit,hit+recover,t)),done:t>=hit+recover}}
 function fsSnapReturn(rel,forward){
   // The opening drop aims down the face, then feathers into the first bottom turn.
