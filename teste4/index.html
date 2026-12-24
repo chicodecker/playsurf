@@ -2228,7 +2228,13 @@ html body #psBootFail:not([hidden]){z-index:23000!important}
  #t4 .t4choose{margin-top:clamp(16px,4.2vh,36px)}
  @media(max-height:500px){#t4 .t4q{margin-top:10px}#t4 .t4logo{width:24vh}#t4 .t4q a{padding:6px 16px}#t4 .t4ver{bottom:4px}#t4 .t4in{padding:0 0 12px}#t4status{margin:4px 0}#t4 .t4choose{margin-top:10px}}
  @media(max-height:315px){#t4 .t4logo{display:none}#t4 .t4in{margin-bottom:15px}}
- </style>
+ 
+  body.riding #crWv13,body.riding #psRideBrief{display:none!important}
+  body.riding:not(.touch) #keys{font-size:clamp(10px,1.48vh,14px);padding:5px 12px 6px;max-width:38vw}
+  body.riding:has(#psQuickHint:not([hidden])) #keys{visibility:hidden!important}
+  body.riding.t4clean :is(#hud,#tip,#tube,#wavebar,#waveNow,#waveBox,#psQuickHint,#keys,#pop,#say,#rep){display:none!important}
+  body.riding.t4clean:not(.touch) :is(#camBox,#gmBtn,#gmHomeQ,#camBtn,#waveBtn){display:none!important}
+  </style>
 <section id="t4" aria-label="Surf Pool">
 <div class="t4in">
 <img class="t4logo" src="playsurf-logo-glass.webp" alt="PlaySurf">
@@ -19838,13 +19844,13 @@ function poolLook(){
       vec3 high=mix(vec3(.43,.48,.51),vec3(.09,.225,.47),smoothstep(.0,.68,alt));
       tone=mix(tone,high,fade);
       float bz=max(.34,-d.z);
-      float nearU=.342+t4Walk*.00278+.349*d.x/bz;
-      float nearV=.168+1.06*d.y/bz+.003*cameraPosition.y;
+      float nearU=.342+t4Walk*.00335+.835*d.x/bz;
+      float nearV=.181+2.86*d.y/bz+.005*cameraPosition.y;
       vec4 bank=texture2D(t4Deck,vec2(nearU,clamp(nearV,.166,.994)));
       vec3 base=pow(bank.rgb,vec3(2.18))*vec3(.69,.78,.85);
       float da=pow(beam,24.);
-      base=mix(base,vec3(.50,.49,.43),.076+.067*da);
-      base+=gold*(.34*da+.48*pow(beam,420.));
+      base=mix(base,vec3(.50,.49,.43),.059+.061*da);
+      base+=gold*(.212*da+.54*pow(beam,420.));
       vec3 bankMix=mix(tone,base,bank.a*(1.-smoothstep(1.07,1.42,abs(a))));
       tone=mix(bankMix,vec3(.019,.083,.086),1.-smoothstep(-.1,-.002,alt));
       gl_FragColor=vec4(tone,1.);return;
@@ -19854,7 +19860,7 @@ function poolLook(){
   const detail=`
   float t4H=clamp(vP.y/max(cs.z,.5),0.,1.);
   float t4Wall=max(steep,smoothstep(.015,.39,t4H));
-  float t4Rim=smoothstep(.57,1.03,t4H);
+  float t4Rim=smoothstep(.72,1.034,t4H);
   float t4Size=1.-smoothstep(26.,70.,dist);
   vec2 t4Warp=vec2(r2.z-.5,r1.z-.5)*vec2(.035,.045);
   vec2 t4UV=vec2((m.x+.22*arc)*.079,.062+.851*t4H+.04*sin(.95*m.x+.47*t));
@@ -19877,32 +19883,33 @@ function poolLook(){
     float beam4=pow(max(dot(-V,L),0.),6.);
     // The top transmits amber sunlight, the thicker base absorbs its reds first.
     vec3 clear4=exp(-vec3(3.18,.86,1.22)*(.42+2.28*(1.-t4H)+.09*min(De,2.)));
-    vec3 deep4=mix(vec3(.004,.045,.066),vec3(.002,.255,.211),soft4);
+    vec3 deep4=mix(vec3(.004,.045,.066),vec3(.001,.227,.195),soft4);
     deep4*=.80+.20*skyO;
-    deep4+=clear4*vec3(.39,.55,.31)*(.19+.64*beam4)*(.16+.84*soft4);
+    deep4+=clear4*vec3(.37,.54,.30)*(.13+.51*beam4)*(.16+.84*soft4);
     float gloss4=clamp(.91+t4Detail*1.3+(t4G2.r-.08)*.43,.34,1.86);
     deep4*=gloss4;
     deep4+=vec3(.012,.153,.089)*tr4*(.36+.84*t4G.g)*lit4;
     vec3 edge4=vec3(1.85,1.48,.93)*(.24+.76*beam4);
     deep4+=edge4*t4Star*(.21+.75*tr4)*lit4;
     vec3 base4=In*vec3(.64,.87,1.03)*(.74+.26*gloss4);
-    float use4=.83*t4Wall*(1.-.49*tr4);
+    float use4=.864*t4Wall*(1.-.28*tr4);
     vec3 wet4=mix(base4,deep4,use4);
     wet4+=vec3(.0,.022,.032)*gloss4*(1.-t4Wall);
+    
+    float flow4=clamp(.65*t4G2.g+.35*t4G3.g,0.,1.);
+    float seam4=smoothstep(.83,1.03,t4H+(.37-flow4)*.154);
+    wet4*=mix(vec3(1.),vec3(.52,.89,.86),t4Wall*soft4);
+    wet4+=seam4*edge4*(.034+.18*flow4)*(.16+.84*lit4);
+    float ca4=max(0.,t4G2.g-.45)+max(0.,t4G3.g-.47)*.63;
+    wet4+=vec3(.11,.29,.26)*ca4*soft4*lit4;
     In=mix(In,wet4,t4K);
     // Keep the horizon in the moving Fresnel reflection, avoiding the flat
     // reflection of blue sky over the steep backlit wall.
     vec3 rTint=mix(vec3(.66,.93,1.035),vec3(1.08,1.015,.972),smoothstep(.30,1.,rl.r));
-    rl*=rTint*(.89+.15*gloss4);
+    rl*=rTint*(.89+.15*gloss4)*(1.-.25*soft4);
     float rz4=max(dot(R,L),0.);
     rl+=edge4*(.35*pow(rz4,42.)+3.1*pow(rz4,356.))*(.36+1.25*t4Star)*vis.g;
     fre=mix(fre,min(.86,fre*(1.15+.52*(1.-t4Wall))),t4K);
-    if(uShdK>.001){
-      vec2 pc4=vP.xz-uShd.xy;
-      vec2 pl4=vec2(dot(pc4,uShd.zw),dot(pc4,vec2(-uShd.w,uShd.z)));
-      float co4=1.-smoothstep(.46,1.19,length(pl4/vec2(.89,.19)));
-      In*=1.-co4*.28*uShdK;rl*=1.-co4*.39*uShdK;
-    }
   }
   `;
   const foam=`
@@ -19913,7 +19920,7 @@ function poolLook(){
   float t4Web=clamp(.71*t4Weave+.43*t4Small,0.,1.);
   float t4Area=clamp(max(foamA,roll)+.25*lipz,0.,1.);
   float t4Bubbles=smoothstep(.18,.77,t4Web)*.85;
-  float t4Brittle=smoothstep(.935,1.,t4H)*(.08+.60*t4Weave)*(.26+.74*t4Cells.g);
+  float t4Brittle=smoothstep(.928,1.,t4H)*(.03+.87*t4Weave)*(.26+.74*t4Cells.g);
   cov=clamp(cov+t4K*(1.-cov)*(t4Area*t4Bubbles+t4Brittle),0.,1.);
   `;
   for(const mat of (NG.mats||[]).slice(0,2))patch(mat,{t4Glass:glass,t4Lace:lace,t4Swell:swell,t4Roll:rollMap},[
@@ -19924,8 +19931,8 @@ function poolLook(){
     ['vec3 col=In*(1.-fre)+rl*fre;',color+'vec3 col=In*(1.-fre)+rl*fre;'],
     ['if(cov>.02){vec4 n1=',foam+'if(cov>.02){vec4 n1='],
     ['col=mix(col,fc,mix(cov*.90,cov,thick));',`
-      float t4Cap=clamp(.70*roll+.50*thick+.15*lipz,0.,1.);
-      float t4Relief=clamp(.43+.83*t4Cells.g+.26*t4Web,.42,1.57);
+      float t4Cap=clamp(.77*roll+.50*thick+.15*lipz,0.,1.);
+      float t4Relief=clamp(.26+1.10*t4Cells.g+.27*t4Web,.42,1.57);
       fc*=mix(1.,mix(.79+.39*t4Web,t4Relief,t4Cap),t4K);
       fc+=vec3(.09,.14,.15)*t4K*t4Web*(.38+.62*skyO);
       fc+=vec3(.61,.46,.27)*t4K*t4Cap*smoothstep(.65,.97,t4Cells.r)*(.39+.61*skyO);
@@ -19956,7 +19963,7 @@ function poolLook(){
     Object.assign(mat.uniforms,{t4On:on,t4Mist:fizz,t4Aer:rollMap});
     mat.vertexShader='uniform highp float t4On;varying highp vec3 t4Drop;\n'+mat.vertexShader.replace(/}\s*$/,`
       t4Drop=vec3(aSeed.xy,aSA.x);
-      float t4Wide=smoothstep(.055,.54,aSA.x);
+      float t4Wide=smoothstep(.068,.465,aSA.x);
       gl_PointSize*=1.-t4On*t4Wide*(.33+.18*fract(aSeed.y*24.33));
     }`);
     mat.fragmentShader='uniform highp float t4On; varying highp vec3 t4Drop;uniform highp sampler2D t4Mist,t4Aer;\n'+mat.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,'void launchDrop4(){')+`
@@ -19969,11 +19976,19 @@ function poolLook(){
       float froth4=texture2D(t4Mist,st4*.89+.5).g;
       vec3 grain4=texture2D(t4Aer,st4*mix(.31,.91,fract(t4Drop.x*4.9))+t4Drop.xy).rgb;
       float b4=smoothstep(.17,.8,grain4.g*.75+froth4*.59);
-      float opacity4=(.036+.89*b4)*smoothstep(.505,.27,length(st4));
+      float opacity4=(.014+.91*b4)*(1.-smoothstep(.234,.505,length(st4)));
       gl_FragColor.a*=mix(.88,opacity4,cl4);
       gl_FragColor.rgb*=mix(vec3(1.),vec3(.39,.55,.64)+grain4*vec3(.86,.64,.50),cl4);
       gl_FragColor.rgb+=vec3(.7,.44,.2)*cl4*smoothstep(.79,.99,grain4.r);
     }`;
+
+    if(!crest){
+      mat.vertexShader=mat.vertexShader.replace('t4Drop=vec3(aSeed.xy,aSA.x);',`
+        if(vW>.5)gl_PointSize=min(gl_PointSize*.43,2.1+3.1*fract(17.2*aSeed.x));
+        if(vK<.5&&vF<.5&&vW<.5&&aSA.x>.013&&aSA.x<.18)gl_PointSize=min(gl_PointSize*.79,6.6);
+        t4Drop=vec3(aSeed.xy,aSA.x);
+      `);
+    }
     mat.needsUpdate=true;
   });
   // Project finer spray as actual depth-tested 3D grains. The cache uses a private
@@ -20049,10 +20064,10 @@ function poolLook(){
       brine+=dt*scale*5700;
       while(brine>=1){
         brine--;
-        const s=p.x-13+31*rnd4(),i=nearCol(s),j=(i*NV+NF+NQ)*3;
-        const h=gPos[j+1];if(!(h>.43))continue;
+        const s=p.x-10+23*rnd4(),i=nearCol(s),j=(i*NV+NF+NQ)*3;
+        const h=Math.max(gPos[j+1],colH[i]);if(!(h>.43))continue;
         const windK=.51+.49*Math.sin(s*.87+1.6*t)*Math.sin(s*1.64-t*2.7),d=rnd4(),c=rnd4();
-        droplet(s,h+.032+.08*rnd4(),gPos[j+2]+.16*(rnd4()-.5),-.28-rnd4()*2.2,(.63+2.55*d*d)*(.45+.78*windK),-.47-rnd4()*2,.003+.014*c*c,.27+.53*c,.24+.48*d,0);
+        droplet(s,h-.028+.10*rnd4(),(gPos[j+1]>=colH[i]-.05?gPos[j+2]:colCZ[i])+.08+.18*(rnd4()-.5),-.28-rnd4()*2.2,(.59+2.95*d*d)*(.51+.82*windK),-.29-rnd4()*1.7,.003+.019*c*c,.31+.56*c,.24+.48*d,0);
       }
       if(sf.mode==='ride'||sf.mode==='float'){
         const s=Math.sign(sf.om)||1,v=clamp(sf.V/9,0,1.3);
@@ -20064,7 +20079,7 @@ function poolLook(){
           const F=sf.f,R=sf.right,U=sf.up;
           droplet(p.x-F.x*tail+R.x*width,p.y-F.y*tail+R.y*width+.02,p.z-F.z*tail+R.z*width,
             -F.x*back+R.x*lat+U.x*lift-CP*.26,-F.y*back+R.y*lat+U.y*lift+.23,-F.z*back+R.z*lat+U.z*lift,
-            .003+.019*a*a,.42+.45*rnd4(),.22+.43*d,1);
+            .003+.016*a*a,.42+.45*rnd4(),.22+.43*d,1);
         }
       }
     }
@@ -20144,7 +20159,7 @@ function poolLook(){
     const src='if(t4On>.5&&uNGr>.5){'+common+(board?resin:human?fabric:'outgoingLight+=warm4*halo4*.19;')+'}';
     sh.fragmentShader='uniform highp float t4On;\n'+sh.fragmentShader.replace('float ngS=max(dot(ngN,normalize(ngV+uNGs)),0.),ngL=smoothstep(-.05,.35,dot(ngN,uNGs));',s=>s+src);
   };
-  patch(plumeMat,{},[['float a=d*vPl.y*uK*vNear*.62','float a=d*vPl.y*uK*vNear*mix(.62,1.23,t4On)']]);
+  patch(plumeMat,{},[['float a=d*vPl.y*uK*vNear*.62','float a=d*vPl.y*uK*vNear*mix(.62,1.88,t4On)']]);
   patch(gradePass.material,{},[
     ['vec2 o=c*r2*.0024;', 'vec2 o=c*r2*mix(.0024,.00081,t4On);'],
     ['(1.-.22*tq)*mix(.78,.97', '(1.-mix(.22,.067,t4On)*tq)*mix(.78,.97'],
@@ -20155,6 +20170,9 @@ function poolLook(){
         x+=g*.010*sqrt(y+.015);
       }else x+=g*.016*sqrt(y+.02);`]
   ]);
+  // Photographic cleanup is optional. No control is remapped.
+  tearDropMat.vertexShader=tearDropMat.vertexShader.replace('14.:4.3','5.5:3.1');
+  tearDropMat.needsUpdate=true;
   const qmax=t4Mobile?1.18:t4Ultra?2.36:1.75, nativeQL=QL.map(q=>q[0]);
   for(let i=0;i<QL.length;i++){
     QL[i][0]=Math.min(qmax,nativeQL[i]*(t4Mobile?.66:t4Ultra?1:.86));
@@ -20162,7 +20180,7 @@ function poolLook(){
   }
   setQuality(qLevel);
   const met=t4Args.has('metrics')?document.body.appendChild(document.createElement('output')):null;
-  if(met)met.style.cssText='position:fixed;left:8px;top:44%;z-index:20500;pointer-events:none;background:#001921bf;color:#fff;padding:6px 9px;border-radius:4px;font:12px monospace';
+  if(met)met.style.cssText='position:fixed;left:8px;bottom:4px;z-index:20500;pointer-events:none;background:#001921bf;color:#fff;padding:6px 9px;border-radius:4px;font:10px monospace';
   const render=composer.render;
   let ready=false,last4=0,n4=0,slow4=0,fast4=0,origin4=0;
   composer.render=function(...args){
@@ -20182,7 +20200,7 @@ function poolLook(){
       n4++;
       if(now-last4>900){
         const rate=1000*n4/(now-last4);n4=0;last4=now;
-        if(met){met.hidden=false;met.textContent=t4Preset+' · '+Math.round(rate)+' fps · '+composer.renderTarget1.width+'×'+composer.renderTarget1.height+' · '+(NG.active?'NG':'base')+' · '+lastShot+' · '+sf.mode}
+        if(met){met.hidden=false;met.textContent=t4Preset+' · '+Math.round(rate)+' fps · '+Math.round(composer.renderTarget1.width)+'×'+Math.round(composer.renderTarget1.height)+' · '+(NG.active?'NG':'base')+' · '+lastShot+' · '+sf.mode}
         slow4=rate<39?slow4+1:0;fast4=rate>55?fast4+1:0;
         if(slow4>=2){budget.value=Math.max(0,budget.value-1);slow4=0}
         if(fast4>=3){budget.value=Math.min(t4Mobile?0:t4Ultra?2:1,budget.value+1);fast4=0}
@@ -20194,7 +20212,7 @@ function poolLook(){
     const restore=set.filter(o=>o&&o.visible);
     for(const o of restore)o.visible=false;
     const old=bloom.strength;
-    bloom.strength=t4Mobile?.16:.235;
+    bloom.strength=t4Mobile?.135:.206;
     try{return render.apply(this,args)}
     finally{for(const o of restore)o.visible=true;bloom.strength=old}
   };
@@ -20218,6 +20236,13 @@ function t4Launch(loaded){
   const link=new URL(location.href);
   if(t4Plain)link.searchParams.delete('original');else link.searchParams.set('original','1');
   $('t4alt').href=link.href;
+
+  const screen4=on=>document.body.classList.toggle('t4clean',on);
+  screen4(t4Args.get('clean')==='1');
+  window.addEventListener('keydown',e=>{
+    if(e.code==='KeyV'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&game.state==='ride'&&!game.attract)
+      screen4(!document.body.classList.contains('t4clean'));
+  });
   let busy=true;
   const sync=()=>{
     scr.hidden=!game.attract;
