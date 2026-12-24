@@ -3,7 +3,7 @@
 //  1. a cada quadro a onda (a malha viva do jogo) é cortada em fatias e, em cada ponto do corte, mede-se quanta água há até o sol e até o céu
 //  2. a espessura da lâmina de água vem de dois desenhos da malha: a frente que se vê e as costas logo depois dela
 //  3. o shader marcha pela água somando a luz que chega em cada ponto: o lip fino acende, o tubo escurece, a base fica funda
-import * as THREE from 'three'; import { bakeTextures, Quad, quadMat } from './textures.js?v=12232302'; import { makePoser } from './poses.js?v=12232302';
+import * as THREE from 'three'; import { bakeTextures, Quad, quadMat } from './textures.js?v=12232303'; import { makePoser } from './poses.js?v=12232303';
 const V3 = THREE.Vector3, V4 = THREE.Vector4;
 export function ngInit(c) {
   const { renderer, scene, camera, waveGeo, waveMesh, waveMat, curMat, waveDef, SKY_GLSL, gPos, gInf, colS, colH, colAEnd, NS, NV, tip, rback, sky, hide } = c, U0 = waveDef.uniforms;
@@ -130,12 +130,12 @@ void main() {`);
  vec3 ngR=reflect(-ngV,ngN),ngE=min(textureLod(uNGe,vec3(ngR.x,abs(ngR.y)+.04,ngR.z),${bd ? '2.2' : '3.6'}).rgb,vec3(2.));ngE=mix(ngE,uNGw*.8,smoothstep(.16,-.10,ngR.y));
  float ngS=max(dot(ngN,normalize(ngV+uNGs)),0.),ngL=smoothstep(-.05,.35,dot(ngN,uNGs));
  outgoingLight+=(ngE*(${bd ? '.045+.60*ngF' : '.020+.17*ngF'})+uNGL*ngL*(pow(ngS,${bd ? '420.' : '150.'})*${bd ? '2.4' : '.70'}+pow(ngS,28.)*${bd ? '.05' : '.045'}))*uNGq.z*ngSp+ngBn*ngBo;
- ${menu ? '' : `if(uLsB>.5){const vec3 LW=vec3(.3,.59,.11);vec3 al=diffuseColor.rgb;float up=ngN.y*.5+.5,dv=length(vViewPosition);
-  vec3 en=mix(uNGw*1.9+uNGk*.25,uNGk*1.55,smoothstep(.10,.80,up));vec3 c=outgoingLight+al*en*${bd ? '.10' : '.20'};c*=${bd ? '.92' : '.76'};{float l0=dot(c,LW);c+=(al+.012)*uNGk*${bd ? '.12' : '.55'}*(1.-smoothstep(.0,.16,l0));}
-  float l=dot(c,LW),kn=${bd ? '1.0' : '.60'};c*=l>kn?(kn+(l-kn)/(1.+(l-kn)*1.6))/l:1.;                    /* sem estouro de branco na borda */
+ ${menu ? '' : `if(uLsB>.001){vec3 o0=outgoingLight;const vec3 LW=vec3(.3,.59,.11);vec3 al=diffuseColor.rgb;float up=ngN.y*.5+.5,dv=length(vViewPosition);
+  vec3 en=mix(uNGw*1.9+uNGk*.25,uNGk*1.55,smoothstep(.10,.80,up));vec3 c=outgoingLight+al*en*${bd ? '.08' : '.14'};c*=${bd ? '.95' : '.80'};{float l0=dot(c,LW);c+=(al+.004)*uNGk*${bd ? '.06' : '.22'}*(1.-smoothstep(.0,.16,l0));}
+  float l=dot(c,LW),kn=${bd ? '1.0' : '.66'};c*=l>kn?(kn+(l-kn)/(1.+(l-kn)*1.6))/l:1.;                    /* sem estouro de branco na borda */
   ${hum ? 'c=mix(c,min(c,(al*1.5+.035)*(uNGk*1.6+.18)),ngHr);' : ''}
-  l=dot(c,LW);c=mix(vec3(l),c,${bd ? '.96' : '.94'})*mix(vec3(1.),en/max(dot(en,LW),.02),${bd ? '.07' : hum ? '(.09-.06*ngSk)' : '.08'});${hum ? 'c*=mix(vec3(1.),vec3(1.05,.985,1.0),ngSk);' : ''}   /* a cor do lugar entra na roupa e na pele */
-  outgoingLight=mix(c,uNGk*1.15,.010+.055*(1.-exp(-max(0.,dv-10.)*.02)));}`}}
+  l=dot(c,LW);c=max(vec3(0.),mix(vec3(l),c,${bd ? '1.0' : '1.04'}))*mix(vec3(1.),en/max(dot(en,LW),.02),${bd ? '.07' : hum ? '(.09-.06*ngSk)' : '.08'});${hum ? 'c*=mix(vec3(1.),vec3(1.05,.985,1.0),ngSk);' : ''}   /* a cor do lugar entra na roupa e na pele */
+  outgoingLight=mix(o0,mix(c,uNGk*1.15,.030*(1.-exp(-max(0.,dv-10.)*.02))),uLsB);}`}}   /* uLsB: 0 = luz marcada de antes, 1 = luz bem suave; no meio, o meio termo */
 #include <opaque_fragment>`);
     sh.fragmentShader = 'uniform float uNGr,uNGt,uLsB;uniform samplerCube uNGe;uniform sampler2D uNGc;uniform vec3 uNGs,uNGL,uNGk,uNGw;uniform vec4 uNGq;\n' + f;
   };
@@ -154,7 +154,7 @@ void main() {`);
     const ob = m.onBeforeCompile, k0 = m.customProgramCacheKey(); m.onBeforeCompile = function (sh, r) { ob.call(this, sh, r); const f0 = sh.fragmentShader, v0 = sh.vertexShader; if (sh.uniforms.uSuit) sh.uniforms.uSuit = { value: 0 }; // na escolha, cada um com a própria roupa
       try { G.body(sh, false, true); if (rest) sh.vertexShader = '#if !defined(JYREST)&&!defined(HRP)\nattribute vec3 aRp;\n#endif\n' + sh.vertexShader.replace('#include <project_vertex>', ' vMN=aRp;' + (/varying float vMY/.test(sh.vertexShader) ? 'vMY=aRp.y;' : '') + '\n#include <project_vertex>') } catch (e) { sh.fragmentShader = f0; sh.vertexShader = v0; console.warn('NG menu', e) } }; m.customProgramCacheKey = () => k0 + '|NGm' + (rest ? 'r' : ''); m.needsUpdate = true };
   const bodyLight = () => { const E = uN.uEs.value, S = uN.uSS.value, K = uN.uSkyE.value, m = Math.max(S.x, S.y, S.z, 1e-5); tub += ((c.tube() ? 1 : 0) - tub) * .08; const k = .33 * (1 - .25 * tub);
-    uB.uNGw.value.set(S.x / m * (E.x + K.x), S.y / m * (E.y + K.y), S.z / m * (E.z + K.z)).multiplyScalar(k); uB.uNGs.value.copy(U0.uSun.value).normalize(); uB.uNGL.value.copy(uN.uEs.value).multiplyScalar(U0.uDawn.value > .5 ? .36 : 1); uB.uNGt.value = U0.uTime.value; uB.uNGq.value.z = 1 - .55 * tub; { const on = U0.uDawn.value > .5; uB.uLsB.value = on ? 1 : 0; uB.uNGq.value.x = on ? .42 : 1; if (on) uB.uNGq.value.z *= .62 } uB.uNGr.value = 1 };
+    uB.uNGw.value.set(S.x / m * (E.x + K.x), S.y / m * (E.y + K.y), S.z / m * (E.z + K.z)).multiplyScalar(k); uB.uNGs.value.copy(U0.uSun.value).normalize(); uB.uNGL.value.copy(uN.uEs.value).multiplyScalar(U0.uDawn.value > .5 ? .36 : 1); uB.uNGt.value = U0.uTime.value; uB.uNGq.value.z = 1 - .55 * tub; { const on = U0.uDawn.value > .5; const K = window.__lsk ?? .5; uB.uLsB.value = on ? K : 0; uB.uNGq.value.x = on ? 1 - .58 * K : 1; if (on) uB.uNGq.value.z *= 1 - .38 * K } uB.uNGr.value = 1 };
   G.after = () => { uB.uNGr.value = 0 }; // nas telas de menu o personagem continua com a luz original
   let vf = -1, vAge = -9, vH = 0, uX0 = -1; G.skip = {}; G.frame = () => { if (!qp.has('ngs')) pace(); if (okP.size < 4 && G.want) links(); c.grade.uniforms.uNG.value = G.want ? 1 : 0; const on = G.want && !(U0.uPl.value > .5) && waveMesh.visible; if (on !== G.active) { G.active = on; waveMesh.material = on ? newMats : oldMats } pre.visible = on && !G.skip.pre; if (!on) return; if (!G.skip.body) bodyLight();
     pre.renderOrder = waveMesh.renderOrder - .5; pre.layers.mask = waveMesh.layers.mask; for (let i = 0; i < 2; i++) for (const m of [newMats[i], pre.material[i]]) for (const k of SK) m[k] = oldMats[i][k];

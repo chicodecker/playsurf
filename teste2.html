@@ -3179,7 +3179,7 @@ body #ld.psPremiere .psFillLogo .psWaveFill{
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {ngInit} from './ls/water.js?v=12232302';
+import {ngInit} from './ls/water.js?v=12232303';
 /* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21 __pg22 __sp22 __sc22 __ub22 __bt22 __dr22'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -18058,7 +18058,9 @@ function glideCelebration(dt){
   sampleSurf(sf.s,0,S);
   sf.p=damp(sf.p,WFL.__eb9!==0?Math.max(.10,S.top*.04):Math.max(.19,S.top*.32),WFL.__eb9!==0?4:2.2,dt);sf.visible=true;
 }
+const LSLOW=0.8;let lsSl=1;
 function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
+  const dtU=dtR;{const k=game.attract||WC.drone||(game.state==='ride'&&sf.preT>0&&!game.replay)?1:(window.__slow??LSLOW);lsSl=k===1?1:Math.max(k,lsSl-dtU*.5);dtR*=lsSl}
   clockT+=dtR;if(game.lipQ&&game.lipQ.length){const rX=sf.s+CP*game.t+game.xOff;for(let i=game.lipQ.length-1;i>=0;i--){const q=game.lipQ[i];if(game.waveAge>=q.at&&(rX-q.X>=0.7||game.waveAge>q.at+1.6)){game.lipQ.splice(i,1);const sH=q.X-CP*game.t-game.xOff;if((game.state==='ride'||game.attract)&&sH>0.3){lipBurst(q.k,sH);slugLip(q.k)}}}}   /* 1118o the lip comes apart only once the board has gone past that bit of it (0.7 m behind him), never ahead of him; if he never gets past it, it goes a moment later */if(RAINM.visible){RAINM.material.uniforms.uT.value=clockT;RAINM.material.uniforms.uC.value.copy(camera.position)}if(SNOW.pts.visible){SNOW.m.uniforms.uT.value=clockT;SNOW.m.uniforms.uC.value.copy(camera.position)}if(ULU.beams&&ULU.party&&ULU.party.visible)ULU.beams.forEach((b,i)=>{b.rotation.z=0.42*Math.sin(clockT*0.55+i*2.1);b.rotation.x=0.30*Math.sin(clockT*0.41+i*1.3)});   /* the club beams sweep slowly */readInput();if(game.attract&&game.state==='ride')autoPilot(dtR*game.ts*GSPD);
   let dt;const rp=game.replay;
   if(rp){
@@ -18066,7 +18068,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
     if(rp.clips){if(rp.rt>=rp.clips[rp.ci].b){if(++rp.ci>=rp.clips.length){if(game.showCard){game.showCard();return}else{rp.clips=null;rp.rt=R[0].age;rp.i=0}}else{rp.rt=rp.clips[rp.ci].a;rp.i=0;wake.length=0;camInit=false;A.hF.init=false;A.hB.init=false}}}
     else for(const m of game.marks){const w=sstep(m-1.2,m-.95,rp.rt)*(1-sstep(m+.25,m+.5,rp.rt));rate=Math.min(rate,lerp(1,.5,w))}
     if(rp.clips){const c=rp.clips[rp.ci],d=Math.abs(rp.rt-c.sc),w=1-sstep(Math.max(0,c.sw-.2),c.sw+.2,d);rate=lerp(.84,Math.max(.5,c.slow),w)}
-    rp.rate=damp(rp.rate,replaySelectedRate(rp,rate),rp.clips?7:5,dtR);dt=dtR*rp.rate*GSPD;rp.rt+=dt;game.endT+=dtR;
+    rp.rate=damp(rp.rate,replaySelectedRate(rp,rate),rp.clips?7:5,dtR);dt=dtR*rp.rate*GSPD;rp.rt+=dt;game.endT+=dtU;
     if(rp.rt>=R[R.length-1].age){rp.rt=R[0].age;rp.i=0;wake.length=0;camInit=false;A.hF.init=false;A.hB.init=false}
     while(rp.i<R.length-2&&R[rp.i+1].age<=rp.rt)rp.i++;
     const f=R[rp.i],g=R[rp.i+1],tween=clamp((rp.rt-f.age)/Math.max(g.age-f.age,1e-5),0,1),a=f.sf.mode===g.sf.mode?tween:0;
@@ -18102,7 +18104,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
       if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&sf.straight&&(!game.fin||game.fin==='claim')){sf.V=Math.max(sf.V,CP+2.6);const q=sf.pos;if(Math.random()<dt*40)emit(q.x-rnd(0.8,2.5),q.y+rnd(0,1.2),q.z+rnd(-1.4,0.6),rnd(-1,1)-CP*0.3,rnd(0.5,2.2),rnd(1.5,3.5),rnd(0.8,1.4),rnd(0.5,0.8),rnd(1.6,2.8),0.36,2.5,1.2,1)}   /* the white water right behind him, shoving him toward the beach */
       if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:game.fin==='claim'?2.55:(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
       if(game.waveAge>game.waveDur){game.Hbase=hbAt(game.waveAge);if(game.waveAge>game.waveDur+4.3&&(sf.mode==='ride'||sf.mode==='kickout'))endRide('done');if(sf.mode==='reef'&&sf.wT>4.6)endRide('done')}}
-    else if(game.state==='end'){game.endT+=dtR;if(!game.replay){game.waveAge+=dt;game.Hbase=hbAt(game.waveAge)}}
+    else if(game.state==='end'){game.endT+=dtU;if(!game.replay){game.waveAge+=dt;game.Hbase=hbAt(game.waveAge)}}
   }
   const P_=window.__prof;let pt_=P_?performance.now():0;const mk_=n=>{if(P_){const u=performance.now();P_[n]=(P_[n]||0)+u-pt_;pt_=u}};mk_('pre');
   if(!rp&&!(game.passAt>=0)&&(game.state==='ride'||game.state==='end')&&(game.state==='end'||sf.mode==='wipe'||sf.mode==='kickout'||sf.mode==='gag'||sf.mode==='reef')){game.passAt=game.secAge;game.passKind=game.state==='end'?'end':sf.mode}   /* 2026-11-21 off his board, or the ride over: from now on the wave runs on toward the beach, over him and past him (buildWave) */
@@ -18141,7 +18143,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   gradePass.uniforms.uTime.value=clockT;{const W=game.wo;let w=0;if(W){W.t+=dtR;const t=W.t-W.dl;w=t<0?0:t<W.up?sstep(0,W.up,t):t<W.up+W.hold?1:1-sstep(0,W.dn,t-W.up-W.hold);if(t>W.up+W.hold+W.dn)game.wo=null;w*=W.K}gradePass.uniforms.uWhite.value=w*sstep(0.25,0.8,camGP)}gradePass.uniforms.uExp.value=renderer.toneMappingExposure;{_sunP.copy(SUN).multiplyScalar(900).add(camera.position).project(camera);const on=_sunP.z<1&&Math.abs(_sunP.x)<1.15&&Math.abs(_sunP.y)<1.15;   // lens flare follows the sun on screen
     gradePass.uniforms.uSun.value.set(_sunP.x*0.5+0.5,_sunP.y*0.5+0.5);gradePass.uniforms.uWarm.value=LSON.value;gradePass.uniforms.uSunK.value=on&&LSON.value<.5?(1-0.75*TOD.value)*(1-0.6*DAWN.value)*(1-DUSK.value)*(1-0.9*RAIN.value)*(1-sstep(0.85,1.15,Math.max(Math.abs(_sunP.x),Math.abs(_sunP.y)))):0}   /* a low sun flares soft and warm */bokeh.uniforms.focus.value=damp(bokeh.uniforms.focus.value,camFocus,8,dtR);bokeh.enabled=QL[qLevel][1]&&!!game.replay&&!game.attract;   /* depth of field only for the replay: live, nothing goes soft */partMat.uniforms.uRep.value=damp(partMat.uniforms.uRep.value,game.replay&&!game.attract?1:0,6,dtR);
   partMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*DEG/2));partMat.uniforms.uAsp.value=camera.aspect;
-  hudAcc+=dtR;if(!draw)return;
+  hudAcc+=dtU;if(!draw)return;
   {const hv=mapUp(),rv=riderG.visible,bv=boardG.visible,wv=wakeMesh.visible,sv=shadowM.visible;if(hv){riderG.visible=boardG.visible=wakeMesh.visible=shadowM.visible=false}   /* 2026-11-19 behind the wave map only the wave breaking: no surfer, board, wake or shadow in the way */
   if(BUCKET&&BUCKET.on)bucketDraw();else{drawCarveFan(dt);lqDraw();}
   drawTornWater(game.t,CP*game.t+game.xOff,game.boardLipHits);
