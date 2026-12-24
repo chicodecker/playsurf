@@ -6868,7 +6868,7 @@ const PLX={g:new THREE.Group(),hur:[],em:null,fl:0,fT:3,wid:-1,U:null};PLX.g.vis
      vec2 q=vec2(a*2.+uT*(0.06+0.14/(0.2+y))-y*0.9+vW.x*0.0005,y*0.9-uT*0.03);   /* smoky bands spiralling up, quicker near the sea */
      float n=texture2D(uNoise,q).b*0.7+texture2D(uNoise,q*vec2(3.,1.5)+vec2(0.31,0.17)).b*0.3;
      vec3 V=normalize(cameraPosition-vW);float e=1.-abs(dot(normalize(vN),V));
-     float al=(0.55+0.45*pow(e,1.5))*smoothstep(0.22,0.52,n)*smoothstep(0.,0.04,y)*(1.-smoothstep(0.86,1.,y));
+     float al=0.80*(1.-smoothstep(0.45,0.95,e))*smoothstep(190.,440.,length(vW.xz-cameraPosition.xz))*smoothstep(0.22,0.52,n)*smoothstep(0.,0.04,y)*(1.-smoothstep(0.86,1.,y));
      vec3 c=mix(uC1,uC2,smoothstep(0.40,0.85,n));c=mix(c,uC3,(1.-smoothstep(0.,0.22,y))*0.75);   /* lit from below by the sea */
      c+=vec3(0.95,0.9,1.25)*uFl*0.45*(0.3+n);gl_FragColor=vec4(hz(c),al*0.95);}`;
  const CLD=HEAD+`void main(){vec2 p=vL.xz;float r=length(p),a=atan(p.y,p.x),s=a+r*5.5-uT*0.22;   /* spiral arms winding in to the eye, turning */
@@ -6877,7 +6877,7 @@ const PLX={g:new THREE.Group(),hur:[],em:null,fl:0,fT:3,wid:-1,U:null};PLX.g.vis
      vec3 c=mix(uC1,uC2*1.1,n*arm)+vec3(0.95,0.9,1.25)*uFl*0.6*n;gl_FragColor=vec4(hz(c),al*0.85);}`;
  const SKT=HEAD+`void main(){float a=atan(vL.z,vL.x)*0.15915,y=vL.y/0.15;vec2 q=vec2(a*5.+uT*0.55,y*1.2-uT*0.45);
      float n=texture2D(uNoise,q).a*0.6+texture2D(uNoise,q*2.3+vec2(0.13,0.41)).b*0.4;vec3 V=normalize(cameraPosition-vW);float e=1.-abs(dot(normalize(vN),V));
-     float al=smoothstep(0.34,0.70,n)*(1.-smoothstep(0.25,1.,y))*(0.45+0.55*e);   /* spray whipped round the foot */
+     float al=smoothstep(0.34,0.70,n)*(1.-smoothstep(0.25,1.,y))*(0.45+0.55*e)*(1.-smoothstep(0.80,0.98,e))*smoothstep(190.,440.,length(vW.xz-cameraPosition.xz));   /* spray whipped round the foot */
      gl_FragColor=vec4(hz(mix(uC3,uC3*1.5+0.12,n)),al*0.85);}`;
  const mk=(fs,sd)=>new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:sd,fog:false,vertexShader:VS,fragmentShader:fs});
  const mF=mk(FUN,THREE.FrontSide),mC=mk(CLD,THREE.DoubleSide),mS=mk(SKT,THREE.FrontSide);   /* (one side only: the far wall seen through the near one made a criss-cross) */
@@ -18605,7 +18605,7 @@ function glideCelebration(dt){
   sampleSurf(sf.s,0,S);
   sf.p=damp(sf.p,WFL.__eb9!==0?Math.max(.10,S.top*.04):Math.max(.19,S.top*.32),WFL.__eb9!==0?4:2.2,dt);sf.visible=true;
 }
-const LSLOW=0.8;let lsSl=1;
+const LSLOW=0.92;let lsSl=1;
 function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
   const dtU=dtR;{const k=game.attract||WC.drone||(game.state==='ride'&&sf.preT>0&&!game.replay)?1:(window.__slow??LSLOW);lsSl=k===1?1:Math.max(k,lsSl-dtU*.5);dtR*=lsSl}
   clockT+=dtR;if(game.lipQ&&game.lipQ.length){const rX=sf.s+CP*game.t+game.xOff;for(let i=game.lipQ.length-1;i>=0;i--){const q=game.lipQ[i];if(game.waveAge>=q.at&&(rX-q.X>=0.7||game.waveAge>q.at+1.6)){game.lipQ.splice(i,1);const sH=q.X-CP*game.t-game.xOff;if((game.state==='ride'||game.attract)&&sH>0.3){lipBurst(q.k,sH);slugLip(q.k)}}}}   /* 1118o the lip comes apart only once the board has gone past that bit of it (0.7 m behind him), never ahead of him; if he never gets past it, it goes a moment later */if(RAINM.visible){RAINM.material.uniforms.uT.value=clockT;RAINM.material.uniforms.uC.value.copy(camera.position)}if(SNOW.pts.visible){SNOW.m.uniforms.uT.value=clockT;SNOW.m.uniforms.uC.value.copy(camera.position)}if(ULU.beams&&ULU.party&&ULU.party.visible)ULU.beams.forEach((b,i)=>{b.rotation.z=0.42*Math.sin(clockT*0.55+i*2.1);b.rotation.x=0.30*Math.sin(clockT*0.41+i*1.3)});   /* the club beams sweep slowly */readInput();if(game.attract&&game.state==='ride')autoPilot(dtR*game.ts*GSPD);
@@ -20815,15 +20815,21 @@ html body:not(.touch):has(#cookie-settings:target) #ckB:not([hidden]){visibility
 @media (orientation:landscape) and (min-height:601px){
  html body.touch #ckB:not([hidden]){left:auto!important;right:16px!important;bottom:56px!important;top:auto!important;transform:none!important;width:340px!important;max-width:calc(100vw - 32px)!important}
 }
-/* celular pequeno: enquanto a faixa está aberta, o logo desce para baixo dela (volta ao lugar quando a pessoa responde) */
-@media (orientation:landscape) and (max-height:540px) and (max-width:779px){
- html:not(.lp0) body.touch[data-wz="-1"]:has(#ckB:not([hidden])):not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{width:min(46vw,310px)!important;translate:0 46px!important}
+/* enquanto a faixa está aberta, o logo encolhe para caber entre ela e os botões (volta ao tamanho quando a pessoa responde) */
+@media (orientation:landscape) and (max-height:540px){
+ html:not(.lp0) body.touch[data-wz="-1"]:has(#ckB:not([hidden])):not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{width:min(72vw,744px,calc((100svh - clamp(112px,33svh,150px) - 180px)*3.72))!important}
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:780px){
+ html:not(.lp0) body.touch[data-wz="-1"]:has(#ckB:not([hidden])):not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{width:min(72vw,744px,calc((100svh - clamp(112px,33svh,150px) - 142px)*3.72))!important}
 }
 @media (orientation:landscape) and (max-height:540px) and (max-width:600px){
  html:not(.lp0) body.touch[data-wz="-1"]:has(#ckB:not([hidden])):not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{visibility:hidden}
 }
-@media (orientation:landscape) and (max-height:540px) and (min-width:780px) and (max-width:899px){
- html:not(.lp0) body.touch[data-wz="-1"]:has(#ckB:not([hidden])):not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{translate:0 10px!important}
+</style>
+<style id="lg1224">
+/* lg1224 o logo à esquerda, encostado nos botões, 20% maior */
+@media (orientation:landscape) and (max-height:540px){
+ html:not(.lp0) body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6) .wzS.hm.on .hmIn:not(.qk) .hmBrandRow{justify-self:start!important;align-self:end!important;width:min(72vw,744px,calc((100svh - 218px)*3.72))!important;margin:0 0 -2px!important}
 }
 </style>
 </body>
