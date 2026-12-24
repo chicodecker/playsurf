@@ -5957,7 +5957,7 @@ function lsDay(){const pl=!!SPOT.planet;LSON.value=TOD.value?0:1;LSV.value.set(0
   const P=LSP[SPOT.id]||{},wx=game.attract?'':(game.wx||''),v=wx==='rain'?.90:wx==='shower'?Math.max(.34,P.v||0):(P.v||0),w=P.w||0,U=waveMat.uniforms,S3=(u,r,g,b,k)=>u.value.set(r*k,g*k,b*k),mx=(c,a,b,k)=>c.set(a).lerp(_lsB.set(b),k);
   DAWN.value=1;DUSK.value=0;LSV.value.set(v,P.b||0,P.c||0,P.h||0);window.__lsq={v,w,q:lsWater(SPOT.id)};
   if(wx!=='shower'){const e=(P.el||9.5)*DEG,c=Math.cos(e)/0.98453;if(SPOT.id===1&&!t3Plain)SUN.set(-.339,.116,-.934).normalize();else SUN.set(0.655*c,Math.sin(e),-0.735*c).normalize()}
-  mx(sunL.color,0xffc98c,0xffe6c6,w).lerp(_lsB.set(0xdfe6ee),v);sunL.intensity=5.2*(1-.70*v);mx(hemiL.color,0xa9bbd8,0xb8c2cc,v);mx(hemiL.groundColor,0x1d4448,0x2c3c44,v);hemiL.intensity=0.95*(1+.45*v);fillL.color.set(0xbfd0ee);fillL.intensity=0.55;fillL.position.set(-0.4,0.5,1);
+  mx(sunL.color,0xffc98c,0xffe6c6,w).lerp(_lsB.set(0xdfe6ee),v);sunL.intensity=5.2*(1-.70*v);mx(hemiL.color,0xa9bbd8,0xb8c2cc,v);mx(hemiL.groundColor,0x1d4448,0x2c3c44,v);hemiL.intensity=0.95*(1+.45*v);fillL.color.set(0xbfd0ee);fillL.intensity=0.55;fillL.position.set(-0.4,0.5,1);if(SPOT.id===1&&!t3Plain){fillL.intensity=1.38;fillL.color.set(0xffe6d3);fillL.position.set(.56,.44,1);hemiL.intensity=1.42;}
   scene.fog.color.setRGB(0.74,0.68,0.62).lerp(_lsA.setRGB(0.70,0.71,0.70),w).lerp(_lsA.setRGB(0.58,0.62,0.66),v);renderer.toneMappingExposure=1.0;bloom.strength=0.30*(1-.5*v);bloom.threshold=1.6;bloom.radius=0.85;
   RIM.value.setRGB(0.15,0.15,0.145).multiplyScalar(1-.4*v);lsBody(1,v);S3(U.uSpecC,3.4,2.5+.3*w,1.55+.6*w,1-.75*v);LSM.cut()}
 function goldenTint(on){DUSK.value=on?1:0;if(ULU.party)ULU.party.visible=!!on;if(!on)return;DAWN.value=0;const U=waveMat.uniforms,S3=(u,r,g,b)=>u.value.set(r,g,b);
@@ -19857,9 +19857,9 @@ function poolLook() {
   `;
   const foam=`
   vec2 t3Fuv=mf*vec2(.174,.152)+t3Warp;
-  float t3Lace=texture2D(t3Lace,t3Fuv).r;
+  float t3Weave=texture2D(t3Lace,t3Fuv).r;
   float t3Small=texture2D(t3Lace,t3Fuv.yx*2.67+vec2(.3,-.03*t)).g;
-  float t3Web=clamp(.71*t3Lace+.43*t3Small,0.,1.);
+  float t3Web=clamp(.71*t3Weave+.43*t3Small,0.,1.);
   float t3Area=clamp(max(foamA,roll)+.25*lipz,0.,1.);
   cov=clamp(cov+t3K*max(.0,1.-cov)*t3Area*smoothstep(.16,.76,t3Web)*.85,0.,1.);
   `;
@@ -19869,13 +19869,20 @@ function poolLook() {
     ['vec3 col=In*(1.-fre)+rl*fre;',color+'vec3 col=In*(1.-fre)+rl*fre;'],
     ['if(cov>.02){vec4 n1=',foam+'if(cov>.02){vec4 n1='],
     ['col=mix(col,fc,mix(cov*.90,cov,thick));',`
-      fc*=mix(1.,.82+.38*t3Web+.14*t3Lace,t3K);
+      fc*=mix(1.,.82+.38*t3Web+.14*t3Weave,t3K);
       fc+=vec3(.12,.16,.17)*t3K*t3Web*(.38+.62*skyO);
       col=mix(col,fc,mix(cov*.90,cov,thick));`]
   ]);
   // Rotate a fine-grained breakup mask only on large spray particles. The original seed and lifetime remain authoritative.
   patch(partMat,{t3Fizz:fizz},[
     ['uniform sampler2D lpDep;', 'uniform sampler2D t3Fizz; uniform sampler2D lpDep;'],
+    ['gl_FragColor=vec4(wc,body*min(vA*1.7,0.95));',`
+      if(t3On>.5){
+        float water3=texture2D(t3Fizz,vec2(al,ac*1.65)+.5).g;
+        body*=.16+.84*smoothstep(.15,.83,water3);
+        wc*=.72+.44*water3;
+      }
+      gl_FragColor=vec4(wc,body*min(vA*1.7,0.95));`],
     ['gl_FragColor=vec4(col,a*vA*mix(1.4,1.85,vF));',`
       if(t3On>.5 && vSz>.125){
         float k3=fract(vS.x*27.+vS.y*17.)*6.28318;
