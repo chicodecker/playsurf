@@ -56,6 +56,19 @@ void main(){ivec2 px=ivec2(gl_FragCoord.xy),ce=px/ivec2(${CW},${CH});int sl=ce.y
   const mA = mk({}), mB = mk({ CURTAIN: 1 }), pA = mk({ PRE: 1 }, { colorWrite: false }), pB = mk({ PRE: 1, CURTAIN: 1 }, { colorWrite: false });
   G.hot = f => { for (const m of G.mats) { m.fragmentShader = cen(f(SKY_GLSL, dim)); m.needsUpdate = true } }; // só para testes: troca o desenho da água sem recarregar o jogo
   G.mats = [mA, mB, pA, pB]; const pre = new THREE.Mesh(waveGeo, [pA, pB]); pre.frustumCulled = false; pre.visible = false; pre.name = 'ngPre'; scene.add(pre);
+  // fps1224: a água numa imagem à parte, com os pontos que a placa aguenta naquele instante; na cena, a mesma malha só cola essa imagem
+  // o que fica atrás das faixas pretas não é calculado
+  const cut = (t, sz, w, h) => { const b = sz.cb ? Math.max(0, Math.floor(sz.cb * h) - 3) : 0, e = sz.ct ? Math.min(h, Math.ceil(h * (1 - sz.ct)) + 3) : h; t.scissorTest = b > 0 || e < h; t.scissor.set(0, b, w, e - b) };
+  const rtW = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: true /* igual à imagem principal: o navegador reaproveita o programa que já montou */, generateMipmaps: false }), uC = { tWt: { value: rtW.texture }, uWs: { value: new THREE.Vector2(1, 1) }, uWm: { value: new THREE.Vector2(1, 1) }, uWr: { value: new THREE.Vector2(1, 1) }, uWt: { value: new THREE.Vector2(1, 1) } };
+  const cMats = lite ? null : [mk({ PRE: 1, CMP: 1 }, { uniforms: Object.assign({}, uniforms, uC) }), mk({ PRE: 1, CMP: 1, CURTAIN: 1 }, { uniforms: Object.assign({}, uniforms, uC) })], wScene = new THREE.Scene(); wScene.matrixWorldAutoUpdate = false; let wOk = false, wCl = null; const wHp = [];
+  if (cMats) for (const m of cMats) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); const h = new THREE.Mesh(g, m); h.frustumCulled = false; h.renderOrder = 9; h.userData.ngHide = 1; scene.add(h); wHp.push(h) } // três pontos no mesmo lugar: só para o programa ser montado antes
+  G.wready = () => { if (!cMats || !G.active || window.__wq24 === 0) return false; if (!wOk && cMats.every(m => { const p = renderer.properties.get(m).currentProgram; return p && p.isReady() })) { const gl = renderer.getContext(); wOk = cMats.every(m => gl.getProgramParameter(renderer.properties.get(m).currentProgram.program, gl.LINK_STATUS)); for (const h of wHp) h.visible = false; if (!wOk) window.__wq24 = 0 } return wOk };
+  G.wpass = () => { if (!wOk || !G.active || !waveMesh.visible) return false; const sz = c.size(), W = Math.ceil(sz.x * .92 / 2) * 2, H = Math.ceil(sz.y * .92 / 2) * 2; if (rtW.width !== W || rtW.height !== H) rtW.setSize(W, H); const ww = Math.min(W, sz.ww), wh = Math.min(H, sz.wh);
+    rtW.viewport.set(0, 0, ww, wh); cut(rtW, sz, ww, wh); uC.uWs.value.set(ww / W, wh / H); uC.uWm.value.set((ww - .5) / W, (wh - .5) / H); uC.uWr.value.set(sz.w, sz.h); uC.uWt.value.set(ww, wh); uN.uRes.value.set(ww, wh); uN.uPx.value = wh / (2 * Math.tan(camera.fov * Math.PI / 360));
+    const sm = renderer.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate, rt = renderer.getRenderTarget(), ac = renderer.autoClear, ca = renderer.getClearAlpha(); wCl = renderer.getClearColor(wCl || new THREE.Color()); const C = wScene.children; C.length = 0; C.push(pre, waveMesh); for (const o of scene.children) if (o.isLight) C.push(o); wScene.fog = scene.fog; // as mesmas luzes: o programa da água é o mesmo da cena
+    sm.autoUpdate = false; sm.needsUpdate = false; renderer.autoClear = true; renderer.setClearColor(0, 0); renderer.setRenderTarget(rtW); try { renderer.render(wScene, camera) } finally { sm.autoUpdate = au; sm.needsUpdate = nu; renderer.autoClear = ac; renderer.setClearColor(wCl, ca); renderer.setRenderTarget(rt) }
+    for (let i = 0; i < 2; i++) for (const k of SK) cMats[i][k] = oldMats[i][k]; waveMesh.material = cMats; pre.visible = false; return true };
+  G.wdone = () => { waveMesh.material = newMats };
   const oldMats = [waveMat, curMat], newMats = [mA, mB], SK = ['stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFuncMask', 'stencilWriteMask', 'stencilFail', 'stencilZFail', 'stencilZPass'];
   // ------------------------------------------------------------------ por quadro
   const pool = [.0210, .24, .2532], v = new V3(), ra = [1, 1, 1]; let key = '', due = [], hG = 6, lastG = 0;
@@ -175,7 +188,7 @@ void main() {`);
     if (!G.skip.vol) { // metade dos cortes em cada quadro; todos de uma vez quando a onda ou a cena muda de repente
       const ag = c.age(), full = vf < 0 || G.skip.half || Math.abs(ag - vAge) > .12 || Math.abs(hG - vH) > .25 || uX0 !== c.spot(); vAge = ag; vH = hG; uX0 = c.spot(); vf = full ? 0 : 1 - vf;
       rtV.scissorTest = !full; if (!full) rtV.scissor.set(0, vf * CH * ROW / 2, CW * COL, CH * ROW / 2); quad.render(renderer, volMat, rtV) }
-    const sz = c.size(), q = lite ? .5 : .75, bw = Math.max(4, Math.round(sz.x * q)), bh = Math.max(4, Math.round(sz.y * q)); if (rtB.width !== bw || rtB.height !== bh) { rtB.setSize(bw, bh); rtF.setSize(bw, bh); uBs.value.set(bw, bh) } uN.uRes.value.set(sz.x, sz.y); uN.uPx.value = sz.y / (2 * Math.tan(camera.fov * Math.PI / 360));
+    const sz = c.size(), q = lite ? .5 : .75, bw = Math.max(4, Math.round(sz.x * q)), bh = Math.max(4, Math.round(sz.y * q)); if (rtB.width !== bw || rtB.height !== bh) { rtB.setSize(bw, bh); rtF.setSize(bw, bh); uBs.value.set(bw, bh) } cut(rtB, sz, bw, bh); cut(rtF, sz, bw, bh); uN.uRes.value.set(sz.w || sz.x, sz.h || sz.y); uN.uPx.value = (sz.h || sz.y) / (2 * Math.tan(camera.fov * Math.PI / 360));
     if (G.skip.back) return; const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), ac = renderer.autoClear; renderer.setClearColor(0, 0); renderer.autoClear = true; backMesh.material = frontMat; renderer.setRenderTarget(rtF); renderer.render(backScene, camera); backMesh.material = backMat; renderer.setRenderTarget(rtB); renderer.render(backScene, camera); renderer.setClearColor(cc, ca); renderer.autoClear = ac; renderer.setRenderTarget(rt) };
   return G }
 
@@ -199,12 +212,24 @@ vec3 cau(vec2 p){float t=uTime,a=texture2D(tCau,p*.23+t*vec2(.031,.023)).r,b=tex
 vec3 floorC(vec3 p){vec2 pq=p.xz-vec2(uPool.x,0.);vec2 W=vec2(dot(pq,uPool.yz)+uPool.w,dot(pq,vec2(-uPool.z,uPool.y)));float n=texture(tN3,vec3(W*.05,.3)).r;
  if(uReef>.5){float r=texture(tN3,vec3((p.x+uX)*.045,p.z*.045,.6)).r*.6+texture(tN3,vec3((p.x+uX)*.15,p.z*.15,.2)).g*.4;return mix(uFlL,uFl,smoothstep(.32,.66,r))*.86;}
  vec3 c=uFl*mix(.72,.92,n);vec2 g=abs(fract(W/6.)-.5)*6.;c*=1.-.12*smoothstep(.035,0.,min(3.-g.x,3.-g.y));return c;}
+#ifdef CMP
+uniform sampler2D tWt;uniform vec2 uWs,uWm,uWr,uWt;
+vec4 wS(vec2 p){return texture2D(tWt,min(p*uWs,uWm));}
+// a água calculada com menos pontos volta ao tamanho da tela: bicúbica + nitidez presa ao que os vizinhos mostram; na borda da onda só contam os pontos que têm água
+vec3 wUp(vec2 p){vec2 S=uWt,c=p*S,b=floor(c-.5)+.5,f=c-b,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,t0=(b-1.)/S,t3=(b+2.)/S,t=(b+w2/w12)/S;
+ vec4 m=wS(t),n=wS(vec2(t.x,t0.y)),s=wS(vec2(t.x,t3.y)),e=wS(vec2(t0.x,t.y)),w=wS(vec2(t3.x,t.y));
+ if(min(m.a,min(min(n.a,s.a),min(e.a,w.a)))>.995){float kn=w12.x*w0.y,ks=w12.x*w3.y,ke=w0.x*w12.y,kw=w3.x*w12.y,km=w12.x*w12.y;vec3 r=(m*km+n*kn+s*ks+e*ke+w*kw).rgb/(km+kn+ks+ke+kw),lo=min(m,min(min(n,s),min(e,w))).rgb,hi=max(m,max(max(n,s),max(e,w))).rgb,av=(n+s+e+w).rgb*.25;return clamp(r+(r-av)*.30,lo,hi);}
+ vec4 q=wS(p);for(int i=1;i<4;i++){if(q.a>.02)break;vec2 d=1.2*float(i)/S;q=wS(p+vec2(d.x,0.))+wS(p-vec2(d.x,0.))+wS(p+vec2(0.,d.y))+wS(p-vec2(0.,d.y))+wS(p+d)+wS(p-d);}
+ return q.rgb/max(q.a,.02);}
+#endif
 void main(){
  if(!gl_FrontFacing&&vP.y>0.4&&cameraPosition.y>0.)discard;
 #ifdef CURTAIN
 float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=texture2D(uNoise,vec2(vP.x*0.62,vP.y*0.20+uTime*0.35)+uTeK.z).b,t2=texture2D(uNoise,vec2(vP.x*2.1,vP.y*0.75+uTime*0.8)-uTeK.z).a,tr=length(tq)+(t1-0.5)*0.9+(t2-0.5)*0.28;if(tr<uTeK.x)discard;tnR=uTeK.y*(1.-smoothstep(uTeK.x+0.10,uTeK.x+1.0,tr))*(0.60+0.40*smoothstep(0.30,0.60,t2));}
 #endif
-#ifdef PRE
+#ifdef CMP
+ gl_FragColor=vec4(wUp(gl_FragCoord.xy/uWr),1.);
+#elif defined(PRE)
  gl_FragColor=vec4(0.);
 #elif defined(FLAT)
  gl_FragColor=vec4(uWC,1.);

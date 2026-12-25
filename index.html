@@ -3478,7 +3478,7 @@ body #ld.psPremiere .psFillLogo .psWaveFill{
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {ngInit} from './ls/water25.js?v=4b7da108';
+import {ngInit} from './ls/water25.js?v=1e39fd87';
 /* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fx24 __fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21 __pg22 __sp22 __sc22 __ub22 __bt22 __dr22'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -5517,7 +5517,7 @@ function drawTornWater(t,adv,hits){
     }
   }
   tearDrops.visible=n>0;tearDropGeo.setDrawRange(0,n);
-  if(n){tearDropMat.uniforms.uSize.value=(renderer.domElement.height*pfSc)*.85;tearDropGeo.attributes.position.needsUpdate=true;tearDropGeo.attributes.tInfo.needsUpdate=true}
+  if(n){tearDropMat.uniforms.uSize.value=PFV.h*.85;tearDropGeo.attributes.position.needsUpdate=true;tearDropGeo.attributes.tInfo.needsUpdate=true}
 }
 const partGeo=new THREE.BufferGeometry();
 partGeo.setAttribute('position',new THREE.BufferAttribute(pP,3).setUsage(THREE.DynamicDrawUsage));
@@ -5529,14 +5529,15 @@ function fw25Tick(){const U=waveMat.uniforms,g1=U.uG1.value,g2=U.uG2.value,N=win
   const m=c?Math.max(c.x,c.y,c.z):0;if(!(m>1e-5)){FW25.d.copy(g1);FW25.l.copy(g2);return}
   const h=FW25.h.copy(c);h.z=Math.min(h.z,h.y*1.12);h.multiplyScalar(.9/Math.max(h.x,h.y,h.z)).addScalar(.1);const L=Math.max(lu(h),.05);
   FW25.d.copy(h).multiplyScalar(Math.min(lu(g1)/L,.55));FW25.l.copy(h).multiplyScalar(Math.min(lu(g2)/L,1.2))}
-const TAUS=[],PFD=(()=>{try{return !matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),tauU=()=>{const rt=new THREE.WebGLRenderTarget(96,48,{type:THREE.HalfFloatType,depthBuffer:false,generateMipmaps:false});return {uKm:{value:rt.texture,rt},uKo:{value:new THREE.Vector4(1,1,0,8)},uKq:{value:new THREE.Vector4(-9,-9,1,0)},uKz:{value:1}}};
+const PFV={w:1,h:1,ww:1,wh:1,u:1,kw:1,wok:false,s:new THREE.Vector2(1,1),m:new THREE.Vector2(1,1),n:new THREE.Vector2(0,0),ct:0,cb:0};
+const TAUS=[],PFD=(()=>{try{return !matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),tauU=()=>{const rt=new THREE.WebGLRenderTarget(96,48,{type:THREE.HalfFloatType,depthBuffer:false,generateMipmaps:false});return {uKm:{value:rt.texture,rt},uKo:{value:new THREE.Vector4(1,1,0,8)},uKq:{value:new THREE.Vector4(-9,-9,1,0)},uKz:{value:1},uKs:{value:.125},uKv:{value:0}}};
 const partMat=new THREE.ShaderMaterial({
   uniforms:{...tauU(),uDawn:DAWN,uRep:{value:0},uScale:{value:800},uSun:{value:SUN},uNoise:{value:noiseTex},uRZ:{value:1e3},uTint:{value:new V3(1,1,1)},uWd:{value:FW25.d},uWl:{value:FW25.l},uFoamB:waveMat.uniforms.uFoamB,uPl:waveMat.uniforms.uPl,uRP:{value:new V3(0,-99,0)},uAsp:{value:1.7},uW2:{value:0},uGx:{value:0},uFanPull:{value:3.2},uFanAl:{value:0.64},uFanClr:{value:0.72},uRainFan:RAIN,uNightFan:TOD},
   vertexShader:`varying vec3 vLs;uniform float uDawn;uniform float uGx;varying vec2 vGs;varying float vGl;attribute vec2 aSA;attribute vec2 aSeed;attribute vec3 aV;uniform float uRep;uniform float uScale;uniform float uRZ;uniform vec3 uSun;uniform vec3 uRP;uniform float uAsp;uniform float uW2;uniform float uFanPull;uniform float uFanAl;uniform float uFanClr;varying float vStr;varying float vA;varying float vB;varying vec2 vS;varying float vF;varying float vK;varying vec2 vDir;varying float vW;varying float vG;
 varying float vSz;varying float vFoamMound,vFan;
     varying float vLpR,vLpOn;
 #ifdef PFM
-uniform vec4 uKo,uKq;
+uniform vec4 uKo,uKq;uniform float uKs,uKv;
 #ifdef TAU
 varying float vTa;
 #else
@@ -5557,8 +5558,9 @@ vFan=fanP;vSz=aSA.x;vFoamMound=step(12.,sy)*(1.-step(15.,sy));
 #ifndef KFAN
         if(kt>uKo.w&&lpOn>.5){vec4 l4=vec4(kLs(kq+vec2(kd.x,0.)),kLs(kq-vec2(kd.x,0.)),kLs(kq+vec2(0.,kd.y)),kLs(kq-vec2(0.,kd.y)));kT*=1.-smoothstep(.12,.3,max(max(l4.x,l4.y),max(l4.z,l4.w))/min(min(l4.x,l4.y),min(l4.z,l4.w))-1.);}   /* the puffs that cross the edge of the lip all stay */
 #endif
-        float kk=min(1.,mix(10.,uKo.w,kT)/max(kt,.01));kk*=mix(smoothstep(.02,.16,vA)*mix(1.-smoothstep(36.,72.,ps),1.,max(vF,vK)),1.,smoothstep(.55,1.,kk));   /* where there is plenty: the faintest go first, and the big smooth ones, which show nothing the layer below does not */
+        float kk=min(1.,mix(min(10.,2.*uKo.w),uKo.w,kT)/max(kt,.01));kk*=mix(smoothstep(.02,.16,vA)*mix(1.-smoothstep(36.,72.,ps),1.,max(vF,vK)),1.,smoothstep(.55,1.,kk));   /* where there is plenty: the faintest go first, and the big smooth ones, which show nothing the layer below does not */
         kk=mix(1.,kk,smoothstep(6.,14.,ps));vA*=1.-smoothstep(kk,kk+.05,fract(aSeed.x*3.31+aSeed.y*9.17));
+        if(uKv>.001){float kx=vA/uKv,kh=.75*fract(aSeed.x*11.31+aSeed.y*19.7);if(kx<1.)vA=mix(vA,uKv*smoothstep(kh,kh+.25,kx),smoothstep(14.,36.,ps)*smoothstep(1.,1.8,(length((kq-uKq.xy)*uKo.xy)-.5*ps)/uKq.z)*smoothstep(.25,.8,kt));}   /* fps1224: many nearly clear puffs, one over the other, become a few that add up to the same veil; not in front of him: there every one stays as it was */
 #ifdef KFAN
         if(vA>.004&&lpOn>.5&&vFan>.5&&ps>10.){kd*=1.2;float kf=max(kLs(kq),max(max(kLs(kq+kd),kLs(kq-kd)),max(kLs(kq+vec2(kd.x,-kd.y)),kLs(kq+vec2(-kd.x,kd.y))))),a0=max(1.2,.33*uFanPull);if(vTz-kf>a0+max(1.3,.35*uFanPull)||gl_Position.w>kf)vA=0.;}   /* a drop wholly inside or behind the water is not there: do not paint it with nothing */
 #endif
@@ -5566,7 +5568,7 @@ vFan=fanP;vSz=aSA.x;vFoamMound=step(12.,sy)*(1.-step(15.,sy));
 #endif
 gl_PointSize=mix(clamp(ps,0.,mix(380.-150.*uRep,64.,vW)),clamp(ps,1.0,mix(5.0,1.94,fanP)),vG);   /* mv1206b: fine grains */if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
 #if defined(PFM)&&defined(TAU)
-      {float p8=ps*.125,ts=max(1.,p8);vTa=min(1.,p8*p8);gl_PointSize=ts;if(ps<3.||vW+vG>.5)gl_Position=vec4(2.,2.,2.,1.);}
+      {float p8=ps*uKs,ts=max(1.,p8);vTa=min(1.,p8*p8);gl_PointSize=ts;if(ps<3.||vW+vG>.5)gl_Position=vec4(2.,2.,2.,1.);}
 #endif
 
       vStr=0.;vDir=vec2(uW2>0.5?0.:1.,0.);if(vG<0.5&&(vK+vW>0.5||uW2>0.5)){vec4 p1=projectionMatrix*viewMatrix*vec4(position+aV*0.06,1.);vec2 d=(p1.xy/p1.w-gl_Position.xy/gl_Position.w)*vec2(uAsp,1.);float dl=length(d);vDir=dl>1e-5?vec2(d.x,-d.y)/dl:vec2(1.,0.);}
@@ -5668,8 +5670,8 @@ function tauAdd(pts,mat,fan){if(!PFD)return;const u=mat.uniforms,M=new THREE.Sha
     vec2 e=1.5/lpRes;gl_FragDepth=min(uKz,min(min(texture2D(lpDep,vU+e).x,texture2D(lpDep,vU-e).x),min(texture2D(lpDep,vU+vec2(e.x,-e.y)).x,texture2D(lpDep,vU+vec2(-e.x,e.y)).x))-2e-6);gl_FragColor=vec4(k.rgb/(1.-exp(-k.a)),a);}`}));   /* at the water's own depth: whoever stands on it stays in front */
   B.frustumCulled=false;B.renderOrder=pts.renderOrder-.01;B.visible=false;scene.add(B);
   const rt=u.uKm.rt,q=new THREE.Vector3(),sv=new THREE.Vector2();let cc=null;TAUS.push((draw,cam,warm)=>{const on=u.uKo.value,g=pts.geometry;if(warm===1){renderer.compile(S,cam);return}B.visible=false;if(!warm&&(window.__pf24===0||PF.nofan||!pts.visible||!(g.drawRange.count>1500)||cam!==camera)){on.z=0;return}const n0=g.drawRange.count;if(warm)g.drawRange.count=3;
-   const h=u.uScale.value*2*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,W=Math.max(8,Math.round(w/8)),H=Math.max(8,Math.round(h/8));if(rt.width!==W||rt.height!==H)rt.setSize(W,H);P.geometry=g;on.set(w,h,0,fan?PF.fan:PF.foam);
-   q.copy(u.uRP.value).applyMatrix4(cam.matrixWorldInverse);const d=-q.z;if(d>.5){q.applyMatrix4(cam.projectionMatrix);u.uKq.value.set(q.x*.5+.5,q.y*.5+.5,1.05*u.uScale.value/d,PF.mx)}else u.uKq.value.set(-9,-9,1,PF.mx);{const n=cam.near,f=cam.far,z=Math.min(f*.9,Math.max(4,d)*1.4+6);u.uKz.value=((f+n-2*f*n/z)/(f-n))*.5+.5}
+   const h=u.uScale.value*2*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,W=Math.max(8,Math.round(w/PFV.s.x/8)),H=Math.max(8,Math.round(h/PFV.s.y/8));if(rt.width!==W||rt.height!==H)rt.setSize(W,H);u.uKs.value=H/h;P.geometry=g;on.set(w,h,0,(PFD&&cam===camera?fan?Math.min(PF.fan,Math.max(1.6,PF.fan*(.5+.72*PFV.u))):Math.min(PF.foam,Math.max(2.2,PF.foam*(.29+.98*PFV.u))):fan?PF.fan:PF.foam));const fq=PFD&&cam===camera?clamp(1.4-2*PFV.u,0,1):0,mx=PF.mx+((fan?.6:.8)-PF.mx)*fq;u.uKv.value=(fan?PF.kf===undefined?.15:PF.kf:.2)*fq;
+   q.copy(u.uRP.value).applyMatrix4(cam.matrixWorldInverse);const d=-q.z;if(d>.5){q.applyMatrix4(cam.projectionMatrix);u.uKq.value.set(q.x*.5+.5,q.y*.5+.5,1.05*u.uScale.value/d,mx)}else u.uKq.value.set(-9,-9,1,mx);{const n=cam.near,f=cam.far,z=Math.min(f*.9,Math.max(4,d)*1.4+6);u.uKz.value=((f+n-2*f*n/z)/(f-n))*.5+.5}
    cc=renderer.getClearColor(cc||new THREE.Color());const ca=renderer.getClearAlpha();renderer.setClearColor(0,0);renderer.setRenderTarget(rt);if(u.lpRes){sv.copy(u.lpRes.value);u.lpRes.value.set(W,H)}draw(S,cam);if(u.lpRes)u.lpRes.value.copy(sv);renderer.setClearColor(cc,ca);on.z=1;B.visible=!PF.noback;if(warm)g.drawRange.count=n0})}
 function tauWarm(w){const rt=renderer.getRenderTarget(),a=renderer.autoClear;renderer.autoClear=true;try{for(const f of TAUS)f((x,c)=>renderer.render(x,c),camera,w)}catch(e){}finally{renderer.setRenderTarget(rt);renderer.autoClear=a}}
 window.__fanTau=(draw,cam)=>{for(const f of TAUS)f(draw,cam)};
@@ -6988,7 +6990,7 @@ function plTick(dt,time){if(!PLX.g.visible)return;const U=PLX.U;U.uT.value=time;
     const k=Math.max(0.02,Math.min(1,h.life/4,(h.max-h.life)/4));   /* each one spins up out of nothing and dies away at the end of its track */
     h.g.position.copy(h.p);h.g.scale.set(h.H*(0.35+0.65*k),h.H*k,h.H*(0.35+0.65*k));h.fun.rotation.y+=dt*h.spin;h.g.rotation.z=0.05*Math.sin(time*0.37+h.ph);h.g.rotation.x=0.04*Math.sin(time*0.29+h.ph*1.7)}
   PLX.fT-=dt;if(PLX.fT<=0){PLX.fl=1;PLX.fT=2.5+Math.random()*5}PLX.fl*=Math.exp(-dt*7);U.uFl.value=PLX.fl*(0.6+0.4*Math.sin(time*61));   /* lightning in the storms */
-  const M=PLX.em.material.uniforms;M.uC.value.copy(camera.position);M.uS.value=(renderer.domElement.height*pfSc)*0.5/Math.tan(camera.fov*0.5*Math.PI/180)}
+  const M=PLX.em.material.uniforms;M.uC.value.copy(camera.position);M.uS.value=PFV.h*0.5/Math.tan(camera.fov*0.5*Math.PI/180)}
 /* the planet's light, on top of whatever the wave set (called from setTOD after every other tint, so it always has the last word) */
 function planetTint(){const P=SPOT&&SPOT.planet?SPOT.pk:0;PLU.value=P;document.body.classList.toggle('plOn',!!P);PLX.g.visible=!!P;wakeMat.uniforms.uWk.value.set(...(SPOT.id===22?[0.78,0.80,0.70]:[0.92,0.96,0.97]));   /* (the Thames: the wake as grimy as its foam) */
   try{document.querySelectorAll('#gm .gmSurf button').forEach(b=>b.classList.toggle('plX',!!P&&!PLANET_CREW.includes(b.dataset.s)))}catch(e){}   /* the wave's MENU offers only the crew there */
@@ -12798,16 +12800,17 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
  const U={lpDep:{value:rt.depthTexture},lpRes:{value:new THREE.Vector2(1,1)},lpNF:{value:new THREE.Vector2(0.1,1000)},lpOn:{value:0}};
  const hook=()=>scene.traverse(o=>{if(o.isPoints&&o.material&&o.material.uniforms&&o.material.fragmentShader&&o.material.fragmentShader.indexOf('lpDep')>=0)Object.assign(o.material.uniforms,U)});
  hook();Object.assign(partMat.uniforms,U);
- let busy=0,hk=0;const orig=R.render.bind(R);
+ let busy=0,hk=0;const orig=R.render.bind(R),LS=new THREE.Scene();LS.matrixWorldAutoUpdate=false;LS.overrideMaterial=dm;LS.children.push(waveMesh);   /* fps1224: a scene of its own, holding just the wave: this pass used to walk through the whole scene, and with no lights in it, it made the real one look up all its programs again every frame */
  R.render=function(sc,cam){
   if(sc===scene&&(hk++%90)===0)hook();   /* particle systems made later (the fan's) get the uniforms too */
   if(sc===scene&&!busy&&cam&&cam.isPerspectiveCamera&&WFL.__lp10!==0){busy=1;
    try{const prev=R.getRenderTarget(),ac=R.autoClear,mask=cam.layers.mask,bg=sc.background,ov=sc.overrideMaterial,fg=sc.fog;
-    R.getDrawingBufferSize(v2);if(pfSc<1)v2.set(composer.renderTarget1.width,composer.renderTarget1.height);const w=Math.max(1,v2.x>>1),h=Math.max(1,v2.y>>1);if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
-    U.lpRes.value.set(v2.x,v2.y);U.lpNF.value.set(cam.near,cam.far);
-    cam.layers.set(LAY);sc.background=null;sc.overrideMaterial=dm;sc.fog=null;R.autoClear=true;R.setRenderTarget(rt);orig(sc,cam);
+    R.getDrawingBufferSize(v2);const w=Math.max(1,v2.x>>1),h=Math.max(1,v2.y>>1);if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
+    if(pfSc<1)U.lpRes.value.set(PFV.w,PFV.h);else U.lpRes.value.set(v2.x,v2.y);U.lpNF.value.set(cam.near,cam.far);
+    cam.layers.set(LAY);sc.background=null;sc.fog=null;R.autoClear=true;R.setRenderTarget(rt);if(PFD&&WFL.__fp24!==0){if(sc.matrixWorldAutoUpdate)waveMesh.updateMatrixWorld();if(cam.parent===null&&cam.matrixWorldAutoUpdate)cam.updateMatrixWorld();orig(LS,cam)}else{sc.overrideMaterial=dm;orig(sc,cam)}
     cam.layers.mask=mask;sc.background=bg;sc.overrideMaterial=ov;sc.fog=fg;R.setRenderTarget(prev);R.autoClear=ac;U.lpOn.value=1;if(PFD){R.autoClear=true;try{__fanTau(orig,cam)}finally{R.setRenderTarget(prev);R.autoClear=ac}}}catch(e){U.lpOn.value=0}
    busy=0}
+  if(PFD&&sc===scene&&cam===camera&&PFV.kw<1&&NG.wpass&&NG.wpass()){try{return orig(sc,cam)}finally{NG.wdone()}}
   return orig(sc,cam)};
  window.__lpHook=hook;
 })();
@@ -18242,8 +18245,15 @@ function updateCamera(dt,time){
 /* ───────────────────────── post ───────────────────────── */
 const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,stencilBuffer:true});
 const composer=new EffectComposer(renderer,rt);
+const VPG='uniform vec2 uVs,uVm,uVn;',vpU=o=>{o.uVs={value:PFV.s};o.uVm={value:PFV.m};o.uVn={value:PFV.n}};
 /* fl1217: about 2000 of the scene's 2350 objects are hidden props; their positions were still worked out two or three times a frame. Now only what is shown, once a frame */
-{const cr=composer.render.bind(composer),off=[];composer.render=d=>{if(WFL.__fl17===0||qCalRun)return cr(d);off.length=0;
+/* fps1224: and the hidden groups deeper down too (3200 positions a frame became about 900). Groups that hold bones are always worked out (the skin follows them), and so are the rider and the board; what is skipped is marked, and is worked out the moment it shows */
+const MWB=new WeakMap(),mwBase=THREE.Object3D.prototype.updateMatrixWorld,mwBone=o=>{const c=MWB.get(o);if(c&&c.n===o.children.length)return c.b;let b=false;o.traverse(q=>{if(q.isBone||q.isSkinnedMesh||q.isLight||q.isCamera)b=true});MWB.set(o,{n:o.children.length,b});return b};
+function mwUp(o,force){if(o.updateMatrixWorld!==mwBase){o.updateMatrixWorld(force);return}
+  if(o.matrixAutoUpdate)o.updateMatrix();if(o.matrixWorldNeedsUpdate||force){if(o.parent===null)o.matrixWorld.copy(o.matrix);else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);o.matrixWorldNeedsUpdate=false;force=true}
+  const C=o.children;for(let i=0,n=C.length;i<n;i++){const c=C[i];if(!c.visible&&!mwBone(c)){if(force)c.matrixWorldNeedsUpdate=true;continue}if(c.matrixWorldAutoUpdate===true||force===true){if(c===riderG||c===boardG)c.updateMatrixWorld(force);else mwUp(c,force)}}}
+window.__mwUp=mwUp;
+{const cr=composer.render.bind(composer),off=[];composer.render=d=>{if(WFL.__fl17===0||qCalRun&&!(PFD&&WFL.__fp24!==0&&DY.fast))return cr(d);if(PFD&&WFL.__fp24!==0){const a=scene.matrixWorldAutoUpdate;try{mwUp(scene,false);scene.matrixWorldAutoUpdate=false;cr(d)}finally{scene.matrixWorldAutoUpdate=a}return}off.length=0;
   for(const c of scene.children){if(c===riderG||c===boardG||c.isCamera||c.isLight)continue;if(!c.visible){if(c.matrixWorldAutoUpdate){c.matrixWorldAutoUpdate=false;off.push(c)}}else for(const k of c.children)if(!k.visible&&k.matrixWorldAutoUpdate&&!k.isBone){k.matrixWorldAutoUpdate=false;off.push(k)}}
   const a=scene.matrixWorldAutoUpdate;try{scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;cr(d)}finally{scene.matrixWorldAutoUpdate=a;for(const c of off)c.matrixWorldAutoUpdate=true}}}
 /* ag1221 (2026-12-21, the user: "trava em muitas ondas ... precisa ficar mais harmonico e mais fluido"): something the ride has not drawn before
@@ -18286,16 +18296,16 @@ class MSScenePass extends RenderPass{constructor(sc,cam){super(sc,cam);this.ms=n
   setSize(w,h){this.ms.setSize(w,h)}
   render(r,wb,rb,dt,mask){if(!this.ms.samples){super.render(r,wb,rb,dt,mask);return}super.render(r,wb,this.ms,dt,mask);this.cp.render(r,rb,this.ms)}}
 const scenePass=new MSScenePass(scene,camera);composer.addPass(scenePass);
-const NG=window.NG=ngInit({renderer,scene,camera,waveGeo,waveMesh,waveMat,curMat,waveDef,SKY_GLSL,gPos,gInf,colS,colH,colAEnd,NS,NV,tip:NF+NQ,rback:R_BACK,sky,spot:()=>SPOT.id,composer,rider:riderG,recast:()=>kidApply(),rig:()=>RIG,ui:()=>({gmSurf,wzGo,svGroup,svPick,SV,SV_L,wcCelModel}),tube:()=>game.inTube,age:()=>game.state==='ride'&&!game.attract&&!window.__manual?game.waveAge:-1,size:()=>({x:composer.renderTarget1.width,y:composer.renderTarget1.height}),hide:()=>[riderG,boardG,wakeMesh,shadowM,neonG,...BILL,...BAN],get grade(){return gradePass}});
+const NG=window.NG=ngInit({renderer,scene,camera,waveGeo,waveMesh,waveMat,curMat,waveDef,SKY_GLSL,gPos,gInf,colS,colH,colAEnd,NS,NV,tip:NF+NQ,rback:R_BACK,sky,spot:()=>SPOT.id,composer,rider:riderG,recast:()=>kidApply(),rig:()=>RIG,ui:()=>({gmSurf,wzGo,svGroup,svPick,SV,SV_L,wcCelModel}),tube:()=>game.inTube,age:()=>game.state==='ride'&&!game.attract&&!window.__manual?game.waveAge:-1,size:()=>({x:composer.renderTarget1.width,y:composer.renderTarget1.height,w:PFV.w,h:PFV.h,ww:PFV.ww,wh:PFV.wh,kw:PFV.kw,ct:PFV.ct,cb:PFV.cb}),hide:()=>[riderG,boardG,wakeMesh,shadowM,neonG,...BILL,...BAN],get grade(){return gradePass}});
 {const cr3=composer.render;composer.render=function(d){try{NG.frame()}catch(e){if(!NG.err){NG.err=e;console.error('NG',e)}}const r3=cr3.call(this,d);try{NG.after()}catch(e){}return r3}}
 const bokeh=new BokehPass(scene,camera,{focus:20,aperture:0.00045,maxblur:0.0045});bokeh.materialDepth.side=THREE.DoubleSide;composer.addPass(bokeh);{const br=bokeh.render.bind(bokeh);bokeh.render=(r,w,rb,d,m)=>{const sm=r.shadowMap,au=sm.autoUpdate;sm.autoUpdate=false;try{br(r,w,rb,d,m)}finally{sm.autoUpdate=au}}}   /* q1125 fps: the depth pass of the replay's depth of field reuses the shadow map the scene pass just drew (it used to draw it a second time) */
-const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),0.36,0.75,0.9);composer.addPass(bloom);{const hp=bloom.materialHighPassFilter;if(hp){hp.uniforms.uBc={get value(){return window.__cn24!==0&&LSON.value>.5?6:1e5},set value(v){}};hp.fragmentShader=hp.fragmentShader.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform float uBc;').replace(/vec4 texel\s*=\s*texture2D\(\s*tDiffuse,\s*vUv\s*\);/,'$&texel.rgb*=min(1.,uBc/max(max(texel.r,max(texel.g,texel.b)),1e-3));');hp.needsUpdate=true}}{const bs=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>bs(Math.round(w/2),Math.round(h/2))}   // a soft glow: half resolution looks the same and costs a quarter
+const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),0.36,0.75,0.9);composer.addPass(bloom);{const hp=bloom.materialHighPassFilter;if(hp){hp.uniforms.uBc={get value(){return window.__cn24!==0&&LSON.value>.5?6:1e5},set value(v){}};hp.fragmentShader=hp.fragmentShader.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform float uBc;').replace(/vec4 texel\s*=\s*texture2D\(\s*tDiffuse,\s*vUv\s*\);/,'$&texel.rgb*=min(1.,uBc/max(max(texel.r,max(texel.g,texel.b)),1e-3));');{const n=hp.fragmentShader.length;hp.fragmentShader=hp.fragmentShader.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;'+VPG).replace(/texture2D\(\s*tDiffuse,\s*vUv\s*\)/,'texture2D(tDiffuse,clamp(vUv*uVs,uVn,uVm))');vpU(hp.uniforms);if(hp.fragmentShader.length<n+50)console.error('fps1224 bloom')}hp.needsUpdate=true}}{const bs=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>bs(Math.round(w/2),Math.round(h/2))}   // a soft glow: half resolution looks the same and costs a quarter
 const drops=[];for(let i=0;i<6;i++)drops.push(new THREE.Vector4(0.5,0.5,0.05,0));
 function spawnDrops(n){for(const d of drops){if(n<=0)break;if(d.w<0.05){const ex=Math.random()<0.5?rnd(0.04,0.26):rnd(0.74,0.96);d.set(ex,rnd(0.2,0.85),rnd(0.015,0.04),1);n--}}}
 function updateDrops(dt){for(const d of drops)if(d.w>0){d.w=Math.max(0,d.w-dt*0.26);d.y-=dt*0.012*(1+d.z*30)}}
 const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uAspect:{value:1},uDrops:{value:drops},uSun:{value:new THREE.Vector2(0.5,0.5)},uSunK:{value:0},uFlip:{value:0},uFish:{value:0},uWarm:{value:0},uExp:{value:1},uTexel:{value:new THREE.Vector2(1e-3,1e-3)},uUp:{value:new THREE.Vector3(1,1,0)},uTrK:{value:0},uTrDir:{value:1},uNoise:{value:noiseTex},uWhite:{value:0},uClar:{value:0},uNG:{value:0},uAA:{value:new THREE.Vector4()},uAB:{value:new THREE.Vector4()},tMet:{value:null},tExp:{value:null}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`precision highp float;uniform sampler2D tDiffuse;uniform float uTime;uniform float uAspect;uniform vec4 uDrops[6];uniform vec2 uSun;uniform float uWarm;uniform float uSunK;uniform float uFlip;uniform float uFish;uniform float uExp;uniform vec2 uTexel;uniform float uTrK;uniform float uTrDir;uniform sampler2D uNoise;uniform float uWhite;uniform float uClar;uniform float uNG;varying vec2 vUv;
+  fragmentShader:`precision highp float;uniform sampler2D tDiffuse;uniform vec2 uVs,uVm,uVn;vec4 tD(vec2 p){return texture2D(tDiffuse,clamp(p*uVs,uVn,uVm));}uniform float uTime;uniform float uAspect;uniform vec4 uDrops[6];uniform vec2 uSun;uniform float uWarm;uniform float uSunK;uniform float uFlip;uniform float uFish;uniform float uExp;uniform vec2 uTexel;uniform float uTrK;uniform float uTrDir;uniform sampler2D uNoise;uniform float uWhite;uniform float uClar;uniform float uNG;varying vec2 vUv;
     vec3 tm(vec3 c){c*=uExp/0.6;c=mat3(0.59719,0.07600,0.02840,0.35458,0.90834,0.13383,0.04823,0.01566,0.83777)*c;   /* the output pass folded in here: ACES filmic tone mapping, then sRGB (one full-screen pass less) */
       c=(c*(c+0.0245786)-0.000090537)/(c*(0.983729*c+0.4329510)+0.238081);c=clamp(mat3(1.60475,-0.10208,-0.00327,-0.53108,1.10813,-0.07276,-0.07367,-0.00605,1.07602)*c,0.,1.);
       return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));}
@@ -18304,11 +18314,11 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
      /* pf1224: rebuilds a picture worked out with fewer points: bicubic (five reads) and a sharpening held inside what the neighbours show, so no halos */
      uniform vec3 uUp;
      vec3 up24(vec2 p){vec2 S=uUp.xy,c=p*S,b=floor(c-.5)+.5,f=c-b;vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2;vec2 t0=(b-1.)/S,t3=(b+2.)/S,t=(b+w2/w12)/S;
-       vec3 m=texture2D(tDiffuse,t).rgb,n=texture2D(tDiffuse,vec2(t.x,t0.y)).rgb,s=texture2D(tDiffuse,vec2(t.x,t3.y)).rgb,e=texture2D(tDiffuse,vec2(t0.x,t.y)).rgb,w=texture2D(tDiffuse,vec2(t3.x,t.y)).rgb;
+       vec3 m=tD(t).rgb,n=tD(vec2(t.x,t0.y)).rgb,s=tD(vec2(t.x,t3.y)).rgb,e=tD(vec2(t0.x,t.y)).rgb,w=tD(vec2(t3.x,t.y)).rgb;
        float kn=w12.x*w0.y,ks=w12.x*w3.y,ke=w0.x*w12.y,kw=w3.x*w12.y,km=w12.x*w12.y;vec3 r=(m*km+n*kn+s*ks+e*ke+w*kw)/(km+kn+ks+ke+kw),lo=min(m,min(min(n,s),min(e,w))),hi=max(m,max(max(n,s),max(e,w)));
        vec3 av=(n+s+e+w)*.25;return clamp(r+(r-av)*.22,lo,hi);}
      uniform vec4 uAA,uAB;float gSh=1.;
-     float aaL(vec2 p){float l=dot(max(texture2D(tDiffuse,p).rgb,0.),vec3(.2126,.7152,.0722));return l/(l+.42);}
+     float aaL(vec2 p){float l=dot(max(tD(p).rgb,0.),vec3(.2126,.7152,.0722));return l/(l+.42);}
      vec2 aa25(vec2 p){vec2 t=uTexel;float m=aaL(p),n=aaL(p+vec2(0.,t.y)),s=aaL(p-vec2(0.,t.y)),e=aaL(p+vec2(t.x,0.)),w=aaL(p-vec2(t.x,0.));
        float hi=max(m,max(max(n,s),max(e,w))),lo=min(m,min(min(n,s),min(e,w))),rg=hi-lo;if(rg<max(.022,hi*.10))return p;
        float ne=aaL(p+t),nw=aaL(p+vec2(-t.x,t.y)),se=aaL(p+vec2(t.x,-t.y)),sw=aaL(p-t);
@@ -18325,8 +18335,8 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
     float lsL(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
     vec3 film(vec2 uv,vec2 fUv){
       vec2 c=uv-.5,q=c*vec2(uAspect,1.);float r2=dot(q,q)/(uAspect*uAspect*.25+.25);
-      vec2 o=c*r2*.0024;vec3 h=vec3(texture2D(tDiffuse,uv+o).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-o).b);if(uUp.z>.5&&gSh>.5)h=max(h+up24(uv)-texture2D(tDiffuse,uv).rgb,0.);
-      {vec2 t=uTexel;float a=lsL(texture2D(tDiffuse,uv+vec2(t.x,0.)).rgb),b=lsL(texture2D(tDiffuse,uv-vec2(t.x,0.)).rgb),e=lsL(texture2D(tDiffuse,uv+vec2(0.,t.y)).rgb),f=lsL(texture2D(tDiffuse,uv-vec2(0.,t.y)).rgb),m=lsL(h);
+      vec2 o=c*r2*.0024;vec3 h=vec3(tD(uv+o).r,tD(uv).g,tD(uv-o).b);if(uUp.z>.5&&gSh>.5)h=max(h+up24(uv)-tD(uv).rgb,0.);
+      {vec2 t=uTexel;float a=lsL(tD(uv+vec2(t.x,0.)).rgb),b=lsL(tD(uv-vec2(t.x,0.)).rgb),e=lsL(tD(uv+vec2(0.,t.y)).rgb),f=lsL(tD(uv-vec2(0.,t.y)).rgb),m=lsL(h);
        float d=log2((m+.02)/((a+b+e+f)*.25+.02));h*=exp2(clamp(d,-.35,.35)*.42*gSh);}               /* nitidez */
       vec4 X=texture2D(tExp,vec2(.5));h*=X.r;
       float La=texture2D(tMet,uv).r+log2(X.r);h*=clamp(exp2(-(La+1.9)*.27),.74,1.32);           /* cada parte da imagem se ajusta ao que está em volta, como o olho */
@@ -18351,12 +18361,12 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
       if(uFish>0.001){vec2 fc=uv-.5,fa=fc*vec2(uAspect,1.);float fr=dot(fa,fa);float fk=(1.+uFish*fr)/(1.+uFish*0.62);if(fk>.90)fk=.90+.0999*tanh((fk-.90)/.0999);uv=.5+fc*fk;}   // fisheye: the middle swells, the edges bend
       {vec2 aq=abs(fUv-uAA.xy)/max(uAA.zw,1e-4),bq=abs(fUv-uAB.xy)/max(uAB.zw,1e-4);if(((uAA.z>0.&&max(aq.x,aq.y)<1.)||(uAB.z>0.&&max(bq.x,bq.y)<1.)))uv=aa25(uv);}
      vec2 c=uv-.5;float r2=dot(c,c);vec2 o=c*r2*(0.004+0.03*uFish);
-      vec3 c0=texture2D(tDiffuse,uv).rgb,cU=uUp.z>.5?up24(uv)-c0:vec3(0.);
-      vec3 col;if(uWarm>.5){col=film(uv,fUv);}else{col=tm(max(vec3(texture2D(tDiffuse,uv+o).r,c0.g,texture2D(tDiffuse,uv-o).b)+cU,0.));c0=max(c0+cU,0.);
-      {vec2 tx=uTexel*1.3;vec3 nb=tm((texture2D(tDiffuse,uv+vec2(tx.x,0.)).rgb+texture2D(tDiffuse,uv-vec2(tx.x,0.)).rgb+texture2D(tDiffuse,uv+vec2(0.,tx.y)).rgb+texture2D(tDiffuse,uv-vec2(0.,tx.y)).rgb)*0.25);
+      vec3 c0=tD(uv).rgb,cU=uUp.z>.5?up24(uv)-c0:vec3(0.);
+      vec3 col;if(uWarm>.5){col=film(uv,fUv);}else{col=tm(max(vec3(tD(uv+o).r,c0.g,tD(uv-o).b)+cU,0.));c0=max(c0+cU,0.);
+      {vec2 tx=uTexel*1.3;vec3 nb=tm((tD(uv+vec2(tx.x,0.)).rgb+tD(uv-vec2(tx.x,0.)).rgb+tD(uv+vec2(0.,tx.y)).rgb+tD(uv-vec2(0.,tx.y)).rgb)*0.25);
        col=max(col+clamp(tm(c0)-nb,-0.025,0.025)*0.2,0.);}
       if(uClar>0.001){vec2 tq=uTexel*3.5;const vec3 LW=vec3(0.2126,0.7152,0.0722);   /* q1125 gfx: clarity, a wider ring of local contrast on the luminance only (depth in the ripples, the foam and the rider), weighted to the midtones so nothing clips */
-       float la=dot(texture2D(tDiffuse,uv+tq).rgb+texture2D(tDiffuse,uv-tq).rgb+texture2D(tDiffuse,uv+vec2(tq.x,-tq.y)).rgb+texture2D(tDiffuse,uv+vec2(-tq.x,tq.y)).rgb,LW)*0.25,lc=dot(c0,LW);
+       float la=dot(tD(uv+tq).rgb+tD(uv-tq).rgb+tD(uv+vec2(tq.x,-tq.y)).rgb+tD(uv+vec2(-tq.x,tq.y)).rgb,LW)*0.25,lc=dot(c0,LW);
        float dl=clamp(log2((lc+0.02)/(la+0.02)),-1.,1.),lo=clamp(dot(col,vec3(0.3,0.59,0.11)),0.,1.);col=max(col*(1.+uClar*0.025*dl*4.*lo*(1.-lo)),0.);}/* 2026-11-25 (the user) less contrast, less saturation: more realistic */   /* a light unsharp mask: crisp edges on the lip, the spray and the rider */
       float l=dot(col,vec3(0.3,0.59,0.11));
       col=mix(vec3(l),col,1.05);/* 2026-11-25 (the user) less contrast, less saturation: more realistic */
@@ -18364,7 +18374,7 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
       col+=vec3(-.004,-.002,.010)*(1.-smoothstep(.04,.44,l));
       col+=vec3(.010,.004,-.003)*smoothstep(.45,1.,l);
       if(uSunK>0.001){vec2 dv=(fUv-uSun)*vec2(uAspect,1.);float dd=length(dv);
-        float see=smoothstep(0.90,0.985,dot(tm(texture2D(tDiffuse,uSun).rgb),vec3(0.3,0.59,0.11)));   // only when the sun itself is in view, not behind the wave
+        float see=smoothstep(0.90,0.985,dot(tm(tD(uSun).rgb),vec3(0.3,0.59,0.11)));   // only when the sun itself is in view, not behind the wave
         float fl=exp(-dd*dd*26.)*0.30+exp(-dd*6.)*0.07+pow(max(0.,cos(atan(dv.y,dv.x)*6.+0.4)),48.)*exp(-dd*5.)*0.14;
         vec2 ax=vec2(0.5)-uSun;vec3 gh=vec3(0.);
         for(int i=1;i<5;i++){vec2 gp=uSun+ax*(0.42*float(i));float gd=length((fUv-gp)*vec2(uAspect,1.));float r=0.018+0.022*float(i);
@@ -18392,7 +18402,7 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
         float da=x-(mix(-1.25,1.30,ka)+wob),db=x-(mix(-1.30,1.25,kb)+wob);   /* da < 0: the water has reached here; db > 0: it has not yet passed */
         float inW=smoothstep(0.015,-0.015,da)*smoothstep(-0.02,0.02,db);
         if(inW>0.){vec2 n1=texture2D(uNoise,ns*0.55+vec2(uTime*0.45*uTrDir,-uTime*0.25)).rg-.5,n2=texture2D(uNoise,ns*1.7+vec2(-uTime*0.6,uTime*0.35)).rg-.5,off=n1*0.11+n2*0.04;
-          vec3 sc=texture2D(tDiffuse,clamp(vUv+off,0.002,0.998)).rgb;
+          vec3 sc=tD(clamp(vUv+off,0.002,0.998)).rgb;
           sc=mix(sc,vec3(0.02,0.30,0.44)+sc*0.25,0.62);   /* sea green-blue, like the water in the game */
           float ca=texture2D(uNoise,ns*1.25+off*2.5+vec2(uTime*0.5*uTrDir,0.)).a;sc+=vec3(0.50,0.85,0.95)*smoothstep(0.58,0.72,ca)*(1.-smoothstep(0.72,0.86,ca))*0.40;   /* light rippling through it */
           col=mix(col,sc,inW);}
@@ -18402,21 +18412,21 @@ const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},
         float cov=clamp(uWhite*1.45-wr*0.95+(wn-0.5)*1.5,0.,1.)*(1.-smoothstep(0.25,0.85,wr+(wn-0.5)*0.35))*0.85;   /* 2026-11-18 the spit fills the middle of the lens and leaves the edges clear: the barrel's walls stay in view, it never goes all white */
         col=mix(col,vec3(0.93,0.965,0.99)+0.06*(wn-0.5),smoothstep(0.,1.,cov));}
       col=mix(vec3(dot(col,vec3(0.299,0.587,0.114))),col,mix(0.8,1.0,uNG));   /* 2026-11-18 20% less saturation over the whole game (the sunset most of all read too strong) */
-      gl_FragColor=vec4(col,1.);}`});
+      gl_FragColor=vec4(col,1.);}`});vpU(gradePass.uniforms);if(gradePass.material.uniforms!==gradePass.uniforms)vpU(gradePass.material.uniforms);
 try{if(localStorage.getItem('playsurf_wave')==='R')setMirror(1)}catch(e){}   /* the stance he picked last time */
 /* teste2: mede a luz da imagem (quanto há em volta de cada ponto, a exposição e quanto do sol aparece), tudo na placa de vídeo */
 const LSM=window.__LSM=(()=>{const HF={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false},A=new THREE.WebGLRenderTarget(4,4,HF),B=new THREE.WebGLRenderTarget(4,4,HF),E=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,HF));
   const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new ShaderPass(new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:'precision highp float;varying vec2 vUv;'+f,depthTest:false,depthWrite:false}),'zz');
-  const uD={t:{value:null},s:{value:new THREE.Vector2()}},dn=mk(uD,'uniform sampler2D t;uniform vec2 s;void main(){float a=0.;for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec3 c=min(texture2D(t,vUv+(vec2(float(i),float(j))-1.5)*.25*s).rgb,vec3(6.));a+=log2(dot(c,vec3(.2126,.7152,.0722))+.004);}gl_FragColor=vec4(a/16.,0.,0.,1.);}');
+  const uD={t:{value:null},s:{value:new THREE.Vector2()}},dn=mk((vpU(uD),uD),'uniform sampler2D t;uniform vec2 s,uVs,uVm,uVn;void main(){float a=0.;for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec3 c=min(texture2D(t,clamp((vUv+(vec2(float(i),float(j))-1.5)*.25*s)*uVs,uVn,uVm)).rgb,vec3(6.));a+=log2(dot(c,vec3(.2126,.7152,.0722))+.004);}gl_FragColor=vec4(a/16.,0.,0.,1.);}');
   const uB={t:{value:null},s:{value:new THREE.Vector2()}},bl=mk(uB,'uniform sampler2D t;uniform vec2 s;void main(){float a=0.,w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/22.);a+=texture2D(t,vUv+s*float(i)).r*k;w+=k;}gl_FragColor=vec4(a/w,0.,0.,1.);}');
-  const uE={t:{value:null},p:{value:null},d:{value:null},k:{value:new THREE.Vector2(1,1)},sun:{value:new THREE.Vector3()},asp:{value:1}},ex=mk(uE,`uniform sampler2D t,p,d;uniform vec2 k;uniform vec3 sun;uniform float asp;void main(){float a=0.,w=0.;for(int j=0;j<5;j++)for(int i=0;i<7;i++){vec2 u=(vec2(float(i),float(j))+.5)/vec2(7.,5.);vec2 c=u-vec2(.5,.44);float q=exp(-dot(c,c)*5.);a+=texture2D(t,u).r*q;w+=q;}
+  const uE={t:{value:null},p:{value:null},d:{value:null},k:{value:new THREE.Vector2(1,1)},sun:{value:new THREE.Vector3()},asp:{value:1}},ex=mk((vpU(uE),uE),`uniform sampler2D t,p,d;uniform vec2 k,uVs,uVm,uVn;uniform vec3 sun;uniform float asp;void main(){float a=0.,w=0.;for(int j=0;j<5;j++)for(int i=0;i<7;i++){vec2 u=(vec2(float(i),float(j))+.5)/vec2(7.,5.);vec2 c=u-vec2(.5,.44);float q=exp(-dot(c,c)*5.);a+=texture2D(t,u).r*q;w+=q;}
     float e=clamp(exp2((-1.95-a/w)*.72),.62,2.6),v=0.;
-    if(sun.z>.001){for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.)*.0105,n=float(i)*2.39996;vec2 u=sun.xy+vec2(cos(n)/asp,sin(n))*r;v+=step(9.,texture2D(d,clamp(u,.002,.998)).r);}v=v/24.*sun.z;}
+    if(sun.z>.001){for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.)*.0105,n=float(i)*2.39996;vec2 u=sun.xy+vec2(cos(n)/asp,sin(n))*r;v+=step(9.,texture2D(d,clamp(clamp(u,.002,.998)*uVs,uVn,uVm)).r);}v=v/24.*sun.z;}
     vec4 o=texture2D(p,vec2(.5));gl_FragColor=vec4(mix(o.r,e,k.x),mix(o.g,v,k.y),0.,1.);}`);
   let n=0,last=0,cold=true,W=0,H=0;const go=(r,P,T)=>{r.setRenderTarget(T);P.fsQuad.render(r)};
   const aaV=new THREE.Vector3(),aaBox=(G,u,up,R)=>{if(window.__aa25===0||!G||!G.visible){u.z=0;return}aaV.setFromMatrixPosition(G.matrixWorld);aaV.y+=up;const d=aaV.distanceTo(camera.position),k=R/(Math.max(d,.6)*Math.tan(camera.fov*Math.PI/360));aaV.project(camera);if(aaV.z>1||d<.2){u.z=0;return}u.set(aaV.x*.5+.5,aaV.y*.5+.5,k*.5/camera.aspect,k*.5)};
   const R0=gradePass.render.bind(gradePass);
-  gradePass.render=(r,w,rb,dt,m)=>{{const U=gradePass.uniforms;aaBox(riderG,U.uAA.value,.62,2.05);aaBox(npcG,U.uAB.value,.62,2.05)}if(LSON.value>.5){const sz=rb.width,sy=rb.height,h=60,wd=Math.max(16,Math.round(60*sz/Math.max(1,sy)));if(wd!==W){W=wd;H=h;A.setSize(W,H);B.setSize(W,H)}
+  gradePass.render=(r,w,rb,dt,m)=>{{const U=gradePass.uniforms;aaBox(riderG,U.uAA.value,.62,2.05);aaBox(npcG,U.uAB.value,.62,2.05);if(PFD&&renderer.getPixelRatio()<1.3)U.uAB.value.set(.5,.5,.6,.6)}if(LSON.value>.5){const sz=rb.width,sy=rb.height,h=60,wd=Math.max(16,Math.round(60*sz/Math.max(1,sy)));if(wd!==W){W=wd;H=h;A.setSize(W,H);B.setSize(W,H)}
       const t=clockT,d=Math.min(.5,Math.abs(t-last));last=t;const cut=cold||game.lsCut;cold=false;game.lsCut=0;const ac=r.autoClear;r.autoClear=false;
       uD.t.value=rb.texture;uD.s.value.set(1/W,1/H);go(r,dn,A);uB.t.value=A.texture;uB.s.value.set(1/W,0);go(r,bl,B);uB.t.value=B.texture;uB.s.value.set(0,1/H);go(r,bl,A);
       uE.t.value=A.texture;uE.d.value=rb.texture;uE.p.value=E[n].texture;uE.k.value.set(cut?1:1-Math.exp(-d/.38),cut?1:1-Math.exp(-d/.10));uE.asp.value=sz/sy;const S=gradePass.uniforms.uSun.value,q=_sunP.z<1&&_sunP.z>-1,ed=Math.max(Math.abs(S.x-.5),Math.abs(S.y-.5))*2;uE.sun.value.set(S.x,S.y,q?1-sstep(.97,1.06,ed):0);
@@ -18427,8 +18437,20 @@ composer.addPass(gradePass);
 game.nightPref=(()=>{try{return +(localStorage.getItem('surfpool_night')||0)===1?1:0}catch(e){return 0}})();   /* (an old SUNSET pick comes back as DAY) */setTOD(todFor(SPOT.id),false);   /* night only at the pool */
 setBoard('pro',true);   /* every game starts on the PRO MODEL; the others are a pick away in the menu */setSpot(spotOpen(SPOTS.find(o=>o.id===PROG.spot)||SPOTS[0])&&!plIs(PROG.spot)?PROG.spot:1);game.pickSpot=SPOT.id;
 let pfSc=1;   /* pf1224: how much of the canvas's own resolution the scene is worked out at; the last pass rebuilds the rest */
-function resize(){const w=Math.max(innerWidth,16),h=Math.max(innerHeight,16);renderer.setSize(w,h,false);composer.setPixelRatio(renderer.getPixelRatio()*pfSc);composer.setSize(w,h);
-  camera.aspect=w/h;camera.updateProjectionMatrix();gradePass.uniforms.uAspect.value=w/h;{const W=composer.renderTarget1.width,H=composer.renderTarget1.height;gradePass.uniforms.uTexel.value.set(1/W,1/H);gradePass.uniforms.uUp.value.set(W,H,pfSc<1?1:0)}
+/* fps1224: one number (u, 1 = everything whole) for how much is worked out: first only the water gets fewer points (its own picture, laid on the wave's full-size shape: the surfer, the board, the coast, the drops and the wave's outline stay sharp),
+   and only below one half the scene itself shrinks a little, into a part of the same picture. Nothing is made again, so it can change from one frame to the next */
+const pfKs=(u,wok)=>wok===false?[.72+.28*u,1]:u>.985?[1,1]:u>=.5?[1,.62+.56*(u-.5)]:[.80+.40*u,.62];
+/* the two black bars of the cinema frame always cover the top and the bottom of the picture: what lies behind them is not painted at all (12 px of it stay, for whatever reads its neighbours) */
+const BC={px:0,o:null,rec:false};
+{const el=document.querySelectorAll('#bars i');if(PFD&&el.length===2&&window.ResizeObserver){BC.o=new ResizeObserver(()=>{BC.px=Math.min(el[0].offsetHeight,el[1].offsetHeight)});for(const e of el)BC.o.observe(e)}try{BC.rec=localStorage.getItem('psRec')==='1'}catch(e){}}
+function bcClip(){const h=PFV.h,H=composer.renderTarget1.height,y0=PFV.cb>0?Math.floor(PFV.cb*h):0,y1=PFV.ct>0?Math.ceil(h*(1-PFV.ct)):h,on=y0>0||y1<h;for(const t of [composer.renderTarget1,composer.renderTarget2,scenePass.ms]){t.scissorTest=on;t.scissor.set(0,y0,on?PFV.w:t.width,on?y1-y0:t.height)}PFV.m.y=(y1-.5)/H;PFV.n.set(0,y0>0?(y0+.5)/H:0)}
+function bcSet(){let c=BC.px>24&&!BC.rec&&!bokeh.enabled&&window.__bc24!==0?(BC.px-12)/Math.max(innerHeight,16):0,t=c,b=c;if(c){const S=gradePass.uniforms.uSun.value;if(_sunP.z<1&&_sunP.z>-1&&S.x>-.06&&S.x<1.06){if(S.y>1-c-.04&&S.y<1.06)t=0;if(S.y<c+.04&&S.y>-.06)b=0}}   /* the sun behind a bar still throws its light on the rest: that side is painted */
+  if(t!==PFV.ct||b!==PFV.cb){PFV.ct=t;PFV.cb=b;bcClip()}return t>0||b>0}
+{const r0=composer.render;composer.render=function(d){const on=PFD&&bcSet();if(!on)return r0.call(this,d);const h=Math.max(innerHeight,16);renderer.setScissor(0,PFV.cb*h,Math.max(innerWidth,16),h*(1-PFV.cb-PFV.ct));renderer.setScissorTest(true);try{return r0.call(this,d)}finally{renderer.setScissorTest(false)}}}
+function pfVp(u){const A=composer.renderTarget1,B=composer.renderTarget2,W=A.width,H=A.height;PFV.wok=!!(NG.wready&&NG.wready());const Q=pfKs(u,PFV.wok),k=Q[0],f=k<.999&&!bokeh.enabled&&!scenePass.ms.samples,w=f?Math.max(8,Math.round(W*k*.5)*2):W,h=f?Math.max(8,Math.round(H*k*.5)*2):H;pfSc=f?k:1;PFV.u=u;PFV.kw=Q[1];
+  A.viewport.set(0,0,w,h);B.viewport.set(0,0,w,h);PFV.w=w;PFV.h=h;PFV.ww=Math.round(w*Q[1]*.5)*2;PFV.wh=Math.round(h*Q[1]*.5)*2;PFV.s.set(w/W,h/H);PFV.m.set((w-.5)/W,(h-.5)/H);const U=gradePass.uniforms;U.uTexel.value.set(1/w,1/h);U.uUp.value.set(w,h,f?1:0);bcClip()}
+function resize(){const w=Math.max(innerWidth,16),h=Math.max(innerHeight,16);renderer.setSize(w,h,false);if(PFD){const c=renderer.domElement;composer._pixelRatio=1;composer.setSize(c.width,c.height)}else{composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h)}
+  camera.aspect=w/h;camera.updateProjectionMatrix();gradePass.uniforms.uAspect.value=w/h;pfVp(PFV.u);
   document.documentElement.style.setProperty('--bar',clamp((h-w/2.2)/2,h*0.045,h*0.115).toFixed(0)+'px')}
 {let rzT=0,rzL=0;addEventListener('resize',()=>{clearTimeout(rzT);const n=performance.now();const go=()=>{if(!pfResize())resize()};if(n-rzL>120){rzL=n;go()}else rzT=setTimeout(()=>{rzL=performance.now();go()},120)})}resize();   /* q1125 freeze: a burst of resize events re-sizes every render target at most every 120 ms */
 // Steady frames matter more than sharp ones: resolution follows what the machine can hold at a locked cadence.
@@ -18437,7 +18459,7 @@ function resize(){const w=Math.max(innerWidth,16),h=Math.max(innerHeight,16);ren
 const QBASE=(()=>{let c=false;try{c=matchMedia('(pointer:coarse)').matches}catch(e){}return (c?Math.min(devicePixelRatio,2.25):Math.min(Math.max(devicePixelRatio,1.5),2.0))})();   /* 2026-11-18 everything 20% sharper (the ceiling and every level below) */   /* perf 2026-11-19 (the user's choice): the 20% is taken back. A Retina screen is drawn at its own 2x again (2.4x drew 44% more pixels than the screen has, the main reason frames ran past 16 ms on an M4), a plain screen at 1.5x, a phone at its own density */   /* sharper ceiling: a computer with a plain 1x screen draws at up to 1.5x and scales down (clean edges), a Retina screen at its full 2x; a phone uses up to 2.25x of its own pixels. The controller below still only climbs there while the frame rate holds */
 const QL=[[2.4,true,0],[2.4,false,0],[2.1,false,0],[1.8,false,0],[1.56,false,0],[1.38,false,0],[1.2,false,0],[1.08,false,0],[0.96,false,0],[0.84,false,0]];   /* perf 2026-11-19: no 4x multisampling at the top level any more. On top of a picture already drawn 1.2x larger than the screen it changed nothing you could see, and it made every frame ~5x slower on the GPU (M4: 9 -> 44 ms); the menu could climb into it and the replay with it */   /* 2026-11-17 resolution, depth of field in replays, multisampling. Multisampling only at the very top: on a fast laptop it cost as much as the whole rest of the frame */
 const QCOARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),QKEY='playsurf_q2';
-const QMIN=QCOARSE?6:(devicePixelRatio>=1.5?4:6);   /* perf1204 (the user: "fluir perfeitamente") one more step allowed (1.56x) when 1.8x cannot hold 60 a second */   /* 2026-11-17 (c) the wave and the surfer are never drawn softer than this (1.3x on a sharp computer screen, 1x otherwise): a soft picture under crisp lettering looked broken. Past it, the frame rate gives way instead */
+const QMIN=QCOARSE?6:(devicePixelRatio>=1.5?4:6);if(!QCOARSE&&devicePixelRatio<1.5)QL[6][0]=Math.max(1,devicePixelRatio);   /* fps1224: a plain screen at its lowest step is drawn at exactly its own points (1.2x, shrunk by the browser, cost 44% more and came out softer) */   /* perf1204 (the user: "fluir perfeitamente") one more step allowed (1.56x) when 1.8x cannot hold 60 a second */   /* 2026-11-17 (c) the wave and the surfer are never drawn softer than this (1.3x on a sharp computer screen, 1x otherwise): a soft picture under crisp lettering looked broken. Past it, the frame rate gives way instead */
 let qLite=false,qCalKey='',qCalRun=false;
 /* Keep controls and motion intact. A cut in 3D pixel cost is preferable to a
    60→30 cadence step, but only on a repeatable pattern, once per live wave. */
@@ -18460,7 +18482,7 @@ function psPaceBudget(inRide,T,late,n){
 /* pf1224 (2026-12-24, the user, full screen on a computer: "travou em diferentes momentos"): the graphics chip needed longer for a frame than the game allowed it, frames piled up and the
    next upload had to wait for all of them (50-130 ms with nothing moving); and every ride spent its first seconds finding its pace. Now a frame is only started when the chip is at most one behind,
    and sharpness, water detail and pace are chosen once, under the LOADING card, and stay. Computers only; window.__pf24=0 = the old way */
-const PF=window.__PF={q:[],a:[],last:0,skip:0,lim:1,ms:0,px:0,lvl:null,cad:0,f:1,over:0,ok:0,bad:false,t:0,n:0,late:0,fan:3,foam:6,mx:.3,ar:0};
+const PF=window.__PF={q:[],a:[],last:0,skip:0,lim:1,ms:0,px:0,lvl:null,cad:0,f:.65,over:0,ok:0,bad:false,t:0,n:0,late:0,fan:3,foam:6,mx:.3,ar:0};
 function pfOn(){return !QCOARSE&&window.__pf24!==0}
 function pfMark(){const gl=renderer.getContext();if(!gl.fenceSync)return;const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!s)return;gl.flush();PF.q.push([s,performance.now()])}
 function pfPoll(){const q=PF.q;if(!q.length)return 0;const gl=renderer.getContext(),n=performance.now();
@@ -18469,27 +18491,58 @@ function pfPoll(){const q=PF.q;if(!q.length)return 0;const gl=renderer.getContex
 function pfEst(){if(PF.a.length<12)return 0;const b=PF.a.slice().sort((x,y)=>x-y);return Math.max(1,b[b.length>>1]-rafD*.5)}   /* what a frame takes the chip, give or take half a refresh */
 function pfCad(ms){const nMin=Math.max(1,Math.ceil(6.9/rafD-0.3));if(rafD>=12)return ms*PF.f>18&&2*rafD<=36?2:1;return clamp(Math.ceil((ms*PF.f*1.03+.5)/rafD),nMin,Math.max(nMin,Math.floor(34/rafD)))}
 function pfPred(ms,l0,l){const a=Math.min(QBASE,QL[l0][0]),b=Math.min(QBASE,QL[l][0]);return ms*(.22+.78*b*b/(a*a))}
-function pfScale(v){if(v===pfSc)return;pfSc=v;resize()}
+function pfScale(v){DY.k=v;pfVp(v)}
 function pfTier(t){PF.fan=[4,2.6,2][t];PF.foam=[9,6,5][t];PF.tr=t;try{if(NG.setTier&&!NG.lite&&NG.tier!==t)NG.setTier(t)}catch(e){}}
-/* under the card: one measurement says how sharp this machine can draw this wave; a second one only when that changes the picture */
-async function pfCal(sync,meter){const meas=async()=>{const a=[];for(let i=0;i<9;i++){const t1=performance.now();tick(1e-4,true);sync();if(i>2)a.push(performance.now()-t1);if(i&1)await flFrame()}a.sort((x,y)=>x-y);return a[a.length>>1]},lg=FL.log.ms=[];
-  const px=innerWidth*innerHeight;
-  if(PF.lvl!==null&&PF.lvl>=QMIN&&PF.ms&&Math.abs(px/PF.px-1)<.02&&PF.tr>0){setQuality(PF.lvl);psLoadProgress(meter,78,100);const m=await meas(),e=m*PF.f;lg.push('='+m.toFixed(1));   /* the same machine, the same window: one look confirms the last wave's settings */
-    if(pfSc<1?(PF.tr===2?e>19:e>13&&e<=25):e>11.5&&e<=15.5){PF.ms=m;PF.cad=pfCad(m);lg.push('cad'+PF.cad);qSave();return}}
-  let l=clamp(qLevel,1,QMIN);pfTier(1);const s0=pfSc;pfSc=1;if(!setQuality(l)&&s0<1)resize();psLoadProgress(meter,77,100);let ms=await meas();lg.push(l+':'+ms.toFixed(1));
-  for(let k=0;k<2;k++){let p=QMIN;for(let i=1;i<=QMIN;i++)if(pfPred(ms,l,i)*PF.f<=14){p=i;break}
-    if(p===l)break;if(p<l&&k)break;l=p;setQuality(l);psLoadProgress(meter,79+2*k,100);await flFrame();ms=await meas();lg.push(l+':'+ms.toFixed(1))}
-  if(l<=2&&ms<7)pfTier(0);
-  else if(l>=QMIN&&ms*PF.f>15.5){pfScale(.84);await flFrame();ms=await meas();lg.push('84:'+ms.toFixed(1));if(ms*PF.f>25){pfTier(2);ms=await meas();lg.push('t2:'+ms.toFixed(1))}}
-  PF.ms=ms;PF.lvl=l;PF.px=innerWidth*innerHeight;PF.cad=pfCad(ms);lg.push('cad'+PF.cad);qSave()}
-function pfRide(){if(!pfOn()||!PF.cad||game.attract)return;cadN=PF.cad;cadHold=4;PF.over=PF.ok=0;PF.bad=false;PF.a.length=0;PF.t=PF.n=PF.late=0}
+/* fps1224 (2026-12-24, the user, full screen: "como se nao tivesse frames por segundo suficientes"): the pace came from the processor's time plus the graphics chip's, one after the other. They work at the same time, so a 75 Hz
+   screen was held at 38 frames a second by a machine that makes 68. Now the card measures frames going out back to back, and during the ride the scene's own size (DY.k) follows the chip's load */
+const DY=window.__DY={k:1,min:0,slow:0,cap:1,capT:0,wait:0,hold:0,ok:0,hi:0,miss:0,qe:0,qs:0,gt:0,js:0,tq:[],ext:undefined,cur:null,late:0,n:0,t:0,bad:0,sk:0,sn:0,ld:.8};
+function dyBeg(){const gl=renderer.getContext();if(DY.ext===undefined)try{DY.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||null}catch(e){DY.ext=null}if(!DY.ext||DY.tq.length>3)return;const q=DY.free&&DY.free.pop()||gl.createQuery();gl.beginQuery(DY.ext.TIME_ELAPSED_EXT,q);DY.cur=q}
+function dyEnd(){if(!DY.cur)return;const gl=renderer.getContext();gl.endQuery(DY.ext.TIME_ELAPSED_EXT);DY.tq.push(DY.cur);DY.cur=null}
+function dyRead(){const gl=renderer.getContext(),F=DY.free||(DY.free=[]);let r=0;while(DY.tq.length&&gl.getQueryParameter(DY.tq[0],gl.QUERY_RESULT_AVAILABLE)){const q=DY.tq.shift(),v=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;F.push(q);if(v>.5&&v<200)r=Math.max(r,v)}if(r&&gl.getParameter(DY.ext.GPU_DISJOINT_EXT))r=0;return r}
+const dyCh=new MessageChannel();dyCh.port1.onmessage=()=>{const q=PF.q,n=q.length;if(n<2){DY.qe=0;return}pfPoll();DY.qe=q.length>=n?1:0};   /* just after a frame is sent: is the one before it still being drawn? */
+/* once a frame: the chip's load against the time a frame has. Over it: a little smaller at once. Room to spare: slowly back up. */
+function pfDyn(ms,T,inRide,frozen){const L0=DY.ext?dyRead():0;if(L0)DY.gt=L0;const late=ms>T+rafD*.6,miss=DY.miss>0&&(!L0||L0>T*.68);DY.miss=0;
+  const L=L0?L0/T:miss?1.25:DY.qe?1.03:DY.ext?0:DY.qs?.86:.6;if(L)DY.ld+=(L-DY.ld)*.2;
+  DY.sk+=pfSc;DY.sn++;const k=DY.k;let v=k;if(DY.wait>0)DY.wait--;
+  else if(L>.88||miss){DY.ok=0;if(++DY.hi>=2||miss||L>1.05){DY.hi=0;v=Math.max(0,k-clamp((Math.max(L,miss?.97:0)-.84)/Math.max(L,.8)*1.1,.05,.30));if(DY.upT&&DY.upN<24){DY.cap=Math.max(.1,k-.04);DY.capT=T*260}DY.upT=0;DY.wait=2;DY.hold=T*18}}
+  else{DY.hi=0;if(DY.hold>0)DY.hold-=T;if(L&&L<(L0?.70:.9)){if(++DY.ok>=(L0?6:L<.7?14:50)&&DY.hold<=0&&k<DY.cap){v=Math.min(DY.cap,k+(L0?clamp((.75-DY.ld)*.45,.03,.10):.04));if(v>.96)v=1;if(L0&&DY.ld*pfAr(PF.lvl===null?QMIN:PF.lvl,v)/pfAr(PF.lvl===null?QMIN:PF.lvl,k)>.78)v=k;else{DY.ok=0;DY.upT=1;DY.upN=0}}}else if(L)DY.ok=Math.max(0,DY.ok-3)}
+  if(DY.upT)DY.upN++;if(DY.capT>0){DY.capT-=T;if(DY.capT<=0)DY.cap=1}
+  if(v!==k||PFV.wok!==!!(NG.wready&&NG.wready())){DY.k=v;pfVp(v)}
+  DY.t+=ms;DY.n++;if(late)DY.late++;
+  if(DY.t>=700){const bad=DY.late>DY.n*.3&&(DY.k<=.001||DY.js>T*.9);DY.t=DY.n=DY.late=0;
+    if(inRide&&game.waveAge>2&&DY.gt&&PF.ms){PF.f=clamp(PF.f+(DY.gt*pfAr(PF.lvl,1)/pfAr(PF.lvl,DY.k)/PF.ms-PF.f)*.3,.25,1.4);if(DY.slow&&cadN>1&&DY.gt<.42*T)DY.slow=0}   /* what the card's figure is worth in a real ride */
+
+    if(bad){if(++DY.bad>=2){DY.bad=0;if(frozen&&!pThin)pThin=1;else if(frozen&&!qLite){qLite=true;bloom.enabled=false}else if((cadN+1)*rafD<=36){cadN++;if(inRide){PF.cad=cadN;DY.slow=1}}else if(!frozen)return false}}else DY.bad=0}
+  return frozen||DY.k<DY.cap-.001}
+/* frames as fast as this machine makes them, two on the way: milliseconds a frame */
+/* one frame at a time, the middle value of six: frames sent in a burst made the driver stop for seconds on a computer short of memory */
+async function pfThru(){const gl=renderer.getContext(),px=new Uint8Array(4),a=[];for(let i=0;i<9;i++){const t=performance.now();tick(1e-4,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>2)a.push(performance.now()-t);if(i&1)await flFrame()}a.sort((x,y)=>x-y);return a[a.length>>1]}
+/* behind the LOADING card: frames at each size of the water until the driver has nothing left to build and they come out one after the other; what it had to build would otherwise be a freeze in the ride */
+async function pfCalm(need,max){const gl=renderer.getContext(),px=new Uint8Array(4),a0=performance.now(),U=[1,.6,.3],lg=FL.log.calma=[];let ok=0,i=0;
+  while(ok<need&&performance.now()-a0<max){pfScale(U[i++%3]);const t=performance.now();tick(1e-4,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-t;ok=d<90?ok+1:0;lg.push([PFV.u,Math.round(d)]);await flFrame()}
+  pfScale(1);return Math.round(performance.now()-a0)}
+const pfAr=(l,u)=>{const r=Math.min(QBASE,QL[l][0]),Q=pfKs(u,PFV.wok),k=Q[0]*Q[0];return .07+r*r*(.19+.19*k+.55*k*Q[1]*Q[1])};   /* the last passes, the scene without its water, the water */
+/* t: ms a frame at step l and size k. The pace that shows at least ~50 a second; a faster one when the picture stays whole, a slower one only when even the smallest size cannot hold it */
+function pfPlan(t,l,k){t*=PF.f;const a=pfAr(l,k),at=(L,K)=>t*pfAr(L,K)/a,n1=Math.max(1,Math.ceil(6.9/rafD-.3));let b=n1;while((b+1)*rafD<=20)b++;
+  let c=b;for(let i=n1;i<b;i++)if(at(QMIN,.8)<=.80*i*rafD){c=i;break}
+  while(at(QMIN,0)>(DY.slow?1:1.5)*c*rafD&&(c+1)*rafD<=36)c++;
+  const P=c*rafD;let L=QMIN;for(let i=1;i<=QMIN;i++)if(at(i,1)<=.74*P){L=i;break}
+  let K=1;while(K>0&&at(L,K)>.82*P)K=Math.max(0,+(K-.04).toFixed(2));return {c,L,K,t:at(L,1)/PF.f,P}}
+async function pfCal(sync,meter){const lg=FL.log.ms=[],px=innerWidth*innerHeight,go=p=>{PF.cad=p.c;PF.lvl=p.L;PF.ms=p.t;PF.px=px;DY.cap=1;DY.capT=0;pfScale(p.K);lg.push('q'+p.L+' u'+p.K.toFixed(2)+' cad'+p.c+' f'+PF.f.toFixed(2));qSave()};
+  let l=PF.lvl!==null&&Math.abs(px/PF.px-1)<.02?PF.lvl:QMIN;   /* a first visit is measured with the small pictures: nothing big is made only to be thrown away */
+  if(PF.tr===undefined)pfTier(1);pfScale(1);setQuality(l);psLoadProgress(meter,77,100);
+  lg.push('calma'+await pfCalm(PF.wm?2:4,1500));PF.wm=1;const T1=async(d,q)=>(await pfThru(d))||(lg.push('sem'),q);DY.fast=1;let ms=await T1(150,PF.ms&&l===PF.lvl?PF.ms:26),p=pfPlan(ms,l,1);lg.push(l+':'+ms.toFixed(1));
+  if(p.L!==l){const l0=l;l=p.L;setQuality(l);psLoadProgress(meter,80,100);await flFrame();ms=await T1(130,ms*pfAr(p.L,1)/pfAr(l0,1));lg.push(l+':'+ms.toFixed(1));p=pfPlan(ms,l,1);if(p.L<l)p.L=l}
+  {const t=p.L<=2&&ms<.45*p.P?0:p.K<.99||PF.tr===2&&pfPlan(ms*1.35,l,1).K<.99?2:1;   /* a machine that cannot hold the whole picture has always had the water's lighter reflection (level 2): it keeps it, and the time saved goes into sharper water */
+    if(t===2&&PF.tr!==2){pfTier(2);await flFrame();ms=await T1(120,ms*.85);lg.push('t2:'+ms.toFixed(1));p=pfPlan(ms,l,1);if(p.L<l)p.L=l}else pfTier(t)}if(p.L!==l)setQuality(p.L);DY.fast=0;go(p)}
+function pfRide(){if(!pfOn()||!PF.cad||game.attract)return;cadN=PF.cad;DY.bad=DY.t=DY.n=DY.late=DY.miss=DY.qe=DY.sk=DY.sn=0;DY.hold=0;cadHold=4;PF.over=PF.ok=0;PF.bad=false;PF.a.length=0;PF.t=PF.n=PF.late=0}
 /* in a ride on a fast screen (over ~85 Hz): the pace found under the card stays. Only when it truly does not hold does it go one refresh slower, once, and the next card knows */
 function pfPace(ms,T,nMin,inRide){PF.t+=ms;PF.n++;if(ms>T+rafD*.6)PF.late++;if(PF.t<500)return true;const bad=PF.late>PF.n*.25;PF.t=PF.n=PF.late=0;
   if(bad){PF.ok=0;if(++PF.over>=2){PF.over=0;if((cadN+1)*rafD>36)return false;cadN++;PF.bad=true;if(inRide){PF.cad=cadN;PF.f=Math.min(1.5,PF.f*1.08)}}return true}
   PF.over=0;const e=pfEst();if(!PF.bad&&cadN>nMin&&e&&e*1.2+1<(cadN-1)*rafD){if(++PF.ok>=6){PF.ok=0;cadN--;PF.cad=cadN;PF.f=Math.max(1,PF.f*.93)}}else PF.ok=0;return true}
 /* the window grew or shrank (full screen in the middle of a ride): the picture is being made again anyway, so it is made at the size this machine can hold */
-function pfResize(){if(!pfOn()||!PF.ms||PF.lvl===null)return false;const px=innerWidth*innerHeight,k=px/PF.px;if(k>.8&&k<1.25)return false;let l=QMIN;const l0=PF.lvl,m0=PF.ms*k;for(let i=1;i<=QMIN;i++)if(pfPred(m0,l0,i)*PF.f<=14){l=i;break}
-  PF.ms=pfPred(m0,l0,l);const s0=pfSc;pfSc=l>=QMIN&&(s0<1?PF.ms:PF.ms*PF.f)>15.5?.84:1;if(s0<1&&pfSc===1)PF.ms*=1.17;if(s0===1&&pfSc<1)PF.ms*=.85;PF.lvl=l;PF.px=px;PF.cad=pfCad(PF.ms);if(game.state==='ride'&&!game.attract)pfRide();const r0=renderer.getPixelRatio();setQuality(l);qSave();return Math.abs(renderer.getPixelRatio()-r0)>1e-3}
+function pfResize(){if(!pfOn()||!PF.ms||PF.lvl===null)return false;const px=innerWidth*innerHeight,k=px/PF.px;if(k>.8&&k<1.25)return false;let l=QMIN;const l0=PF.lvl;if(game.state==='ride'&&!game.attract&&game.waveAge>1&&DY.ext&&DY.gt)PF.f=clamp(1.12*DY.ld*cadN*rafD*pfAr(l0,1)/pfAr(l0,DY.k)/PF.ms,.25,1.4);const m0=PF.ms*(.07+.93*k);   /* fps1224: in a ride the card has just said what a frame costs */
+  {const p=pfPlan(m0,l0,1);l=p.L;PF.ms=p.t;PF.lvl=l;PF.px=px;PF.cad=p.c;DY.k=p.K;DY.cap=1;DY.capT=0;PFV.u=p.K}if(game.state==='ride'&&!game.attract)pfRide();const r0=renderer.getPixelRatio();setQuality(l);qSave();return Math.abs(renderer.getPixelRatio()-r0)>1e-3}
 function warmNew(){const W=warmNew.W||(warmNew.W=new WeakSet());   /* perf1204: draw once, under the LOADING card, every mesh never drawn before */
   try{if(SPOT.id===6&&!CL.built)clBuild()}catch(e){}try{if(SPOT.id===6&&CL.built&&RIG.kGLB)for(const p of CL.pass)if(p.kind==='kayak'&&p.K&&!p.K.glb)rgKidHead(p.K)}catch(e){}try{cnpcMake()}catch(e){}
   const sm=[],sv=new Map();scene.traverse(q=>{if(!(q.isMesh||q.isPoints||q.isLine||q.isSprite)||W.has(q))return;W.add(q);sm.push([q,q.frustumCulled,q.visible]);q.frustumCulled=false;q.visible=true;for(let a=q.parent;a&&a!==scene;a=a.parent)if(!sv.has(a)){sv.set(a,a.visible);a.visible=true}});
@@ -18622,9 +18675,8 @@ const QDEF=(()=>{let t=1;try{const gl=renderer.getContext(),e=gl.getExtension('W
 setQuality(qRideL===null?QDEF:qRideL);   /* where this machine settled last time, or the first guess */
 // one step down that really changes something (on a 1x screen several levels share the same resolution)
 function qStepDown(n){const l0=qLevel;let ok=false;n=n||1;for(let l=l0+1;l<=qFloor&&n>0;l++)if(setQuality(l)){ok=true;n--}if(!ok)setQuality(l0);return ok}   /* n steps that each change something */
-function autoQuality(ms,T,nMin){if(window.__qHold)return;if(ms>250||document.visibilityState!=='visible'||TR.on||performance.now()<qQuiet){qBuf.length=0;qWin=0;return}   /* a wave starting or a cut between waves is not the machine being slow */
+function autoQuality(ms,T,nMin){if(window.__qHold)return;if(pfOn()&&ms<=250&&document.visibilityState==='visible'){const R=!game.attract&&!game.replay&&game.state==='ride';if(pfDyn(ms,T,R,!game.attract&&(game.state==='ride'||game.state==='end'||!!game.replay))){qBuf.length=0;qWin=0;return}}if(ms>250||document.visibilityState!=='visible'||TR.on||performance.now()<qQuiet){qBuf.length=0;qWin=0;return}   /* a wave starting or a cut between waves is not the machine being slow */
   const inRide=game.state==='ride'&&!game.attract&&!game.replay,frozen=!game.attract&&(game.state==='ride'||game.state==='end'||!!game.replay);   /* perf 2026-11-19: the end of the ride and its replay keep the picture too. The replay used to try a sharper level every second and a half: each step re-sized every render target (a 40-140 ms freeze) and could reach the heaviest level, so the replay stuttered while the player watched it */
-  if(frozen&&rafD<12&&pfOn()&&pfPace(ms,T,nMin,inRide))return;
   qBuf.push(ms);qWin+=ms;
   /* cd23: above ~85 frames a second, frames that do not hold cost the extra speed at once, never the glow, the spray or the sharpness */
   const cdFast=WFL.__cd23!==0&&T<11.9&&(cadN+1)*rafD<=17.5,cdBack=()=>{cadFail++;cadN++;cadHold=cadBack;cadBack=Math.min(cadBack*2,40);qBuf.length=0;qWin=0;prOk=prN=0};
@@ -18654,9 +18706,9 @@ function autoQuality(ms,T,nMin){if(window.__qHold)return;if(ms>250||document.vis
   else if(avg<T*1.03){qUp=0;if(!inRide&&!qLock&&qLevel>0&&--qCool<0){qUp=setQuality(qLevel-1)?1:0;qCool=game.attract?Math.min(qBack,1):qBack}else if(!inRide)qSave()}}  // holding the cadence comfortably: try one step up (never in a ride; quicker on the menu, where it is looking for this machine's level)
 
 const shotPool=[],pv=new V3;
-function grab(){const c=renderer.domElement,zoom=1.2;let sw=c.width/zoom,sh=sw*9/16;if(sh>c.height/zoom){sh=c.height/zoom;sw=sh*16/9}
+function grab(){const c=renderer.domElement,zoom=1.2;let sw=c.width/zoom,sh=sw*9/16;const cH=c.height*Math.max(PFV.ct,PFV.cb),bH=c.height-2*cH;if(sh>Math.min(c.height/zoom,bH)){sh=Math.min(c.height/zoom,bH);sw=sh*16/9}
   pv.copy(sf.mode==='wipe'?VC.F:sf.pos);pv.y+=0.6;pv.project(camera);
-  const cx=clamp((pv.x*.5+.5)*c.width,sw/2,c.width-sw/2),cy=clamp((1-(pv.y*.5+.5))*c.height,sh/2,c.height-sh/2);
+  const cx=clamp((pv.x*.5+.5)*c.width,sw/2,c.width-sw/2),cy=clamp((1-(pv.y*.5+.5))*c.height,cH+sh/2,c.height-cH-sh/2);
   let cv=shotPool.find(k=>k!==sf.airShot&&!game.photos.some(p=>p.cv===k));if(!cv){cv=document.createElement('canvas');cv.width=480;cv.height=270;shotPool.push(cv)}
   cv.getContext('2d').drawImage(c,cx-sw/2,cy-sh/2,sw,sh,0,0,480,270);return cv}
 
@@ -18704,12 +18756,12 @@ function frame(nowMs){
   if(dR>3&&dR<60){if(dR<rafD*0.75)rafD=dR;else if(dR<rafD*1.3)rafD+=(dR-rafD)*0.05}   // refresh = running average of the normal spacing (the fastest one alone reads low from jitter; spacing the GPU stretched is ignored)
   if(prPend){prPend=false;prN++;if(nowMs-last<=(cadN-1)*rafD*1.15+0.5)prOk++}   // how soon the screen came back after the last frame: room for a faster cadence?
   const nMin=Math.max(1,Math.ceil(6.9/rafD-0.3));if(cadN<nMin)cadN=Math.max(nMin,Math.ceil((16.3-rafD*0.5)/rafD));   /* cadence = refreshes per frame: starts at ~60 fps and goes faster (up to ~144) while the screen keeps coming back early */
-  const gate=cadN*rafD-rafD*0.5,pfQ=pfOn()?pfPoll():0;if(nowMs-last<gate)return;if(pfQ>PF.lim){PF.skip++;return}
+  const gate=cadN*rafD-rafD*0.5,pfQ=pfOn()?pfPoll():0;if(nowMs-last<gate)return;if(pfQ>(cadN*rafD<17.5?Math.max(2,PF.lim):PF.lim)){PF.skip++;DY.miss++;return}DY.qs=pfQ;
   const dtRaw=Math.max(0,(nowMs-last)/1000),dtR=Math.min(dtRaw,0.05);last=nowMs;prPend=true;
   if(psRotationSync()||game.paused||window.__manual||innerWidth<16||qCalRun){return}
   if(mwStep(dtR))return;   /* mw1224 */
   autoQuality(dtRaw*1000,cadN*rafD,nMin);
-  try{tick(dtR,true);if(pfOn())pfMark();tkErr=0;if(!psFrameShown){psFrameShown=true;window.psFirstBoot.frameOk()}}catch(e){if(++tkErr===1){console.error(e);try{window.dispatchEvent(new ErrorEvent('error',{message:'tick: '+((e&&e.message)||e)}))}catch(_){}}if(tkErr===30&&game.state==='ride'&&!game.attract)try{endRide('wipe')}catch(_){}}}   /* q1125 freeze: a frame that throws no longer freezes the picture for good: after half a second of them the ride ends (as a wipeout: no Full Ride bonus, XP boost or trophies for a crash) */
+  try{const pfo=pfOn(),t0=pfo?performance.now():0;if(pfo)dyBeg();try{tick(dtR,true)}finally{if(pfo)dyEnd()}if(pfo){pfMark();dyCh.port2.postMessage(0);DY.js+=(performance.now()-t0-DY.js)*.1}tkErr=0;if(!psFrameShown){psFrameShown=true;window.psFirstBoot.frameOk()}}catch(e){if(++tkErr===1){console.error(e);try{window.dispatchEvent(new ErrorEvent('error',{message:'tick: '+((e&&e.message)||e)}))}catch(_){}}if(tkErr===30&&game.state==='ride'&&!game.attract)try{endRide('wipe')}catch(_){}}}   /* q1125 freeze: a frame that throws no longer freezes the picture for good: after half a second of them the ride ends (as a wipeout: no Full Ride bonus, XP boost or trophies for a crash) */
 const GSPD=0.885;   /* game speed: everything runs at about 88% of real time (2026-11-19 a touch slower again: smaller steps per frame read smoother) */
 /* the intro reel: while the player picks a stance, the demo behind the menu cuts every few seconds to another wave, another camera and other weather,
    dropped straight into the middle of a ride; each cut is washed across by a sheet of white water (washCut), never a dip to black */
@@ -19067,7 +19119,7 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
    U.uShdK.value=sf.visible&&game.state!=='menu'&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')?(1-0.85*TOD.value)*clamp(1-sf.h*0.2,0.4,1):0}skyMat.uniforms.uTime.value=clockT;
   gradePass.uniforms.uTime.value=clockT;{const W=game.wo;let w=0;if(W){W.t+=dtR;const t=W.t-W.dl;w=t<0?0:t<W.up?sstep(0,W.up,t):t<W.up+W.hold?1:1-sstep(0,W.dn,t-W.up-W.hold);if(t>W.up+W.hold+W.dn)game.wo=null;w*=W.K}gradePass.uniforms.uWhite.value=w*sstep(0.25,0.8,camGP)}gradePass.uniforms.uExp.value=renderer.toneMappingExposure;{_sunP.copy(SUN).multiplyScalar(900).add(camera.position).project(camera);const on=_sunP.z<1&&Math.abs(_sunP.x)<1.15&&Math.abs(_sunP.y)<1.15;   // lens flare follows the sun on screen
     gradePass.uniforms.uSun.value.set(_sunP.x*0.5+0.5,_sunP.y*0.5+0.5);gradePass.uniforms.uWarm.value=LSON.value;gradePass.uniforms.uSunK.value=on&&LSON.value<.5?(1-0.75*TOD.value)*(1-0.6*DAWN.value)*(1-DUSK.value)*(1-0.9*RAIN.value)*(1-sstep(0.85,1.15,Math.max(Math.abs(_sunP.x),Math.abs(_sunP.y)))):0}   /* a low sun flares soft and warm */bokeh.uniforms.focus.value=damp(bokeh.uniforms.focus.value,camFocus,8,dtR);bokeh.enabled=QL[qLevel][1]&&!!game.replay&&!game.attract;   /* depth of field only for the replay: live, nothing goes soft */partMat.uniforms.uRep.value=damp(partMat.uniforms.uRep.value,game.replay&&!game.attract?1:0,6,dtR);
-  partMat.uniforms.uScale.value=(renderer.domElement.height*pfSc)/(2*Math.tan(camera.fov*DEG/2));partMat.uniforms.uAsp.value=camera.aspect;
+  partMat.uniforms.uScale.value=PFV.h/(2*Math.tan(camera.fov*DEG/2));partMat.uniforms.uAsp.value=camera.aspect;
   hudAcc+=dtU;if(!draw)return;
   {const hv=mapUp(),rv=riderG.visible,bv=boardG.visible,wv=wakeMesh.visible,sv=shadowM.visible;if(hv){riderG.visible=boardG.visible=wakeMesh.visible=shadowM.visible=false}   /* 2026-11-19 behind the wave map only the wave breaking: no surfer, board, wake or shadow in the way */
   if(BUCKET&&BUCKET.on)bucketDraw();else{drawCarveFan(dt);lqDraw();}
@@ -19509,7 +19561,7 @@ const partMat=new THREE.ShaderMaterial({
 varying float vLpR,vLpOn;uniform float uGx;varying vec3 vGs;varying float vGl;
 attribute float aWh;varying float vWh;
 #ifdef PFM
-uniform vec4 uKo,uKq;
+uniform vec4 uKo,uKq;uniform float uKs,uKv;
 #ifdef TAU
 varying float vTa;
 #else
@@ -19531,8 +19583,9 @@ float kLs(vec2 q){return 2.*lpNF.x*lpNF.y/(lpNF.y+lpNF.x-(texture2D(lpDep,q).x*2
 #ifndef KFAN
         if(kt>uKo.w&&lpOn>.5){vec4 l4=vec4(kLs(kq+vec2(kd.x,0.)),kLs(kq-vec2(kd.x,0.)),kLs(kq+vec2(0.,kd.y)),kLs(kq-vec2(0.,kd.y)));kT*=1.-smoothstep(.12,.3,max(max(l4.x,l4.y),max(l4.z,l4.w))/min(min(l4.x,l4.y),min(l4.z,l4.w))-1.);}   /* the puffs that cross the edge of the lip all stay */
 #endif
-        float kk=min(1.,mix(10.,uKo.w,kT)/max(kt,.01));kk*=mix(smoothstep(.02,.16,vA)*mix(1.-smoothstep(36.,72.,ps),1.,max(vF,vK)),1.,smoothstep(.55,1.,kk));   /* where there is plenty: the faintest go first, and the big smooth ones, which show nothing the layer below does not */
+        float kk=min(1.,mix(min(10.,2.*uKo.w),uKo.w,kT)/max(kt,.01));kk*=mix(smoothstep(.02,.16,vA)*mix(1.-smoothstep(36.,72.,ps),1.,max(vF,vK)),1.,smoothstep(.55,1.,kk));   /* where there is plenty: the faintest go first, and the big smooth ones, which show nothing the layer below does not */
         kk=mix(1.,kk,smoothstep(6.,14.,ps));vA*=1.-smoothstep(kk,kk+.05,fract(aSeed.x*3.31+aSeed.y*9.17));
+        if(uKv>.001){float kx=vA/uKv,kh=.75*fract(aSeed.x*11.31+aSeed.y*19.7);if(kx<1.)vA=mix(vA,uKv*smoothstep(kh,kh+.25,kx),smoothstep(14.,36.,ps)*smoothstep(1.,1.8,(length((kq-uKq.xy)*uKo.xy)-.5*ps)/uKq.z)*smoothstep(.25,.8,kt));}   /* fps1224: many nearly clear puffs, one over the other, become a few that add up to the same veil; not in front of him: there every one stays as it was */
 #ifdef KFAN
         if(vA>.004&&lpOn>.5&&vFan>.5&&ps>10.){kd*=1.2;float kf=max(kLs(kq),max(max(kLs(kq+kd),kLs(kq-kd)),max(kLs(kq+vec2(kd.x,-kd.y)),kLs(kq+vec2(-kd.x,kd.y))))),a0=max(1.2,.33*uFanPull);if(vTz-kf>a0+max(1.3,.35*uFanPull)||gl_Position.w>kf)vA=0.;}   /* a drop wholly inside or behind the water is not there: do not paint it with nothing */
 #endif
@@ -19540,7 +19593,7 @@ float kLs(vec2 q){return 2.*lpNF.x*lpNF.y/(lpNF.y+lpNF.x-(texture2D(lpDep,q).x*2
 #endif
 gl_PointSize=clamp(ps,0.,mix(380.-150.*uRep,64.,vW));if(vA<0.004)gl_Position=vec4(2.,2.,2.,1.);
 #if defined(PFM)&&defined(TAU)
-      {float p8=ps*.125,ts=max(1.,p8);vTa=min(1.,p8*p8);gl_PointSize=ts;if(ps<3.||vW>.5)gl_Position=vec4(2.,2.,2.,1.);}
+      {float p8=ps*uKs,ts=max(1.,p8);vTa=min(1.,p8*p8);gl_PointSize=ts;if(ps<3.||vW>.5)gl_Position=vec4(2.,2.,2.,1.);}
 #endif
 
       vStr=0.;vDir=vec2(uW2>0.5?0.:1.,0.);if(vK+vW>0.5||uW2>0.5){vec4 p1=projectionMatrix*viewMatrix*vec4(position+aV*0.06,1.);vec2 d=(p1.xy/p1.w-gl_Position.xy/gl_Position.w)*vec2(uAsp,1.);float dl=length(d);vDir=dl>1e-5?vec2(d.x,-d.y)/dl:vec2(1.,0.);}
@@ -19566,7 +19619,7 @@ gl_PointSize=clamp(ps,0.,mix(380.-150.*uRep,64.,vW));if(vA<0.004)gl_Position=vec
     float fsA(){return vFan>0.5?fsD(1.1)*tdA():(vF<0.5&&vLpOn<0.5?fsD(0.6):1.);}   /* the spray of ordinary turns too (the ladder up the face at Chicama); foam lying on the water is left alone */
     void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;
       if(vK>0.5){float al=dot(c,vDir),ac=dot(c,vec2(-vDir.y,vDir.x));   /* 2026-11-18 a streak of the water fan: a thin sheet of water drawn out along its flight, in fine parallel strands with gaps between them */
-        if(abs(al)>=0.5||abs(ac)>=0.3)discard;   /* perf 2026-11-19: outside its strip the streak is fully clear (sh = 0): skip the texture reads there */
+        if(abs(al)>=0.5||abs(ac)>=0.3||vFan>.5&&uF20>.999&&dot(vec2(al,ac*1.65),vec2(al,ac*1.65))>.2256)discard;   /* perf 2026-11-19: outside its strip the streak is fully clear (sh = 0): skip the texture reads there */
         float st=texture2D(uNoise,vec2(ac*3.2+vS.x*7.,al*0.25+vS.y)).a,st2=texture2D(uNoise,vec2(ac*7.5+vS.y*5.,al*0.4)).b;
         float strands=smoothstep(0.42,0.70,st*0.65+st2*0.35);
         float sh=mix((1.-smoothstep(0.30,0.50,abs(al)))*(1.-smoothstep(0.10,0.30,abs(ac))),1.2*(1.-smoothstep(0.14,0.50,length(vec2(al,ac*1.65)))),vFan>0.5?uF20:1.)*(0.35+0.65*strands);
@@ -19738,11 +19791,12 @@ function fanSplitOnFall(i,strength){
 }
 function lvStep(dt){const thin=lvCap()<LN;LV.gb=Math.min(LV.gbMax*(thin?0.4:1),LV.gb+LV.gbR*(thin?0.4:1)*dt);
   if(!lHi){lAct=0;return}
-  const CW13=WFL.__cw13!==0,hd=Math.exp(-LV.hd*dt),vr=1-Math.exp(-LV.vr*dt),fo=K5.fo,R=Math.random;let act=0;
+  const CW13=WFL.__cw13!==0,np=pfNp,h2=np===1?dt:np===2?pfD1+pfD2:pfD1+pfD2+pfD3+dt,hd1=Math.exp(-LV.hd*dt),vr1=1-Math.exp(-LV.vr*dt),hd2=np>1?Math.exp(-LV.hd*h2):hd1,vr2=np>1?1-Math.exp(-LV.vr*h2):vr1,fo=K5.fo,R=Math.random;let act=0;
   for(let j=0;j<lHi;j++){if(lLife[j]<=0)continue;lLife[j]-=dt;const n=j*2;if(lLife[j]<=0){lSA[n]=0;continue}
-    const b=j*3,ty=lTy[j],u=1-lLife[j]/lMax[j];lB[j]+=dt;
+    const b=j*3,nb=lB[j]===0;lB[j]+=dt;if(np>1&&!nb&&((j+endFrames)&(np-1))){lP[b]+=lV[b]*dt;lP[b+1]+=lV[b+1]*dt;lP[b+2]+=lV[b+2]*dt;act++;continue}
+    const h=nb?dt:h2,hd=nb?hd1:hd2,vr=nb?vr1:vr2,ty=lTy[j],u=1-lLife[j]/lMax[j];
     lV[b]*=hd;lV[b+2]*=hd;lV[b+1]+=(-lVt[j]-lV[b+1])*vr;   /* the air holds it back: it hangs, then drifts down */
-    let ci=nearCol(lP[b]);if(CW13&&lV[b+1]<0&&K5.bk>0&&colH[ci]>0.5){const fz=lP[b+2]-colCZ[ci]-0.25;if(fz>0)lV[b+2]-=K5.bk*0.22*Math.min(1,fz/1.5)*dt}
+    let ci=nearCol(lP[b]);if(CW13&&lV[b+1]<0&&K5.bk>0&&colH[ci]>0.5){const fz=lP[b+2]-colCZ[ci]-0.25;if(fz>0)lV[b+2]-=K5.bk*0.22*Math.min(1,fz/1.5)*h}
     lP[b]+=lV[b]*dt;lP[b+1]+=lV[b+1]*dt;lP[b+2]+=lV[b+2]*dt;ci=nearCol(lP[b]);
     if(CW13&&colH[ci]>0.5){let zw=colCZ[ci]-0.3,bz=zw-lP[b+2];if(bz>0&&WFL.__fan20!==0){const wz=f20Wall(ci,lP[b+1]);if(wz<zw){zw=wz+0.06;bz=zw-lP[b+2]}}if(bz>0){if(bz>2.0){lLife[j]=0;lSA[n]=0;continue}lP[b+2]=zw+Math.min(bz,1.2)*0.6;if(lV[b+2]<0)lV[b+2]*=-0.6}}   /* cw13: never behind the wave */
     const Hc=Math.max(0.6,colH[ci]||1),D=Math.max(0.9,LV.dK*Hc),lo=sstep(lY0[j]-D,lY0[j]-D-Math.max(0.6,0.25*Hc),lP[b+1]);   /* fg1212: it ends on the upper part of the wave */
@@ -19750,7 +19804,7 @@ function lvStep(dt){const thin=lvCap()<LN;LV.gb=Math.min(LV.gbMax*(thin?0.4:1),L
     let a=lA[j]*(1-sstep(LV.f0[ty],1,u))*(1-0.35*u)*(1-lo);if(ty===0)a*=Math.min(1,lB[j]*10);else if(ty===3&&fo<1)a*=fo;   /* mist spreads and thins away; sheets break up; grains last */
     const breakup=ty===0?0:sstep(.025,.23,lB[j]);
     lSA[n]=lS[j]*(ty===0?1:(1-.63*breakup)*(1-.45*lo));lSA[n+1]=lFl[j]+Math.min(a*(1-.48*breakup),4.5);
-    if(ty>=2&&u<0.8&&R()<LV.gR*dt*(1-u))lvG(lP[b],lP[b+1],lP[b+2],lV[b],lV[b+1],lV[b+2],lFl[j],lWh[j],lY0[j]);   /* white water and sheets crumble into grains as they break up */   /* sheets and white water crumble into grains */
+    if(ty>=2&&u<0.8&&R()<LV.gR*h*(1-u))lvG(lP[b],lP[b+1],lP[b+2],lV[b],lV[b+1],lV[b+2],lFl[j],lWh[j],lY0[j]);   /* white water and sheets crumble into grains as they break up */   /* sheets and white water crumble into grains */
     act++}
   lAct=act;while(lHi>0&&lLife[lHi-1]<=0)lHi--;if(!lHi)lHead=0;lDirty=1}
 function lvPaint(){lPts.visible=lAct>0&&!mapUp();if(lPts.visible&&lDirty){lDirty=0;const A=lGeo.attributes;for(const [a,c] of [[A.position,3],[A.aSA,2],[A.aV,3],[A.aWh,1]]){if(typeof a.clearUpdateRanges==='function'){a.clearUpdateRanges();a.addUpdateRange(0,lHi*c)}a.needsUpdate=true}lGeo.setDrawRange(0,lHi)}}
@@ -19780,20 +19834,20 @@ function updateParticles0(dt){const FP9=WFL.__fp9!==0,CW13=WFL.__cw13!==0,LVon=L
       if(pLife[i]<=0)pSA[i*2]=0}
   }
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
-let pfDt=0,pfOn=1,pfDirty=1;
+let pfDt=0,pfOn=1,pfDirty=1,pfNp=1,pfHv=0,pfD1=0,pfD2=0,pfD3=0;
 function updateParticles(dt){   /* pf1223 the same drops, less work: see the note at the top of the patch */
-  pfDirty=1;const sw=window.__pf23;pfOn=sw===0?0:1;if(!pfOn){pfDt=dt;return updateParticles0(dt)}
+  pfDirty=1;const sw=window.__pf23;pfOn=sw===0?0:1;if(!pfOn){pfDt=dt;pfNp=1;return updateParticles0(dt)}
   const FP9=WFL.__fp9!==0,CW13=WFL.__cw13!==0,LVon=LV.on&&WFL.__lvM!==0,SM=WFL.__sm10!==0,FAN=WFL.__fan20!==0,FG=WFL.__fg12!==0,bk=K5.bk,fo=K5.fo,fa=K5.fa,fr=Math.fround;
   try{partMat.uniforms.uF20.value=F20.on;partMat.uniforms.uFanPull.value=FP9?(WFL.__fpPull!==undefined?window.__fpPull:3.6*Math.min(2.5,Math.max(1,w2Scale()))):0}catch(e){}slSplat=0;slF^=1;
   if(pTot-pTail>PN)pTail=pTot-PN;
   fw23Tick(dt);const fwf=FW23.f;
-  const half=sw!==2&&dt<.05,par=endFrames&1,h2=half?dt+pfDt:dt,ga=1-Math.exp(-26*dt),gb=1-Math.exp(-26*h2);pfDt=dt;
+  const pT=rafD*cadN;if(DY.js>.62*pT)pfHv=1;else if(DY.js<.40*pT)pfHv=0;const np=pfNp=sw===2||window.__fan24===0?1:pT<9.5?4:pT<19.5?(pfHv?4:2):1,h2=np===1?dt:np===2?dt+pfD1:dt+pfD1+pfD2+pfD3,ga=1-Math.exp(-26*dt),gb=1-Math.exp(-26*h2);pfD3=pfD2;pfD2=pfD1;pfD1=dt;pfDt=dt;   /* fps1224: every drop moves in every frame; its full sum (air, wall, light, size) goes on some 38 times a second, the drops taking turns */
   for(let c=0,n=pTot-pTail,i=pTail%PN;c<n;c++,i=(i+1===PN?0:i+1)){
     let life=pLife[i];if(!(life>0))continue;
     const a=i*3,b=i*2,mv=pMv[i],mx=pMax[i];if(fwf>0&&mv&&!pFm[i]&&(fwf>=1||(i*0.61803399)%1<fwf))pFm[i]=1;
     if(mv===2){   /* a fine drop */
       const born=life===mx;life=fr(life-dt);pLife[i]=life;
-      if(half&&!born&&((i+par)&1)){pP[a]+=pV[a]*dt;pP[a+1]+=pV[a+1]*dt;pP[a+2]+=pV[a+2]*dt;if(life<=0)pSA[b]=0;continue}
+      if(np>1&&!born&&((i+endFrames)&(np-1))){pP[a]+=pV[a]*dt;pP[a+1]+=pV[a+1]*dt;pP[a+2]+=pV[a+2]*dt;if(life<=0)pSA[b]=0;continue}
       const h=born?dt:h2,k=1-life/mx,d=1-pDr[i]*h;let ci=-1,vx=fr(pV[a]*d),vy=fr(pV[a+1]*d-pGr[i]*h),vz=fr(pV[a+2]*d),x=pP[a],y=pP[a+1],z=pP[a+2];
       if(vy<0&&bk>0){if(CW13){ci=nearCol(x);if(colH[ci]>0.5){const fz=z-colCZ[ci]-0.25;if(fz>0)vz=fr(vz-bk*Math.min(1,fz/1.5)*h*(vz>0?1.6:1))}}
         else{const fz=z-K5.tz;if(fz>-1.2)vz=fr(vz-bk*Math.min(1,(fz+1.2)/1.5)*h*(vz>0?1.6:1))}}
@@ -19807,17 +19861,18 @@ function updateParticles(dt){   /* pf1223 the same drops, less work: see the not
       if(FG&&vy<0&&k>0.3){if(ci<0)ci=nearCol(x);const Hc=Math.max(0.6,colH[ci]||1),D=Math.max(0.7,0.3*Hc),y0=pY0[i]-D;if(k>.4)sz=fr(sz*(1-0.7*sstep(0.4,0.85,k)));
         if(y<y0){const lo=sstep(y0,y0-Math.max(0.5,0.2*Hc),y);if(lo>0){al=fr(al*(1-lo));if(lo>=1)pLife[i]=life=fr(Math.min(life,1e-3))}}}
       pSA[b]=life>0?sz:0;pSA[b+1]=FP9?al+(pFm[i]?200:100):al;continue}
-    life=fr(life-dt);pLife[i]=life;
-    const fd=pFd[i],k=1-life/mx,d=1-pDr[i]*dt;let ci=-1,vx=fr(pV[a]*d),vy=fr(pV[a+1]*d-pGr[i]*dt),vz=fr(pV[a+2]*d),x=pP[a],y=pP[a+1],z=pP[a+2];
-    if(mv&&vy<0&&bk>0){if(CW13){ci=nearCol(x);if(colH[ci]>0.5){const fz=z-colCZ[ci]-0.25;if(fz>0)vz=fr(vz-bk*Math.min(1,fz/1.5)*dt*(vz>0?1.6:1))}}
-      else{const fz=z-K5.tz;if(fz>-1.2)vz=fr(vz-bk*Math.min(1,(fz+1.2)/1.5)*dt*(vz>0?1.6:1))}}
+    const nb=life===mx;life=fr(life-dt);pLife[i]=life;
+    if(np>1&&!nb&&((i+endFrames)&(np-1))){pP[a]+=pV[a]*dt;pP[a+1]+=pV[a+1]*dt;pP[a+2]+=pV[a+2]*dt;if(life<=0)pSA[b]=0;continue}
+    const h=nb?dt:h2,fd=pFd[i],k=1-life/mx,d=1-pDr[i]*h;let ci=-1,vx=fr(pV[a]*d),vy=fr(pV[a+1]*d-pGr[i]*h),vz=fr(pV[a+2]*d),x=pP[a],y=pP[a+1],z=pP[a+2];
+    if(mv&&vy<0&&bk>0){if(CW13){ci=nearCol(x);if(colH[ci]>0.5){const fz=z-colCZ[ci]-0.25;if(fz>0)vz=fr(vz-bk*Math.min(1,fz/1.5)*h*(vz>0?1.6:1))}}
+      else{const fz=z-K5.tz;if(fz>-1.2)vz=fr(vz-bk*Math.min(1,(fz+1.2)/1.5)*h*(vz>0?1.6:1))}}
     x=fr(x+vx*dt);y=fr(y+vy*dt);z=fr(z+vz*dt);
     if(CW13&&mv){if(ci<0)ci=nearCol(x);if(colH[ci]>0.5){let zw=colCZ[ci]-0.3,bz=zw-z;
-      if(bz>0&&FAN){const wz=f20Wall(ci,y);if(wz<zw){zw=wz+0.06;bz=zw-z}else if(bz>0.35){z=fr(z+(bz+0.3)*ga);if(vz<0)vz=fr(vz*-0.4);bz=0}}
+      if(bz>0&&FAN){const wz=f20Wall(ci,y);if(wz<zw){zw=wz+0.06;bz=zw-z}else if(bz>0.35){z=fr(z+(bz+0.3)*(nb?ga:gb));if(vz<0)vz=fr(vz*-0.4);bz=0}}
       if(bz>0){if(bz>2.0)pLife[i]=0;else{z=fr(zw+Math.min(bz,1.2)*0.6);if(vz<0)vz=fr(vz*-0.6)}}}}
     pV[a]=vx;pV[a+1]=vy;pV[a+2]=vz;pP[a]=x;pP[a+1]=y;pP[a+2]=z;
     pSA[b]=pS0[i]+(pS1[i]-pS0[i])*Math.sqrt(k);
-    if(SM&&fd===3){pSA[b]*=1-0.6*sstep(0.35,1,k);if(vy<0&&((i+slF)&1)===0&&Math.random()<dt*5){mfIn=1;emit(pP[a]+rnd(-0.08,0.08),pP[a+1],pP[a+2]+rnd(-0.08,0.08),pV[a]*0.9+rnd(-0.6,0.6),pV[a+1]*0.8+rnd(-0.3,0.3),pV[a+2]*0.9+rnd(-0.6,0.6),rnd(0.35,0.7),FG?0.008:0.012,FG?rnd(0.012,0.022):rnd(0.02,0.035),0.75,8.5,0.5,0);mfIn=0}}
+    if(SM&&fd===3){pSA[b]*=1-0.6*sstep(0.35,1,k);if(vy<0&&(np>1?Math.random()<h*2.5:((i+slF)&1)===0&&Math.random()<dt*5)){mfIn=1;emit(pP[a]+rnd(-0.08,0.08),pP[a+1],pP[a+2]+rnd(-0.08,0.08),pV[a]*0.9+rnd(-0.6,0.6),pV[a+1]*0.8+rnd(-0.3,0.3),pV[a+2]*0.9+rnd(-0.6,0.6),rnd(0.35,0.7),FG?0.008:0.012,FG?rnd(0.012,0.022):rnd(0.02,0.035),0.75,8.5,0.5,0);mfIn=0}}
     pSA[b+1]=fd===3?pAl[i]*Math.min(k*(SM?7:30),1)*(1-sstep(SM?0.55:0.88,1,k))+30:fd===2?pAl[i]*Math.min(k*(SM?7:12),1)*(1-k)*(1.25-0.25*k)+20:pAl[i]*Math.min(k*10,1)*(fd?1-sstep(0.5,1,k):(1-k)*(1-k)*1.6)+(fd?10:0);
     if(fd===3){endEmit(i,dt);if(pV[a+1]<0)slugHit(i)}
     if(fo<1&&fd>=2&&mx-pLife[i]>fa){pSA[b+1]=fd*10+(pSA[b+1]-fd*10)*fo;if(SM)pSA[b]*=0.4+0.6*fo;if(fo<=0){pLife[i]=0;pSA[b]=0}}
@@ -19828,13 +19883,16 @@ function updateParticles(dt){   /* pf1223 the same drops, less work: see the not
     }
     if(LVon&&pLm[i]&&pLife[i]>0.01&&pV[a+1]<0){let sh=fd===3;   /* lv1214 */
       if(fd===2||fd===1||(fd===0&&pS1[i]>0.15*EMS)){if(k>=0.42){const ty=fd===2?3:fd===1?2:1;if(((Math.imul(i,2654435761)>>>0)/4294967296)<LV.mg[ty])lvMig(i,ty);else sh=fd!==0}}
-      if(sh&&pLife[i]>0&&Math.random()<LV.g3*dt){const yy=pSA[b+1];lvG(pP[a],pP[a+1],pP[a+2],pV[a],pV[a+1],pV[a+2],yy>=190?200:(yy>=90?100:0),pWh[i],pY0[i])}}
+      if(sh&&pLife[i]>0&&Math.random()<LV.g3*h){const yy=pSA[b+1];lvG(pP[a],pP[a+1],pP[a+2],pV[a],pV[a+1],pV[a+2],yy>=190?200:(yy>=90?100:0),pWh[i],pY0[i])}}
     if(pLife[i]<=0)pSA[b]=0}
   while(pTail<pTot&&pLife[pTail%PN]<=0)pTail++}
 /* pf1223 what is drawn: the live drops only, packed in the ring's own order (the same blending), instead of the 60 000 places of the ring */
 const dGeo=new THREE.BufferGeometry(),dP=new Float32Array(PN*3),dV=new Float32Array(PN*3),dSA=new Float32Array(PN*2),dSd=new Float32Array(PN*2),dWh=new Float32Array(PN);let dN=0;
 for(const [key,val,n] of [['position',dP,3],['aSA',dSA,2],['aV',dV,3],['aWh',dWh,1],['aSeed',dSd,2]])dGeo.setAttribute(key,new THREE.BufferAttribute(val,n).setUsage(THREE.DynamicDrawUsage));
 function pfRun(i,e,m){const sd=partGeo.attributes.aSeed.array;
+  if(window.__fan24!==0){while(i<e){while(i<e&&!(pSA[i*2]>0))i++;let j=i;while(j<e&&pSA[j*2]>0)j++;const n=j-i;if(!n)break;
+    if(n>23){dP.set(pP.subarray(i*3,j*3),m*3);dV.set(pV.subarray(i*3,j*3),m*3);dSA.set(pSA.subarray(i*2,j*2),m*2);dSd.set(sd.subarray(i*2,j*2),m*2);dWh.set(pWh.subarray(i,j),m);m+=n;i=j}
+    else for(;i<j;i++){const a=i*3,b=i*2,ma=m*3,mb=m*2;dP[ma]=pP[a];dP[ma+1]=pP[a+1];dP[ma+2]=pP[a+2];dV[ma]=pV[a];dV[ma+1]=pV[a+1];dV[ma+2]=pV[a+2];dSA[mb]=pSA[b];dSA[mb+1]=pSA[b+1];dSd[mb]=sd[b];dSd[mb+1]=sd[b+1];dWh[m]=pWh[i];m++}}return m}
   for(;i<e;i++){const b=i*2,q=pSA[b];if(!(q>0))continue;const a=i*3,ma=m*3,mb=m*2;dP[ma]=pP[a];dP[ma+1]=pP[a+1];dP[ma+2]=pP[a+2];dV[ma]=pV[a];dV[ma+1]=pV[a+1];dV[ma+2]=pV[a+2];dSA[mb]=q;dSA[mb+1]=pSA[b+1];dSd[mb]=sd[b];dSd[mb+1]=sd[b+1];dWh[m]=pWh[i];m++}
   return m}
 function pfPaint(){if(!pfDirty)return;pfDirty=0;const w=Math.min(PN,pTot-pTail),s0=pTail%PN,e=s0+w;let m=0;
@@ -19867,7 +19925,7 @@ function slugTick__w5(dt){slNow+=dt;slBud=Math.min(240,slBud+200*dt);
     else o.x-=CP*0.3*dt;
     o.t+=dt;o.acc+=o.n*dt/o.T;let m=0;while(o.acc>=1&&m<60){o.acc--;m++;slugParcel(o)}
     if(o.t>=o.T)o.on=0}}
-function slugHit(i){if((i+slF)&1)return;const x=pP[i*3],y=pP[i*3+1],ci=nearCol(x);if(y>colH[ci]*1.4+0.6)return;
+function slugHit(i){if(pfNp<2&&((i+slF)&1))return;const x=pP[i*3],y=pP[i*3+1],ci=nearCol(x);if(y>colH[ci]*1.4+0.6)return;
   const z=pP[i*3+2],sy=seaY(x,z);if(y>sy+0.06||y<sy-0.9)return;   /* the slug comes down on the water (the face, the top of the wave or its back); far under the surface found = under the curling lip or in the barrel: it keeps falling */
   pLife[i]=0;pSA[i*2]=0;const SMh=WFL.__sm10!==0;if(slSplat>=(SMh?90:40)||(i%(SMh?2:5)))return;slSplat++;if(SMh)emit(x,sy+0.02,z,rnd(-1.2,1.2)-CP*0.3,rnd(0.25,0.7),rnd(-1.2,1.2),rnd(0.3,0.5),0.015,rnd(0.03,0.05),0.45,9,1.2,0);   /* sm1210: a little water spreads */
     /* 2026-11-25 a raindrop sinks; one in five kicks up a tiny splash */
