@@ -3,7 +3,7 @@ const t4Plain=new URLSearchParams(location.search).get("original")==="1";
 const localStorage=window.__t5Store,sessionStorage=window.__t5Session;
 
 import * as THREE from 'three';
-import {ngInit} from '/teste5/water25.js?v=blender2512a';
+import {ngInit} from '/teste5/water25.js?v=blender2512b';
 /* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fx24 __fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21 __pg22 __sp22 __sc22 __ub22 __bt22 __dr22'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -16765,6 +16765,20 @@ function poolLook(){
     mat.fragmentShader='uniform highp float t4On,t4Budget;\n'+s;
     mat.needsUpdate=true;
   };
+  // Teste5: the same Blender color ramp in the compatible water path.
+  // Keep the installed wave geometry, physics, direct reflections and foam.
+  if(t4Args.get('blenderlook')!=='0')for(const m of [waveMat,curMat])patch(m,{},[
+    ['vec3 col=mix(body,refl*uRefT,fres)',`
+      if(t4On>.5){
+        float b5h=clamp(hf,0.,1.);
+        vec3 b5t=mix(mix(vec3(.002,.059,.081),vec3(.002,.104,.123),smoothstep(0.,.40,b5h)),mix(vec3(.006,.22,.186),vec3(.12,.48,.30),smoothstep(.77,1.,b5h)),smoothstep(.40,.77,b5h));
+        const vec3 b5Y=vec3(.2126,.7152,.0722);
+        float b5lum=max(dot(body,b5Y),0.);
+        vec3 b5target=b5t*(b5lum/max(dot(b5t,b5Y),.01));
+        body=mix(body,b5target,.48*(1.-smoothstep(.35,.85,foamA))*(1.-.45*thin));
+      }
+      vec3 col=mix(body,refl*uRefT,fres)`]
+  ]);
   // Far light field. Project the pool deck on a separate vertical plane, anchored to
   // world distance, so its horizontal speed and the occlusion of the sun depend on depth.
   patch(skyMat,{t4Sky:still,t4Deck:tree,t4Walk:walk},[['void main(){vec3 d=normalize(vD);',`
