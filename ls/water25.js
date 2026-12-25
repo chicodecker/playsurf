@@ -48,10 +48,10 @@ void main(){ivec2 px=ivec2(gl_FragCoord.xy),ce=px/ivec2(${CW},${CH});int sl=ce.y
   const rtC = new THREE.WebGLCubeRenderTarget(lite ? 256 : 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }), cubeCam = new THREE.CubeCamera(.5, 4000, rtC); rtC.texture.colorSpace = THREE.NoColorSpace;
   const seaM = new THREE.MeshBasicMaterial({ color: 0x0a4a58, fog: false }), sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), seaM); sea.rotation.x = -Math.PI / 2; sea.position.y = -.25; sea.visible = false; scene.add(sea);
   // ------------------------------------------------------------------ material
-  const uN = { tRip: { value: T.rip }, tFoam: { value: T.foam }, tFoamN: { value: T.foamN }, tCau: { value: T.cau }, tN3: { value: T.n3 }, tVol: { value: rtV.texture }, tBack: { value: rtB.texture }, tCol: { value: tCol }, tEnv: { value: rtC.texture }, uGrid, uEs: { value: new V3(1, .95, .88) }, uSkyE: { value: new V3(.4, .5, .6) }, uSA: { value: new V3(.36, .082, .094) }, uSS: { value: new V3(.0125, .05, .047) }, uWC: { value: new V3(.02, .155, .165) }, uRes: { value: new THREE.Vector2(1, 1) }, uDbg: { value: 0 }, uBt: { value: 99 }, uLp: { value: new THREE.Vector2(9, 9) }, uFlY: { value: -1.7 }, uPx: { value: 900 }, uK: { value: new V4(1, 1, 1, 1) }, uLsF: { value: new V4(1.0, .85, .42, .46) }, uLsG: { value: new V4(.95, .38, .60, .38) }, uLsT: { value: new V3(.23, .36, .15) }, uGl: { value: new V4(.30, .62, .24, .42) }, uGv: { value: new V4(.30, 1.5, .45, .8) }, uGt: { value: new V3(.62, .115, .085) } };
+  const uN = { tRip: { value: T.rip }, tFoam: { value: T.foam }, tFoamN: { value: T.foamN }, tCau: { value: T.cau }, tN3: { value: T.n3 }, tVol: { value: rtV.texture }, tBack: { value: rtB.texture }, tCol: { value: tCol }, tEnv: { value: rtC.texture }, uGrid, uEs: { value: new V3(1, .95, .88) }, uSkyE: { value: new V3(.4, .5, .6) }, uSA: { value: new V3(.36, .082, .094) }, uSS: { value: new V3(.0125, .05, .047) }, uWC: { value: new V3(.02, .155, .165) }, uRes: { value: new THREE.Vector2(1, 1) }, uDbg: { value: 0 }, uBt: { value: 99 }, uLp: { value: new THREE.Vector2(9, 9) }, uFlY: { value: -1.7 }, uPx: { value: 900 }, uK: { value: new V4(1, 1, 1, 1) }, uLsF: { value: new V4(1.0, .85, .42, .46) }, uLsG: { value: new V4(.95, .38, .60, .38) }, uLsT: { value: new V3(.23, .36, .15) }, uGl: { value: new V4(.30, .62, .24, .42) }, uGv: { value: new V4(.30, 1.5, .45, .8) }, uGt: { value: new V3(.62, .115, .085) }, tShm: { value: null }, tRrf: { value: null }, uShM: { value: new THREE.Matrix4() }, uRrM: { value: new THREE.Matrix4() }, uBdM: { value: new THREE.Matrix4() }, uGxK: { value: new V4(0, .5, 0, 0) }, uGxC: { value: new V4(0, -99, 0, 0) }, uGxN: { value: new V4(0, 1, 0, 0) }, uGxO: { value: new V3() }, uGxF: { value: 1 }, uGyF: { value: 1 }, tRp: { value: null }, uRpC: { value: new V4(0, 0, 0, 12) }, uRBa: c.gx ? c.gx.RB.a : { value: [] }, uRBb: c.gx ? c.gx.RB.b : { value: [] } };
   const uniforms = Object.assign({}, U0, uN);
   const dim = { SL, COL, ROW, CW, CH, MC, MA, MB, U00, RT: tip.toFixed(1), RB: (rback - 1).toFixed(1) }, FS = cen(fragment(SKY_GLSL, dim));
-  const D = () => ({ STEPS: +(qp.get('ngs') || (lite ? 3 : 4)), RSTEPS: +(qp.get('ngr') || (lite ? 2 : 3)), HG: lite ? '3.4' : '2.8', BTAPS: lite ? 7 : 12, ...(lite ? { LITE: 1 } : {}) });
+  const D = () => ({ STEPS: +(qp.get('ngs') || (lite ? 3 : 4)), RSTEPS: +(qp.get('ngr') || (lite ? 2 : 3)), HG: lite ? '3.4' : '2.8', BTAPS: lite ? 7 : 12, ...(lite ? { LITE: 1 } : c.gx ? { GX: 1 } : {}) });
   const mk = (x, o) => new THREE.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader: FS, defines: { ...D(), ...x }, side: THREE.DoubleSide, ...o });
   const mA = mk({}), mB = mk({ CURTAIN: 1 }), pA = mk({ PRE: 1 }, { colorWrite: false }), pB = mk({ PRE: 1, CURTAIN: 1 }, { colorWrite: false });
   G.hot = f => { for (const m of G.mats) { m.fragmentShader = cen(f(SKY_GLSL, dim)); m.needsUpdate = true } }; // só para testes: troca o desenho da água sem recarregar o jogo
@@ -69,6 +69,47 @@ void main(){ivec2 px=ivec2(gl_FragCoord.xy),ce=px/ivec2(${CW},${CH});int sl=ce.y
     sm.autoUpdate = false; sm.needsUpdate = false; renderer.autoClear = true; renderer.setClearColor(0, 0); renderer.setRenderTarget(rtW); try { renderer.render(wScene, camera) } finally { sm.autoUpdate = au; sm.needsUpdate = nu; renderer.autoClear = ac; renderer.setClearColor(wCl, ca); renderer.setRenderTarget(rt) }
     for (let i = 0; i < 2; i++) for (const k of SK) cMats[i][k] = oldMats[i][k]; waveMesh.material = cMats; pre.visible = false; return true };
   G.wdone = () => { waveMesh.material = newMats };
+  // ------------------------------------------------------------------ gx1225: sombra, contato e reflexo do surfista
+  const one = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); one.needsUpdate = true; const nil = new THREE.DataTexture(new Uint8Array(4), 1, 1); nil.needsUpdate = true; uN.tShm.value = one; uN.tRrf.value = nil;
+  const gxS = c.gx ? new THREE.Scene() : null, gxCam = new THREE.PerspectiveCamera(30, 1, .05, 400), gxL = new V3(9e9, 0, 0), gxE = new V3(), gxT = new V3(), gxB = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), gxV = new V4(), gxQ = new THREE.Quaternion(), gxU = new V3(); let gxR = null, gxN = 0, gxCl = null;
+  if (gxS) gxS.matrixWorldAutoUpdate = false;
+  G.gxPre = draw => { G.rip(); const g = c.gx, K = uN.uGxK.value; if (!g || lite) return; uN.uGxF.value = window.__gx25 === 0 ? 0 : 1; uN.uGyF.value = window.__gy25 === 0 ? 0 : 1; const on = G.active && g.on(); if (!on) { K.set(0, K.y, 0, 0); return } const sh = g.sun.shadow, bp = g.board.position, sc = Math.abs(g.rider.scale.x) || 1, k = g.k(), T = G.gxT || (G.gxT = { sh: .92, sun: .055, ao: .85, rf: 1, rk: .8 });
+    // a sombra: o mapa que o jogo já faz do sol; quando a água é desenhada antes dele, o do quadro anterior é levado para onde o surfista está agora
+    if (sh.map) { uN.tShm.value = sh.map.texture; uN.uShM.value = sh.matrix; const early = c.size().kw < 1; if (early && gxL.x < 1e8) uN.uGxO.value.copy(bp).sub(gxL); else uN.uGxO.value.set(0, 0, 0); if (uN.uGxO.value.lengthSq() > 1) uN.uGxO.value.set(0, 0, 0); gxL.copy(bp) }
+    uN.uGxC.value.set(bp.x, bp.y + .4 * sc, bp.z, 9 * sc * sc); gxT.set(sc, sc, sc); uN.uBdM.value.compose(bp, g.board.quaternion, gxT).invert(); uN.uGxN.value.set(g.w.n.x, g.w.n.y, g.w.n.z, g.w.p.dot(g.w.n)); K.set(sh.map ? T.sh * k : 0, T.sun, T.ao, gxR ? T.rf : 0);
+    if (T.rf <= 0 || (gxN++ & 1)) return; // o reflexo: o surfista visto pelo olho espelhado no plano da água sob ele, numa imagem pequena só com ele; dia sim, quadro não
+    const n = g.w.n, p = g.w.p, d = gxE.copy(camera.position).sub(p).dot(n); if (d < .15) { K.w = 0; return } gxE.copy(camera.position).addScaledVector(n, -2 * d); gxT.copy(bp).addScaledVector(gxU.set(0, 1, 0).applyQuaternion(g.board.quaternion), .72 * sc);
+    const ds = gxE.distanceTo(gxT), r = 1.32 * sc; gxCam.position.copy(gxE); gxCam.up.copy(n); gxCam.lookAt(gxT); gxCam.fov = Math.min(100, 2 * Math.atan(r / Math.max(ds, r)) * 180 / Math.PI); gxCam.near = Math.max(.05, ds - 2.2 * sc); gxCam.far = ds + 3 * sc; gxCam.updateProjectionMatrix(); gxCam.updateMatrixWorld(true); gxCam.matrixWorldInverse.copy(gxCam.matrixWorld).invert();
+    if (!gxR) { gxR = new THREE.WebGLRenderTarget(320, 320, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: true, generateMipmaps: true }); uN.tRrf.value = gxR.texture }
+    const C = gxS.children; C.length = 0; g.rider.updateMatrixWorld(true); g.board.updateMatrixWorld(true); C.push(g.board, g.rider); for (const o of scene.children) if (o.isLight) C.push(o); gxS.fog = scene.fog; gxS.environment = scene.environment;
+    const sm = renderer.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate, rt = renderer.getRenderTarget(), ac = renderer.autoClear, ca = renderer.getClearAlpha(); gxCl = renderer.getClearColor(gxCl || new THREE.Color()); sm.autoUpdate = false; sm.needsUpdate = false; renderer.autoClear = true; renderer.setClearColor(0, 0); renderer.setRenderTarget(gxR);
+    try { (draw || renderer.render.bind(renderer))(gxS, gxCam) } finally { sm.autoUpdate = au; sm.needsUpdate = nu; renderer.autoClear = ac; renderer.setClearColor(gxCl, ca); renderer.setRenderTarget(rt); C.length = 0 }
+    uN.uRrM.value.copy(gxB).multiply(gxCam.projectionMatrix).multiply(gxCam.matrixWorldInverse); K.w = T.rf; uN.uDbg.value = uN.uDbg.value };
+  G.gxRT = () => gxR;
+  const RN = 256, RS = 12, rD = Array.from({ length: 8 }, () => new V4(0, 0, 0, 1)), rC = new THREE.Vector2(), rP = new THREE.Vector2(), rF = new THREE.Vector2(1, 0), rG = new THREE.Vector2(), rH = new THREE.Vector2(); let rA = null, rB = null, rM = null, rT = -1, rNew = 1, rAlt = 9; uN.tRp.value = nil;
+  // ponto da água mais perto: coluna da malha e comprimento de arco (a mesma régua do desenho da água)
+  const arcAt = (x, y, z) => { const up = gPos[0] < gPos[(NS - 1) * NV * 3]; let a = 0, b = NS - 1; while (b - a > 1) { const q = (a + b) >> 1; if ((gPos[q * NV * 3] < x) === up) a = q; else b = q } const o = a * NV; let bd = 1e9, ar = 0;
+    for (let j = 0; j < NV - 1; j++) { const k = (o + j) * 3, ay = gPos[k + 1], az = gPos[k + 2], by = gPos[k + 4] - ay, bz = gPos[k + 5] - az, l = by * by + bz * bz; if (l < 1e-9) continue; let h = ((y - ay) * by + (z - az) * bz) / l; h = h < 0 ? 0 : h > 1 ? 1 : h; const dy = ay + by * h - y, dz = az + bz * h - z, d = dy * dy + dz * dz; if (d < bd) { bd = d; ar = gInf[(o + j) * 4] * (1 - h) + gInf[(o + j + 1) * 4] * h } } return [ar, Math.sqrt(bd)] };
+  G.rip = () => { const g = c.gx, C = uN.uRpC.value; if (!g || lite) return; if (window.__gy25 === 0 || !G.active || !g.on()) { C.z = 0; rNew = 1; return } const t = U0.uTime.value, dt = t - rT; if (dt === 0) return; rT = t; if (!(dt > 0 && dt < .12)) rNew = 1;
+    const bp = g.board.position, uX = U0.uX.value, [ar, dw] = arcAt(bp.x, bp.y, bp.z), my = t * 4.2; rP.copy(rC); rC.set(bp.x + uX, ar - my); if (rC.distanceTo(rP) > 2.2) rNew = 1; rAlt = dw;
+    if (!rA) { const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false }; rA = new THREE.WebGLRenderTarget(RN, RN, o); rB = rA.clone(); rA.texture.colorSpace = rB.texture.colorSpace = THREE.NoColorSpace;
+      rM = quadMat(`uniform sampler2D tP;uniform vec2 uC,uC0,uF;uniform vec4 uK,uD[8];
+#define T(a,b) texelFetch(tP,(p+ivec2(a,b)+${RN})%${RN},0).rg
+float sg(vec2 x,vec2 c){vec2 d=x-c;d-=uF*clamp(dot(d,uF),-.62,.62);return dot(d,d);}
+void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 x=gl_FragCoord.xy*${(RS / RN).toFixed(6)};x=uC+mod(x-uC+${RS / 2}.,${RS}.)-${RS / 2}.;vec2 e2=abs(x-uC);float ed=smoothstep(${(RS * .49).toFixed(2)},${(RS * .38).toFixed(2)},max(e2.x,e2.y));
+ vec2 s=T(0,0),n=T(0,1),q=T(0,-1),e=T(1,0),o=T(-1,0),lp=(4.*(n+q+e+o)+T(1,1)+T(1,-1)+T(-1,1)+T(-1,-1)-20.*s)/6.;
+ float h=s.r+(s.r-s.g)*uK.y+uK.x*lp.r+.10*(lp.r-lp.g);h*=uK.w;
+ if(uK.z>0.){float f=1e9;for(int i=0;i<4;i++)f=min(f,sg(x,mix(uC0,uC,(float(i)+1.)*.25)));h=mix(h,-uK.z,exp(-f/.046)*.42);}
+ for(int i=0;i<8;i++){if(uD[i].z==0.)continue;vec2 d=x-uD[i].xy;h-=uD[i].z*exp(-dot(d,d)/(uD[i].w*uD[i].w));}
+ h=clamp(h,-.20,.20)*ed;if(uC0.x>1e8)h=0.;gl_FragColor=vec4(h,uC0.x>1e8?0.:s.r*ed,vec2(e.r-o.r,n.r-q.r)*${(RN / RS / 2).toFixed(3)});}`, { tP: { value: null }, uC: { value: rC }, uC0: { value: rP }, uF: { value: rF }, uK: { value: new V4() }, uD: { value: rD } }) }
+    gxU.set(1, 0, 0).applyQuaternion(g.board.quaternion); { const n = g.w.n, tx = gxT.set(1, 0, 0).addScaledVector(n, -n.x).normalize(), a = gxU.dot(tx), b = gxU.dot(gxE.crossVectors(n, tx)), l = Math.hypot(a, b) || 1; rF.set(a / l, b / l) }
+    let k = 0; const P = g.P, put = (x, y, z, r) => { if (k < 8) rD[k++].set(x, y, z, r) };   // gotas que voltam à água, chuva e o que respinga atrás da prancha
+    if (U0.uRain.value > .2) for (let i = 0; i < 3; i++) put(rC.x + (Math.random() - .5) * 7, rC.y + (Math.random() - .5) * 7, .045, .07);
+    if (P) for (let i = 0; i < 46 && k < 7; i++) { const j = Math.random() * P.n | 0; if (P.l[j] <= 0 || P.v[j * 3 + 1] > 0) continue; const x = P.p[j * 3], y = P.p[j * 3 + 1], z = P.p[j * 3 + 2]; if (Math.abs(x - bp.x) > 3.4 || Math.abs(z - bp.z) > 3.4) continue; const [a, d] = arcAt(x, y, z); if (d < .22) put(x + uX, a - my, .040, .08) }
+    if (dw < .5 && Math.random() < .7) put(rC.x - rF.x * (.9 + Math.random() * 1.6) - rF.y * (Math.random() - .5) * 1.5, rC.y - rF.y * (.9 + Math.random() * 1.6) + rF.x * (Math.random() - .5) * 1.5, .034, .08);
+    for (; k < 8; k++)rD[k].z = 0; if (rNew) { rP.set(9e9, 0); rNew = 0 } const dd = Math.min(dt, .024), cf = Math.min(.46, Math.pow(3.0 * dd * .5 * RN / RS, 2)), K = rM.uniforms.uK.value; K.set(cf, .997, dw < .45 ? .085 : 0, Math.pow(.988, dd * 30));
+    const rt = renderer.getRenderTarget(); for (let q = 0; q < 2; q++) { if (rP.x < 1e8) { if (q) { rP.copy(rH); rC.copy(rG) } else { rG.copy(rC); rH.addVectors(rP, rC).multiplyScalar(.5); rC.copy(rH) } } rM.uniforms.tP.value = rA.texture; quad.render(renderer, rM, rB); const r = rA; rA = rB; rB = r; if (rP.x > 1e8) { rP.copy(rC); rG.copy(rC); rH.copy(rC); q = 2 } for (const v of rD) v.z = 0 } renderer.setRenderTarget(rt); uN.tRp.value = rA.texture; C.set(rC.x, rC.y, 1, RS) };
+  G.ripRT = () => rA;
   const oldMats = [waveMat, curMat], newMats = [mA, mB], SK = ['stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFuncMask', 'stencilWriteMask', 'stencilFail', 'stencilZFail', 'stencilZPass'];
   // ------------------------------------------------------------------ por quadro
   const pool = [.0210, .24, .2532], v = new V3(), ra = [1, 1, 1]; let key = '', due = [], hG = 6, lastG = 0;
@@ -204,6 +245,19 @@ float gU,gD,gX;vec2 gS;void volU(float x){float k=(x-${f(d.MC)})/${f(d.MA)},r=sq
 vec4 volN(vec3 p,float th){float i=floor(clamp(gU+(p.x-gX)*gD,0.,${f(d.SL)}-1.001)+th),r=floor(i*${f(1 / d.COL)}+.001);vec2 g=clamp((p.zy-uGrid.xz)*gS,vec2(0.),CELL-1.)+.5;return textureLod(tVol,(g+vec2(i-r*${f(d.COL)},r)*CELL)/ATL,0.);} // uma leitura só: cada passo escolhe uma das duas fatias vizinhas
 vec4 volS(vec3 p){float u=clamp(gU+(p.x-gX)*gD,0.,${f(d.SL)}-1.001),i=floor(u),r=floor(i*${f(1 / d.COL)}+.001),j=i+1.,r2=floor(j*${f(1 / d.COL)}+.001);vec2 g=clamp((p.zy-uGrid.xz)*gS,vec2(0.),CELL-1.)+.5;return mix(textureLod(tVol,(g+vec2(i-r*${f(d.COL)},r)*CELL)/ATL,0.),textureLod(tVol,(g+vec2(j-r2*${f(d.COL)},r2)*CELL)/ATL,0.),u-i);}
 vec4 colS(float x){float u=gU+(x-gX)*gD;u=clamp(u,0.,${f(d.SL)}-1.001);float i=floor(u);return mix(texelFetch(tCol,ivec2(int(i),0),0),texelFetch(tCol,ivec2(int(i)+1,0),0),u-i);}
+#ifdef GX
+uniform highp sampler2D tShm;uniform sampler2D tRrf;uniform mat4 uShM,uRrM,uBdM;uniform float uGxF,uGyF;uniform sampler2D tRp;uniform vec4 uRpC;uniform vec4 uGxK,uGxC,uGxN,uRBa[10];uniform vec3 uGxO,uRBb[10];
+float gxD(vec2 p){return dot(textureLod(tShm,p,0.),vec4(5.9371814e-8,1.5199184e-5,3.8909912e-3,.99609375));}
+// sombra do surfista com a forma dele: procura quem tapa o sol e abre a borda conforme a distância (nítida junto à prancha, macia longe)
+float gxSh(vec3 wp,vec3 n){vec3 p=(uShM*vec4(wp-uGxO+n*.03,1.)).xyz;vec2 e=abs(p.xy-.5);if(max(e.x,e.y)>.49||p.z>=1.)return 1.;
+ float z=p.z-.0007,an=6.2832*fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),b=0.,c=0.;
+ for(int i=0;i<9;i++){float f=float(i)+.5,a=f*2.39996+an;float d=gxD(p.xy+vec2(cos(a),sin(a))*sqrt(f/9.)*.075);if(d<z){b+=d;c+=1.;}}if(c<.5)return 1.;
+ float pn=clamp((z-b/c)*29.*uGxK.y/3.6,.0045,.075),r=0.;for(int i=0;i<14;i++){float f=float(i)+.5,a=f*2.39996+an;r+=step(z,gxD(p.xy+vec2(cos(a),sin(a))*sqrt(f/14.)*pn));}
+ return mix(1.,r/14.,smoothstep(.49,.40,max(e.x,e.y)));}
+// contato: a água perto da prancha e do corpo vê menos céu
+float gxAo(vec3 p,vec3 n){float o=1.;for(int i=0;i<10;i++){vec3 a=uRBa[i].xyz-p,b=uRBb[i]-uRBa[i].xyz;float r=uRBa[i].w;vec3 d=a+b*clamp(-dot(a,b)/max(dot(b,b),1e-5),0.,1.);float l=length(d);if(l>r*9.)continue;float q=r/max(l,r);o*=1.-clamp(dot(n,d)/max(l,1e-4)*.8+.2,0.,1.)*q*(.35+.65*q)*.62;}
+ vec3 q=(uBdM*vec4(p,1.)).xyz;vec2 h=vec2(.98,.29);float k=length(q.xz/h),d=max(0.,k-1.)*length(q.xz)/max(k,1e-3);d=sqrt(d*d+q.y*q.y*.5);o*=1.-.80*exp(-d*6.5)-.16*exp(-d*1.7);return o;}
+#endif
 vec3 amb(vec3 n){return uSkyE*(.62+.38*n.y);} // céu claro em cima, água embaixo
 vec3 waveCol(vec3 h){vec4 v=volS(h+vec3(0.,.05,.08));float tp=smoothstep(.0,.95,h.y/max(colS(h.x).z,1.));return uWC*(uSkyE*1.6*max(.45,v.z)+uEs*.34*exp(-v.y*.45))+(uSS/.05)*vec3(.55,1.,1.)*uEs*mix(.10,.36,tp);} // a parede refletida na água tem a cor da parede, não um buraco escuro
 float hitW(vec3 p,vec3 d,float t0,out vec3 h){float st=.20,mn=1.,sh=0.;p+=d*t0;h=p;for(int i=0;i<RSTEPS;i++){if(float(i)>=uLp.y)break;vec3 q=p+d*st;float sd=volN(q,fract(float(i)*.618+.3)).x,c=sd/(st+t0)+smoothstep(.62,.92,sd/max(q.y+.12,.05));if(c<mn){mn=c;h=q;sh=sd;}if(sd<.01||st>18.)break;st=max(st+max(sd*.9,.18),st*HG+.30);}h+=d*min(sh,0.);return smoothstep(.22,-.02,mn);}
@@ -245,18 +299,32 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
  float lr=smoothstep(${d.RT}-5.,${d.RT},vRw)*(1.-smoothstep(${d.RB},${d.RB}+4.,vRw));lipz=max(lipz,.62*lr*smoothstep(2.5,3.3,cs.y)); // lr: linhas da malha que formam a lâmina do lip (a mesma conta nos dois lados da emenda)
  float face=smoothstep(.95,.55,up);
  float f1=texture2D(tRip,vec2(m.x/1.9,m.y/16.)+.3).x,f2=texture2D(tRip,vec2(m.x/.71,m.y/9.)-t*vec2(0.,.02)).x;sl.x+=(f1*.30+f2*.16)*max(face*.9,lipz);
+#ifdef GX
+ if(uRpC.z>0.){vec2 rq=abs(m-uRpC.xy);float re=max(rq.x,rq.y)/uRpC.w;if(re<.45){vec2 rs=textureLod(tRp,m/uRpC.w,0.).ba;rs/=1.+1.5*length(rs);sl+=rs*(1.-smoothstep(.26,.45,re))*(1.-smoothstep(12.,30.,dist))*1.7/calm;}}
+#endif
  vec3 N=normalize(N0-(Ts*sl.x+Tm*sl.y)*calm);if(dot(N,V)<.02)N=normalize(N+V*(.03-dot(N,V)));
  // ---- luz que chega na superfície
  vec4 lv=volS(vP+N0*.10);vec3 vis=exp(-lv.y*vec3(1.9,.85,.75));float skyO=lv.z;
  if(uCsK>.001){vec3 cq=vP-(uCsA+uCsB)*.5;if(dot(cq,cq)<49.)vis*=1.-.75*csSh(vP)*uCsK*smoothstep(0.,.25,dot(N0,uCsL));}
- vec3 L=uSun,Es=uEs;
+ vec3 L=uSun,Es=uEs;float gS=1.,gO=1.;
+#ifdef GX
+ if(uGxC.w>0.){vec3 gd=vP-uGxC.xyz;if(dot(gd,gd)<uGxC.w)gO=mix(1.,gxAo(vP,N0),uGxK.z*smoothstep(uGxC.w,uGxC.w*.35,dot(gd,gd)));float sf=uGxK.x*smoothstep(.0,.22,dot(N0,L));if(sf>.01)gS=mix(1.,gxSh(vP,N0),sf);vis*=gS;}
+#endif
 #ifndef CURTAIN
  {float bk=smoothstep(${d.RB}+3.,${d.RB}+9.,vRw)*smoothstep(.70,.94,up);if(bk>.01&&foamA>.005){float ag=smoothstep(3.,40.,dT),n=texture2D(tFoam,m/23.+.21).r*.40+texture2D(tFoam,m.yx/7.3+.47).r*.34+texture2D(tFoam,m/2.9+.13).r*.26;   /* gr1225 */
    n-=textureLod(tFoam,vec2(.5),12.).r;float ed=smoothstep(.10,.62,foamA);foamA=mix(foamA,foamA*mix(1.,.50,ag)*smoothstep(-.13,.09,n+.16*ed-mix(.02,.12,ag)),bk);}}
 #endif
  // ---- espuma: onde há espuma e quanta é o jogo que diz (foamA); aqui ela ganha renda, bolhas e corpo
  float cov=0.,thick=0.,aerT=0.;vec2 mf=m+vec2(r2.z,r1.z)*.10;
- vec4 F1=texture2D(tFoam,mf/3.7),F2=texture2D(tFoam,mf.yx/1.6+.31),F3=texture2D(tFoam,mf/.61+.17);
+ vec4 F1,F2,F3;
+#ifdef GX
+ {float kf=smoothstep(.015,.10,foamA)*(1.-smoothstep(26.,48.,dist))*uGxF;vec2 gx=dFdx(mf),gy=dFdy(mf);{float kr=smoothstep(.03,.16,foamA)*(1.-smoothstep(11.,24.,dist))*uGyF;if(kr>.01){vec2 vt=vec2(dot(V,Ts),dot(V,Tm))/max(dot(V,N0),.30);vt*=min(1.,2.1/max(length(vt),1e-3));vec2 o=vec2(0.);for(int i=0;i<3;i++){float hh=textureGrad(tFoam,(mf+o)/3.7,gx/3.7,gy/3.7).r*.6+textureGrad(tFoam,(mf+o).yx/1.6+.31,gx.yx/1.6,gy.yx/1.6).r*.4;o=vt*(hh-.45)*.15*kr;}mf+=o;}}if(kf>.01){vec4 fm=textureLod(tN3,vec3(m*.052,t*.010),0.);vec2 fv=(vec2(textureLod(tN3,vec3(m*.052+vec2(0.,.045),t*.010),0.).r-fm.r,fm.r-textureLod(tN3,vec3(m*.052+vec2(.045,0.),t*.010),0.).r)*6.5+vec2(.10,.05))*kf;
+  float p0=fract(t*.30+fm.g*1.7),p1=fract(p0+.5),wf=abs(1.-2.*p0),nk=1./sqrt(wf*wf+(1.-wf)*(1.-wf));vec2 a=mf+fv*(p0-.5)*1.5,b=mf+fv*(p1-.5)*1.5+vec2(1.37,.71)*kf;vec4 mu=textureLod(tFoam,vec2(.5),12.);
+  F1=clamp((mix(textureGrad(tFoam,a/3.7,gx/3.7,gy/3.7),textureGrad(tFoam,b/3.7,gx/3.7,gy/3.7),wf)-mu)*nk+mu,0.,1.);F2=clamp((mix(textureGrad(tFoam,a.yx/1.6+.31,gx.yx/1.6,gy.yx/1.6),textureGrad(tFoam,b.yx/1.6+.31,gx.yx/1.6,gy.yx/1.6),wf)-mu)*nk+mu,0.,1.);mf=wf<.5?a:b;gx=gx;}
+  else{F1=textureGrad(tFoam,mf/3.7,gx/3.7,gy/3.7);F2=textureGrad(tFoam,mf.yx/1.6+.31,gx.yx/1.6,gy.yx/1.6);}F3=textureGrad(tFoam,mf/.61+.17,gx/.61,gy/.61);}
+#else
+ F1=texture2D(tFoam,mf/3.7);F2=texture2D(tFoam,mf.yx/1.6+.31);F3=texture2D(tFoam,mf/.61+.17);
+#endif
  float old=smoothstep(.62,.93,texture2D(tFoam,mf/31.).a*.72+F1.a*.36)*.50*uK.x,lace=max(F1.g*1.05,F2.g*.72*F1.a+F3.g*.22*F1.g);{float nr=1.-smoothstep(4.,15.,dist),tb=smoothstep(1.6,2.6,cs.y)*smoothstep(.25,.9,vP.y);old*=1.-.62*tb;lace*=mix(1.,.40+.95*F3.r,nr);old*=mix(1.,.66,nr);float br=smoothstep(.40,.72,F2.r*.62+F3.r*.38);lace=mix(lace,max(F2.g*.86*F1.a,F3.g*.60*F2.r)+.08*F3.b,.85);old*=mix(1.,br*.9,face);}if(uDawn>.5){lace=max(F2.g*.92*F1.a,F3.g*.62*F2.r)+.10*F3.b;old*=.62;}cov=old*smoothstep(.34,.70,lace)*(1.-.8*lipz);
  float laceA=foamA*(1.-.85*lipz);
  {float nl=1.-lr*smoothstep(1.35,2.2,cs.y);laceA*=nl;cov*=nl;}
@@ -285,6 +353,12 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
   vec3 a=textureLod(tEnv,Rc+up,mx-3.6).rgb+textureLod(tEnv,Rc+up+vec3(sd.x,0.,sd.y),mx-3.6).rgb+textureLod(tEnv,Rc+up-vec3(sd.x,0.,sd.y),mx-3.6).rgb;rl=mix(rl,min(a/3.,vec3(4.)),lw*.85);}}
  rl*=.70;if(uDawn>.5){float ly=dot(rl,vec3(.3,.59,.11));rl=mix(vec3(ly)*vec3(.97,1.,1.02),rl,.62);}float occR=0.;
  {vec3 h;float t0=max(0.,vP.z-uGrid.y+.6)/max(-R.z,.02),fz=(1.-smoothstep(25.,70.,t0))*smoothstep(.022,.060,fre);if(fz>.01){occR=hitW(vP+N0*.10,R,t0,h)*fz;if(occR>0.||R.y<-.06){vec3 wc=waveCol(occR>0.?h:vP);rl=mix(rl,wc,max(occR*.94,smoothstep(.06,.4,-R.y)*.8));}}}
+ float gR=0.;
+#ifdef GX
+ rl*=mix(.45,1.,gO);
+ float gP=uGxC.w>0.?(1.-smoothstep(.10,.42,abs(dot(vP,uGxN.xyz)-uGxN.w)))*smoothstep(.55,.85,dot(N0,uGxN.xyz))*(1.-smoothstep(uGxC.w*.22,uGxC.w*.75,dot(vP-uGxC.xyz,vP-uGxC.xyz))):0.;
+ if(uGxK.w*gP>.004){vec4 q=uRrM*vec4(vP-(Ts*sl.x*1.2+Tm*sl.y*1.5)*calm*.60,1.);if(q.w>0.){vec2 u=q.xy/q.w,e=abs(u-.5);if(max(e.x,e.y)<.5){float gh=1.-NV_,gl=1.0+1.5*smoothstep(.15,1.1,length(vP-uGxC.xyz));vec4 r=textureLod(tRrf,u,gl);r.rgb=min(r.rgb,vec3(1.1*max(r.a,.02)));gR=clamp(r.a,0.,1.)*mix(.55,1.,smoothstep(.35,.85,gh))*uGxK.w*gP*smoothstep(.5,.44,max(e.x,e.y))*(.62+.38*smoothstep(.35,.65,r1.z*.5+r2.z*.5));if(gR>.003)rl=mix(rl,r.rgb/max(r.a,.05),gR);}}}
+#endif
  // ---- corpo da água
  // a refração borra a espessura: sem isso, onde a onda dobra por trás aparecia uma linha reta na parede
  vec2 bo=clamp(sl,-.6,.6)*uPx/dist*.55;float Bc=texture2D(tBack,gl_FragCoord.xy/uRes).r;
@@ -317,6 +391,9 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
  In+=Tr*bg;In*=(1.+clamp(f1*.62+f2*.46,-.34,.34)*face*mix(1.,.58,uDawn)*mix(.17,.44,smoothstep(1.6,2.6,cs.y)*smoothstep(16.,7.,dist))*(.45+1.1*F1.a)*uGv.z)*mix(.58,1.,smoothstep(.02,.60,skyO)); // fios de água subindo a parede; o fundo do tubo recebe menos céu
  if(uDawn>.5){float bk=max(0.,dot(-V,L)),bl=smoothstep(.10,-.30,dot(N0,L)),th=max(lv.y,.03);vec3 gl=exp(-th*uLsG.xyz);
   In*=mix(1.,.74,bl);In*=mix(vec3(1.),mix(vec3(uLsF.w),vec3(1.),smoothstep(.02,.55,gl.g)),bl);In+=Es*uLsT*gl*bl*(.34+1.1*bk*bk*bk)*uLsG.w*(1.+clamp(f1*.36+f2*.26,-.25,.25)*face);}
+#ifdef GX
+ In*=mix(vec3(.40,.52,.60),vec3(1.),gS)*mix(vec3(.30,.38,.44),vec3(1.),gO);fre=mix(fre,min(1.,fre*1.25+.055),gR);
+#endif
  vec3 col=In*(1.-fre)+rl*fre;
  // ---- brilho do sol
  {vec3 H=normalize(L+V);float NH=max(dot(N,H),0.),a2=rough2+.0006,dd=NH*NH*(a2-1.)+1.,D=a2/(3.14159*dd*dd),NL=max(dot(N,L),0.),vh=max(dot(V,H),0.),fs=F0+(1.-F0)*pow(1.-vh,5.),Gg=.25/max(.08,mix(NV_,1.,.15));col+=uSpecC*3.14159*vis*min(D*fs*Gg*NL,22.)*(1.-.88*uDusk)*(1.-.7*uRain)*uK.z;}
@@ -332,7 +409,7 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
    float a1=rollH(rq+vec3(kd*.20,0.))-rh,a2=rollH(rq+vec3(kd*.62,0.))-rh;vs1=clamp(a1*1.6,0.,1.)*roll;vs2=clamp(a2*1.3-.03,0.,1.)*roll;}
   float ao=mix(.68,1.,smoothstep(.15,.75,h))*mix(1.,.74+.36*smoothstep(-.30,.36,rh),min(1.,roll*1.5));
   float nl=dot(Nf,L),wrap=max(0.,(nl+.32)/1.32);vec3 li=Es*vis*wrap*wrap*.86+Es*mix(vec3(1.),vis,.6)*.22*max(0.,.75-nl)*vec3(.88,.98,1.)*thick;vec3 al=mix(vec3(.70,.90,.93),vec3(.93,.95,.96),smoothstep(.1,.6,h+thick*.4));
-  vec3 am=amb(Nf);am=mix(am,dot(am,vec3(.3,.5,.2))*vec3(.80,1.05,1.12),.62);vec3 fc=al*(li+am*ao*max(.45,skyO)*1.36)*mix(.90,1.,ao);fc=max(fc,al*(Es*.56+uSkyE*.36)*vec3(.86,1.01,1.07)*mix(skyO*skyO,max(skyO,.86),shL)*mix(.86,1.,ao));fc*=mix(1.,.50+.78*smoothstep(.12,.78,h),smoothstep(16.,4.,dist)*thick);if(uDawn>.5){float cr=clamp(smoothstep(-.30,.36,rh)*.62+h*.46,0.,1.),tpF=smoothstep(.45,1.,vP.y/max(cs.z,1.)),bk=max(0.,dot(-V,L));bk*=bk;float shp=smoothstep(.10,.62,h);
+  vec3 am=amb(Nf)*gO;am=mix(am,dot(am,vec3(.3,.5,.2))*vec3(.80,1.05,1.12),.62);vec3 fc=al*(li+am*ao*max(.45,skyO)*1.36)*mix(.90,1.,ao);fc=max(fc,al*(Es*.56+uSkyE*.36)*vec3(.86,1.01,1.07)*mix(skyO*skyO,max(skyO,.86),shL)*mix(.86,1.,ao));fc*=mix(1.,.50+.78*smoothstep(.12,.78,h),smoothstep(16.,4.,dist)*thick);if(uDawn>.5){float cr=clamp(smoothstep(-.30,.36,rh)*.62+h*.46,0.,1.),tpF=smoothstep(.45,1.,vP.y/max(cs.z,1.)),bk=max(0.,dot(-V,L));bk*=bk;float shp=smoothstep(.10,.62,h);
    vec3 sh=uSkyE*uLsF.x*vec3(.98,1.02,1.06)*(.52+.55*max(Nf.y,0.)+.22*max(Nf.z,0.))*mix(mix(.30,.74,roll),mix(1.18,1.10,roll),cr)*mix(mix(.62,.92,roll),1.,shp)*mix(.55,1.,skyO)*(1.+.40*roll)*mix(1.,mix(.86,1.12,smoothstep(.15,.95,vP.y/max(cs.z,1.))),roll);sh=mix(sh,vec3(dot(sh,vec3(.3,.5,.2)))*vec3(.955,1.005,1.04),.75*roll);{float q=(1.-.34*vs1)*(1.-.20*vs2),tp=max(0.,dot(Nb,normalize(vec3(0.,1.,.35))));sh*=mix(1.,q*(.86+.50*tp),roll)*mix(vec3(1.),vec3(.93,1.,1.05),clamp(vs1+vs2,0.,1.)*.8);}
    vec3 su=mix(Es,vec3(dot(Es,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.72)*(1.-.70*max(vs1,vs2))*(vis*wrap*wrap*uLsF.y+vec3(1.,.90,.74)*(.05+bk)*uLsF.z*mix(.25,1.,cr)*(.30+.70*tpF)*mix(.5,1.,shp));fc=vec3(.94,.95,.955)*(sh+su);fc=mix(max(fc,mix(col,vec3(dot(col,vec3(.3,.5,.2))),.4)*1.05),fc,clamp(max(thick,roll)*2.5,0.,1.));}
   else fc=mix(max(fc,mix(col,vec3(dot(col,vec3(.3,.5,.2))),.4)*1.10+.01),fc,clamp(max(thick,roll)*2.5,0.,1.));col=mix(col,fc,mix(cov*.90,cov,thick));}
