@@ -19869,8 +19869,8 @@ function poolLook(){
   vec3 t4G2=texture2D(t4Swell,t4Drift+t4Warp.yx).rgb;
   vec3 t4G3=t4G2;
   if(t4Budget>.5) t4G3=texture2D(t4Swell,vec2(m.x*.216-.038*arc,.218*arc-.385*t)+t4Warp+.54).rgb;
-  float t4Detail=clamp((t4G2.g-.345)*1.61+(t4G3.g-.36)*.86+(t4G.g-.35)*.38,-.54,.8);
-  float t4Star=smoothstep(.26,.86,max(t4G2.r,t4G3.r*.83)+.125*t4G.r);
+  float t4Detail=clamp((t4G2.g-.345)*1.44+(t4G3.g-.36)*.86+(t4G.g-.35)*.38,-.54,.8);
+  float t4Star=smoothstep(.226,.82,max(t4G2.r,t4G3.r*.83)+.125*t4G.r);
   float t4K=t4On*t4Size;
   vec2 t4Slope=vec2((t4G2.g-.35)*.38+(t4G.g-.38)*.17,(t4G3.g-.34)*.21+(t4G2.r-.076)*.15);
   sl=mix(sl,sl*mix(.94,.58,t4Wall)+t4Slope,t4K);
@@ -19889,7 +19889,7 @@ function poolLook(){
     float gloss4=clamp(.91+t4Detail*1.3+(t4G2.r-.08)*.43,.34,1.86);
     deep4*=gloss4;
     deep4+=vec3(.012,.153,.089)*tr4*(.36+.84*t4G.g)*lit4;
-    vec3 edge4=vec3(1.85,1.48,.93)*(.24+.76*beam4);
+    vec3 edge4=vec3(2.07,1.68,1.15)*(.24+.76*beam4);
     deep4+=edge4*t4Star*(.21+.75*tr4)*lit4;
     vec3 base4=In*vec3(.64,.87,1.03)*(.74+.26*gloss4);
     float use4=.864*t4Wall*(1.-.28*tr4);
@@ -19898,7 +19898,7 @@ function poolLook(){
     
     float flow4=clamp(.65*t4G2.g+.35*t4G3.g,0.,1.);
     float seam4=smoothstep(.83,1.03,t4H+(.37-flow4)*.154);
-    wet4*=mix(vec3(1.),vec3(.52,.89,.86),t4Wall*soft4);
+    wet4*=mix(vec3(1.),vec3(.49,.855,.868),t4Wall*soft4);
     wet4+=seam4*edge4*(.034+.18*flow4)*(.16+.84*lit4);
     float ca4=max(0.,t4G2.g-.45)+max(0.,t4G3.g-.47)*.63;
     wet4+=vec3(.11,.29,.26)*ca4*soft4*lit4;
@@ -19953,17 +19953,28 @@ function poolLook(){
         ['gl_FragColor=vec4(k.rgb/(1.-exp(-k.a)),a);',`
         vec3 fizz4=texture2D(t4Break,(vU-uKq.xy)*uKo.xy/max(uKq.z*3.,1.)+.5).rgb;
         float tr4=smoothstep(.15,.83,fizz4.g);
-        gl_FragColor=vec4(k.rgb/(1.-exp(-k.a))*mix(1.,.51+.65*tr4,t4On),a*mix(1.,.18+.46*tr4,t4On));`]
+        gl_FragColor=vec4(k.rgb/(1.-exp(-k.a))*mix(1.,.51+.65*tr4,t4On),a*mix(1.,.096+.28*tr4,t4On));`]
       ]);return;
     }
     const crest=mat.fragmentShader.includes('vA*mix(1.6,2.0,vF)');
+    const sprayFan4=mat===k5Spray.points.material;
     if(!obj.isPoints||!mat.vertexShader.includes('aSA')||!mat.vertexShader.includes('aSeed')||
-      !(mat===partMat||crest||mat.fragmentShader.includes('sh*vA*1.3*fsA()')))return;
+      !(mat===partMat||mat===k5Spray.points.material||crest||mat.fragmentShader.includes('sh*vA*1.3*fsA()')))return;
     seen.add(mat);
     Object.assign(mat.uniforms,{t4On:on,t4Mist:fizz,t4Aer:rollMap});
     mat.vertexShader='uniform highp float t4On;varying highp vec3 t4Drop;\n'+mat.vertexShader.replace(/}\s*$/,`
       t4Drop=vec3(aSeed.xy,aSA.x);
-      float t4Wide=smoothstep(.068,.465,aSA.x);
+      
+      float t4Wide=smoothstep(.048,.36,aSA.x);
+      float t4Noise=fract(dot(aSeed,vec2(17.8,31.7)));
+      float dot4=clamp(uScale/980.,.86,2.7);
+      float field4=mix(13.,38.,t4Noise*t4Noise)*dot4;
+      if(t4On>.5&&vF>.5){
+        gl_PointSize=min(gl_PointSize,field4);
+        vA*=mix(.39,.73,t4Noise);
+      }
+      if(t4On>.5&&vK>.5)gl_PointSize=min(gl_PointSize,field4*1.35);
+      if(t4On>.5&&vF<.5&&vK<.5&&aSA.x>.024)gl_PointSize=min(gl_PointSize,(5.+t4Noise*8.)*dot4);
       gl_PointSize*=1.-t4On*t4Wide*(.33+.18*fract(aSeed.y*24.33));
     }`);
     mat.fragmentShader='uniform highp float t4On; varying highp vec3 t4Drop;uniform highp sampler2D t4Mist,t4Aer;\n'+mat.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,'void launchDrop4(){')+`
@@ -19972,16 +19983,20 @@ function poolLook(){
       if(t4On<.5||t4Drop.z<.052)return;
       float spin4=6.28318*fract(dot(t4Drop.xy,vec2(16.13,29.9)));
       vec2 st4=mat2(cos(spin4),sin(spin4),-sin(spin4),cos(spin4))*(gl_PointCoord-.5);
-      float cl4=smoothstep(.052,.37,t4Drop.z);
+      float cl4=smoothstep(.041,.183,t4Drop.z);
       float froth4=texture2D(t4Mist,st4*.89+.5).g;
       vec3 grain4=texture2D(t4Aer,st4*mix(.31,.91,fract(t4Drop.x*4.9))+t4Drop.xy).rgb;
-      float b4=smoothstep(.17,.8,grain4.g*.75+froth4*.59);
+      float b4=smoothstep(.246,.82,grain4.g*.75+froth4*.64);
       float opacity4=(.014+.91*b4)*(1.-smoothstep(.234,.505,length(st4)));
-      gl_FragColor.a*=mix(.88,opacity4,cl4);
+      gl_FragColor.a*=mix(.94,opacity4,cl4);
       gl_FragColor.rgb*=mix(vec3(1.),vec3(.39,.55,.64)+grain4*vec3(.86,.64,.50),cl4);
       gl_FragColor.rgb+=vec3(.7,.44,.2)*cl4*smoothstep(.79,.99,grain4.r);
     }`;
 
+
+    if(sprayFan4){
+      mat.fragmentShader=mat.fragmentShader.replace('launchDrop4();','launchDrop4(); if(t4On>.5){float kf4=clamp(t4Drop.z*6.,0.,1.);gl_FragColor.a=min(gl_FragColor.a,mix(.68,.27,kf4));if(vF>.5)gl_FragColor.a*=.72;if(vW>.5)gl_FragColor.a*=.8;}');
+    }
     if(!crest){
       mat.vertexShader=mat.vertexShader.replace('t4Drop=vec3(aSeed.xy,aSA.x);',`
         if(vW>.5)gl_PointSize=min(gl_PointSize*.43,2.1+3.1*fract(17.2*aSeed.x));
@@ -20087,6 +20102,118 @@ function poolLook(){
   }
 
 
+  // Reuse positions, velocities, seeds and draw range from the live fan.
+  // Three draws the same buffer as submillimetre highlights in the surrounding spray.
+  const source4=k5Spray.points, fan4=new THREE.InstancedBufferGeometry();
+  const fine4=new THREE.ShaderMaterial({
+    uniforms:{t4LowSun:{value:SUN},t4Px:grainMat.uniforms.screen4},
+    transparent:true,depthTest:true,depthWrite:false,
+    vertexShader:`
+      attribute vec2 aSeed,aSA;
+      attribute vec3 aV;
+      uniform vec3 t4LowSun;
+      uniform float t4Px;
+      varying vec4 vGlass;
+      varying vec2 vTilt;
+      void main(){
+        float tag=mod(aSA.y+1.,100.)-1.;
+        float strength=mod(tag+1.,10.)-1.;
+        vGlass=vec4(0.);vTilt=vec2(0.);
+        gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;
+        if(aSA.x<.012||strength<.022||aSA.x>2.7)return;
+        float id=float(gl_InstanceID);
+        vec3 seeds=fract(aSeed.xyx*vec3(311.4,738.3,217.2)+aSeed.yxy*vec3(131.8,218.9,473.5)+vec3(.618,.317,.414)*id);
+        float speed=length(aV);
+        vec3 ray=aV/max(speed,.01);
+        float r=.031+.29*min(.87,aSA.x);
+        vec3 world=position+(seeds-.5)*r*1.6+ray*(seeds.x-.5)*r*1.43;
+        vec4 mv=modelViewMatrix*vec4(world,1.);
+        if(-mv.z<.51)return;
+        gl_Position=projectionMatrix*mv;
+        vec3 view4=normalize(cameraPosition-world);
+        float sun4=pow(max(0.,dot(-view4,t4LowSun)),5.);
+        float flash4=pow(seeds.y,11.);
+        float thick4=smoothstep(.021,.18,aSA.x);
+        float size4=(.004+.014*seeds.z*seeds.z)*t4Px/(-mv.z);
+        vec2 speed4=(mat3(viewMatrix)*ray).xy;
+        vTilt=vec2(-speed4.y,speed4.x)*min(1.7,speed*.095);
+        gl_PointSize=clamp(size4*(1.+length(vTilt)*.32),1.,4.);
+        float life4=smoothstep(.021,.29,strength)*min(1.,size4);
+        float alpha4=life4*mix(.24,.57,thick4)*smoothstep(.85,2.4,-mv.z);
+        vec3 light4=mix(vec3(.74,.97,1.14),vec3(1.87,1.34,.83),sun4)+vec3(2.1,1.75,1.4)*flash4;
+        vGlass=vec4(light4,alpha4);
+      }`,
+    fragmentShader:`
+      varying vec4 vGlass; varying vec2 vTilt;
+      void main(){
+        vec2 v=(gl_PointCoord-.5)*vec2(2.,-2.);
+        float x=dot(v,vTilt),r=dot(v,v)+x*x;
+        if(r>=1.)discard;
+        gl_FragColor=vec4(vGlass.rgb,vGlass.a*(1.-smoothstep(.07,1.,r)));
+      }`});
+  const radiant4=new THREE.Points(fan4,fine4);
+  radiant4.frustumCulled=false;radiant4.visible=false;radiant4.renderOrder=5.11;radiant4.userData.ngHide=true;
+  scene.add(radiant4);
+  let prev4=null;
+  function paint4(show){
+    const src=source4.geometry;
+    const count=Math.min(src.drawRange.count,src.attributes.position.count-src.drawRange.start);
+    radiant4.visible=show&&source4.visible&&count>0&&!game.attract;
+    if(!radiant4.visible)return;
+    if(src!==prev4){
+      for(const k of Object.keys(src.attributes))fan4.setAttribute(k,src.attributes[k]);
+      prev4=src;
+    }
+    fan4.instanceCount=budget.value<.5?1:budget.value>1.5?5:3;
+    fan4.setDrawRange(src.drawRange.start,count);
+  }
+  // An aerated fringe rising a few centimetres from the real crest. Its top edge
+  // is broken into windblown patches. The wave collision mesh stays untouched.
+  const frayGeo=new THREE.BufferGeometry(),nCols=384;
+  const edgePts=new Float32Array((nCols+1)*6),edgeUV=new Float32Array((nCols+1)*4),tris=[];
+  for(let i=0;i<nCols;i++){const a=i*2;tris.push(a,a+2,a+1,a+2,a+3,a+1)}
+  frayGeo.setIndex(tris);
+  frayGeo.setAttribute('position',new THREE.BufferAttribute(edgePts,3).setUsage(THREE.DynamicDrawUsage));
+  frayGeo.setAttribute('uv',new THREE.BufferAttribute(edgeUV,2).setUsage(THREE.DynamicDrawUsage));
+  const frayMat=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthTest:true,depthWrite:false,
+    uniforms:{t4Flake:rollMap,t4Breeze:lace,t4LowSun:{value:SUN},t4Clock:elapsed},
+    vertexShader:`varying vec2 fringe; varying float edgeSun; uniform vec3 t4LowSun;
+    void main(){fringe=uv;edgeSun=pow(max(0.,dot(t4LowSun,normalize(position-cameraPosition))),6.);
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 fringe;varying float edgeSun;uniform float t4Clock;
+      uniform sampler2D t4Flake,t4Breeze;
+      void main(){
+        float u=fringe.x,v=fringe.y;
+        vec3 shade=texture2D(t4Flake,vec2(.39*u+v*.046,.179*v-.32*t4Clock)).rgb;
+        float holes=texture2D(t4Breeze,vec2(.68*u,.24*v-.43*t4Clock)).r;
+        float breakage=smoothstep(.10,.64,.78*holes+.43*shade.r+.21*shade.g-v*.39);
+        float a=smoothstep(.0,.32,v)*(1.-smoothstep(.34,.95,v))*breakage;
+        vec3 high=mix(vec3(.63,.91,1.),vec3(1.95,1.45,.87),edgeSun)*(.69+.72*shade.g);
+        gl_FragColor=vec4(high,a*.75);
+      }`});
+  frayMat.forceSinglePass=true;
+  const fray=new THREE.Mesh(frayGeo,frayMat);
+  fray.visible=false;fray.renderOrder=4.1;fray.frustumCulled=false;fray.userData.ngHide=true;scene.add(fray);
+  function fray4(show){
+    fray.visible=show&&!game.attract&&sf.visible;
+    if(!fray.visible)return;
+    const step=.085,x0=Math.floor(sf.pos.x/step)-nCols*.5,t=game.t;
+    for(let i=0;i<=nCols;i++){
+      const s=(x0+i)*step,m=clamp(colIndex(s),0,NS-1.00001),l=m|0,r=l+1,f=m-l;
+      const kl=l*NV+NF+NQ,kr=r*NV+NF+NQ;
+      const hl=Math.max(colH[l],PY[kl]),hr=Math.max(colH[r],PY[kr]);
+      const zl=PY[kl]<colH[l]-.05?colCZ[l]:PZ[kl],zr=PY[kr]<colH[r]-.05?colCZ[r]:PZ[kr];
+      const y=lerp(hl,hr,f),z=lerp(zl,zr,f)+.025;
+      const u=s+t*2.35,wind=.55+.45*Math.sin(1.90*u-t)*Math.sin(4.2*u+t);
+      const h=(.04+.115*wind+.041*Math.sin(23*u+t*4))*Math.min(1,Math.min(i,nCols-i)*.08);
+      const a=i*6;edgePts[a]=s;edgePts[a+1]=y-.078;edgePts[a+2]=z+.014;
+      edgePts[a+3]=s-.23*h;edgePts[a+4]=y+h;edgePts[a+5]=z-.61*h;
+      edgeUV[4*i]=edgeUV[4*i+2]=u;edgeUV[4*i+1]=0;edgeUV[4*i+3]=1;
+    }
+    frayGeo.attributes.position.needsUpdate=frayGeo.attributes.uv.needsUpdate=true;
+  }
+
+
   // World-space contact on the actual curved face. Retain the game's projected
   // floor shadow separately. The wake fades behind the rail, moving with the flow.
   const touch={value:new THREE.Vector4()},ax={value:new THREE.Vector3()},wake={value:Array.from({length:10},()=>new THREE.Vector4(0,-100,0,0))};
@@ -20136,8 +20263,8 @@ function poolLook(){
     const common=`
      float sheen4=1.-clamp(dot(ngN,ngV),0.,1.);
      float key4=smoothstep(-.30,.64,dot(ngN,uNGs));
-     float halo4=pow(sheen4,2.7)*(.11+.89*key4);
-     vec3 warm4=vec3(1.,.57,.246);
+     float halo4=pow(sheen4,2.25)*(.16+.84*key4);
+     vec3 warm4=vec3(1.,.619,.289);
     `;
     const fabric=`
       float k4=1.-smoothstep(.004,.033,length(fwidth(ngQ)));
@@ -20145,7 +20272,7 @@ function poolLook(){
       float weave4=cos(ngQ.y*1080.)*cos((ngQ.x+ngQ.z)*760.)*k4;
       float strands4=texture(uNG3,ngQ*vec3(20.,2.8,20.)).r;
       outgoingLight*=1.+(.069*weave4-.105*(1.-ngWt))*ngCl+.125*(fleck4-.5)*ngSk*k4;
-      outgoingLight+=warm4*halo4*(.15+.45*ngSk+ngHr*(.13+.73*strands4));
+      outgoingLight+=warm4*halo4*(.21+.55*ngSk+ngHr*(.18+.79*strands4));
       outgoingLight+=ngE*(ngCl*.047+ngSk*.064)*sheen4*(.49+.51*ngWt);
       outgoingLight+=warm4*key4*pow(ngS,118.)*ngSk*smoothstep(.35,.68,fleck4)*.69;
       outgoingLight+=vec3(.039,.012,.003)*ngSk*smoothstep(-.65,.18,dot(ngN,uNGs))*sheen4;
@@ -20173,9 +20300,9 @@ function poolLook(){
   // Photographic cleanup is optional. No control is remapped.
   tearDropMat.vertexShader=tearDropMat.vertexShader.replace('14.:4.3','5.5:3.1');
   tearDropMat.needsUpdate=true;
-  const qmax=t4Mobile?1.18:t4Ultra?2.36:1.75, nativeQL=QL.map(q=>q[0]);
+  const qmax=t4Mobile?1.18:t4Ultra?2.0:1.75, nativeQL=QL.map(q=>q[0]);
   for(let i=0;i<QL.length;i++){
-    QL[i][0]=Math.min(qmax,nativeQL[i]*(t4Mobile?.66:t4Ultra?1:.86));
+    QL[i][0]=Math.min(qmax,nativeQL[i]*(t4Mobile?.66:t4Ultra?1.09:.86));
     if(t4Ultra&&i===1)QL[i][1]=true;
   }
   setQuality(qLevel);
@@ -20187,6 +20314,7 @@ function poolLook(){
     const show=ready&&SPOT.id===1&&TOD.value===0;
     on.value=show?1:0;
     grains.visible=show&&!game.attract;
+    paint4(show);fray4(show);
     if(!show)return render.apply(this,args);
     elapsed.value=game.t;
     const raw=waveMat.uniforms.uX.value;
