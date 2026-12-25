@@ -3,7 +3,7 @@ const t4Plain=new URLSearchParams(location.search).get("original")==="1";
 const localStorage=window.__t5Store,sessionStorage=window.__t5Session;
 
 import * as THREE from 'three';
-import {ngInit} from '/teste5/water25.js?v=blender2512b';
+import {ngInit} from '/teste5/water25.js?v=blender2512c';
 /* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fx24 __fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21 __pg22 __sp22 __sc22 __ub22 __bt22 __dr22'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -16881,13 +16881,35 @@ function poolLook(){
   float t4Brittle=smoothstep(.928,1.,t4H)*(.03+.87*t4Weave)*(.26+.74*t4Cells.g);
   cov=clamp(cov+t4K*(1.-cov)*(t4Area*t4Bubbles+t4Brittle),0.,1.);
   `;
-  for(const mat of (NG.mats||[]).slice(0,2))patch(mat,{t4Glass:glass,t4Lace:lace,t4Swell:swell,t4Roll:rollMap},[
-    ['uniform sampler2D tRip,','uniform sampler2D t4Glass,t4Lace,t4Swell,t4Roll; uniform sampler2D tRip,'],
-    ['vec3 N=normalize(N0-(Ts*sl.x',detail+'vec3 N=normalize(N0-(Ts*sl.x'],
+  // Keep the four independent Blender maps within WebGL2's guaranteed 16 fragment texture slots.
+  const compact4=renderer.capabilities.maxTextures<20;
+  const atlas4={value:null};
+  if(compact4){
+    const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;
+    const ctx=sheet.getContext('2d'),tex4=new THREE.CanvasTexture(sheet);
+    tex4.minFilter=THREE.LinearFilter;tex4.magFilter=THREE.LinearFilter;tex4.generateMipmaps=false;tex4.anisotropy=1;
+    atlas4.value=tex4;
+    const atlasReady=Promise.all(maps.slice()).then(()=>{
+      [[glass,0,1024],[swell,1024,1024],[lace,0,0],[rollMap,1024,0]].forEach(([m,x,y])=>ctx.drawImage(m.value.image,x,y,1024,1024));
+      tex4.needsUpdate=true;
+    });
+    maps.push(atlasReady);
+  }
+  const compact4Decl=`uniform sampler2D t4Atlas;
+    vec2 t4Tile(vec2 u,vec2 tile){vec2 m=1.-abs(mod(u,2.)-1.);return tile*.5+(vec2(1.)+m*1022.)/2048.;}
+    vec4 t4AtlasGlass(vec2 u){return texture2D(t4Atlas,t4Tile(u,vec2(0.,0.)));}
+    vec4 t4AtlasSwell(vec2 u){return texture2D(t4Atlas,t4Tile(u,vec2(1.,0.)));}
+    vec4 t4AtlasLace(vec2 u){return texture2D(t4Atlas,t4Tile(u,vec2(0.,1.)));}
+    vec4 t4AtlasRoll(vec2 u){return texture2D(t4Atlas,t4Tile(u,vec2(1.,1.)));}
+    `;
+  const compact4Shader=code=>compact4?code.replace(/texture2D\(t4(Glass|Swell|Lace|Roll),/g,(_,k)=>'t4Atlas'+k+'('):code;
+  for(const mat of (NG.mats||[]).slice(0,2))patch(mat,compact4?{t4Atlas:atlas4}:{t4Glass:glass,t4Lace:lace,t4Swell:swell,t4Roll:rollMap},[
+    ['uniform sampler2D tRip,',(compact4?compact4Decl:'uniform sampler2D t4Glass,t4Lace,t4Swell,t4Roll; ')+'uniform sampler2D tRip,'],
+    ['vec3 N=normalize(N0-(Ts*sl.x',compact4Shader(detail)+'vec3 N=normalize(N0-(Ts*sl.x'],
     ['if(bw>.01&&Bc>.01)', 'if(bw>.01&&(Bc>.01||(t4K>.01&&t4Wall>.12&&t4H>.04)))'],
     ['b<.01?Tc:min(b,12.)','b<.01?mix(Tc,12.,t4K):min(b,12.)'],
     [' // Teste5: real Blender material ramp',color+' // Teste5: real Blender material ramp'],
-    ['if(cov>.02){vec4 n1=',foam+'if(cov>.02){vec4 n1='],
+    ['if(cov>.02){vec4 n1=',compact4Shader(foam)+'if(cov>.02){vec4 n1='],
     ['col=mix(col,fc,mix(cov*.90,cov,thick));',`
       float t4Cap=clamp(.77*roll+.50*thick+.15*lipz,0.,1.);
       float t4Relief=clamp(.26+1.10*t4Cells.g+.27*t4Web,.42,1.57);
