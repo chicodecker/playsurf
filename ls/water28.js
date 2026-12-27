@@ -199,7 +199,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 x=gl_FragCoord.xy*${(RS / RN).to
   G.ripRT = () => rA;
   // ---- Teste 10: a pintura do Teste 7
   const T7=c.t10?(()=>{const L=new THREE.TextureLoader(),tx=(f,s,t)=>{const x=L.load('ls/t10/'+f+'.webp',()=>{T7.n++;key=''});x.wrapS=s;x.wrapT=t;x.anisotropy=8;x.colorSpace=THREE.NoColorSpace;return x},C=THREE.ClampToEdgeWrapping,P=THREE.RepeatWrapping;
-   const u={tSky7:{value:tx('sky',C,C)},tShr7:{value:tx('shore',P,C)},tFace7:{value:tx('face',P,P)},tRip7:{value:tx('rip',P,P)},tFoam7:{value:tx('foam',P,P)},tBoil7:{value:tx('boil',P,P)},uDy7:{value:1},uT7:{value:0},uK7:{value:new V4(1,1,1,1)},uBp7:{value:new V3()},uBf7:{value:new V3(1,0,0)}},U7=Object.assign({},uniforms,u);
+   const u={tSky7:{value:tx('sky',C,C)},tShr7:{value:tx('shore',P,C)},tFace7:{value:tx('face',P,P)},tRip7:{value:tx('rip',P,P)},tFoam7:{value:tx('foam',P,P)},tBoil7:{value:tx('boil',P,P)},tCau7:{value:tx('cau',P,P)},uC7:{value:new V4(...(window.__c7||[.22,.42,.50,.17]))},uDy7:{value:1},uT7:{value:0},uK7:{value:new V4(1,1,1,1)},uBp7:{value:new V3()},uBf7:{value:new V3(1,0,0)}},U7=Object.assign({},uniforms,u);
    const m=[mk({T10:1},{uniforms:U7}),mk({T10:1,CURTAIN:1},{uniforms:U7})];
    const sm=new THREE.ShaderMaterial({uniforms:{tSky7:u.tSky7,tShr7:u.tShr7,uDy7:u.uDy7,uT7:u.uT7},side:THREE.BackSide,depthWrite:false,depthTest:true,fog:false,vertexShader:'varying vec3 vD;void main(){vD=position;vec4 q=projectionMatrix*viewMatrix*vec4(cameraPosition+position*350.,1.);gl_Position=q;gl_Position.z=q.w*.999999;}',fragmentShader:`precision highp float;varying vec3 vD;${T10SKY}void main(){gl_FragColor=vec4(sky7(normalize(vD),cameraPosition),1.);}`});
    const sk=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),sm);sk.frustumCulled=false;sk.renderOrder=-20;sk.visible=false;sk.name='t10sky';scene.add(sk);
@@ -432,7 +432,7 @@ vec3 ctyR(vec3 R,float sv){float l=max(length(R.xz),1e-3);vec2 d=R.xz/l;float el
 
 #ifdef T10
 float tnR10=0.;
-uniform sampler2D tFace7,tRip7,tFoam7,tBoil7;uniform vec4 uK7;uniform vec3 uBp7,uBf7;
+uniform sampler2D tFace7,tRip7,tFoam7,tBoil7;uniform vec4 uK7;uniform vec3 uBp7,uBf7;uniform sampler2D tCau7;uniform vec4 uC7;
 
 uniform sampler2D tSky7,tShr7;uniform float uDy7,uT7;
 #define SUN7 normalize(vec3(-.341,.108,-.934))
@@ -462,6 +462,7 @@ void t10(){vec3 Y=vP,toC=cameraPosition-Y;float ne=length(toC);vec3 D=toC/ne;vec
  vec3 se=texture2D(tFace7,vec2(ft*.08+tt*.019,Y.y*.194*uK7.x+.1+sin(ft*.79+wt)*.039)+bt*.35).rgb;
  vec3 Ct=texture2D(tRip7,vec2(ft*.52,tt*.66-wt*.52)+bt).rgb;
  float Me=(Jt.g-.4)*.52+(jt.g-.415)*.26+(se.g-.29)*.17,Xe=(jt.g-.4)*.26+(Ct.g-.4)*.165+(Jt.r-.056)*.15;
+ Me*=uC7.y;Xe*=uC7.y;   /* agua limpa: ondulacao suave */
  vec3 me=vec3(Me,Xe*St.z,-Xe*St.y)*(Tt*.84+.16),Ce=normalize(St+me);if(dot(Ce,D)<.02)Ce=normalize(Ce+D*(.03-dot(Ce,D)));
  vec3 R=reflect(-D,Ce);float Ss=.02037+p7(1.-abs(dot(Ce,D)),5.)*.97963,I=s7(dot(R,SUN7));
  // a onda tapa o ceu e o sol para a agua lisa a frente dela: ali o reflexo e a propria parede
@@ -469,21 +470,27 @@ void t10(){vec3 Y=vP,toC=cameraPosition-Y;float ne=length(toC);vec3 D=toC/ne;vec
  I*=1.-oc7;vec3 w7=mix(vec3(.004,.085,.10),vec3(.03,.30,.25),smoothstep(0.,1.,s7((Y.y+R.y/max(-R.z,.02)*(Y.z-c7.w))/max(c7.z,1.))+(Jt.g-.4)*.8));
  vec3 ce=mix(vec3(.32,.43,.51),vec3(.16,.29,.41),s7(R.y))+SUNC7*p7(I,11.)*.63,Ds=mix(mix(vec3(.008,.075,.084),ce,smoothstep(-.07,.16,R.y)),w7,oc7);
  float ze=3.65-Ht*2.86+Pt*2.6+St.y*.16;vec3 cs=exp(vec3(-1.15,-.35,-.48)*ze);
- float hy=Y.y*uK7.x,Bt=s7(Ht*.77+smoothstep(.23,4.,hy)*.175+(se.g-.32)*.35-Pt*.32);
+ float hy=Y.y*uK7.x,Bt=s7(Ht*.77+smoothstep(.23,4.,hy)*.175+(se.g-.32)*.35*uC7.x-Pt*.32);
  vec3 Dn=mix(mix(mix(vec3(.002,.059,.081),vec3(.002,.104,.123),smoothstep(0.,.4,Bt)),vec3(.006,.22,.186),smoothstep(.4,.77,Bt)),vec3(.12,.48,.3),smoothstep(.77,1.,Bt));
  float As=smoothstep(.03,.72,Y.y),Tr=(Jt.g-.405)*1.66+(jt.g-.395)*.9+(se.g-.31)*.64,Ts=p7(dot(-D,SUN7),5.);
- vec3 Ie=cs*vec3(.32,.36,.235)*(.32+Ht*.84)*(Ts*.67+.42),Fn=p7(jt.r+Jt.r*.67+se.r*.27,2.)*vec3(.41,.88,.73);
+ Tr*=uC7.x;
+ vec3 Ie=cs*vec3(.32,.36,.235)*(.32+Ht*.84)*(Ts*.67+.42),Fn=p7(jt.r+Jt.r*.67+se.r*.27,2.)*vec3(.41,.88,.73)*uC7.x;
  vec3 body=(Dn+Ie+Fn)*clamp(Tr+1.01,.4,2.12)*(1.-Pt*.58),flat7=mix(vec3(.002,.063,.09),vec3(.007,.199,.213),s7(St.y*.51+Tr));
- float ra=p7(I,980.)*5.+p7(I,51.)*.145,st=p7(Ct.r+jt.r*.65,3.)*Tt*.68;
+ float ra=p7(I,980.)*5.+p7(I,51.)*.145,st=p7(Ct.r+jt.r*.65,3.)*Tt*.68*uC7.x;
+ // causticas: a rede de luz do sol dentro da agua; anda com a agua, balanca e muda de forma (3 fases na mesma textura)
+ if(uC7.z>0.){vec3 rf=refract(-D,St,.75);vec2 pl=vec2(rf.x,dot(rf,vec3(0.,St.z,-St.y)))/max(-dot(rf,St),.45)*.42,cp=vec2(ft+Y.y*.22,Y.y*1.05-Y.z*.92-wt*.88)+pl+(Jt.gb-.39)*.16+vec2(sin(tt*.9+wt*1.3),sin(ft*.8-wt*1.1))*.07;
+  vec3 k3=texture2D(tCau7,cp*uC7.w).rgb;float fs=sin(wt*1.15),ck=fs<0.?mix(k3.g,k3.r,-fs):mix(k3.g,k3.b,fs);
+  float cm=uC7.z*(1.-Pt)*(1.-smoothstep(22.,75.,ne))*mix(.40,1.30,s7((texture2D(tRip7,cp*.021).g-.30)*3.2))*mix(.85,1.15,Ht);
+  body+=(ck-.10)*cm*mix(vec3(.05,.46,.44),vec3(.22,.62,.50),Bt)*mix(1.,.60,As)*(1.-.62*smoothstep(.42,.86,Bt));flat7+=(ck-.08)*cm*vec3(.03,.33,.34);body=max(body,0.);flat7=max(flat7,0.);}
  // a sombra e o contato do surfista, com a forma dele (do oficial)
  float gS=1.,gO=1.;
 #ifdef GX
  if(uGxC.w>0.){vec3 gd=vP-uGxC.xyz;float d2=dot(gd,gd);if(d2<uGxC.w){gO=mix(1.,gxAo(vP,St),uGxK.z*smoothstep(uGxC.w,uGxC.w*.35,d2));}float sf=uGxK.x*smoothstep(0.,.22,dot(St,uSun));if(sf>.01)gS=mix(1.,gxSh(vP,St),sf);}
 #endif
- vec3 ns=mix(mix(flat7,body,As),Ds,Ss*.71)+vec3(1.,.81,.57)*(ra*gS+st);
+ vec3 ns=mix(mix(flat7,body,As),Ds,Ss*mix(.30,.71,max(As,oc7)))+vec3(1.,.81,.57)*(ra*gS+st);
  // espuma: renda, fervura e a crista
  vec2 Nn=vec2(ft*.158+bt.x,tt*.215-wt*.28+bt.y);float Ns=texture2D(tFoam7,Nn).r,Pe=texture2D(tFoam7,Nn.yx*2.92-vec2(wt*.16,.06)).g;vec3 je=texture2D(tBoil7,Nn*vec2(.86,1.18)+bt*.59+wt*.08).rgb;
- float ks=Ns*.47+Pe*.29+je.r*.42,Zs=smoothstep(.72,1.,Ht)*(1.-Pt),Ui=s7(v.y*.92*uK7.y+Zs*.16*uK7.z+smoothstep(.42,.93,se.r)*As*.25);
+ float ks=Ns*.47+Pe*.29+je.r*.42,Zs=smoothstep(.72,1.,Ht)*(1.-Pt),Ui=s7(v.y*.92*uK7.y+Zs*.16*uK7.z+smoothstep(.42,.93,se.r)*As*.25*uC7.x);
  Ui=max(Ui,smoothstep(.30,.85,or)*.85);
 #ifndef CURTAIN
 #ifdef WWF
