@@ -9872,7 +9872,7 @@ function armFitK(gp,bz,B){if(!RIG.arm||!RIG.arm.length||!RIG.mesh)return;const n
       const o=off(u);gp.setXYZ(i,x+o[1]*w,y+o[0]*w,bz+sg*v)}
     R.push([sg,+Sk.toFixed(3),+Ek.toFixed(3),+Wk.toFixed(3),'->',+Sp.toFixed(3),+Ep.toFixed(3),+Wp.toFixed(3)].join(' '))}
   B._armFit=R}
-function bodyEnsure(k,force){if(k==='cruiser'&&BODIES.momboy&&!BODIES.momboy.req)try{bodyEnsure('momboy',true)}catch(e){}const B=BODIES[k];if(!B||B.req||!RIG.ready||!RIG.mesh)return;if(!force&&game.state==='ride'&&!game.attract&&!game.paused&&!B.on())return;B.req=1;   /* (2026-11-19 not while a wave is being surfed: that waits for a gap) */
+function bodyEnsure(k,force){if(k==='cruiser'&&BODIES.momboy&&!BODIES.momboy.req)try{bodyEnsure('momboy',true)}catch(e){}const B=BODIES[k];if(!B||B.req||!RIG.ready||!RIG.mesh)return;if(!force&&game.state==='ride'&&!game.attract&&!game.paused&&!B.on())return;if(!B._k0)B._k0=Object.assign({},B,{req:0,ready:false,mesh:null});B._u=performance.now();B.req=1;   /* (2026-11-19 not while a wave is being surfed: that waits for a gap) */
   magLoad(B.file,async src=>{FL.pend++;try{await bodyMake(src)}finally{FL.pend=Math.max(0,FL.pend-1)}});
   async function bodyMake(src){let y24=performance.now();const yT24=()=>WFL.__pl24!==0&&performance.now()-y24>FX24.bud()*(game.attract?1.7:1),yN24=async()=>{await fxY();y24=performance.now()};await fxY();const pm=RIG.mesh,pg=pm.geometry,pp=pg.attributes.position,psi=pg.attributes.skinIndex,psw=pg.attributes.skinWeight;
     const g=src.geometry.clone();g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.computeBoundingBox();pg.computeBoundingBox();
@@ -11279,7 +11279,7 @@ function persArms(k,time){const P=PERS[k];if(!P)return;const F=J.front,S=J.axis,
   else if(g==='num1'){Pp(J.shF,0.08,0.05,0.58);J.hFt.lerp(o,gw)}   /* number one, the arm straight up */
   else if(g==='pray'){Pp(J.chest,0.24,0.025,0.08);J.hFt.lerp(o,gw);Pp(J.chest,0.24,-0.025,0.08);J.hBt.lerp(o,gw)}   /* hands together at the chest, eyes down */
   else persGest2(g,t,gw,Pp)}   /* 2026-11-22 the new trim gestures (pers1122) */
-function nxPost(){const B=typeof BODIES!=='undefined'&&BODIES.act&&BODIES[BODIES.act];return (B&&B.post)||(BODIES.act&&PSTY[BODIES.act])||0}   /* 2026-11-21 THE WORLD CHAMP: a strong, athletic posture, no hunch */
+function nxPost(){const B=typeof BODIES!=='undefined'&&BODIES.act&&BODIES[BODIES.act];const v=(B&&B.post)||(BODIES.act&&PSTY[BODIES.act])||0;return window.__cc===0?v:Math.max(v,window.__ccm||.68)}   /* cc1228 nobody rides hunched: every back at least this straight */   /* 2026-11-21 THE WORLD CHAMP: a strong, athletic posture, no hunch */
 const NXS_K={girl:1,theo2:1};function nxStyled(k){return !!(k&&(NX[k]||NXS_K[k]))}   /* 2026-11-20 THE GIRL and THEO 2 get a style of their own too */
 function nxStyleIn(time,dt){const k=typeof BODIES!=='undefined'&&BODIES.act;if(!nxStyled(k)){A.nxFF=A.nxFB=0;return null}
   const on=game.state==='ride'&&sf.mode==='ride'&&!AT.claim&&(A.prone||0)<0.5?1:0,w=A.nxW=damp(A.nxW||0,on,on?3:6,dt);if(w<0.01){A.nxFF=A.nxFB=0;return null}
@@ -11730,8 +11730,47 @@ function dr22Set(k){if(!npcMesh)return;for(const p of DR22.parts)npcG.remove(p);
   for(const p of [B.hatM,...(B.hxParts||[]),...(B.gtrParts||[])]){if(!p||!p.geometry)continue;add(p.geometry,p.material)}   /* hat and hair pieces share the rider's own materials as they are */
   npcG.remove(npcMesh);DR22.cur=k;DR22.hk=B.head||1}
 function dr22Pick(){if(WFL.__dr22===0||!npcMesh){if(DR22.cur)dr22Set('');return}const Q=DR22.q,n=Q.length;let k='';for(let j=0;j<n;j++){const c=Q[(DR22.i+j)%n];if(dr22Ok(c)){k=c;DR22.i=(DR22.i+j+1)%n;break}}dr22Set(k)}
-function dr22Fetch(){if(WFL.__dr22===0||game.state==='ride'||typeof BODIES==='undefined')return;const Q=DR22.q,n=Q.length;if(Q.filter(dr22Ok).length>=6)return;for(let j=0;j<n;j++){const c=Q[(DR22.i+j)%n],B=BODIES[c];if(B&&!B.ready&&!B.req){try{bodyEnsure(c)}catch(_){}return}if(dr22Ok(c))return}}
+function dr22Fetch(){if(WFL.__dr22===0||game.state==='ride'||typeof BODIES==='undefined')return;const Q=DR22.q,n=Q.length;if(Q.filter(dr22Ok).length>=(QCOARSE&&window.__mm28!==0?2:6))return;for(let j=0;j<n;j++){const c=Q[(DR22.i+j)%n],B=BODIES[c];if(B&&!B.ready&&!B.req){try{bodyEnsure(c)}catch(_){}return}if(dr22Ok(c))return}}
 setInterval(()=>{try{dr22Fetch()}catch(_){}},4000);
+/* mm1228 (2026-12-28, the user: "simplesmente recomeçou sozinho"): every surfer that was ever loaded stayed in memory (about 40 MB each) until the phone gave up and reloaded the page.
+   Now the ones not in use are let go, one at a time, never during a ride; choosing them again builds them again. */
+const MM={get max(){return QCOARSE?3:14},skip:new Set(['act','cruiser','momboy','theo2','girl','local']),n:0,log:[]};
+function mmHot(){const H=new Set([BODIES.act,DR22.cur,'pro']);const a=k=>{if(k)H.add(k)};
+  try{a(persKey())}catch(e){}try{a(gmSurfNow())}catch(e){}
+  try{if(SV.on){a(SV_L[SV.i][1]);a(SV_L[svNext(SV.i)][1])}a(SVQ.k)}catch(e){}
+  try{if(GMP.on){a(GMP.k)}a(GMP.q)}catch(e){}try{a(QSV.k)}catch(e){}try{if(SVH.on)a(SVH.k);a(SVH.q)}catch(e){}
+  try{if(SVT.want)a(svTryOf(SVT.want).body);if(RW.load)a(svTryOf(RW.load).body);if(RW.who)a(svTryOf(RW.who).body)}catch(e){}return H}
+function mmTex(o,T,G,M){if(o)o.traverse(q=>{if(q.geometry&&G)G.add(q.geometry);for(const m of [].concat(q.material||[],q.customDepthMaterial||[])){if(!m||(M&&M.has(m)))continue;if(M)M.add(m);
+  for(const k in m){const v=m[k];if(v&&v.isTexture)T.add(v)}for(const u of [m.uniforms,m.userData]){if(u)for(const k in u){const v=u[k]&&u[k].isTexture?u[k]:u[k]&&u[k].value;if(v&&v.isTexture)T.add(v)}}}})}
+function mmParts(B){return [B.mesh,B.hatM,B.gtrM,B.prop&&B.prop.G,...(B.hx||[]),...(B.hxParts||[]),...(B.gtrParts||[])].filter(o=>o&&o.isObject3D)}
+function mmDrop(k){const B=BODIES[k];if(!B||!B._k0||!B.ready||!B.mesh)return false;
+  const T=new Set(),G=new Set(),M=new Set(),kT=new Set(),kG=new Set(),kM=new Set(),P=mmParts(B),H=GTR.H.get(B);if(H)for(const o of [H.G,H.st])if(o&&o.isObject3D)P.push(o);
+  for(const S of [SV,GMP,QSV,SVH]){const C=S.m&&S.m[k];if(C){if(S.cur===C){if(C.parent)C.parent.remove(C);S.cur=null}P.push(C);delete S.m[k]}}
+  if(DR22.mats[k]){P.push({traverse:f=>f({material:DR22.mats[k]})});delete DR22.mats[k]}
+  const map=B.mesh.material.map;for(const o of P){mmTex(o,T,G,M);if(o.parent)o.parent.remove(o)}
+  if(H){if(GTR.cur===H)GTR.cur=null;GTR.H.delete(B)}
+  mmTex(scene,kT,kG,kM);for(const q in BODIES){const O=BODIES[q];if(q!=='act'&&O&&O!==B&&O.mesh)for(const o of mmParts(O))mmTex(o,kT,kG,kM)}
+  for(const S of [SV,GMP,QSV,SVH])for(const q in S.m||{})mmTex(S.m[q],kT,kG,kM);if(scene.environment)kT.add(scene.environment);
+  for(const g of G)if(!kG.has(g))g.dispose();for(const m of M)if(!kM.has(m)&&m.dispose)m.dispose();
+  for(const t of T){if(kT.has(t)||t.isRenderTargetTexture)continue;t.dispose();const i=TXT.indexOf(t);if(i>=0)TXT.splice(i,1);if(t===map&&typeof ImageBitmap!=='undefined'&&t.source&&t.source.data instanceof ImageBitmap)try{t.source.data.close()}catch(e){}}
+  const K=B._k0;for(const q of Object.keys(B))if(!(q in K)&&q!=='_k0')delete B[q];Object.assign(B,K);MM.n++;MM.log.push(k);return true}
+function mmTick(){if(window.__mm28===0||typeof RIG==='undefined'||!RIG.ready)return;const n=performance.now(),H=mmHot();for(const k of H)if(BODIES[k])BODIES[k]._u=n;
+  if((game.state==='ride'&&!game.attract)||FL.run||FL.pend||TR.on)return;
+  const L=Object.keys(BODIES).filter(k=>!MM.skip.has(k)&&BODIES[k]&&BODIES[k].ready&&BODIES[k].mesh);if(L.length<=MM.max)return;
+  const C=L.filter(k=>!H.has(k)&&!BODIES[k].on()&&n-(BODIES[k]._u||0)>4000).sort((a,b)=>(BODIES[a]._u||0)-(BODIES[b]._u||0));if(C.length)mmDrop(C[0])}
+setInterval(()=>{try{mmTick()}catch(e){console.warn('mm28',e)}},1200);window.__mm=()=>({n:MM.n,log:MM.log.slice(-12),vivos:Object.keys(BODIES).filter(k=>k!=='act'&&BODIES[k]&&BODIES[k].mesh)});
+/* bk1228: the BACK gesture in the middle of a wave opens the MENU (a second one leaves, as always), and a thumb that starts at the very edge of the glass steers instead of leaving the page */
+{let on=false;const G=()=>window.__bk28!==0&&game.state==='ride'&&!game.attract;
+ const put=e=>{if(on||!e.isTrusted||!G()||game.paused)return;try{history.pushState({bk28:1},'',location.href);on=true}catch(_){}};
+ ['touchend','click','keydown'].forEach(t=>addEventListener(t,put,{capture:true,passive:true}));
+ addEventListener('popstate',e=>{if(!on)return;on=false;if(!G())return;e.stopImmediatePropagation();try{if($('gm').classList.contains('off'))gmOpen()}catch(_){}},true);
+ addEventListener('touchstart',e=>{const t=e.touches[0];if(window.__bk28===0||!t||!e.cancelable||(t.clientX>24&&t.clientX<innerWidth-24))return;if(e.target.closest&&e.target.closest('button,a,input,select,textarea,label'))return;if(G()||e.target.id==='c')e.preventDefault()},{capture:true,passive:false});
+ window.__bkS=()=>on}
+/* rl1228: only a count, to know whether a page still dies by itself: the mark is wiped when the page is left the normal way */
+try{const K='playsurf_vivo',v=(sessionStorage.getItem(K)||'').split('|');sessionStorage.removeItem(K);if(+v[0]&&Date.now()-v[0]<6e4){window.__morreu=v[1];setTimeout(()=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'recarregou-sozinho-'+v[1],title:'A página recarregou sozinha',event:true})}catch(e){}},6000)}
+ setInterval(()=>{try{if(!document.hidden)sessionStorage.setItem(K,Date.now()+'|'+(game.attract?'menu':'onda'))}catch(e){}},4000);
+ const off=()=>{try{sessionStorage.removeItem(K)}catch(e){}};addEventListener('pagehide',off);document.addEventListener('visibilitychange',()=>{if(document.hidden)off()})}catch(e){}
+
 function makeNPC(){const src=RIG.mesh,sk=src.skeleton,nb=sk.bones.length;
   npcBones=[];for(let i=0;i<nb;i++){const b=new THREE.Bone();b.matrixAutoUpdate=false;npcG.add(b);npcBones.push(b)}
   const mat=src.material.clone();
@@ -12238,7 +12277,7 @@ addEventListener('keydown',e=>{
   if(!$('wavePick').classList.contains('off')){if(e.code==='Escape'||e.code==='KeyP')wpClose();return}   /* the wave picker is open: Esc closes it */
   if(!$('pick').classList.contains('off')){if(e.code==='ArrowLeft'||e.code==='KeyA')pickDone(1);else if(e.code==='ArrowRight'||e.code==='KeyD')pickDone(0);else if((e.code==='Enter'||e.code==='Space')&&!e.target.closest?.('#pick .pkSide'))pickDone(STANCE);return}   /* Trestles: the arrow is the way he will ride on screen */
   if((e.code==='Escape'||e.code==='Backspace')&&game.attract&&(WZ.s>=2||WZ.s===0)){wzBackGo();return}
-  if(e.code==='Enter'||e.code==='NumpadEnter'){if(game.state==='end'&&game.hl){if(game.showCard)game.showCard()}else if(game.state==='menu'||(game.state==='end'&&performance.now()-(game.cardAt||0)>500))startWave()}
+  if(e.code==='Enter'||e.code==='NumpadEnter'){if(game.state==='end'&&game.hl){if(game.showCard)game.showCard()}else if(game.state==='menu'||(game.state==='end'&&performance.now()-(game.cardAt||performance.now())>1500))startWave()}
   if(e.code==='KeyH'||(e.code==='Escape'&&(!$('manual').classList.contains('off')||!$('tutL').classList.contains('off')))){if($('manual').classList.contains('off')&&$('tutL').classList.contains('off'))manOpen();else manClose();return}
   if(!$('manual').classList.contains('off'))return;
   if(e.code==='KeyU'&&BOARD.id==='soft'){riderSwap();return}
@@ -12251,7 +12290,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyP'||e.code==='Escape'){if(game.state==='ride'&&!game.attract){game.paused=!game.paused;$('pause').style.display=game.paused?'flex':'none'}}
   if(e.code==='KeyM')setMuted(!audio.muted)
   if(e.code==='BracketRight'||e.code==='KeyT'){musicGo();musStep(1)}if(e.code==='BracketLeft'){musicGo();musStep(-1)}if(e.code==='KeyK')musPause();
-  if(e.code==='KeyR'&&game.state==='end'&&!game.attract)startWave()});   /* R restarts only once the wave is over: while riding, R is the floater */
+  if(e.code==='KeyR'&&game.state==='end'&&!game.attract&&performance.now()-(game.cardAt||performance.now())>1500)startWave()});   /* R restarts only once the wave is over: while riding, R is the floater */
 addEventListener('keyup',e=>{keys[e.code]=false});
 /* hd1226: on a computer the ride keeps the score, the time and the points of the moves; the camera box, the player, the speed, the menu and the wave's name fade out once he is going and come back as soon as the mouse moves (the camera's name when it is changed, the song's when it begins) */
 const HD26={m:-1e9,c:-1,ct:-1e9,s:'',st:-1e9,w:-1,x:-1,y:-1};addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const H=HD26;if(Math.abs(e.clientX-H.x)+Math.abs(e.clientY-H.y)>4){H.x=e.clientX;H.y=e.clientY;H.m=performance.now();document.body.classList.remove('hq26')}},{passive:true});addEventListener('keydown',e=>{if(/^(Escape|KeyP|KeyH|Tab)$/.test(e.code)){HD26.m=performance.now();document.body.classList.remove('hq26')}},{capture:true,passive:true});
@@ -12369,7 +12408,7 @@ function setTouch(on){document.body.classList.toggle('touch',!!on);psMusicPlace(
  $('tMan').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();manOpen()});
  $('tRider').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();riderSwap()});
  $('tMenu').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();gmOpen()});
- $('tHome').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goHome()});
+ $('tHome').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(game.state==='ride'&&!game.attract&&window.__hm28!==0)gmOpen();else goHome()});
  $('touch').addEventListener('contextmenu',e=>e.preventDefault())}
 /* full screen on phones. Turning the phone sideways asks for it at once; browsers only grant it from a tap, so if that is refused the very
    next tap anywhere takes the game full screen (and locks landscape). Swiping out of it is respected until the phone is turned again.
@@ -14408,7 +14447,7 @@ setTimeout(()=>{if(vin.paused||vin.readyState<2)introEnd()},9000);   // never st
 $('intro').addEventListener('click',()=>{if(!$('intro').classList.contains('snd')){$('intro').classList.add('snd');initAudio();musicGo()}else introEnd()});   // first click: the song (the vignette stays muted under it); second click skips
 $('rdN').addEventListener('click',e=>{e.stopPropagation();setRider(1);e.target.blur()});$('rdC').addEventListener('click',e=>{e.stopPropagation();setRider(0);e.target.blur()});
 $('todD').addEventListener('click',e=>{e.stopPropagation();setTOD(0);game.nightPref=0;e.target.blur()});$('todN').addEventListener('click',e=>{e.stopPropagation();if(!nt12Btn())return;setTOD(1);game.nightPref=1;e.target.blur()});
-$('end').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();if(game.state!=='end')return;if(ADS.busy)return;if(b.id==='eMenu')adShow('browse','end-menu',()=>{if(PARTY.on){ptEnd();startAttract();wzGo(-1)}else toMenu()});else{const sp=b.dataset.spot;adShow('next','next-wave',()=>{if(game.state!=='end')return;if(sp){game.pickSpot=+sp;setSpot(game.pickSpot)}startWave()})}return}if(game.state==='end'&&game.endT>1.2)startWave()});
+$('end').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();if(game.state!=='end')return;if(ADS.busy)return;if(b.id==='eMenu')adShow('browse','end-menu',()=>{if(PARTY.on){ptEnd();startAttract();wzGo(-1)}else toMenu()});else{const sp=b.dataset.spot;adShow('next','next-wave',()=>{if(game.state!=='end')return;if(sp){game.pickSpot=+sp;setSpot(game.pickSpot)}startWave()})}return}});   /* fx1228: a tap beside the buttons no longer starts another wave */
 function toMenu(){if(WC.on){wcMenu();return}startAttract();wzGo(3)}   /* back to the start screen: pick a spot or a board you just opened */
 /* change wave in the middle of a ride: the wave pauses, pick a spot, a new wave starts there */
 let wpPaused=false;
@@ -19407,7 +19446,7 @@ function psRotationSync(){
 }
 /* mw1224: replays sorteados até o primeiro clique; depois, um vídeo leve de água atrás dos menus e a cena 3D parada */
 const mwEl=$('mwBg'),mwV=mwEl&&mwEl.querySelector('video');
-function reelWho(){if(MW.on||SVT.want||!RIG.ready)return;const ok=e=>{const T=svTryOf(e[0]),B=T.body?BODIES[T.body]:null;return !B||B.ready},P=SV_L.filter(e=>e[1]!=='kid'&&$(e[0])),R=P.filter(e=>ok(e)&&e[0]!==RW.last),lim=document.body.classList.contains('touch')?4:8;
+function reelWho(){if(MW.on||SVT.want||!RIG.ready)return;const ok=e=>{const T=svTryOf(e[0]),B=T.body?BODIES[T.body]:null;return !B||B.ready},P=SV_L.filter(e=>e[1]!=='kid'&&$(e[0])),R=P.filter(e=>ok(e)&&e[0]!==RW.last),lim=document.body.classList.contains('touch')?(window.__mm28===0?4:0):8;
   let e=RW.load&&P.find(q=>q[0]===RW.load&&ok(q));if(e)RW.load='';else if(R.length)e=R[Math.floor(Math.random()*R.length)];
   if(e){RW.last=e[0];const T=svTryOf(e[0]);if(!SVT.orig){const o={};for(const k of SVT_F)o[k]=PROG[k];SVT.orig={f:o,board:BOARD.id,kidSel:game.kidSel}}RW.who=e[0];svTrySet(T.f,T.board,T.board==='soft'?1:SVT.orig.kidSel)}
   if(RW.load&&performance.now()-RW.t0<25000)return;const N=P.filter(q=>!ok(q)&&!BODIES[svTryOf(q[0]).body].req);if(N.length&&P.length-N.length<=lim+2){const q=N[Math.floor(Math.random()*N.length)];RW.load=q[0];RW.t0=performance.now();setTimeout(()=>{if(!MW.on&&game.attract)try{bodyEnsure(svTryOf(q[0]).body)}catch(_){}},900)}else RW.load=''}
