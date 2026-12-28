@@ -45,15 +45,16 @@ void main(){ivec2 px=ivec2(gl_FragCoord.xy),ce=px/ivec2(${CW},${CH});int sl=ce.y
   const backMat = new THREE.ShaderMaterial({ uniforms: Object.assign({}, U0, { tFr, uBs }), vertexShader: VS0, fragmentShader: 'precision highp float;varying vec3 vP;uniform sampler2D tFr;uniform vec2 uBs;void main(){float d=length(cameraPosition-vP),f=texture2D(tFr,gl_FragCoord.xy/uBs).r;if(f<.01||d<f+.015)discard;gl_FragColor=vec4(d-f,0.,0.,1.);}', side: THREE.BackSide, blending: THREE.NoBlending });
   const backScene = new THREE.Scene(), backMesh = new THREE.Mesh(waveGeo, backMat); backMesh.frustumCulled = false; backScene.add(backMesh); backScene.matrixWorldAutoUpdate = false;
   // ------------------------------------------------------------------ céu e cenário no reflexo
-  const rtC = new THREE.WebGLCubeRenderTarget(lite ? 128 : 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }), cubeCam = new THREE.CubeCamera(.5, 4000, rtC); rtC.texture.colorSpace = THREE.NoColorSpace;
+  const rtC = new THREE.WebGLCubeRenderTarget(lite ? 256 : 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }), cubeCam = new THREE.CubeCamera(.5, 4000, rtC); rtC.texture.colorSpace = THREE.NoColorSpace;
   const seaM = new THREE.MeshBasicMaterial({ color: 0x0a4a58, fog: false }), sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), seaM); sea.rotation.x = -Math.PI / 2; sea.position.y = -.25; sea.visible = false; scene.add(sea);
   // ------------------------------------------------------------------ material
-  const uN = { tRip: { value: T.rip }, tFoam: { value: T.foam }, tFoamN: { value: T.foamN }, tCau: { value: T.cau }, tN3: { value: T.n3 }, tVol: { value: rtV.texture }, tBack: { value: rtB.texture }, tCol: { value: tCol }, tEnv: { value: rtC.texture }, uGrid, uEs: { value: new V3(1, .95, .88) }, uSkyE: { value: new V3(.4, .5, .6) }, uSA: { value: new V3(.36, .082, .094) }, uSS: { value: new V3(.0125, .05, .047) }, uWC: { value: new V3(.02, .155, .165) }, uRes: { value: new THREE.Vector2(1, 1) }, uDbg: { value: 0 }, uLp: { value: new THREE.Vector2(9, 9) }, uFlY: { value: -1.7 }, uPx: { value: 900 }, uK: { value: new V4(1, 1, 1, 1) } };
+  const uN = { tRip: { value: T.rip }, tFoam: { value: T.foam }, tFoamN: { value: T.foamN }, tCau: { value: T.cau }, tN3: { value: T.n3 }, tVol: { value: rtV.texture }, tBack: { value: rtB.texture }, tCol: { value: tCol }, tEnv: { value: rtC.texture }, uGrid, uEs: { value: new V3(1, .95, .88) }, uSkyE: { value: new V3(.4, .5, .6) }, uSA: { value: new V3(.36, .082, .094) }, uSS: { value: new V3(.0125, .05, .047) }, uWC: { value: new V3(.02, .155, .165) }, uRes: { value: new THREE.Vector2(1, 1) }, uDbg: { value: 0 }, uLp: { value: new THREE.Vector2(9, 9) }, uFlY: { value: -1.7 }, uPx: { value: 900 }, uK: { value: new V4(1, 1, 1, 1) }, uGl: { value: new V4(.30, .62, .24, .42) }, uGv: { value: new V4(.30, 1.5, .45, .8) }, uGt: { value: new V3(.62, .115, .085) } };
   const uniforms = Object.assign({}, U0, uN);
-  const FS = cen(fragment(SKY_GLSL, { SL, COL, ROW, CW, CH, MC, MA, MB, U00, RT: tip.toFixed(1), RB: (rback - 1).toFixed(1) }));
+  const dim = { SL, COL, ROW, CW, CH, MC, MA, MB, U00, RT: tip.toFixed(1), RB: (rback - 1).toFixed(1) }, FS = cen(fragment(SKY_GLSL, dim));
   const D = () => ({ STEPS: +(qp.get('ngs') || (lite ? 3 : 4)), RSTEPS: +(qp.get('ngr') || (lite ? 2 : 3)), HG: lite ? '3.4' : '2.8', BTAPS: lite ? 7 : 12, ...(lite ? { LITE: 1 } : {}) });
   const mk = (x, o) => new THREE.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader: FS, defines: { ...D(), ...x }, side: THREE.DoubleSide, ...o });
   const mA = mk({}), mB = mk({ CURTAIN: 1 }), pA = mk({ PRE: 1 }, { colorWrite: false }), pB = mk({ PRE: 1, CURTAIN: 1 }, { colorWrite: false });
+  G.hot = f => { for (const m of G.mats) { m.fragmentShader = cen(f(SKY_GLSL, dim)); m.needsUpdate = true } }; // só para testes: troca o desenho da água sem recarregar o jogo
   G.mats = [mA, mB, pA, pB]; const pre = new THREE.Mesh(waveGeo, [pA, pB]); pre.frustumCulled = false; pre.visible = false; pre.name = 'ngPre'; scene.add(pre);
   const oldMats = [waveMat, curMat], newMats = [mA, mB], SK = ['stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFuncMask', 'stencilWriteMask', 'stencilFail', 'stencilZFail', 'stencilZPass'];
   // ------------------------------------------------------------------ por quadro
@@ -78,8 +79,14 @@ void main(){ivec2 px=ivec2(gl_FragCoord.xy),ce=px/ivec2(${CW},${CH});int sl=ce.y
   // Se a placa de vídeo recusar algum shader daqui, o jogo volta sozinho para a água original (nunca uma onda preta)
   const okP = new Set(), links = () => { const gl = renderer.getContext(); for (const m of G.mats) { if (okP.has(m)) continue; const p = renderer.properties.get(m).currentProgram; if (!p || !p.isReady()) continue; if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) okP.add(m); else { G.fail = 'shader'; G.want = false; console.warn('NG: esta placa recusou a água nova; volta a original') } } };
   // ------------------------------------------------------------------ surfista e prancha: mesmos modelos, luz nova
-  const uB = { uNGr: { value: 0 }, uNGe: uN.tEnv, uNGc: uN.tCau, uNG3: uN.tN3, uNGs: { value: new V3(0, 1, 0) }, uNGL: uN.uEs, uNGk: uN.uSkyE, uNGw: { value: new V3() }, uNGt: { value: 0 }, uNGq: { value: new V4(1, 1, 1, 1) } };
-  G.uB = uB; G.cam = camera; G.composer = c.composer; G.rider = c.rider; G.recast = c.recast; G.ui = c.ui; let tub = 0;
+  const uB = { uNGr: { value: 0 }, uNGe: uN.tEnv, uNGc: uN.tCau, uNG3: uN.tN3, uNGs: { value: new V3(0, 1, 0) }, uNGL: uN.uEs, uNGk: uN.uSkyE, uNGw: { value: new V3() }, uNGt: { value: 0 }, uNGq: { value: new V4(1, 1, 1, 1) }, uNGb: { value: new V4(.82, .42, .70, .22) } };
+  G.uB = uB; G.cam = camera; G.composer = c.composer; G.hideWave = h => { waveMesh.visible = pre.visible = !h }; G.rider = c.rider; G.recast = c.recast; G.ui = c.ui; let tub = 0;
+  // prancha: o véu do verniz sai de cima da pintura (o brilho do sol fica só no reflexo concentrado) e o claro satura sem virar branco
+  const NGB = `{vec3 cS=totalSpecular;
+#ifdef USE_CLEARCOAT
+  cS+=(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat;
+#endif
+  outgoingLight=max(outgoingLight-totalEmissiveRadiance-cS*uNGb.x,vec3(0.));float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(m>uNGb.y)outgoingLight*=(uNGb.y+(uNGb.z-uNGb.y)*(1.-exp(-(m-uNGb.y)/(uNGb.z-uNGb.y))))/m;float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.+uNGb.w))+totalEmissiveRadiance;}`;
   G.body = (sh, bd, menu) => {
     const uU = menu ? uM : uB; for (const k in uU) sh.uniforms[k] = uU[k]; let f = sh.fragmentShader;
     if (menu && !/varying vec3 vMN;/.test(f)) { // o PRO da tela de escolha usa material simples: ganha a posição de repouso aqui
@@ -124,12 +131,12 @@ void main() {`);
  float ngF=1.-clamp(dot(ngN,ngV),0.,1.);ngF*=ngF*ngF*ngF*ngF;float ngU=.5-.5*ngN.y,ngW=max(0.,-ngN.z);
  float ngA=texture2D(uNGc,ngP.xz*.42+vec2(ngP.y*.3)+uNGt*vec2(.11,.08)).r,ngB=texture2D(uNGc,ngP.zx*.51-uNGt*vec2(.07,.10)).r;
  vec3 ngBn=diffuseColor.rgb*uNGw*(ngU*ngU*.95+ngW*.22)*(.72+(min(ngA,ngB)*2.2+ngA*ngB)*ngU)*uNGq.y;
- float ngBo=1.,ngSp=1.;${bd ? '' : 'outgoingLight*=mix(vec3(1.),vec3(.90,.89,.90),smoothstep(-.5,.6,ngN.y));'}${hum ? 'ngBo=1.-.45*ngSk;ngSp=(1.-.62*ngCl)*(1.-.80*(1.-ngHr)*smoothstep(.845,.875,vMN.y))*(1.-.35*ngHr);' : ''}
+ float ngBo=1.,ngSp=1.;${bd ? NGB : 'outgoingLight*=mix(vec3(1.),vec3(.90,.89,.90),smoothstep(-.5,.6,ngN.y));'}${hum ? 'ngBo=1.-.45*ngSk;ngSp=(1.-.62*ngCl)*(1.-.80*(1.-ngHr)*smoothstep(.845,.875,vMN.y))*(1.-.35*ngHr);' : ''}
  vec3 ngR=reflect(-ngV,ngN),ngE=min(textureLod(uNGe,vec3(ngR.x,abs(ngR.y)+.04,ngR.z),${bd ? '2.2' : '3.6'}).rgb,vec3(2.));ngE=mix(ngE,uNGw*.8,smoothstep(.16,-.10,ngR.y));
  float ngS=max(dot(ngN,normalize(ngV+uNGs)),0.),ngL=smoothstep(-.05,.35,dot(ngN,uNGs));
  outgoingLight+=(ngE*(${bd ? '.045+.60*ngF' : '.020+.17*ngF'})+uNGL*ngL*(pow(ngS,${bd ? '420.' : '150.'})*${bd ? '2.4' : '.70'}+pow(ngS,28.)*${bd ? '.05' : '.045'}))*uNGq.z*ngSp+ngBn*ngBo;}
 #include <opaque_fragment>`);
-    sh.fragmentShader = 'uniform float uNGr,uNGt;uniform samplerCube uNGe;uniform sampler2D uNGc;uniform vec3 uNGs,uNGL,uNGk,uNGw;uniform vec4 uNGq;\n' + f;
+    sh.fragmentShader = 'uniform float uNGr,uNGt;uniform samplerCube uNGe;uniform sampler2D uNGc;uniform vec3 uNGs,uNGL,uNGk,uNGw;uniform vec4 uNGq,uNGb;\n' + f;
   };
   // telas de escolha: outro contexto 3D, então o ruído vai como dado comum (32³, feito na primeira vez)
   const noise32 = () => { const N = 32, D = new Uint16Array(N * N * N), H = THREE.DataUtils.toHalfFloat, h = (x, y, z, p) => { x = (x % p + p) % p; y = (y % p + p) % p; z = (z % p + p) % p; let a = Math.imul(x * 374761393 + y * 668265263 + z * 2147483647 + p * 9973 | 0, 1274126177); a ^= a >>> 13; a = Math.imul(a, 1103515245); return ((a ^ a >>> 16) >>> 0) / 4294967295 }, q = t => t * t * t * (t * (t * 6 - 15) + 10), m = (a, b, t) => a + (b - a) * t;
@@ -162,7 +169,7 @@ void main() {`);
 function fragment(SKY_GLSL, d) { const f = x => Number.isInteger(x) ? x + '.' : String(x); return `precision highp float;precision highp sampler3D;
 varying vec3 vP;varying vec3 vN;varying vec4 vI;varying vec2 vDvF;varying float vRw;
 uniform sampler2D uNoise;uniform float uTime,uX;uniform vec4 uPool,uTe;uniform vec3 uTeK,uFl,uFlL,uSpecC,uFoamA,uFoamB;uniform float uReef,uShdK,uWDk,uW2S;uniform vec4 uShd,uScn,uScnH;uniform vec3 uCsA,uCsB,uCsL;uniform float uCsK;
-uniform sampler2D tRip,tFoam,tFoamN,tCau,tVol,tBack,tCol;uniform sampler3D tN3;uniform samplerCube tEnv;uniform vec4 uGrid,uK;uniform vec3 uEs,uSkyE,uSA,uSS,uWC;uniform vec2 uRes,uLp;uniform float uDbg,uFlY,uPx;
+uniform sampler2D tRip,tFoam,tFoamN,tCau,tVol,tBack,tCol;uniform sampler3D tN3;uniform samplerCube tEnv;uniform vec4 uGrid,uK;uniform vec3 uEs,uSkyE,uSA,uSS,uWC;uniform vec2 uRes,uLp;uniform float uDbg,uFlY,uPx;uniform vec4 uGl,uGv;uniform vec3 uGt;
 ${SKY_GLSL}
 float csSh(vec3 p){vec3 a=uCsA-p,b=uCsB-p;float ta=dot(a,uCsL),tb=dot(b,uCsL);vec3 a2=a-uCsL*ta,ab=(b-uCsL*tb)-a2;float h=clamp(-dot(a2,ab)/max(dot(ab,ab),1e-5),0.,1.);float d=length(a2+ab*h),tt=mix(ta,tb,h),w=mix(0.19,0.12,h)+0.035*max(tt,0.);return smoothstep(0.02,0.35,tt)*(1.-smoothstep(2.0,3.6,tt))*(1.-smoothstep(w*0.75,w*1.45,d))*(1.-0.30*h);}
 const vec2 CELL=vec2(${f(d.CW)},${f(d.CH)}),ATL=vec2(${f(d.CW * d.COL)},${f(d.CH * d.ROW)});
@@ -172,7 +179,7 @@ vec4 volN(vec3 p,float th){float i=floor(clamp(gU+(p.x-gX)*gD,0.,${f(d.SL)}-1.00
 vec4 volS(vec3 p){float u=clamp(gU+(p.x-gX)*gD,0.,${f(d.SL)}-1.001),i=floor(u),r=floor(i*${f(1 / d.COL)}+.001),j=i+1.,r2=floor(j*${f(1 / d.COL)}+.001);vec2 g=clamp((p.zy-uGrid.xz)*gS,vec2(0.),CELL-1.)+.5;return mix(textureLod(tVol,(g+vec2(i-r*${f(d.COL)},r)*CELL)/ATL,0.),textureLod(tVol,(g+vec2(j-r2*${f(d.COL)},r2)*CELL)/ATL,0.),u-i);}
 vec4 colS(float x){float u=gU+(x-gX)*gD;u=clamp(u,0.,${f(d.SL)}-1.001);float i=floor(u);return mix(texelFetch(tCol,ivec2(int(i),0),0),texelFetch(tCol,ivec2(int(i)+1,0),0),u-i);}
 vec3 amb(vec3 n){return uSkyE*(.62+.38*n.y);} // céu claro em cima, água embaixo
-vec3 waveCol(vec3 h){vec4 v=volS(h+vec3(0.,.05,.08));float tp=smoothstep(.45,1.,h.y/max(colS(h.x).z,1.));return uWC*(uSkyE*1.6*max(.16,v.z)+uEs*.34*exp(-v.y*.45))+(uSS/.05)*vec3(.55,1.,1.)*uEs*.34*tp*tp;}
+vec3 waveCol(vec3 h){vec4 v=volS(h+vec3(0.,.05,.08));float tp=smoothstep(.0,.95,h.y/max(colS(h.x).z,1.));return uWC*(uSkyE*1.6*max(.45,v.z)+uEs*.34*exp(-v.y*.45))+(uSS/.05)*vec3(.55,1.,1.)*uEs*mix(.10,.36,tp);} // a parede refletida na água tem a cor da parede, não um buraco escuro
 float hitW(vec3 p,vec3 d,float t0,out vec3 h){float st=.20,mn=1.,sh=0.;p+=d*t0;h=p;for(int i=0;i<RSTEPS;i++){if(float(i)>=uLp.y)break;vec3 q=p+d*st;float sd=volN(q,fract(float(i)*.618+.3)).x,c=sd/(st+t0)+smoothstep(.62,.92,sd/max(q.y+.12,.05));if(c<mn){mn=c;h=q;sh=sd;}if(sd<.01||st>18.)break;st=max(st+max(sd*.9,.18),st*HG+.30);}h+=d*min(sh,0.);return smoothstep(.22,-.02,mn);}
 float rollH(vec3 q){return (textureLod(tN3,q*vec3(.26,.30,.3),0.).g-.40)*.80+(textureLod(tN3,q*vec3(.74,.80,.6)+.37,0.).g-.42)*.46+(textureLod(tN3,q*vec3(1.9,2.1,1.)+.11,0.).g-.42)*.24;}
 vec3 cau(vec2 p){float t=uTime,a=texture2D(tCau,p*.23+t*vec2(.031,.023)).r,b=texture2D(tCau,p.yx*.29-t*vec2(.027,.034)).r;return vec3(.62+min(a,b)*1.7+a*b*1.3);}
@@ -208,35 +215,48 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
  // ---- espuma: onde há espuma e quanta é o jogo que diz (foamA); aqui ela ganha renda, bolhas e corpo
  float cov=0.,thick=0.,aerT=0.;vec2 mf=m+vec2(r2.z,r1.z)*.10;
  vec4 F1=texture2D(tFoam,mf/3.7),F2=texture2D(tFoam,mf.yx/1.6+.31),F3=texture2D(tFoam,mf/.61+.17);
- float old=smoothstep(.62,.93,texture2D(tFoam,mf/31.).a*.72+F1.a*.36)*.50*uK.x,lace=max(F1.g*1.05,F2.g*.72*F1.a+F3.g*.22*F1.g);{float nr=1.-smoothstep(4.,15.,dist),tb=smoothstep(1.6,2.6,cs.y)*smoothstep(.25,.9,vP.y);old*=1.-.62*tb;lace*=mix(1.,.40+.95*F3.r,nr);old*=mix(1.,.66,nr);}cov=old*smoothstep(.34,.70,lace)*(1.-.8*lipz);
+ float old=smoothstep(.62,.93,texture2D(tFoam,mf/31.).a*.72+F1.a*.36)*.50*uK.x,lace=max(F1.g*1.05,F2.g*.72*F1.a+F3.g*.22*F1.g);{float nr=1.-smoothstep(4.,15.,dist),tb=smoothstep(1.6,2.6,cs.y)*smoothstep(.25,.9,vP.y);old*=1.-.62*tb;lace*=mix(1.,.40+.95*F3.r,nr);old*=mix(1.,.66,nr);float br=smoothstep(.40,.72,F2.r*.62+F3.r*.38);lace=mix(lace,max(F2.g*.86*F1.a,F3.g*.60*F2.r)+.08*F3.b,.85);old*=mix(1.,br*.9,face);}cov=old*smoothstep(.34,.70,lace)*(1.-.8*lipz);
  float laceA=foamA*(1.-.85*lipz);
  {float nl=1.-lr*smoothstep(1.35,2.2,cs.y);laceA*=nl;cov*=nl;}
- if(laceA>.02){float th=mix(1.02,.30,smoothstep(.02,.55,laceA)),q=F1.r*.60+F1.g*.24+F2.r*.42+F2.g*.18+F3.b*.22+F3.r*.12-.10;cov=max(cov,smoothstep(th,th+.42,q*1.16)*mix(.72,1.,smoothstep(.2,.6,laceA)));aerT=smoothstep(.05,.45,foamA)*(1.-occ);}
+ // a renda entra aos poucos (antes tinha um contorno recortado)
+ if(laceA>.02){float th=mix(1.02,.30,smoothstep(.02,.55,laceA)),q=F1.r*.60+F1.g*.24+F2.r*.42+F2.g*.18+F3.b*.22+F3.r*.12-.10;cov=max(cov,smoothstep(th,th+.42,q*1.16)*mix(.72,1.,smoothstep(.2,.6,laceA))*smoothstep(.02,.34,laceA));aerT=smoothstep(.05,.45,foamA)*(1.-occ);}
  float shL=lr*smoothstep(1.35,2.2,cs.y);
 #ifdef CURTAIN
  shL=1.;
 #endif
- float roll=smoothstep(.34,.80,foamA)*(1.-shL);vec2 rm=vec2(m.x,arc*.9+t*1.5);vec3 rq=vec3(m.x*.9,arc*.95+t*1.5,vP.z*.12+t*.42);
+ // só na água plana, onde o lipe bate: a borda da espuma é quebrada por um ruído (sem ele aparecia a linha reta da malha)
+ float fE=(1.-lr)*smoothstep(1.1,.35,vP.y)*smoothstep(.02,.2,foamA);if(fE>.01)fE*=(texture2D(tFoam,m/2.3).r*.5+texture2D(tFoam,m.yx/.83+.3).r*.5-.62)*1.9;
+ float roll=smoothstep(.34,.80,foamA+fE)*(1.-shL);vec2 rm=vec2(m.x,arc*.9+t*1.5);vec3 rq=vec3(m.x*.9,arc*.95+t*1.5,vP.z*.12+t*.42);
  if(roll>.01){vec4 a=texture2D(tFoam,rm/2.7),b=texture2D(tFoam,rm.yx/1.05+.4);float co=smoothstep(1.-roll*1.30,1.-roll*1.30+.30,a.r*.42+b.r*.30+a.g*.42+b.g*.2+.04);cov=max(cov,co);thick=max(thick,roll);F1=mix(F1,a,roll);F2=mix(F2,b,roll);}
 #ifdef CURTAIN
  {float fr=smoothstep(.30,1.,foamA);vec4 g=texture2D(tFoam,vec2(m.x/1.3,dT*.8+m.x*.05)),g2=texture2D(tFoam,vec2(m.x/.62,dT*.33)+.4),g3=texture2D(tFoam,vec2(m.x/.27,dT*.9+t*.6)+.7);
   float nq=g.r*.36+g2.r*.34+g3.r*.24+g.g*.10,bot=smoothstep(.80,1.,foamA); // renda em filetes que engrossa só na beirada
-  cov=max(cov,smoothstep(.0,.30,nq-mix(.90,mix(.36,.47,smoothstep(12.,4.,dist)),fr*fr*.55+bot*.45))*mix(.62,.94,bot));if(tnR>0.){cov=max(cov,.97*tnR);thick=max(thick,tnR);}}
+  cov=max(cov,smoothstep(.0,.30,nq-mix(.90,mix(.36,.47,smoothstep(12.,4.,dist)),bot*uGv.w*smoothstep(.15,2.4,abs(dT)/W)))*mix(.62,.94,bot)); // a renda nasce aos poucos abaixo da ponta do lip, sem linha marcada
+  if(tnR>0.){cov=max(cov,.97*tnR);thick=max(thick,tnR);}}
 #endif
  if(vDvF.x+vDvF.y>.001){cov=max(cov*(1.-.9*vDvF.x),.92*vDvF.y);thick=max(thick,vDvF.y);}
  cov=clamp(cov,0.,1.);
  // ---- reflexo do céu e do cenário, com a própria onda dentro dele
  float NV_=max(dot(N,V),.001),rough2=clamp(.0011+var*1.6+dist*3e-6,.0011,.09);vec3 R=reflect(-V,N);float F0=.02,fre=F0+(1.-F0)*pow(1.-NV_,5.)/(1.+rough2*18.);
- vec3 Rc=R;Rc.y=sqrt(Rc.y*Rc.y+.0036)+.02;vec3 rl=min(textureLod(tEnv,vec3(Rc.x,Rc.yz),clamp(log2(1.+rough2*260.)+1.2,1.6,6.)).rgb,vec3(4.));rl*=.70;float occR=0.;
- {vec3 h;float t0=max(0.,vP.z-uGrid.y+.6)/max(-R.z,.02),fz=(1.-smoothstep(25.,70.,t0))*smoothstep(.026,.040,fre);if(fz>.01){occR=hitW(vP+N0*.10,R,t0,h)*fz;if(occR>0.||R.y<-.06){vec3 wc=waveCol(occR>0.?h:vP);rl=mix(rl,wc,max(occR*.94,smoothstep(.06,.4,-R.y)*.8));}}}
+ vec3 Rc=R;Rc.y=sqrt(Rc.y*Rc.y+.0036)+.02;vec3 rl=min(textureLod(tEnv,vec3(Rc.x,Rc.yz),clamp(log2(1.+rough2*260.)+2.2,2.6,7.)).rgb,vec3(4.));rl*=.70;float occR=0.;
+ {vec3 h;float t0=max(0.,vP.z-uGrid.y+.6)/max(-R.z,.02),fz=(1.-smoothstep(25.,70.,t0))*smoothstep(.022,.060,fre);if(fz>.01){occR=hitW(vP+N0*.10,R,t0,h)*fz;if(occR>0.||R.y<-.06){vec3 wc=waveCol(occR>0.?h:vP);rl=mix(rl,wc,max(occR*.94,smoothstep(.06,.4,-R.y)*.8));}}}
  // ---- corpo da água
  // a refração borra a espessura: sem isso, onde a onda dobra por trás aparecia uma linha reta na parede
- vec2 bo=clamp(sl,-.6,.6)*uPx/dist*.55;float Bc=texture2D(tBack,gl_FragCoord.xy/uRes).r,Tc=Bc<.01?12.:min(Bc,12.),bw=1.-smoothstep(.0,.6,lr);
+ vec2 bo=clamp(sl,-.6,.6)*uPx/dist*.55;float Bc=texture2D(tBack,gl_FragCoord.xy/uRes).r;
+ if(Bc<.01&&lr>.01){vec4 nb=vec4(texture2D(tBack,(gl_FragCoord.xy+vec2(0.,-1.7))/uRes).r,texture2D(tBack,(gl_FragCoord.xy+vec2(0.,-3.4))/uRes).r,texture2D(tBack,(gl_FragCoord.xy+vec2(1.7,0.))/uRes).r,texture2D(tBack,(gl_FragCoord.xy+vec2(-1.7,0.))/uRes).r);nb+=step(nb,vec4(.01))*99.;float m4=min(min(nb.x,nb.y),min(nb.z,nb.w));Bc=m4<90.?m4:mix(0.,.22,step(.5,lr));} // na linha da crista a medida de trás falha em alguns pixels: usa a do vizinho (senão aparecia um pontilhado)
+ float Tc=Bc<.01?12.:min(Bc,12.),bw=1.-smoothstep(.0,.6,lr);
  if(bw>.01&&Bc>.01){float bs=0.,br=min(uPx/dist*1.15,uRes.y*.09);for(int i=0;i<BTAPS;i++){float q=(float(i)+.5)/float(BTAPS),an=float(i)*2.39996;vec2 o=bo+vec2(cos(an),sin(an))*sqrt(q)*br;float b=texture2D(tBack,(gl_FragCoord.xy+o)/uRes).r;bs+=exp(-.35*(b<.01?Tc:min(b,12.)));}Tc=mix(Tc,-log(max(bs/float(BTAPS),1e-4))/.35,bw);}
  float NR=sqrt(max(.05,1.-(1.-NV_*NV_)*.5625)),NVg=max(dot(N0,V),.03);float De=Tc*clamp(NVg/sqrt(1.-(1.-NVg*NVg)*.5625),.12,1.)/max(1e-3,1.-smoothstep(9.,12.,Tc));De=min(De,.6/max(lr*lr*smoothstep(2.1,2.8,cs.y),1e-3));
- float aer=aerT*.30*(.15+.85*F2.r);{float lp=lipz*smoothstep(.02,.5,1.-occ);vec4 s1=texture2D(tFoam,vec2(m.x/1.15,m.y/7.)),s2=texture2D(tFoam,vec2(m.x/.43,m.y/4.3)+.5);aer+=lp*clamp(.20+1.0*(s1.r*.55+s2.r*.45-.36)+.22*s1.g,0.,1.)*uK.y;}
- vec3 Rf=refract(-V,N,1./1.333);float kO=clamp((.10+.85*lipz)/De,1.,22.);kO=mix(1.,kO,smoothstep(.02,.2,lipz)); // o lip do jogo é uma lâmina de poucos centímetros: para a luz ele vale um lip de verdade
- vec3 SSa=(uSS*(1.+2.8*lipz)+mix(vec3(.05,.60,.50),vec3(.45,1.,.92),clamp(aer*.9,0.,1.))*aer*.26)*kO,St=uSA*(1.+lipz)*kO+SSa,Tr=vec3(1),In=vec3(0);float mu=dot(Rf,L),ph=.62+.9*pow(max(0.,mu),3.);float kf=Rf.y<-.015?(uFlY-vP.y)/Rf.y:1e3,Dm=min(min(7.5,kf),De),x0=0.;
+ float hN=vP.y/max(cs.z,1.),win=smoothstep(.60,.97,hN+r1.x*.10+f1*.05+(r1.z-.5)*.10)*smoothstep(.35,1.,cs.z);De*=mix(1.,uGl.x,win*(1.-lr)); // janela da crista
+ float aer=aerT*.30*(.15+.85*F2.r);{float lp=lipz*smoothstep(.02,.5,1.-occ);vec4 s1=texture2D(tFoam,vec2(m.x/1.15,m.y/7.)),s2=texture2D(tFoam,vec2(m.x/.43,m.y/4.3)+.5);float sk=s1.r*.55+s2.r*.45;
+  float pt=smoothstep(.36,.64,texture(tN3,vec3(m.x*.085,m.y*.040,.3)).r*.62+texture(tN3,vec3(m.x*.31,m.y*.09,.7)).r*.38); // a seda vem em feixes: trechos brancos ao lado de trechos limpos, por onde se vê o cenário
+  aer+=lp*clamp(.10+1.9*(sk-.36)+.45*s1.g,0.,1.5)*uGl.y*mix(.16,1.5,pt)*mix(.45,1.,smoothstep(.10,.85,abs(dT)/W));
+#ifdef CURTAIN
+  aer+=smoothstep(.25,.95,foamA)*clamp(1.5*(sk-.22)+.5*s1.g,0.,1.2)*uGl.w; // onde antes havia renda, a lâmina vira seda
+#endif
+ }
+ vec3 Rf=refract(-V,N,1./1.333);float kA=clamp((.10+.85*lipz)/De,1.,22.),kO=clamp((.08+uGl.z*lipz)/De,1.,12.);kA=mix(1.,kA,smoothstep(.02,.2,lipz));kO=mix(1.,kO,smoothstep(.02,.2,lipz)); // o lip do jogo é uma lâmina de poucos centímetros: para a luz ele vale um lip de verdade
+ vec3 SSa=uSS*(1.+1.2*lipz)*kO+mix(vec3(.30,.86,.82),vec3(.80,1.,1.),clamp(aer*.9,0.,1.))*aer*.42*kA,St=uSA*kO+SSa,Tr=vec3(1),In=vec3(0);float mu=dot(Rf,L),ph=.62+.9*pow(max(0.,mu),3.);float kf=Rf.y<-.015?(uFlY-vP.y)/Rf.y:1e3,Dm=min(min(7.5,kf),De),x0=0.;
  float nSt=min(min(float(STEPS),uLp.x),ceil(2.+Dm*.8));for(int i=0;i<STEPS;i++){if(float(i)>=nSt)break;float g=(float(i)+1.)/nSt,x=Dm*g*mix(g,1.,.25),dx=x-x0;vec3 q=vP+Rf*(x0+dx*.5);vec4 lq=volN(q,fract(float(i)*.618+.2));vec3 sg=exp(-St*dx);float sp=lq.y,sk=-log(max(lq.z,1e-3))/.42;
   vec3 Li=Es*ph*(exp(-St*sp)*.80+.34*exp(-St*sp*.35))+uSkyE*exp(-(uSA+uSS*.3)*sk)*2.1*max(lq.z,.10)/max(exp(-.42*sk*.45),.05);In+=Tr*(1.-sg)*SSa/St*Li;Tr*=sg;x0=x;if(max(Tr.g,Tr.b)<.04)break;}
  // ---- o que há do outro lado: fundo, céu e cenário através do lip, ou o azul fundo
@@ -244,8 +264,12 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
  if(kf<16.&&kf<De){vec3 pf=vP+Rf*kf;vec4 lf=volS(vec3(pf.x,.05,pf.z));float sp=(-uFlY+max(0.,lf.y*.8))/max(.3,L.y*.75+.25),cs=exp(-kf*.30)*(1.-smoothstep(.02,.3,fwidth(pf.x)));vec3 fl=floorC(pf);
   float sh=1.;if(uShdK>.001){vec2 fq=pf.xz-uShd.xy,lq=vec2(dot(fq,uShd.zw),dot(fq,vec2(-uShd.w,uShd.z)));float bd=smoothstep(1.,.55,length(lq/vec2(1.05,.30))),bo=smoothstep(1.,.4,length((lq-vec2(-.25,0.))/vec2(.48,.38)));sh=1.-uShdK*.62*max(bd,bo);}
   fl*=Es*max(L.y,.25)*sh*exp(-(uSA+uSS*.4)*sp)*mix(vec3(1.),cau(vec2(pf.x+uX,-pf.z+t*4.2)),cs*(1.-.8*uNight)*(1.-.7*uRain))*.95+uSkyE*exp(-uSA*2.)*1.3*max(.25,lf.z);bg=mix(fl*exp(-St*max(0.,kf-7.5)),bg,smoothstep(6.,16.,kf));}
- else if(De<7.5){vec3 Rx=normalize(mix(-V,Rf,.35)),pe=vP+Rf*De;vec3 th=min(textureLod(tEnv,vec3(Rx.x,abs(Rx.y)+.22,Rx.z),mix(3.6,6.,smoothstep(.05,-.25,Rx.y))).rgb,vec3(2.))*vec3(.26,.50,.47);th=mix(th,(uSS/.05)*vec3(.42,.86,.92)*uEs*.42*(.35+.65*skyO),.62);th+=Es*.22*pow(max(0.,dot(-V,L)),5.);float hh=max(smoothstep(.55,-.20,volS(pe+Rx*.95).x),smoothstep(1.15,-.25,volS(pe+Rx*2.7).x));th=mix(th,waveCol(pe+Rx*1.7),hh*.9);bg=mix(th,bg,smoothstep(5.,7.5,De));}
- In+=Tr*bg;In*=1.-.24*lipz;In*=(1.+clamp(f1*.62+f2*.46,-.34,.34)*face*mix(.17,.44,smoothstep(1.6,2.6,cs.y)*smoothstep(16.,7.,dist))*(.45+1.1*F1.a))*mix(.58,1.,smoothstep(.02,.60,skyO)); // fios de água subindo a parede; o fundo do tubo recebe menos céu
+ else if(De<7.5){vec2 slw=r1.xy*.34+mat2(.8,-.6,.6,.8)*r2.xy*.14;vec3 Rl=refract(-V,N0,1./1.333),pe=vP+Rf*De,Rx=normalize(-V*.74+Rl*.26-(Ts*(slw.x+f1*.22*face)+Tm*slw.y)*uGv.x);
+  // do outro lado da água fina está o cenário de verdade, torcido pelo relevo; abaixo do horizonte, o mar
+  vec3 Re=vec3(Rx.x,abs(Rx.y)+.004,Rx.z),th=min(max(textureLod(tEnv,Re,uGv.y+De*.30).rgb,textureLod(tEnv,Re,5.2).rgb*.72),vec3(2.5))*exp(-uGt*(De+.25+.45*lipz)); // coisa escura do outro lado (telão, prédio) aparece como vulto, não como buraco preto
+ th=mix(th,uWC*(Es*.9+uSkyE*2.2),smoothstep(.02,-.10,Rx.y)*.75);
+  th+=Es*.22*pow(max(0.,dot(-V,L)),5.);float hh=max(smoothstep(.55,-.20,volS(pe+Rx*.95).x),smoothstep(1.15,-.25,volS(pe+Rx*2.7).x));th=mix(th,waveCol(pe+Rx*1.7),hh*.9);bg=mix(th,bg,smoothstep(5.,7.5,De));}
+ In+=Tr*bg;In*=(1.+clamp(f1*.62+f2*.46,-.34,.34)*face*mix(.17,.44,smoothstep(1.6,2.6,cs.y)*smoothstep(16.,7.,dist))*(.45+1.1*F1.a)*uGv.z)*mix(.58,1.,smoothstep(.02,.60,skyO)); // fios de água subindo a parede; o fundo do tubo recebe menos céu
  vec3 col=In*(1.-fre)+rl*fre;
  // ---- brilho do sol
  {vec3 H=normalize(L+V);float NH=max(dot(N,H),0.),a2=rough2+.0006,dd=NH*NH*(a2-1.)+1.,D=a2/(3.14159*dd*dd),NL=max(dot(N,L),0.),vh=max(dot(V,H),0.),fs=F0+(1.-F0)*pow(1.-vh,5.),Gg=.25/max(.08,mix(NV_,1.,.15));col+=uSpecC*3.14159*vis*min(D*fs*Gg*NL,22.)*(1.-.88*uDusk)*(1.-.7*uRain)*uK.z;}
@@ -255,12 +279,12 @@ float tnR=0.;if(uTeK.x+uTeK.y>0.001){vec2 tq=(vP.xy-uTe.xy)/uTe.zw;float t1=text
   if(roll>.02){float e=.07,h0=rollH(rq);rh=h0;Nb=normalize(N0-(Ts*(rollH(rq+vec3(e*.9,0.,0.))-h0)+Tm*(rollH(rq+vec3(0.,e,0.))-h0))/e*.62*roll);}
   vec3 Nf=normalize(Nb-(Ts*fs.x+Tm*fs.y)*mix(.35,.75,thick));float h=clamp(F1.r*.5+F2.r*.5,0.,1.),ao=mix(.68,1.,smoothstep(.15,.75,h))*mix(1.,.74+.36*smoothstep(-.30,.36,rh),min(1.,roll*1.5));
   float nl=dot(Nf,L),wrap=max(0.,(nl+.32)/1.32);vec3 li=Es*vis*wrap*wrap*.86+Es*mix(vec3(1.),vis,.6)*.22*max(0.,.75-nl)*vec3(.88,.98,1.)*thick;vec3 al=mix(vec3(.70,.90,.93),vec3(.93,.95,.96),smoothstep(.1,.6,h+thick*.4));
-  vec3 am=amb(Nf);am=mix(am,dot(am,vec3(.3,.5,.2))*vec3(.80,1.05,1.12),.62);vec3 fc=al*(li+am*ao*max(.45,skyO)*1.36)*mix(.90,1.,ao);fc=max(fc,al*(Es*.56+uSkyE*.36)*vec3(.86,1.01,1.07)*mix(skyO*skyO,max(skyO,.86),shL)*mix(.86,1.,ao));fc=mix(max(fc,mix(col,vec3(dot(col,vec3(.3,.5,.2))),.4)*1.10+.01),fc,clamp(max(thick,roll)*2.5,0.,1.));col=mix(col,fc,mix(cov*.90,cov,thick));}
+  vec3 am=amb(Nf);am=mix(am,dot(am,vec3(.3,.5,.2))*vec3(.80,1.05,1.12),.62);vec3 fc=al*(li+am*ao*max(.45,skyO)*1.36)*mix(.90,1.,ao);fc=max(fc,al*(Es*.56+uSkyE*.36)*vec3(.86,1.01,1.07)*mix(skyO*skyO,max(skyO,.86),shL)*mix(.86,1.,ao));fc*=mix(1.,.50+.78*smoothstep(.12,.78,h),smoothstep(16.,4.,dist)*thick);fc=mix(max(fc,mix(col,vec3(dot(col,vec3(.3,.5,.2))),.4)*1.10+.01),fc,clamp(max(thick,roll)*2.5,0.,1.));col=mix(col,fc,mix(cov*.90,cov,thick));}
  if(uWDk>0.)col=mix(col,vec3(dot(col,vec3(.3,.59,.11)))*vec3(.80,.94,1.),.50*uWDk*(1.-cov));
  col=mix(col,uScnH.rgb*1.15,.05*uScn.w);
- vec3 fogC=mix(min(textureLod(tEnv,vec3(-V.x,.03,-V.z),3.).rgb,vec3(3.)),uScnH.rgb,.35*uScn.w);col=mix(col,fogC,(1.-exp(-dist*.0010))*(1.-.55*uDawn));
- if(uDbg>10.5){col=uDbg<11.5?vec3(4.,0.,4.):(any(isnan(col))||any(isinf(col)))?vec3(4.,0.,0.):vec3(.1);}else if(uDbg>0.){float k=uDbg;col=k<1.5?rl:k<2.5?In:k<3.5?vec3(lv.y*.2,lv.z,occR):k<4.5?vec3(Bc<.01?1.:0.,min(Bc,12.)*.08,Bc>.01&&Bc<.3?1.:0.):k<5.5?vec3(lipz,Tc*.15,bw):k<6.5?N*.5+.5:k<7.5?vis:k<8.5?vec3(foamA,sss,occ):k<9.5?vec3(cov,thick,aer):Tr;}
- if(any(isnan(col))||any(isinf(col)))col=uWC;
+ vec3 fogC=mix(min(textureLod(tEnv,vec3(-V.x,.03,-V.z),4.).rgb,vec3(3.)),uScnH.rgb,.35*uScn.w);col=mix(col,fogC,(1.-exp(-dist*.0010))*(1.-.55*uDawn));
+ if(uDbg>10.5){col=uDbg<11.5?vec3(4.,0.,4.):vec3(.1);}else if(uDbg>0.){float k=uDbg;col=k<1.5?rl:k<2.5?In:k<3.5?vec3(lv.y*.2,lv.z,occR):k<4.5?vec3(Bc<.01?1.:0.,min(Bc,12.)*.08,Bc>.01&&Bc<.3?1.:0.):k<5.5?vec3(lipz,Tc*.15,bw):k<6.5?N*.5+.5:k<7.5?vis:k<8.5?vec3(foamA,sss,occ):k<9.5?vec3(cov,thick,aer):k<9.8?bg:k<10.2?Tr:vec3(abs(dT)*.25,vRw*.01,shL);}
+ if(any(equal(floatBitsToUint(col)&uvec3(0x7f800000u),uvec3(0x7f800000u))))col=uWC;
  gl_FragColor=vec4(max(col,0.),1.);
 #endif
 }` }
