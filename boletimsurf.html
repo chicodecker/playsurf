@@ -14810,7 +14810,7 @@ function writeRideBrief(el){
   const [title,goal]=rideBrief(),b=document.createElement('strong'),line=document.createElement('span');
   b.textContent=title;line.textContent=goal;el.replaceChildren(b,line);el.hidden=false;
 }
-function showRideBrief(){
+function showRideBrief(){return;
   const el=$('psRideBrief');clearTimeout(el._hide);writeRideBrief(el);
   el._hide=setTimeout(()=>{el.hidden=true},2100);
 }
