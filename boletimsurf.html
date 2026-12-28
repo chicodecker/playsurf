@@ -13361,35 +13361,81 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
  document.addEventListener('mouseout',e=>{if(touch||e.relatedTarget||e.toElement)return;if(e.clientY<=0)show()});
  window.__a2hShow=()=>{waves=Math.max(waves,1);shown=false;try{localStorage.removeItem(K)}catch(e){}show()};
 })();
-/* rec1212 REC button: record each ride of the game canvas to a video file (?rec=1) */
-(()=>{try{const q=new URLSearchParams(location.search).get('rec');if(q==='1')localStorage.setItem('psRec','1');if(q==='0')localStorage.removeItem('psRec');if(localStorage.getItem('psRec')!=='1')return}catch(e){return}
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return;
- const R={arm:true,rec:null,chunks:[],t0:0,stopT:0,name:'',mime:''},pt=/^pt(?:-|$)/i.test(navigator.language||'');
- const MIMES=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4'];   /* WebM first: Chrome's MP4 recorder can come out with sound only; Safari has only MP4 */
- R.mime=MIMES.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
- const st=document.createElement('style');st.textContent='#psRecB{position:fixed;left:12px;bottom:12px;z-index:2147482000;border:0;border-radius:999px;padding:8px 14px 8px 12px;font:800 italic 14px var(--ps-f,sans-serif);letter-spacing:.05em;color:#fff;background:rgba(10,26,54,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:8px}#psRecB i{width:12px;height:12px;border-radius:50%;background:#777;display:block}#psRecB.on i{background:#ff2d55}#psRecB.live i{animation:psRecP 1s infinite}#psRecB.live{background:rgba(160,0,30,.85)}@keyframes psRecP{50%{opacity:.25}}#psRecB small{font-weight:600;opacity:.8}';
+/* rv1228 RECORDING MODE (?rec=1, ?rec=0 leaves it): the menu is the normal one; in the wave everything drawn over the picture goes away and the
+   picture becomes a clean 9:16 frame (1080 x 1920, or 16:9) in the middle of the screen. The camera is the game's own: the tall frame is a window
+   on the same shot that follows the surfer. On a phone the stick and the buttons stay beside the frame. REC saves each wave as a file. */
+(()=>{try{try{const q=new URLSearchParams(location.search).get('rec');if(q==='1')localStorage.setItem('psRec','1');if(q==='0')localStorage.removeItem('psRec');if(localStorage.getItem('psRec')!=='1')return}catch(e){return}
+ const pt=/^pt(?:-|$)/i.test(navigator.language||''),T=(a,b)=>pt?a:b,ph=matchMedia('(pointer:coarse)').matches;
+ const RV=window.__rv={on:true,live:false,fmt:'v',arm:true,x:null,done:false,tw:1080,th:1920,pr:2,mime:'',rec:null,chunks:[],t0:0,name:'',file:null,err:''};
+ try{RV.fmt=localStorage.getItem('psRecF')==='h'?'h':'v';RV.arm=localStorage.getItem('psRecA')!=='0'}catch(e){}
+ const own=k=>{const d=Object.getOwnPropertyDescriptor(window,k);return d&&d.get?()=>d.get.call(window):()=>document.documentElement[k==='innerWidth'?'clientWidth':'clientHeight']},rW=own('innerWidth'),rH=own('innerHeight');
+ for(const [k,r,t] of [['innerWidth',rW,'tw'],['innerHeight',rH,'th']])Object.defineProperty(window,k,{configurable:true,get:()=>RV.live?RV[t]/RV.pr+.002:r()});
+ const st=document.createElement('style');st.textContent=
+  'body.rvLive{background:#000!important}'+
+  'body.rvLive>*:not(#c):not(#ui):not(#rvBar):not(#qCal),body.rvLive #ui>*:not(#touch){opacity:0!important;visibility:hidden!important;pointer-events:none!important}'+
+  'body.rvLive>*:not(#c):not(#ui):not(#rvBar):not(#qCal) *,body.rvLive #ui>*:not(#touch) *{visibility:hidden!important;pointer-events:none!important}'+
+  'body.rvLive canvas#c{inset:auto!important;left:50%!important;top:50%!important;width:min(100vw,calc(100dvh*var(--rvA)))!important;height:min(100dvh,calc(100vw/var(--rvA)))!important;transform:translate(-50%,-50%)!important;max-width:none!important;max-height:none!important}'+
+  '#rvBar{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147482000;display:flex;gap:6px;align-items:center;font:800 italic 13px var(--ps-f,sans-serif);letter-spacing:.04em;white-space:nowrap}'+
+  '#rvBar button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;background:rgba(10,18,34,.88);border-radius:999px;padding:9px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 12px rgba(0,0,0,.35)}#rvBar button:focus-visible{outline:2px solid #fff}'+
+  '#rvBar [hidden]{display:none!important}#rvBar i{width:11px;height:11px;border-radius:50%;background:#777;display:block}#rvBar .on i{background:#ff2d55}#rvBar .go{background:linear-gradient(90deg,#ff4f9e,#ff9a3d)}'+
+  'body.rvLive #rvBar{left:max(10px,env(safe-area-inset-left,0px));transform:none}body.rvLive #rvBar button{background:none;box-shadow:none;padding:6px;font-size:12px;opacity:.75}body.rvLive #rvBar .rvM{display:none}body.rvLive.touch #rvBar{left:auto;right:max(10px,env(safe-area-inset-right,0px))}body.rvLive[data-rv=h] #rvBar{display:none}'+
+  'body.rvLive #rvBar .on i{animation:rvP 1s infinite}@keyframes rvP{50%{opacity:.25}}';
  document.head.appendChild(st);
- const b=document.createElement('button');b.id='psRecB';b.type='button';document.body.appendChild(b);
- const lbl=()=>{b.className=(R.arm?'on':'')+(R.rec?' live':'');b.innerHTML='<i></i>'+(R.rec?'REC <small>'+Math.floor((performance.now()-R.t0)/1000)+'s</small>':R.arm?'REC ON':'REC OFF')};
- b.addEventListener('click',e=>{e.stopPropagation();R.arm=!R.arm;if(!R.arm&&R.rec)stop();lbl()});lbl();
- function audioTracks(){const t=[];try{const C=audio.ctx;if(C&&audio.lp){if(!R.dest){R.dest=C.createMediaStreamDestination();audio.lp.connect(R.dest)}t.push(...R.dest.stream.getAudioTracks())}}catch(e){}
-  try{const el=MUS.el,cs=el.captureStream||el.mozCaptureStream;if(cs&&!el.paused){const s2=cs.call(el);t.push(...s2.getAudioTracks())}}catch(e){}return t}
- function start(){if(R.rec)return;try{const cv=renderer.domElement,vs=cv.captureStream(60),at=audioTracks();
-  const ms=new MediaStream([...vs.getVideoTracks(),...(at.length?[at[0]]:[])]);
-  R.rec=new MediaRecorder(ms,R.mime?{mimeType:R.mime,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{videoBitsPerSecond:16e6});
-  R.chunks=[];R.rec.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};R.rec.onstop=save;R.rec.start(1000);R.t0=performance.now();
-  const d=new Date(),p=n=>String(n).padStart(2,'0');R.name='playsurf-'+String((SPOT&&SPOT.name)||'wave').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
-  lbl()}catch(e){R.rec=null;R.err=String(e);console.warn('rec',e)}}
- function stop(){R.stopT=0;try{if(R.rec&&R.rec.state!=='inactive')R.rec.stop()}catch(e){R.rec=null}}
- function save(){const r=R.rec;R.rec=null;lbl();if(!R.chunks.length)return;const type=(r&&r.mimeType)||R.mime||'video/webm',ext=/mp4/.test(type)?'mp4':'webm';
-  const bl=new Blob(R.chunks,{type:type.split(';')[0]});R.chunks=[];const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=R.name+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  window.__recLast={name:a.download,size:bl.size,type,blob:bl}}
- let last='';setInterval(()=>{try{const at=!!game.attract,s0=at?'menu':game.state;
-  if(R.arm&&s0==='ride'&&last!=='ride'&&!R.rec)start();
-  if(R.rec){if(at||s0==='menu')stop();else if(s0==='end'&&!R.stopT)R.stopT=performance.now()+2500;if(R.stopT&&performance.now()>R.stopT)stop();lbl()}
-  last=s0}catch(e){R.err2=String(e)}},100);
- window.__rec=R;
-})();
+ const bar=document.createElement('div');bar.id='rvBar';bar.innerHTML='<button type="button" id="rvRec"></button><button type="button" id="rvFmt" class="rvM"></button><button type="button" id="rvSave" class="rvM go" hidden></button><button type="button" id="rvOut" class="rvM"></button>';document.body.appendChild(bar);
+ const el=k=>document.getElementById(k),sec=()=>Math.floor((performance.now()-RV.t0)/1000);
+ let was='';function lbl(){const h=[RV.rec?1:0,RV.arm,RV.fmt,RV.rec?sec():0,RV.file?RV.file.size:0,RV.live,RV.mime].join();if(h===was)return;was=h;
+  el('rvRec').className=RV.arm?'on':'';el('rvRec').innerHTML='<i></i>'+(RV.rec?sec()+' s':RV.live?'':RV.arm?T('GRAVA CADA ONDA','RECORDS EACH WAVE'):T('SÓ TELA LIMPA','CLEAN SCREEN ONLY'));
+  el('rvFmt').textContent=RV.fmt==='v'?'9:16':'16:9';el('rvOut').textContent=T('SAIR','EXIT');
+  const s=el('rvSave');s.hidden=!RV.file;if(RV.file)s.textContent=T('SALVAR VÍDEO','SAVE VIDEO')+' · '+(RV.file.size/1e6).toFixed(0)+' MB'}
+ const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ bar.addEventListener('pointerdown',e=>e.stopPropagation());bar.addEventListener('keydown',e=>e.stopPropagation());
+ el('rvRec').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();RV.arm=!RV.arm;keep('psRecA',RV.arm?'1':'0');if(!RV.arm)stop();lbl()});
+ el('rvFmt').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();RV.fmt=RV.fmt==='v'?'h':'v';keep('psRecF',RV.fmt);lbl()});
+ el('rvOut').addEventListener('click',e=>{e.stopPropagation();try{localStorage.removeItem('psRec')}catch(_){}const u=new URL(location.href);u.searchParams.delete('rec');location.replace(u)});
+ el('rvSave').addEventListener('click',async e=>{e.stopPropagation();e.currentTarget.blur();const f=RV.file;if(!f)return;try{if(ph&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(x){if(x&&x.name==='AbortError')return}down(f)});
+ function down(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+ /* the frame */
+ function size(){const v=RV.fmt==='v',a=ph?900:1080,b=ph?1600:1920;RV.tw=v?a:b;RV.th=v?b:a;document.body.style.setProperty('--rvA',v?'.5625':'1.77778');document.body.dataset.rv=RV.fmt}
+ function go(on){if(on===RV.live)return;if(on){size();RV.pr=renderer.getPixelRatio();window.__rvPr=RV.pr;window.__rvA=1;RV.x=null;RV.live=true}else{RV.live=false;window.__rvPr=0;window.__rvA=0;camera.clearViewOffset()}
+  document.body.classList.toggle('rvLive',on);if(!pfResize())resize();
+  {const w=rW(),h=rH();document.documentElement.style.setProperty('--bar',clamp((h-w/2.2)/2,h*0.045,h*0.115).toFixed(0)+'px')}lbl()}
+ const P=new THREE.Vector3();let tA=0;
+ function aim(){const n=performance.now(),dt=Math.min(.1,(n-tA)/1000);tA=n;const A=RV.tw/RV.th,W=RV.tw,H=RV.th,R=Math.max(0,(16/9/A-1)/2)*W;if(R<1)return;
+  camera.updateMatrixWorld();P.copy(riderG.position);P.y+=.7;P.applyMatrix4(camera.matrixWorldInverse);let x=RV.x||0;
+  if(P.z<-.2){const k=P.x/-P.z/(Math.tan(camera.fov*Math.PI/360)*A)*W/2,t=Math.max(-R,Math.min(R,k));x=RV.x===null?t:x+(t-x)*(1-Math.exp(-9*dt))}
+  RV.x=x;camera.setViewOffset(W,H,x,0,W,H)}
+ let hooked=false;function hook(){const r1=composer.render;composer.render=function(d){if(RV.live)try{aim()}catch(e){RV.err=String(e)}return r1.call(this,d)};hooked=true}   /* the picture is set up further down the page: joined on the first frame */
+ /* the sound: the sea and the song in one track */
+ let dest=null,mel=null,msrc=null,mg=null,mtr=null;
+ function song(){try{const C=audio.ctx,e=MUS.el,cs=e.captureStream||e.mozCaptureStream;if(cs){const tr=cs.call(e).getAudioTracks()[0];if(!tr||tr===mtr)return;mtr=tr;if(msrc)msrc.disconnect();msrc=C.createMediaStreamSource(new MediaStream([tr]))}
+   else if(!mel){mel=C.createMediaElementSource(e);mel.connect(C.destination);msrc=mel}else return;
+   if(!mg){mg=C.createGain();mg.connect(dest)}mg.gain.value=cs?(e.muted?0:e.volume):1;msrc.connect(mg)}catch(e){RV.err='song '+e}}
+ function sound(){try{const C=audio.ctx;if(!C||!audio.lp)return[];if(!dest){dest=C.createMediaStreamDestination();audio.lp.connect(dest);MUS.el.addEventListener('playing',()=>{if(RV.rec)song()})}song();return dest.stream.getAudioTracks()}catch(e){RV.err='sound '+e;return[]}}
+ /* the file: MP4 first (Instagram and WhatsApp take only MP4). Each kind is tried for real once, because a browser may say yes and write a file without picture */
+ const KINDS=['video/mp4;codecs=avc1.64002A,mp4a.40.2','video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.4D402A,mp4a.40.2','video/mp4;codecs=avc1.42E02A,mp4a.40.2','video/mp4','video/webm;codecs=h264,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const can=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream;
+ async function probe(m){const c=document.createElement('canvas');c.width=ph?900:1080;c.height=ph?1600:1920;const x=c.getContext('2d');let k=0;const iv=setInterval(()=>{x.fillStyle='hsl('+(k++*37)+' 60% 50%)';x.fillRect(0,0,c.width,c.height)},33);
+  try{x.fillRect(0,0,9,9);const s=c.captureStream(30),r=new MediaRecorder(s,{mimeType:m,videoBitsPerSecond:4e6}),b=[];r.ondataavailable=e=>{if(e.data&&e.data.size)b.push(e.data)};const end=new Promise((y,n)=>{r.onstop=y;r.onerror=n});r.start(200);await new Promise(y=>setTimeout(y,700));r.stop();await Promise.race([end,new Promise((_,n)=>setTimeout(n,3000))]);
+   const v=document.createElement('video');v.muted=true;v.preload='metadata';v.src=URL.createObjectURL(new Blob(b,{type:m.split(';')[0]}));const ok=await new Promise(y=>{v.onloadedmetadata=()=>y(v.videoWidth>0);v.onerror=()=>y(false);setTimeout(()=>y(false),2500);v.load()});URL.revokeObjectURL(v.src);return ok}catch(e){return false}finally{clearInterval(iv)}}
+ RV.ready=(async()=>{if(!can)return;let k='';try{k=sessionStorage.getItem('psRecK')||''}catch(e){}if(k&&MediaRecorder.isTypeSupported(k)){RV.mime=k;return lbl()}
+  for(const m of KINDS){if(!MediaRecorder.isTypeSupported(m))continue;if(await probe(m)){RV.mime=m;try{sessionStorage.setItem('psRecK',m)}catch(e){}break}}lbl()})();
+ function start(){if(RV.rec||!can||!RV.mime)return;try{const vs=renderer.domElement.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...sound()]);
+   const r=new MediaRecorder(ms,{mimeType:RV.mime,videoBitsPerSecond:ph?10e6:16e6,audioBitsPerSecond:192e3}),b=[];r.ondataavailable=e=>{if(e.data&&e.data.size)b.push(e.data)};
+   const d=new Date(),p=n=>String(n).padStart(2,'0'),nm='playsurf-'+String((SPOT&&SPOT.name)||'wave').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+   r.onerror=e=>{RV.err='rec '+(e.error||e)};
+   r.onstop=()=>{vs.getTracks().forEach(t=>t.stop());if(RV.rec===r)RV.rec=null;const ty=RV.mime.split(';')[0],bl=new Blob(b,{type:ty});if(bl.size>2e5){RV.file=new File([bl],nm+(/mp4/.test(ty)?'.mp4':'.webm'),{type:ty});if(!ph)down(RV.file)}lbl()};
+   r.start(1000);RV.rec=r;RV.t0=performance.now();lbl()}catch(e){RV.rec=null;RV.err=String(e)}}
+ function stop(){const r=RV.rec;if(r&&r.state!=='inactive')try{r.stop()}catch(e){RV.rec=null}}
+ /* when: from the start of the wave to the end of the celebration, or until a key or a touch after it */
+ const over=()=>{if(RV.live&&game.state==='end'&&game.endT>1.2)RV.done=true};addEventListener('keydown',over,true);addEventListener('pointerdown',over,true);
+ function step(){requestAnimationFrame(step);try{if(!hooked)hook();const s=game.state;if(s==='ride')RV.done=false;else if(s==='end'&&game.endT>7)RV.done=true;
+   const w=RV.on&&!game.attract&&!game.paused&&!game.replay&&(s==='ride'||(s==='end'&&!RV.done))&&!document.body.classList.contains('psRotateRide');
+   const ld=!!document.querySelector('#qCal.on');   /* the LOADING card passes first, in the normal screen */
+   if(w!==RV.live&&!(w&&ld))go(w);
+   if(RV.live&&RV.arm&&!RV.rec&&s==='ride'&&!ld)start();
+   if(RV.rec&&(!RV.live||(s==='end'&&game.endT>5)))stop();if(RV.rec)lbl()}catch(e){RV.err=String(e)}}
+ lbl();requestAnimationFrame(step);
+}catch(e){console.warn('rv',e)}})();
 /* mb1212 */try{if(WFL.__mb12!==0)document.body.classList.add('mb12')}catch(_){}
 /* kp1212 KEPLER-452b drawn live: three seas (lava, acid, pink gas), a small globe beside the Earth */
 const KP12={W:640,H:320,tex:null,gen:0,big:null,mini:null,raf:0,t0:performance.now(),C:null};
@@ -18626,13 +18672,13 @@ function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';if(ki
   if(kind==='follow'){
     // chase: behind and beach-side while he runs down the line; when he comes back at the curl it swings round to the shoulder so the rider and the
     // section he is aiming at stay in frame. Outside the tube it never sits under the falling lip.
-    const kd=sstep(-0.6,0.4,sf.camDir),dB=clamp(p.x+0.6,1.4,2.5),tx=p.x-dB,aK=clamp(camera.aspect/1.78,0.35,1);
+    const kd=sstep(-0.6,0.4,sf.camDir),dB=clamp(p.x+0.6,1.4,2.5),tx=p.x-dB,aK=clamp(window.__rvA||camera.aspect/1.78,0.35,1);
     const fi=colIndex(tx),i0=Math.floor(fi),i1=Math.min(i0+1,NS-1),ff=fi-i0,roofC=sstep(3.1,3.5,lerp(colAEnd[i0],colAEnd[i1],ff)),tipC=lerp(PZ[i0*NV+NF+NQ],PZ[i1*NV+NF+NQ],ff);
     const tz=Math.min(p.z*0.45+0.9,lerp(1e3,tipC-0.95,roofC),p.z+dB*(0.35+0.35*aK)+0.1);   // inside line, clear of the lip where there is one
     const la=4.8*aK,ox=lerp(-0.6,-3.9-0.7*sf.camDir,kd);
     cT1.set(lerp(Math.max(p.x+ox,8.5),tx,tk)-ak*1.2,lerp(p.y+lerp(1.8,1.40,kd),Math.max(1.05,p.y*0.3+0.85),tk)+ak*0.9,lerp(p.z+lerp(5.6,3.9,kd),tz,tk)+ak*2.2);
     cT2.set(p.x+lerp(lerp(lerp(-1.5,la,kd),Math.min(la+1,0.9+dB*0.95*aK),tk),0.5,Math.min(1,Math.max(0,8.5-(p.x+ox))/2)*(1-tk)),p.y+lerp(0.8,0.75,tk)-ak*sf.h*0.3,p.z+lerp(-1.0,0.2,tk));return lerp(50,lerp(72,62,sstep(1.5,2.5,dB)),tk)+ak*3}
-  if(kind==='jet'){const kd=sstep(-0.6,0.4,sf.camDir),aK=clamp(camera.aspect/1.78,0.35,1);   /* 2026-11-18 JET SKI: like the chase, but further off on the beach side, as if filmed from a ski running alongside him, low over the water */
+  if(kind==='jet'){const kd=sstep(-0.6,0.4,sf.camDir),aK=clamp(window.__rvA||camera.aspect/1.78,0.35,1);   /* 2026-11-18 JET SKI: like the chase, but further off on the beach side, as if filmed from a ski running alongside him, low over the water */
     cT1.set(p.x-lerp(1.2,4.6,kd)-ak*1.2,Math.max(1.3,p.y*0.35+1.9)+ak*0.9,p.z+lerp(9.8,8.2,kd)+ak*1.8);
     cT2.set(p.x+lerp(-0.8,2.6*aK,kd),p.y+0.75-ak*sf.h*0.3,p.z-0.4);if(game.attract&&REEL.jv)return wcJetTake(REEL.jv,kd,p);return 40+ak*3}
   if(kind==='jet2'&&game.replay&&(game.inTube||game.replay.clips?.[game.replay.ci]?.tube||game.replay.rt<(game.replay.jetUntil||0))){
@@ -18641,7 +18687,7 @@ function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';if(ki
     cT1.set(p.x+8.5+1.5*h,Math.max(1.28,1.05+.31*p.y+.22*h),Math.max(p.z+6.7+1.25*h,SCam.tipZ+1.7));
     cT2.set(p.x+1.27,p.y+.55,p.z-.15);return 43;
   }
-  if(kind==='jet2'){const kd=sstep(-0.6,0.4,sf.camDir),aK=clamp(camera.aspect/1.78,0.35,1);   /* 2026-11-21 (the user) JET SKI 2: the jet ski's view from a little further off */
+  if(kind==='jet2'){const kd=sstep(-0.6,0.4,sf.camDir),aK=clamp(window.__rvA||camera.aspect/1.78,0.35,1);   /* 2026-11-21 (the user) JET SKI 2: the jet ski's view from a little further off */
     cT1.set(p.x-lerp(2.0,7.2,kd)-ak*1.6,Math.max(1.8,p.y*0.4+2.7)+ak*1.1,p.z+lerp(14.2,12.0,kd)+ak*2.4);
     cT2.set(p.x+lerp(-0.6,3.4*aK,kd),p.y+0.8-ak*sf.h*0.3,p.z-0.4);return 38+ak*3}
   if(kind==='naz'){cT1.set(p.x+58,19,p.z+86);cT2.set(lerp(p.x,-70,0.42),p.y+7,p.z-18);return 36}   /* 2026-11-21 Nazaré's opening: wide from the beach side, the ski towing him in, the mountain of water and the headland with its lighthouse behind */
@@ -19214,7 +19260,7 @@ function qCalStart(quiet){const key=SPOT.id+'/'+(game.tod||0)+'/'+(game.wx||'')+
    In a ride it never gets sharper, but it does get softer the moment frames drop (a second of slow frames, not a whole wave of them). Trying a sharper level is left to the menu and the replay, where a stumble does not matter. */
 function qNextWave(){let L=pfOn()&&PF.lvl!==null?PF.lvl:qLevel;if(qRB>=3&&L<QMIN){L++;qLock=true;qLockT=40}qRB=qRO=0;pThin=0;if(qLite){qLite=false;bloom.enabled=L<=7}return L}   /* a ride that stuttered even without the glow: the next wave starts one step softer (never past the floor) */
 function qSave(){if(qRideL!==qLevel){qRideL=qLevel;try{localStorage.setItem(QKEY,String(qLevel))}catch(e){}}}
-function setQuality(l){l=clamp(l,0,QMIN);const r0=renderer.getPixelRatio(),b0=bokeh.enabled,s0=scenePass.ms.samples;qLevel=l;const r=Math.min(QBASE,QL[l][0]),sm=QL[l][2];
+function setQuality(l){l=clamp(l,0,QMIN);const r0=renderer.getPixelRatio(),b0=bokeh.enabled,s0=scenePass.ms.samples;qLevel=l;const r=window.__rvPr||Math.min(QBASE,QL[l][0]),sm=QL[l][2];
   bokeh.enabled=QL[l][1];if(sm!==s0){scenePass.ms.samples=sm;scenePass.ms.dispose()}
   bloom.enabled=l<=7&&!qLite;gradePass.uniforms.uClar.value=l<=5?1:0;   /* q1125 gfx: clarity only where the machine has room */   /* the two lowest levels go without the glow as well */
   if(Math.abs(r-r0)>1e-3){renderer.setPixelRatio(r);resize()}return r!==r0||b0!==bokeh.enabled||sm!==s0}
