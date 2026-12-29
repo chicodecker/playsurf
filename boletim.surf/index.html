@@ -4889,6 +4889,17 @@ function afStep(dt,inp,now,top){
     const tt=clamp((top-sf.p)/Math.max(2.5,sf.V*.85),.25,1.1),cx=sf.s+Math.max(0,sf.V*.45-CP*.2)*tt+1.2;
     crumbAdd(cx,clamp(6+.6*(SPOT.hK||1),6,8.5),1.9,clamp(tt*.95,.32,.8));Q.up=now+tt+.9}
   return false}
+/* dt1230 (2026-12-29, the user: "Nas ondas mais tubulares o drop pode já ir direto pro tubo automático, só fazer dropando bem no limite" + "Varie o tamanho do tubo e duração pra ter diferença"):
+   every barrel is one of three, never the same twice running: a short tight one, a middle one, a long wide one. It is kept in the section, so the replay shows the same barrel */
+const TBV={last:-1,on:false,base:1,L:[],P:[{w:-.20,g:.85,h:.96,v:.95,d:.52,run:2.9,a:.55},{w:0,g:1,h:1,v:.95,d:.80,run:1.15,a:1.7},{w:.20,g:1.20,h:1.10,v:.70,d:1,run:.12,a:2.3}]};window.__tbv=TBV;
+function dtOn(){return window.__dt30!==0}
+function tbPlan(att){TBV.base=(TUBE[SPOT.id]||{}).tw||1;TBV.gk=1-.6*sstep(1.5,2.2,SPOT.hK||1);TBV.on=dtOn()&&!att;TBV.L=SEC.filter(C=>C.k===0&&!C.af).sort((a,b)=>a.t0-b.t0);
+  for(const C of TBV.L){if(C.d0===undefined){C.d0=C.d;C.h0=C.h;C.v0=C.v}C.d=C.d0;C.h=C.h0;C.v=C.v0;C.tp=null;if(!TBV.on)continue;
+    const f=window.__tbp,i=f===0||f>0?f:TBV.last<0?1+(Math.random()*2|0):(TBV.last+1+(Math.random()*2|0))%3,P=TBV.P[i];TBV.last=i;C.tp=P;C.d=Math.max(Math.min(C.d0,3.4),C.d0*P.d);C.h=C.h0*P.h;C.v=C.v0*P.v}
+  TUBE_W=TBV.base}
+function tbWide(age){if(!TBV.on||!TBV.L.length)return 1;let w=0,g=1,n=0;for(const C of TBV.L){const P=C.tp;if(!P)continue;const a=n++?sstep(C.t0-1.1,C.t0+.5,age):1,b=n>1?sstep(C.t0-1.6,C.t0+1.4,age):1;w+=(P.w-w)*a;const k=C.t0+C.d;g+=(1+(P.g-1)*TBV.gk*(1-sstep(k+.6,k+4.6,age))-g)*b}
+  TUBE_W=clamp(TBV.base+w,.84,Math.max(1.52,TBV.base));return g}
+function tbCur(){for(const C of TBV.L)if(C.tp&&C.t>=0&&C.t<C.d+1.6)return C.tp;return TBV.P[1]}
 function secAt(s,age){let v=0;secClose=0;secFoam=0;secJct=0;if(age<0)return 0;
   for(let i=0;i<SEC.length;i++){const C=SEC[i],t=C.q?C.t*1.6/C.q:C.t,c=C.c;if(t<0||c<-C.h||(C.d&&C.t>C.d+1.6))continue;const dK=C.d?1-sstep(C.d,C.d+1.6,C.t):1;const u=(s-(c-C.h))/(2*C.h),fK=C.k===1?1:C.k===0?C.m:0;
     if(fK>0&&c>0&&s<c){const mC=fK*(1-sstep(C.h,C.h+6,c))*sstep(0,1.6,t)*dK;if(mC>secFoam)secFoam=mC}   // closing on the curl: the gap fills with white water and the two become one
@@ -4908,7 +4919,7 @@ let WPZ=0,WPH=1;   /* 2026-11-21 the pass: how far the whole wave has run on tow
 function buildWave(t){
   WKT=clamp(0.78+0.30*SPOT.hK*(game.swK||1),1,2.4);   /* 1121g the hand-over from the barrel to the wall grows with the wave: a little longer than before on every wave, about twice as long at Nazare */
   {const pu=game.passAt>=0&&game.secAge>game.passAt?game.secAge-game.passAt:0;const gk=game.passKind!=='wipe',claim=game.passKind==='end'&&game.fin==='claim';WPZ=pu>0?(gk?(4+0.6*SPOT.hK)*(1-Math.exp(-pu/0.55)):(10+1.6*SPOT.hK)*1.6*(1-Math.exp(-pu/1.6))):0;WPH=pu>0?(claim?1-.54*sstep(.45,3.25,pu):gk?1-0.93*sstep(0.1,0.85,pu):1-0.8*sstep(0.6,2.2,pu)):1}   /* (the vaca has its own camera, which keeps out of the way; anything else (a gag, a kickout, the reef walk, a ride that ends on its feet) keeps its own camera low on the beach side, so there the white water runs over him and dies just past him, flattened before it gets there) */
-  secUpdate(game.secAge);{const g=SPOT.grow?sstep(0.30*game.waveDur,0.85*game.waveDur,game.secAge):1;GROW.w=SPOT.grow?lerp(0.74,1.10,g):1;GROW.h=SPOT.grow?lerp(0.90,1.08,g):1}const adv=CP*t+game.xOff,rk=game.rhK||0;   // rk: during a roundhouse the curl stops throwing and piles up as foam, so there is a junction to hit
+  secUpdate(game.secAge);{const g=SPOT.grow?sstep(0.30*game.waveDur,0.85*game.waveDur,game.secAge):1;GROW.w=SPOT.grow?lerp(0.74,1.10,g):1;GROW.h=(SPOT.grow?lerp(0.90,1.08,g):1)*tbWide(game.secAge)}const adv=CP*t+game.xOff,rk=game.rhK||0;   // rk: during a roundhouse the curl stops throwing and piles up as foam, so there is a junction to hit
   /* the shape right at the curl (s = 0), worked out with the same rules as the open wall, so the barrel side behind it blends from exactly that: no step between the tube and the wave */
   let E0;{const s=0,cr=SPOT.crumble?1:0,ef=endFoam(0,game.secAge),sv=secAt(0,game.secAge),ck=0,fo=Math.max(secFoam,rk,0.45*secJct,0.85*ef,0.95*cr),e=Math.max(clamp(1+0.3/(9.5*SPOT.eL),0,1)*(1-secJct),sv*(0.45+0.55*secClose))*(1-fo)*(1-cr);
    const w0=Math.max(wOf(0,48),fo*0.9,0.95*secJct),svw=Math.max(sv,ck),w=(w0+(1-w0)*svw*svw)*sstep(0.25,0.6,game.Hbase)*(SPOT.fat?0.86:1)*GROW.w;E0={w,ab:(205+65*e)*DEG,hk:lerp(2.0,4.0,sstep(0,0.42,w))/4.0*(1-0.10*fo)*(1-0.06*ef+0.10*ef*Math.sin(t*2.4))*(1+0.30*secJct),ec:sstep(0.35,0.95,e),fo}}
@@ -6037,7 +6048,7 @@ function vmFrame(far,p,f){const i=far?0:1;cT2.x=lerp(cT2.x,p.x+VMF.l[i]*(sf.camD
 const _vh=new V3();
 /* pe1229 (2026-12-29, the user: "na versão mobile, vertical, o surfista e a onda podem ficar 20% mais pra cima, pra não ficar em baixo dos botões"): the same camera, the lens shifted: everything stands one fifth of the picture higher */
 const VL={k:0,s:'',off:false};
-function vmLift(dt){const on=!VL.off&&!game.attract&&(game.state==='ride'||game.state==='end')&&vmCam(),w=Math.max(innerWidth,16),h=Math.max(innerHeight,16),a=window.__pe29===undefined?.2:+window.__pe29||0;VL.k=on?a:0;const s=VL.k?[w,h,VL.k].join():'';if(s===VL.s)return;VL.s=s;if(VL.k)camera.setViewOffset(w,h,0,VL.k*h,w,h);else if(!(window.__rv&&window.__rv.live)){camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix()}}
+function vmLift(dt){const on=!VL.off&&!game.attract&&(game.state==='ride'||game.state==='end')&&vmCam(),w=Math.max(innerWidth,16),h=Math.max(innerHeight,16),a=window.__pe29===undefined?.12:+window.__pe29||0;VL.k=on?a:0;const s=VL.k?[w,h,VL.k].join():'';if(s===VL.s)return;VL.s=s;if(VL.k)camera.setViewOffset(w,h,0,VL.k*h,w,h);else if(!(window.__rv&&window.__rv.live)){camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix()}}
 function vmHold(dt){camera.updateMatrixWorld();_vh.copy(sf.mode==='wipe'?VC.F:sf.pos);_vh.y+=.6;_vh.applyMatrix4(camera.matrixWorldInverse);let w=0;
   if(_vh.z<-.3){const g=lastShot==='gopro',H=Math.atan(Math.tan(camFov*DEG/2)*camera.aspect),c=g?0:-H*VMF.h[0]*(sf.camDir>=0?1:-1),m=H*VMF.h[g?2:1],e=Math.atan2(_vh.x,-_vh.z)-c;w=e>m?e-m:e<-m?e+m:0}
   VM.y=VM.y===undefined||Math.abs(w-VM.y)>.24?w:damp(VM.y,w,9,dt);if(Math.abs(VM.y)>1e-4){camera.rotateY(-VM.y);camera.updateMatrixWorld()}}
@@ -7002,10 +7013,10 @@ const SEC_BY={1:SEC.map(C=>({...C})),
   2:[{t0:7,c0:46,v:2.0,h:10.5,k:0,d:4.5,fol:1},{t0:15,c0:34,v:4.6,h:8,k:1},{t0:20,c0:36,v:4.4,h:7.5,k:1},{t0:25,c0:34,v:4.6,h:7.5,k:1},{t0:29.5,c0:44,v:2.2,h:9.5,k:0,d:6,fol:1},{t0:37,c0:42,v:2.6,h:7.5,k:2}],   /* Uluwatu: a long left, about 45 s: a short pit off the Peak, the fast Outside Corner walls with three sections to turn on, the hollow Racetracks barrel near the end, the junction, then the shallow reef */
   3:[{t0:0.2,c0:46,v:1.4,h:11.5,k:0,d:14.3,fol:1,drop:1},{t0:16,c0:30,v:4.8,h:8.5,k:1},{t0:20.8,c0:26,v:2.6,h:8,k:2}],   /* Pipeline: one long, thick, dry barrel spitting all the way, then a ramp for an air and the junction */
   4:[{t0:0.2,c0:46,v:2.0,h:9,k:0,d:11,fol:1,drop:1},{t0:11.6,c0:27,v:4.9,h:9.2,k:1},{t0:20.0,c0:38,v:2.6,h:8.6,k:2}],   /* Cloud 9: a right, ~30 s: the barrel off the drop, one clean ramp for an air, then an open wall with no sections for two or three turns, the junction for one big last hit, and it all closes out in one block of white water */
-  8:[{t0:6.4,c0:46,v:2.0,h:9.5,k:0,d:5,fol:1},{t0:11.8,c0:28,v:4.8,h:9.2,k:1},{t0:15.6,c0:30,v:4.6,h:7.8,k:1},{t0:19.4,c0:34,v:4.4,h:7.4,k:1},{t0:21.6,c0:40,v:2.6,h:8.8,k:2}],   /* Þorlákshöfn: a dark, cold right, ~30 s: the barrel off the drop, a ramp, foam sections one after the other, the junction, and it all closes out white */
+  8:[{t0:0.2,c0:46,v:1.8,h:10,k:0,d:7.5,fol:1,drop:1},{t0:11.8,c0:28,v:4.8,h:9.2,k:1},{t0:15.6,c0:30,v:4.6,h:7.8,k:1},{t0:19.4,c0:34,v:4.4,h:7.4,k:1},{t0:21.6,c0:40,v:2.6,h:8.8,k:2}],   /* Þorlákshöfn: a dark, cold right, ~30 s: the barrel off the drop, a ramp, foam sections one after the other, the junction, and it all closes out white */
   9:[{t0:0.2,c0:46,v:1.6,h:11,k:0,d:10.3,fol:1,drop:1},{t0:12,c0:30,v:4.8,h:8.5,k:1},{t0:15.5,c0:44,v:1.8,h:10,k:0,d:3.5,fol:1},{t0:19.5,c0:30,v:2.6,h:8,k:2}],   /* Supertubos: a heavy sand-bottom peak, ~24 s: the barrel off the drop, a section to hit, a second short barrel, the junction, then it shuts down in one block */
   18:[{t0:0.2,c0:46,v:1.6,h:10.5,k:0,d:9.5,fol:1,drop:1},{t0:12.5,c0:44,v:1.7,h:10,k:0,d:8,fol:1},{t0:23,c0:32,v:4.6,h:8.5,k:1},{t0:28,c0:44,v:1.7,h:10,k:0,d:8.5,fol:1},{t0:39,c0:45,v:1.8,h:9.8,k:0,d:7,fol:1},{t0:48.5,c0:36,v:2.6,h:8,k:2}],   /* Safi: the long right, ~58 s: a barrel off the drop at the Head of the Snake, a second one down the point, one wall to turn on, two more barrels through the Garden, the junction */
-  10:[{t0:5,c0:46,v:1.8,h:10,k:0,d:8,fol:1},{t0:15,c0:44,v:1.8,h:10,k:0,d:8,fol:1},{t0:25,c0:44,v:1.6,h:10,k:0,d:8.5,fol:1},{t0:35.5,c0:46,v:1.8,h:10.5,k:0,d:8,fol:1},{t0:45,c0:32,v:4.6,h:8,k:1},{t0:50,c0:44,v:1.8,h:9.5,k:0,d:6.5,fol:1},{t0:57,c0:36,v:2.6,h:8,k:2}],   /* Skeleton Bay: the endless left, ~66 s: long barrels one after another down the sand point with only a breath between them, a single section to turn on, the junction */
+  10:[{t0:0.2,c0:46,v:1.6,h:10.5,k:0,d:10,fol:1,drop:1},{t0:15,c0:44,v:1.8,h:10,k:0,d:8,fol:1},{t0:25,c0:44,v:1.6,h:10,k:0,d:8.5,fol:1},{t0:35.5,c0:46,v:1.8,h:10.5,k:0,d:8,fol:1},{t0:45,c0:32,v:4.6,h:8,k:1},{t0:50,c0:44,v:1.8,h:9.5,k:0,d:6.5,fol:1},{t0:57,c0:36,v:2.6,h:8,k:2}],   /* Skeleton Bay: the endless left, ~66 s: long barrels one after another down the sand point with only a breath between them, a single section to turn on, the junction */
   11:[{t0:0.2,c0:46,v:1.3,h:12,k:0,d:11.8,fol:1,drop:1},{t0:14,c0:28,v:4.8,h:9,k:1},{t0:17.5,c0:44,v:1.5,h:11,k:0,d:4,fol:1},{t0:21,c0:30,v:2.6,h:8.5,k:2}],   /* Greenbush: a thick-lipped slab, ~24 s: a long heavy barrel off the drop, one section, a second barrel, and the reef shuts it down */
   12:[{t0:7,c0:34,v:4.6,h:7.5,k:1},{t0:12.5,c0:36,v:4.4,h:7.5,k:1},{t0:17,c0:46,v:2.0,h:10,k:0,d:6,fol:1},{t0:25,c0:34,v:4.6,h:7.5,k:1},{t0:30,c0:36,v:4.4,h:7,k:1},{t0:35,c0:44,v:2.2,h:9.5,k:0,d:5,fol:1},{t0:42,c0:40,v:2.6,h:8,k:2}],   /* Jeffreys Bay: a long, fast right, ~50 s: walls to carve, the Supertubes barrel, more walls, the Impossibles barrel, the junction */
   13:[{t0:8,c0:34,v:4.4,h:6.5,k:1},{t0:16,c0:34,v:4.4,h:6.5,k:1},{t0:24,c0:36,v:4.2,h:6.5,k:1},{t0:32,c0:34,v:4.4,h:6.5,k:1},{t0:40,c0:36,v:4.2,h:6.5,k:1},{t0:48,c0:34,v:4.4,h:6.5,k:1},{t0:56,c0:44,v:2.2,h:8.5,k:0,d:5,fol:1},{t0:64,c0:34,v:4.4,h:6.5,k:1},{t0:72,c0:38,v:2.6,h:7.5,k:2}],   /* Chicama: the longest left, ~80 s of soft walls, a section every eight seconds, one barrel near the end */
@@ -7307,7 +7318,7 @@ if(WFL.__nw10!==0){
  TUBE[25]={tw:1.38,sp:1.0};TUBE[26]={tw:1.30,sp:0.9};TUBE[27]={tw:1.14,sp:0.8};TUBE[28]={tw:1.10,sp:0.75};TUBE[29]={tw:1.0,sp:0.4};
  SEC_BY[25]=[{t0:0.2,c0:46,v:1.2,h:12.5,k:0,d:12.5,fol:1,drop:1},{t0:15,c0:28,v:4.8,h:9,k:1},{t0:18.5,c0:46,v:1.4,h:11.5,k:0,d:4,fol:1},{t0:21.5,c0:30,v:2.6,h:8.5,k:2}];   /* Teahupo'o: one thick slab barrel off the drop, a section, a second barrel, the reef shuts it */
  SEC_BY[26]=SEC_BY[17].map(C=>({...C}));   /* Mavericks: the big-wave sections of Ilha dos Lobos: a giant barrel to the channel */
- SEC_BY[27]=[{t0:4,c0:46,v:1.8,h:10,k:0,d:8,fol:1},{t0:14,c0:34,v:4.6,h:7.5,k:1},{t0:19,c0:44,v:1.8,h:10,k:0,d:7,fol:1},{t0:28,c0:34,v:4.4,h:7.5,k:1},{t0:33,c0:38,v:2.6,h:8,k:2}];   /* Mundaka: barrel, wall, barrel, wall, the junction */
+ SEC_BY[27]=[{t0:0.2,c0:46,v:1.7,h:10.5,k:0,d:10,fol:1,drop:1},{t0:14,c0:34,v:4.6,h:7.5,k:1},{t0:19,c0:44,v:1.8,h:10,k:0,d:7,fol:1},{t0:28,c0:34,v:4.4,h:7.5,k:1},{t0:33,c0:38,v:2.6,h:8,k:2}];   /* Mundaka: barrel, wall, barrel, wall, the junction */
  SEC_BY[28]=SEC_BY[12].map(C=>({...C}));   /* Snapper: the long fast right of J-Bay: walls and two barrels */
  SEC_BY[29]=[{t0:8,c0:34,v:4.4,h:6.5,k:1},{t0:16,c0:34,v:4.4,h:6.5,k:1},{t0:24,c0:36,v:4.2,h:6.5,k:1},{t0:32,c0:34,v:4.4,h:6.5,k:1},{t0:40,c0:44,v:2.2,h:8.5,k:0,d:5,fol:1},{t0:48,c0:38,v:2.6,h:7.5,k:2}];   /* Raglan: soft walls every eight seconds, one barrel near the end */
  SPOT_LOOK[25]={wa:[0.0,0.046,0.088],wb:[0.0,0.26,0.33],g1:[0.0,0.35,0.43],g2:[0.18,1.0,0.92],fl:[0.20,0.50,0.46],fll:[0.05,0.16,0.17],flk:0.88,fog:[0.64,0.80,0.94],hill:0x2f6a34,hy:0.7,rot:0,tk:0.45};   /* Tahiti: crystal turquoise over the reef */
@@ -12134,6 +12145,28 @@ function dr13On(){return WFL.__dr13!==0}function dr23On(){return WFL.__dr23!==0&
 const DR23={a:new V3(),t:new V3(),s:new V3(),d:new V3(),o:new V3(),u:new V3()};
 function fold23(f,pu){const p=DROP.ph;if(!DROP.on||!dr23On()||!(p==='grab'||p==='tow'||p==='shove'))return f;return lerp(f,clamp(f+0.26,0.95,1.18),clamp(pu*(DROP.hk||0),0,1))}   /* he bends down to the tail, never on all fours */
 function dr23Busy(){return !!(sf.rh||sf.cv||sf.c360||sf.tt||sf.tsSnap||sf.ar||sf.pivot>0)||sf.mode!=='ride'}
+/* nt1230 (2026-12-29, the user: "A manobra perto do tubo ainda está estranha, é cancelada e fica meio bugada, simplesmente não aceite a manobra nesse caso e faça uma passada simples na onda pra avançar mais")
+   right by the barrel a move is not taken: he drops a touch down the face and runs on along the wall, gaining ground. A new press is needed for the next one. */
+const NTP={on:false,t:0,k:'',need:{carve:1.6,power:4.6,cut:5,air:1.6,tail:4,lay:2.5,lip:1.4}};window.__nt=NTP;
+function ntOn(){return window.__nt30!==0}
+function ntMouth(lo,hi){if(SPOT.crumble)return null;for(let x=hi;x>=lo;x-=.5){const i=nearCol(Math.max(x,.05));if(colAEnd[i]>=3.12&&colH[i]>1.2)return colS[i]}return null}
+function ntNear(d){if(game.inTube||(sf.cov||0)>0)return true;const m=ntMouth(Math.max(.05,sf.s-d),sf.s+7);return m!==null&&sf.s-m<d}
+function ntBusy(){return !!(sf.mode!=='ride'||sf.cv||sf.rh||sf.tt||sf.c360||sf.tsSnap||sf.wh||sf.pivot>0||sf.layT>0||sf.introT>0||sf.openT>0||sf.autoTube>0||sf.ffU>0||sf.ffDrop||sf.straight||sf.endCl||sf.exV||sf.belly)}
+function ntKind(i){return i.cut?'cut':i.ocv?'power':i.snap&&i.stall?'lay':i.tail?'tail':i.x<-.3?'carve':game.airReq>0&&game.airReq<=game.waveAge||i.crouch?'air':i.snap||i.y<-.65||i.y>.52&&Math.abs(i.x)<.35?'lip':''}
+function ntStep(i,now,dt){const N=NTP;
+  if(!ntOn()||game.state!=='ride'||game.attract||game.replay||ntBusy()){N.on=false;return null}
+  const k=ntKind(i);
+  if(!N.on){if(!k||!ntNear(N.need[k]))return null;
+    if(k==='lip')return i.snap||sf.p>.5*S.top||Math.sin(sf.th)>.25?{x:.5,y:clamp((.44*S.top-sf.p)*.35,-.24,.24),crouch:false,stall:false,cut:false}:null;   /* the stick: he only keeps off the lip until he is clear */
+    N.on=true;N.t=0;N.k=k;N.v=Math.min(VMAX-1,Math.max(sf.V+1.6,CP+4.6))}
+  N.t+=dt;game.airReq=0;game.npReq=0;
+  if(i.stall&&!i.snap||N.t>.95&&!k||N.t>2.6&&!ntNear(1)){N.on=false;return null}
+  sf.V+=Math.max(0,N.v-sf.V)*(1-Math.exp(-2.8*dt));sf.burst=Math.max(sf.burst||0,.35*sstep(.9,.2,N.t));
+  return {x:.5,y:clamp(((N.t<.38?.26:.48)*S.top-sf.p)*.35,-.24,.24),crouch:false,stall:false,cut:false}}
+/* the barrel that is set to stand up over him waits for the move he is in the middle of */
+function ntWait(C,dt){if(!ntOn()||game.attract||game.replay||(C.ntW||0)>2.8||!(sf.cv||sf.rh||sf.tt||sf.c360||sf.tsSnap||sf.wh||sf.ar||sf.pivot>0||sf.mode==='air'))return false;C.ntW=(C.ntW||0)+dt;C.t0+=dt;return true}
+/* how far back a turn may run: to the mouth of the barrel, never in under it */
+function ntEdge(lo,gap){if(!ntOn())return lo;const m=ntMouth(Math.max(.05,sf.s-7),sf.s+3);return m===null?lo:Math.max(lo,m+gap)}
 function dr23Hold(){const D=DROP;if(!D.on||!dr23On()||game.state!=='ride'||game.replay||game.attract||D.mix||dr13Thr())return false;
   return D.ph==='grab'||D.ph==='tow'||D.ph==='shove'||(D.ph==='ride'&&D.s-sf.s<9&&!dr23Busy())}
 function dr23Tail(){try{const b=cl13LocalBox(npcBoard,0);return b?clamp(-b.min.x*(npcBoard.scale.x||1)-0.08,0.6,1.7):0.8}catch(e){return 0.8}}
@@ -12687,7 +12720,7 @@ function keysRoll(on){clearTimeout(KR.tm);const el=$('keys');el.classList.remove
     el.innerHTML='<small>HOW TO</small>'+T[0]+'<span>'+T[1]+'</span>';el.classList.add('on');KR.tm=setTimeout(()=>{el.classList.remove('on');KR.tm=setTimeout(step,3200)},4800)};KR.tm=setTimeout(step,2400)}
 function tutUI(){const t=document.body.classList.contains('touch'),K=x=>`<span class="kk">${x}</span>`,M=(d,m)=>t?m:d;
   const L=[['Bottom Turn',M(`drop down and point ${K('↑')} at the bottom — that's where the speed comes from`,`push the stick ${K('↑')} at the bottom — that's where the speed comes from`)],
-    ['Tail Slide',M(`climb toward the lip and hold ${K('↓')} to throw the tail. Release to finish the turn. Steer ${K('↑')} into the lip for a straight hit without a trick button.`,`hold ${K('TAIL SLIDE')} near the lip to throw the tail. Release to finish the turn. Push the stick up to hit the lip directly.`)],
+    ['Tail Slide',M(`climb toward the lip and hold ${K('↓')} for the full spin; a quick tap is a snap with the tail let go. Steer ${K('↑')} into the lip for a straight hit without a trick button.`,`hold ${K('TAIL SLIDE')} near the lip for the full spin; a quick tap is a snap with the tail let go. Push the stick up to hit the lip directly.`)],
 
     ['Off the Lip',`go straight up to the lip and let the board pivot`],
     ['Layback',M(`hold ${K('SHIFT')} during a lip hit: he lays back on the water`,`${K('LAYBACK')} at the top: he turns and lays back on the water`)],
@@ -14953,7 +14986,7 @@ function swNow(){if(!game.swNext)game.swNext=swPick();return game.swNext}   /* t
 function swTxt(o){const ft=swellHeight(o,swNow())/.3048;return 'SWELL '+Math.round(ft)+'–'+Math.round(ft*1.3)+' FT'}
 function swWord(){const k=swNow();return k>=1.08?'BIG SWELL TODAY':k<=0.95?'CLEAN SWELL TODAY':'SOLID SWELL TODAY'}
 function startWave(att){if(!att&&plCrewGate())return;if(!att&&WC.on&&wcGate())return;if(!att&&PARTY.on){if(PARTY.done){champShow();return}if(PARTY.show){ptBkOpen();return}const p=ptCur(),dk=PARTY.h+'/'+(ptH()?ptH().k:0);if(p){if(p.sf&&gmSurfNow()!==p.sf&&PARTY.dk!==dk){PARTY.dk=dk;ptDress(p,()=>startWave());return}PARTY.dk='';setLycra(p.lyc);if(STANCE!==p.st)setMirror(p.st)}setTimeout(ptTurnShow,150)}   /* party: the next surfer's jersey and name */
-  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=swellForSpot(SPOT,game.mapSwell?.id===SPOT.id?game.mapSwell.k:swNow());game.mapSwell=null;game.swNext=swPick()}else game.swK=swellForSpot(SPOT,1);   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18||SPOT.id===26||SPOT.id===28?1:SPOT.id===25||SPOT.id===27||SPOT.id===29||SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
+  qQuiet=performance.now()+2000;if(typeof judgeHide==='function')judgeHide();if(!att&&game.pickSpot&&SPOT.id!==game.pickSpot)setSpot(game.pickSpot);   /* the wave the player picked, whatever the menu was showing */game.waveDur=SPOT.dur||80;game.nzBoom=0;{const wn=document.getElementById('waveBoxN'),wl=document.getElementById('waveBoxL');if(wn)wn.textContent=SPOT.full||SPOT.name||'';if(wl)wl.textContent=SPOT.loc||''}if(!att){game.swK=swellForSpot(SPOT,game.mapSwell?.id===SPOT.id?game.mapSwell.k:swNow());game.mapSwell=null;game.swNext=swPick()}else game.swK=swellForSpot(SPOT,1);   /* 2026-11-21 (the user) a different swell size every wave, always a good size: the one shown on CHOOSE YOUR WAVE */if(typeof FAUNA!=='undefined'){FAUNA.dolT=-1;FAUNA.dolOn=false;FAUNA.dol.forEach(D=>D.m.visible=false)}if(typeof setWaveDir==='function')setWaveDir(SPOT.planet?(SPOT.pk===2?0:1):SPOT.id===4||SPOT.id===6||SPOT.id===12||SPOT.id===18||SPOT.id===26||SPOT.id===28?1:SPOT.id===25||SPOT.id===27||SPOT.id===29||SPOT.id===19||SPOT.id===2||SPOT.id===3||SPOT.id===10||SPOT.id===11||SPOT.id===13||SPOT.id===14||SPOT.id===15||SPOT.id===16||SPOT.id===17?0:STANCE);sf.reef=null;if(reefG)reefG.g.visible=false;SEC.forEach(C=>{if(C.ntW){C.t0-=C.ntW;C.ntW=0}if(C.fol||C.ahd){C.c0=C.c00;C.set=false}});tbPlan(!!att);/* 2026-11-25 (the user) ahd: the Campeche junction too */game.attract=!!att;boardLook();if(!att)window.psState=()=>game.attract?'attract':game.paused?'pause':game.state;   /* 2026-11-21 the top players counter asks this whether a wave is being surfed */if(!att&&window.psPlayed)try{psPlayed()}catch(e){}if(!att&&window.psWave)try{psWave(SPOT)}catch(e){}setBack();
   if(!att&&!PARTY.on&&typeof setLycra==='function'){const L=['red','blue','yellow','black'];game.lycI=((game.lycI===undefined?Math.max(0,L.indexOf(PROG.lyc||'red')):game.lycI)+1)%L.length;setLycra(L[game.lycI]);if(localOn())localApply()}if(!att&&WC.on)wcRide();
   if(!att)try{musTheo()}catch(e){}   /* Theo's own songs on his waves */   /* (THE LOCAL always in his faded olive) */   /* a different jersey every wave */
   {const w=att?'':(!SPOT.planet&&SPOT.id!==1&&SPOT.id!==23&&SPOT.id!==2&&SPOT.id!==8&&SPOT.id!==10&&SPOT.id!==13&&Math.random()<(SPOT.id===22?0.45:0.28)?(Math.random()<0.5?'shower':'rain'):'');if(w!==(game.wx||'')){game.wx=w;setTOD(game.tod||0,false)}}   /* now and then a ride comes with rain, sometimes a sun shower with a rainbow */
@@ -15014,7 +15047,7 @@ function tutLShow(cb,o){o=o||{};const tch=document.body.classList.contains('touc
   try{localStorage.setItem('playsurf_tutL','1')}catch(e){}
   /* 2026-11-18 each move carries its key (keyboard / touch), shown big under the name; the guide waits on each move until the player taps NEXT (some first-time players could not get going) */
   const KY=(w,d,t,x,wt)=>tch?(t?{w:wt||w,k:t,x}:{w:'',k:'',x}):{w,k:d,x};
-  TL.L=[['TAIL SLIDE','snap',M(`Climb toward the lip and hold ${K('↓')} to throw the tail. Release to finish the turn. Push ${K('↑')} into the lip for a straight hit with no trick button.`,`Hold ${K('TAIL SLIDE')} near the lip to throw the tail. Release to finish the turn. Push the stick up for a straight hit.`),KY('HOLD','↓','TAIL SLIDE','NEAR THE LIP')],
+  TL.L=[['TAIL SLIDE','snap',M(`Climb toward the lip and hold ${K('↓')} to throw the tail. Release to finish the turn. Push ${K('↑')} into the lip for a straight hit with no trick button.`,`Hold ${K('TAIL SLIDE')} near the lip for the full spin; a quick tap is a snap with the tail let go. Push the stick up for a straight hit.`),KY('HOLD','↓','TAIL SLIDE','NEAR THE LIP')],
     ['CARVE','carve',M(`With speed, tap ${K('←')}: up the face and the whole rail laid over in one big arc of spray.`,`With speed, tap ${K('CARVE')}: one big arc of spray up on the face.`),KY('TAP','←','CARVE','WITH SPEED')],
     ['TUBE','tube',M(`When the lip throws, stay low on the wall: ${K('SHIFT')} brakes to get deeper, ${K('→')} pumps for speed.`,`When the lip throws, stay low on the wall; ${K('BRAKE')} to get deeper.`),KY('HOLD','SHIFT','BRAKE','LOW ON THE WALL · GET DEEPER')],
     ['LAYBACK','layback',M(`During a lip hit, hold ${K('SHIFT')}: he lays back on the water and the spray flies.`,`At the top, tap ${K('LAYBACK')}: he turns and lays back on the water.`),KY('HOLD','SHIFT','LAYBACK','DURING A LIP HIT',`TAP`)],
@@ -15022,7 +15055,7 @@ function tutLShow(cb,o){o=o||{};const tch=document.body.classList.contains('touc
     ['POWER CARVE','powercarve',M(`With speed, tap ${K('E')}: he sinks into a deep bottom turn, drives up to the top of the face, then buries the whole rail in one powerful arc back toward the curl, body low, back arm sweeping, a huge fan of spray off the tail, and drives off down the line.`,`With speed, tap ${K('POWER CARVE')}: a deep bottom turn, then one powerful arc on the rail back toward the curl, with a huge fan of spray.`),KY('TAP','E','POWER CARVE','WITH SPEED')],   /* 2026-11-20 (the user) the power carve in the guide */
     ['AIR','air',M(`With speed, climb straight up to the lip and press ${K('SPACE')} as you reach it: he flies off the top, and lands back on the wave.`,`With speed, climb straight up to the lip and tap ${K('AIR')} as you reach it: he flies off the top and lands back on the wave.`),KY('PRESS','SPACE','AIR','AT THE LIP, WITH SPEED')],
     ['SPEED','speed',M(`Hold ${K('→')}, forward, to accelerate: he pumps the board up and down and picks up speed. Use it on every wave.`,`Push the stick ${K('→')}, forward, and hold it to accelerate: he pumps the board and picks up speed.`),KY('HOLD','→','STICK →','FORWARD · TO ACCELERATE')]];   /* 2026-11-18 SPEED is the last move of the guide */
-  if(!tch&&typeof gpPad==='function'&&gpPad()){const GK={snap:['HOLD','B','NEAR THE LIP',`Hold ${K('B')} near the lip to throw the tail. Release to finish the turn. Push the stick up for a straight hit.`],carve:['TAP','L1','WITH SPEED',`With speed, tap ${K('L1')}: up the face and the whole rail laid over in one big arc of spray.`],floater:['PRESS','R1','NEAR CRUMBLING FOAM',`${K('R1')} near a crumbling section: up on top of the white water, across it, and back down.`],tube:['HOLD','R2','LOW ON THE WALL · GET DEEPER',`When the lip throws, stay low on the wall: ${K('R2')} brakes to get deeper, the stick forward pumps for speed.`],layback:['HOLD','R2','DURING A LIP HIT',`During a lip hit (${K('B')} at the top), hold ${K('R2')}: he lays back on the water and the spray flies.`],cutback:['TAP','X','ON THE SHOULDER',`Out on the shoulder, tap ${K('X')}: a long carve back to the foam and off it.`],powercarve:['TAP','L2','WITH SPEED',`With speed, tap ${K('L2')}: a deep bottom turn, then one powerful arc on the rail back toward the curl, with a huge fan of spray.`],air:['PRESS','A','AT THE LIP, WITH SPEED',`With speed, press ${K('A')}: he runs up to the lip and flies off the top, and lands back on the wave.`],speed:['HOLD','STICK →','FORWARD · TO ACCELERATE',`Hold the stick ${K('→')}, forward, to accelerate: he pumps the board up and down and picks up speed.`]};
+  if(!tch&&typeof gpPad==='function'&&gpPad()){const GK={snap:['HOLD','B','NEAR THE LIP',`Hold ${K('B')} near the lip for the full spin; a quick tap is a snap with the tail let go. Push the stick up for a straight hit.`],carve:['TAP','L1','WITH SPEED',`With speed, tap ${K('L1')}: up the face and the whole rail laid over in one big arc of spray.`],floater:['PRESS','R1','NEAR CRUMBLING FOAM',`${K('R1')} near a crumbling section: up on top of the white water, across it, and back down.`],tube:['HOLD','R2','LOW ON THE WALL · GET DEEPER',`When the lip throws, stay low on the wall: ${K('R2')} brakes to get deeper, the stick forward pumps for speed.`],layback:['HOLD','R2','DURING A LIP HIT',`During a lip hit (${K('B')} at the top), hold ${K('R2')}: he lays back on the water and the spray flies.`],cutback:['TAP','X','ON THE SHOULDER',`Out on the shoulder, tap ${K('X')}: a long carve back to the foam and off it.`],powercarve:['TAP','L2','WITH SPEED',`With speed, tap ${K('L2')}: a deep bottom turn, then one powerful arc on the rail back toward the curl, with a huge fan of spray.`],air:['PRESS','A','AT THE LIP, WITH SPEED',`With speed, press ${K('A')}: he runs up to the lip and flies off the top, and lands back on the wave.`],speed:['HOLD','STICK →','FORWARD · TO ACCELERATE',`Hold the stick ${K('→')}, forward, to accelerate: he pumps the board up and down and picks up speed.`]};
     TL.L=TL.L.map(e=>{const g=GK[e[1]];return g?[e[0],e[1],g[3],{w:g[0],k:g[1],x:g[2]}]:e})}   /* 2026-11-21 (the user) the guide for the pad too: each move with its pad button */
   {const a=TL.L.findIndex(e=>e[1]==='carve'),b=TL.L.findIndex(e=>e[1]==='powercarve');if(a>=0&&b>=0&&b!==a+1){const q=TL.L.splice(b,1)[0];TL.L.splice(TL.L.findIndex(e=>e[1]==='carve')+1,0,q)}TL.L.forEach(e=>{if(e[1]==='carve')e[0]='CARVE'})}   /* 2026-11-21 (the user: the two carves, closed and open, side by side) */
   TL.cb=cb;TL.per=o.per||2.7;TL.i=-1;TL.t0=performance.now();$('tutL').classList.remove('off');$('tlDots').innerHTML=TL.L.map(()=>'<i></i>').join('');tutLStep(1);clearInterval(TL.tm);TL.tm=setInterval(tutLSync,40);if(!o.inRide){setTimeout(tutWarm,350);setTimeout(()=>{try{qCalStart(true)}catch(e){}},1300)}}
@@ -15155,7 +15188,7 @@ function autoPilot(dt){AP.t-=dt;sampleSurf(sf.s,1e6,S_AP);const top=Math.max(S_A
   AP.k=k;input.x=(k.includes('R')?1:0)-(k.includes('L')?1:0);input.y=(k.includes('U')?1:0)-(k.includes('D')?1:0);input.crouch=false;input.stall=false}
 
 /* qd1229 (2026-12-29, the user: 20% more falls, by a criterion): the risk of a move is its degree of difficulty times how it was ridden */
-const QD29={K:window.__qdK||.30,D:[[/^Carve 360|^360$/,6.5],[/^Power Carve/,4.5],[/^Carve/,1.6],[/Roundhouse/,3.4],[/Cutback/,2.4],[/^Vertical Hit/,5.5],[/^Off the Lip/,3.2],[/^Backside Hit/,3.8],[/^Foam Hit/,4],[/^Layback/,5],[/^Tail Slide/,5]],
+const QD29={K:window.__qdK||.30,D:[[/^Carve 360|^360$/,6.5],[/^Power Carve/,4.5],[/^Carve/,1.6],[/Roundhouse/,3.4],[/Cutback/,2.4],[/^Vertical Hit/,5.5],[/^Off the Lip/,3.2],[/^Backside Hit/,3.8],[/^Foam Hit/,4],[/^Layback/,5],[/^Tail Slide/,5],[/^Tail Snap/,3.6]],
   E:/^(Carve|Power Carve|Cutback|Roundhouse|Rosa|360)/};   /* E: paid when they end, so a fall comes instead of the points */
 function qdOn(){return window.__qd29!==0}
 function qdFree(){return game.state!=='ride'||game.attract||game.finale||game.fin||sf.endCl||sf.exV||sf.straight||!game.list.some(q=>!q.small)}   /* the first move of the wave is always safe */
@@ -15165,7 +15198,7 @@ function qdRisk(d,x){const late=clamp((3.4-sf.s)/2.4,0,1),slow=clamp((8.6-sf.V)/
 function qdLog(n,d,p,f){if(window.__qdL)window.__qdL.push([n,d,+p.toFixed(3),f?1:0,+sf.s.toFixed(1),+sf.V.toFixed(1)]);return f}
 function qdAward(name,pts){if(!qdOn()||qdFree()||sf.mode==='wipe'||sf.fallAt>game.waveAge)return false;const q=QD29.D.find(e=>e[0].test(name));if(!q)return false;
   const d=name==='Carve'&&pts<700?.9:q[1],p=qdRisk(d);if(!qdLog(name,d,p,Math.random()<p))return false;
-  const e=QD29.E.test(name);sf.fallN=e?'':name;sf.fallAt=game.waveAge+(e?.02:/^(Tail|Lay)/.test(name)?.62:.28);return e}
+  const e=QD29.E.test(name);sf.fallN=e?'':name;sf.fallAt=game.waveAge+(e?.02:/^(Tail Slide|Lay)/.test(name)?.62:.28);return e}
 function qdUndo(){const n=sf.fallN;sf.fallN='';if(!n)return;for(let i=game.list.length-1;i>=0;i--){const q=game.list[i];if(q.name===n&&!q.small&&game.waveAge-q.t<2.4){game.pts=Math.max(0,game.pts-q.pts);game.list.splice(i,1);return}}}   /* a move he does not ride out of scores nothing */
 function qdAir(r,flips){if(qdFree())return false;const rot=Math.abs(sf.spin)/PI,d=clamp(4.2+(sf.np?2.6:0)+(sf.alley?1.4:0)+flips*3.4+(rot>.6?.9:0)+(rot>1.4?1.4:0)+(sf.grabT>.25?.5:0)+clamp((sf.hMax-1.6)*.8,0,1.6),0,10),
   off=Math.min(Math.abs(r),Math.abs(Math.abs(r)-PI)),p=qdRisk(d,.9*clamp((off-.25)/.85,0,1));return qdLog('Air',+d.toFixed(1),p,Math.random()<p)}
@@ -16752,21 +16785,21 @@ function lipBurst(k,sH){if(window.__lipHalf&&lipPenNow()>=0.5)k*=1.2;   /* up-12
     emit(P.x+rnd(-0.5,0.5),P.y+rnd(-0.1,0.35),P.z+rnd(-0.3,0.3),Math.cos(a)*r-CP*0.4,up,Math.sin(a)*r,rnd(0.5,1.1),rnd(0.1,0.22),rnd(0.5,1.5),rnd(0.45,0.7),9,0.9)}
   for(let i=0;i<12*k;i++)emit(P.x+rnd(-0.6,0.6),P.y+rnd(0,0.6),P.z+rnd(-0.5,0.5),rnd(-1.4,1.4)-CP*0.5,rnd(0.6,2.6),rnd(-1,1),rnd(0.9,1.7),rnd(0.4,0.7),rnd(1.6,2.8),0.2,1.2,1.5,1);   /* a little mist left hanging */
   game.shake=Math.max(game.shake||0,0.2*k)}
-function whiteOut(K,dl){if(game.replay||game.attract)return;const W=game.wo;if(W&&W.t-W.dl<W.up+W.hold&&W.K>=K)return;game.wo={t:0,dl:dl||0,K,up:0.20,hold:0.30,dn:1.05}}   /* 2026-11-17 the mist of a spit covering the lens in the barrel (seen through the GoPro behind him) */
+function whiteOut(K,dl){if(game.replay||game.attract||tbSide())return;const W=game.wo;if(W&&W.t-W.dl<W.up+W.hold&&W.K>=K)return;game.wo={t:0,dl:dl||0,K,up:0.20,hold:0.30,dn:1.05}}   /* 2026-11-17 the mist of a spit covering the lens in the barrel (seen through the GoPro behind him) */
 /* the spit's sound: a deep boom of air and water blowing out of the tube, then the hiss of the spray (2026-11-17: much louder; it was a thin hiss) */
 function spitBoom(K){K=Math.min(1,Math.max(K,0.6));sfxNoise(1.5,520,0.95*K);sfxNoise(1.2,2600,0.70*K);sfxNoise(0.6,5200,0.35*K);try{sfxPlay('roar',{vol:Math.min(1,0.9*K+0.1),off:rnd(0,3),dur:1.8,fi:0.04,fo:1.1})}catch(e){}}
-function spitBlast(K){K=K===undefined?1:K;const P=sf.pos;if(game.inTube&&sf.tube>1.0&&game.waveAge>=(game.woNext||0)){whiteOut(K>=0.8?1:0.55+0.5*K,0.10);game.woNext=game.waveAge+4.5}for(let i=0;i<150*K;i++){const back=rnd(1.5,7);emit(P.x-back,P.y+rnd(0.2,2.6),P.z+rnd(-0.9,1.3),rnd(15,26),rnd(-0.2,1.8),rnd(-1.0,1.6),rnd(0.4,1.0),0.2,rnd(0.4,0.95),0.22,1.3,1.6)}   /* a dense, hard blast of spray right over him */
+function spitBlast(K){K=K===undefined?1:K;const P=sf.pos;if(game.inTube&&sf.tube>1.0&&game.waveAge>=(game.woNext||0)){whiteOut(K>=0.8?1:0.55+0.5*K,0.10);game.woNext=game.waveAge+4.5}if(tbSide()){tbSpit(K);return}for(let i=0;i<150*K;i++){const back=rnd(1.5,7);emit(P.x-back,P.y+rnd(0.2,2.6),P.z+rnd(-0.9,1.3),rnd(15,26),rnd(-0.2,1.8),rnd(-1.0,1.6),rnd(0.4,1.0),0.2,rnd(0.4,0.95),0.22,1.3,1.6)}   /* a dense, hard blast of spray right over him */
   for(let i=0;i<55*K;i++){const back=rnd(0.5,6);emit(P.x-back,P.y+rnd(0.6,2.8),P.z+rnd(-1.2,1.5),rnd(9,17),rnd(0.2,1.4),rnd(-0.8,1.4),rnd(0.9,1.6),rnd(0.5,0.9),rnd(2.2,3.6),0.16,0.4,1.5,1)}   /* and the cloud of mist it drives out after it */
   sf.blowT=0.6;spawnDrops(Math.max(1,Math.round(4*K)));spitBoom(K);game.shake=Math.max(game.shake||0,0.32*K)}
 /* the baforada seen from anywhere: when a barrel closes on itself the air trapped inside blasts out of its open end, a jet of spray and a cloud of mist shot down the line out of the tube */
 function tubeMouth(s0,s1){for(let s=s1;s>=s0;s-=0.5){const i=nearCol(Math.max(s,0.05));if(colAEnd[i]>=3.25&&colH[i]>1.2)return colS[i]}return null}   /* the open end of a throwing stretch: the last column still covered, looking back from s1 */
-function tubeSpit(sm,K){const i=nearCol(Math.max(sm,0.05)),b=i*NV,zt=PZ[b+NF+NQ];
+function tubeSpit(sm,K){const nr=window.__tb30!==0&&Math.abs(sm-sf.s)<11,i=nearCol(Math.max(sm,0.05)),b=i*NV,zt=PZ[b+NF+NQ];
   for(let n=0;n<170*K;n++){const k=b+NF+Math.floor(rnd(0.15,0.6)*NQ),z=lerp(PZ[k],zt,rnd(0.2,0.8));   /* the jet: fine spray shot flat out of the tube, past its mouth and along the wall */
-    emit(sm-rnd(0,4),PY[k]+rnd(-0.1,0.25),z,rnd(13,27)*(0.6+0.4*K),rnd(-0.3,0.9),rnd(-0.2,1.2),rnd(0.5,1.1),0.12,rnd(0.35,0.8),0.17,0.9,1.1)}
+    emit(sm-rnd(0,4),PY[k]+rnd(-0.1,0.25),z,rnd(13,27)*(0.6+0.4*K),rnd(-0.3,0.9),rnd(-0.2,1.2),rnd(0.5,1.1),nr?.05:0.12,nr?rnd(.07,.14):rnd(0.35,0.8),nr?.36:0.17,0.9,1.1)}
   for(let n=0;n<70*K;n++){const k=b+NF+Math.floor(rnd(0.2,0.65)*NQ),z=lerp(PZ[k],zt,rnd(0.25,1.0));   /* and the mist it drives out after it: a long, low veil drifting down the line, not a puff */
     emit(sm-rnd(-1,3),PY[k]+rnd(0,0.35),z,rnd(8,17)*(0.6+0.4*K),rnd(0,0.6),rnd(-0.2,1.0),rnd(1.2,2.2),rnd(0.3,0.6),rnd(1.6,3.0),0.085,0.25,1.0,1)}
   if(Math.abs(sm-sf.s)<14&&game.state==='ride')sfxNoise(0.5,3000,0.12*K)}   /* the barrel blowing out: spray and mist from behind him, past him and out */
-function spit(n){for(let i=0;i<n*1.8;i++)emit(sf.pos.x+rnd(-2.5,2.5),sf.pos.y+rnd(0.1,2.4),sf.pos.z+rnd(-0.6,1.2),rnd(7,15),rnd(-0.2,1.6),rnd(-0.6,1.4),rnd(0.5,1.1),0.2,rnd(0.5,1.2),0.22,1.4,1.5);
+function spit(n){if(tbSide()){tbSpit(n/34);return}for(let i=0;i<n*1.8;i++)emit(sf.pos.x+rnd(-2.5,2.5),sf.pos.y+rnd(0.1,2.4),sf.pos.z+rnd(-0.6,1.2),rnd(7,15),rnd(-0.2,1.6),rnd(-0.6,1.4),rnd(0.5,1.1),0.2,rnd(0.5,1.2),0.22,1.4,1.5);
   for(let i=0;i<n*0.8;i++)emit(sf.pos.x+rnd(-3,1),sf.pos.y+rnd(0.5,2.6),sf.pos.z+rnd(-1,1.4),rnd(5,11),rnd(0.2,1.2),rnd(-0.6,1.2),rnd(1.0,1.7),rnd(0.5,0.9),rnd(2.2,3.4),0.15,0.4,1.4,1);sf.blowT=0.6}   /* the spit out of the barrel: thick, with mist rolling out over him */
 function foamBlast(){return foamBlast__w5emw.apply(this,arguments)}var foamBlast__w5emw=emWrap(function(){return foamBlast__w5.apply(this,arguments)});
 function foamBlast__w5(p){const cx=p.x,cy=p.y+0.25,cz=p.z;   // the cutback hit: a fan of spray and whole lumps of whitewater thrown up
@@ -17281,12 +17314,19 @@ function cb13Gap(R){if(R.sF===undefined||R.ph===2&&R.t-(R.scanT||-1)>.18){R.scan
 function cb13Ret(R){R.ph=2;R.t2=0;R.climb=false;R.up=false;sf.pivot=0;if(!so23On())try{carveFx(sf.V>11)}catch(e){}}   /* no foam near: no hit, he rolls back onto his first rail */
 function cb13End(R,now){sf.rh=null;sf.rhLock=true;sf.lastTop=now;sf.cb=null;sf.upT=0;try{KS_LIP=0}catch(e){}   /* no 'hit' sound: nothing was hit */
   if(game.state==='ride'&&!game.attract){const pt=Math.round(1000+sf.V*60);award('Carve',pt,false,true);reqShot('Carve',pt,0)}}
+/* cp1230 (2026-12-29, the user: "Alguns cutbacks ficam procurando a espuma, quando ela não está, nesse caso faça o movimento inicial, mas conclua como uma power carve. Só vá até a espuma se ela estiver próxima") */
+const CPW={reach:1.2,give:1.25};
+/* near = he gets there in time: the edge of a foam section runs off down the line at its own speed while he comes round, the foam at the curl waits for him */
+function cbNear(R,lead){if(!R.band)return false;const e=R.band.edge,g=sf.s-e;let v=0;for(const C of SEC)if(C.k===1&&C.t>=0&&!C.af&&e>C.c-C.h-1.5&&e<C.c+C.h+1.5)v=Math.max(v,C.v);
+  if(g+(lead?lead*(v+1.2):0)>CPW.reach*Math.max(.5,7.2-v))return false;return ntMouth(Math.max(.05,Math.min(e,sf.s)),sf.s+3)===null}
+function cbToPower(){const V=sf.V;sf.rh=null;sf.cb=null;sf.pivot=0;sf.cv={t:1.2,t1:.10,t2:0,v1:Math.max(V,8),ph:1,sp:0,shot:false,op:1,dn:0,tb:0,cmp:0,hold:0,nm:'Cutback'}}
 function cb13Step(R,now,dt,S){   /* true: this frame belongs to cb1213 (no forced hit in the open) */
   if(R.ph===2){R.t2+=dt;R.fanT=Math.min(.9,(R.fanT||.5)+dt*.55);if(sf.straight||sf.endCl||game.inTube){sf.rh=null;return true}
     if(R.t2>.3&&Math.cos(sf.th)>.78&&Math.sin(sf.th)>-.3||R.t2>2.6)cb13End(R,now);return true}
   if(R.ph!==0||R.up)return false;
   if(cb20On()){
     const contact=cbFoamAt(R,S);
+    if(ntOn()&&R.h<CB13.dec&&(!R.dec?!cbNear(R):!(contact>0)&&R.t-R.td>CPW.give)){if(R.dec)cb13Ret(R);else cbToPower();return true}
     if(contact<0||R.t>6.2){cb13Ret(R);return true}
     if(contact>0){cbCasualHit(R,now,S,false);return true}
     const g=sf.s-R.sF;
@@ -17310,6 +17350,26 @@ function cvSlow(){return +WFL.__cvT||.85}
 function fcGo(now,top){   /* up in the white water: no hit, no turn thrown. He tops the climb and runs along under the crest, easing back down */
   sf.p=Math.min(sf.p,top-.12);sf.snapQ=0;sf.upT=0;sf.crestT=0;sf.stkT=0;sf.fcB=now;sf.fcX=now+.60;sf.fcN=(sf.fcN||0)+1}
 function fcOk(now){return nf20On()&&game.state==='ride'&&sf.mode==='ride'&&S.foam>((sf.fcX||0)>now?.12:.45)&&!game.inTube&&!(sf.tube>.05)&&!((sf.cov||0)>.25)&&!sf.straight&&!sf.endCl&&!sf.belly&&!(sf.pivot>0)&&!sf.tt&&!sf.rh&&!sf.cv&&!sf.c360&&!(sf.introT>0)&&!(sf.openT>0)&&Math.cos(sf.th)>-.4}
+/* ef1230 (2026-12-29, the user: "A escalada da espuma próxima a parede tb está dando um bug, revise pra que seja fluida")
+   by the edge of the white water the foam under the board comes and goes in a tenth of a second, and the game changed its mind with it: over the top, up again into a hit, and down.
+   Now it is decided once, on the way up, and it is one curve: up the foam, over the crest, down to the base. */
+function efOn(){return window.__ef30!==0&&nf20On()}
+function efNear(now){return now-(sf.efT===undefined?-9:sf.efT)<.30&&now>=(sf.efT||0)}
+function efStep(dt,inp,now,top){
+  if((S.foam||0)>.40)sf.efT=now;
+  const bad=!efOn()||game.state!=='ride'||game.attract||sf.mode!=='ride'||game.inTube||(sf.cov||0)>.25||sf.pivot>0||sf.wh||sf.tt||sf.rh||sf.cv||sf.c360||sf.tsSnap||sf.ar||sf.layT>0||sf.straight||sf.endCl||sf.belly||sf.introT>0||sf.openT>0||sf.autoTube>0||inp.snap||inp.tail||inp.crouch||inp.cut||inp.ocv||inp.stall||game.airReq>0||inp.y<-.3;
+  let E=sf.ef;
+  if(E){if(bad){sf.ef=null;return}
+    E.t+=dt;const u=Math.min(1,E.t/E.T),th=E.a+(-1.0-E.a)*sstep(0,1,u),lim=top-.30;
+    sf.om=clamp((th-sf.th)/Math.max(dt,1e-3),-7,7);sf.th=th;sf.rail=damp(sf.rail,-.55*Math.sin(PI*u),10,dt);
+    if(sf.p>lim)sf.p=lim+(sf.p-lim)*Math.exp(-10*dt);
+    sf.snapQ=0;sf.stkT=0;sf.upT=0;sf.crestT=0;sf.fcX=0;if(u>.35&&!E.s){E.s=1;sf.burst=Math.max(sf.burst||0,.9)}
+    if(u>=1){sf.ef=null;sf.fcB=now;sf.fcN=(sf.fcN||0)+1}
+    return}
+  if(bad||!efNear(now)||sf.p<.40*top||sf.V<3.6||Math.sin(sf.th)<.22||Math.cos(sf.th)<-.2)return;
+  const a=sf.th>PI*.5?PI*.5:sf.th,vy=sf.V*Math.sin(sf.th);let k=0;for(let i=0;i<20;i++){const q=a+(-1.0-a)*sstep(0,1,(i+.5)/20);if(q<=0)break;k+=Math.sin(q)/20}k/=Math.max(.2,Math.sin(a));   /* how much of the climb is left in the curve */
+  const T=(top-.34-sf.p)/Math.max(.5,vy*k);if(T>.98)return;
+  sf.ef={t:0,T:clamp(T,.58,.98),a:sf.th};sf.fcX=0;sf.snapQ=0}
 function whEase(u){return sp22On()?sstep(.02,.97,u):sstep(.02,.80,u)*1.10-.10*sstep(.78,1,u)}   /* sp1222 no run past and spring back: "do nada ele meio que trava e desequilibra" */
 function whStep(dt,now){
   let W=sf.wh;
@@ -17337,10 +17397,11 @@ function stepRide(dt){
   const mk=clamp(sf.V/8.5,0.5,1.1)*0.9,mkT=clamp(sf.V/8.5,0.62,1.08)*0.9;   /* every move another 10% slower */   /* maneuver tempo: the turn rate follows the speed he comes in with, as if the rail held one radius */
   if(game.npReq&&sf.mode==='ride'&&game.state==='ride'){const rl=sf.p/Math.max(S.top,0.5),vu=sf.V*Math.sin(sf.th);if(game.waveAge-game.npReq>0.6)game.npReq=0;else if(rl>0.5&&vu>1.0&&!sf.rh){game.npReq=0;sampleSurf(sf.s,sf.p,S);launchAir(Math.max(vu*1.1,5.6),input);sf.alley=false;sf.vh*=1.14;sf.airDur=2*sf.vh/(GA*(sf.airLift||1));sf.np=true;sf.npDir=-1;mvSplash(38,S.pos,1.35);return}}   // nose pick air revo: off the lip nose first, the tail kicked out in a fan of spray
   if(game.state==='ride')if(game.state==='ride')for(const C of SEC)if(C.ahd&&!C.set&&game.waveAge>=C.t0-0.05){C.c0=clamp(sf.s+C.ahd,16,62);C.set=true}   /* 2026-11-25 (the user) the Campeche junction: wherever he is on the wall, it stands up ahead of him */
-  if(game.state==='ride')for(const C of SEC)if(C.fol&&!C.set&&game.waveAge>=C.t0-0.05){C.c0=clamp(sf.s+(C.drop?1.2:2.4),10,62);C.set=true}   /* (drop: 2026-11-18 on the heavy barrels the lip is already throwing over him on the take-off: a late, near-negative drop under it) */
+  if(game.state==='ride')for(const C of SEC)if(C.fol&&!C.set&&game.waveAge>=C.t0-0.05&&!ntWait(C,dt)){C.c0=clamp(sf.s+(C.drop?1.2:2.4),10,62);C.set=true}   /* (drop: 2026-11-18 on the heavy barrels the lip is already throwing over him on the take-off: a late, near-negative drop under it) */
   let inp=game.state==='ride'&&!sf.exV&&!sf.straight?input:{x:0,y:0,crouch:false,stall:false,cut:false};const now=game.waveAge;if(dr23Hold()){inp={x:0,y:0,crouch:false,stall:false,cut:false};game.airReq=0;game.npReq=0}
   if(sf.fallAt&&now>=sf.fallAt){sf.fallAt=0;if(game.state==='ride'&&!game.attract){qdUndo();sampleSurf(sf.s,sf.p,S);wipe();return}}   // he catches a rail
   sampleSurf(sf.s,sf.p,S);
+  {const q=ntStep(inp,now,dt);if(q)inp=q}   /* nt1230 */
   if(inp.floater&&!sf.flDown&&!nf20On())sf.flUntil=now+1.05;
   if(inp.tail||inp.cut||inp.ocv||inp.crouch||game.inTube)sf.flUntil=0;
   sf.flDown=!!inp.floater;
@@ -17362,7 +17423,7 @@ function stepRide(dt){
   /* free fall: off a hit in a very hollow section, coming back down he lets go of the wall, drops through the air for about a second and lands at the base with speed */
   if(sf.cv)sf.ffArm=0;   /* (a carve that goes over in the lip is not a hit: no free fall out of it) */
   if(sf.ffArm&&sf.mode==='ride'){if(sf.pivot<=0&&Math.sin(sf.th)<-0.35&&sf.p>0.42*S.top){sf.ffArm=0;sf.ffU=0.001;sf.ffD=clamp(0.55+0.55*sf.p/Math.max(S.top,1),0.75,1.05)}else if(now-sf.lastTop>1.3)sf.ffArm=0}
-  if(sf.ffU>0){sf.ffU+=dt/sf.ffD;if(sf.ffU>=1||sf.p<0.10*S.top||sf.mode!=='ride'){if(sf.ffU>=0.55&&sf.mode==='ride'&&game.state==='ride'){mvSplash(24,S.pos,1.0);A.impact=Math.max(A.impact,0.6);game.shake=Math.max(game.shake||0,0.25);sf.V=Math.max(sf.V,CP+3.4);award('Free Fall',650);sfxPlay('splash',{vol:0.6,rate:1.2,dur:0.8,fo:0.3})}sf.ffU=0}}
+  if(sf.ffU>0){sf.ffU+=dt/sf.ffD;if(sf.ffU>=1||sf.p<0.10*S.top||sf.mode!=='ride'){if(sf.ffU>=0.55&&sf.mode==='ride'&&game.state==='ride'){mvSplash(24,S.pos,1.0);A.impact=Math.max(A.impact,0.6);game.shake=Math.max(game.shake||0,0.25);sf.V=sf.ffDrop&&dtOn()?Math.min(sf.V,CP+2.4):Math.max(sf.V,CP+3.4);award('Free Fall',650);sfxPlay('splash',{vol:0.6,rate:1.2,dur:0.8,fo:0.3})}sf.ffU=0}}
   // Roundhouse cutback: one touch of ← out on the shoulder commits him. He carves all the way back to where the wave is breaking,
   // climbs the foam at the junction, rebounds off it on the other rail and comes out down the line again (→ cancels during the carve).
   if(sf.rhLock){if(inp.x<-0.3||inp.cut||inp.ocv)inp={x:0,y:inp.y,crouch:inp.crouch,stall:inp.stall,cut:false};else sf.rhLock=false}
@@ -17370,7 +17431,7 @@ function stepRide(dt){
   /* the carve (back): up high on the face, then the whole rail laid over in one round, powerful arc back toward the curl, a fan of spray off the tail, and round the bottom into the line again */
   if(!sf.rh&&!sf.cv&&!sf.c360&&inp.x<-0.3&&!inp.cut&&game.state==='ride'&&sf.introT<=0&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.pivot<=0&&!sf.tt&&!game.inTube&&sf.s>2.6&&Math.cos(sf.th)>-0.35&&sf.V>4.0){sf.cv={t:0,t1:0,t2:0,v1:sf.V,ph:(sf.p<S.top-0.10&&sf.p<0.66*S.top)?0:1,sp:0,shot:false};sf.cb=null}
   if(!sf.rh&&!sf.cv&&!sf.c360&&inp.ocv&&game.state==='ride'&&sf.introT<=0&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.pivot<=0&&!sf.tt&&!game.inTube&&sf.s>3.2&&Math.cos(sf.th)>-0.35&&sf.V>4.0){sf.cv={t:0,t1:0,t2:0,v1:sf.V,ph:sf.p<0.66*S.top?0:1,sp:0,shot:false,op:1};   /* cv1205 carve from anywhere, from the top straight into the turn */sf.cb=null}   /* 2026-11-20 (the user) the POWER CARVE, between the cutback and the carve: it opens wide like the start of the cutback (a little up the shoulder, then one long arc round by the bottom, back toward the curl) and closes like the end of the carve (the last pull up the face and the drive down the line) */
-  if(sf.cv){sf.cv.t+=dt;if(game.state!=='ride'||sf.cv.t>(sf.cv.op?5.4:3.4))sf.cv=null;else if(sf.cv.ph===1&&sf.s<2.2){sf.cv.ph=2;sf.cv.t2=0;if(!sf.cv.op)sf.cv.foamExit=true}}   /* 2026-11-18 the carve works right next to the tube too (it needed 6 m of open wall and did nothing closer: pressed by the curl it read as the game freezing); there it comes round before the curl can swallow him */
+  if(sf.cv){sf.cv.t+=dt;if(game.state!=='ride'||sf.cv.t>(sf.cv.op?5.4:3.4))sf.cv=null;else if(ntOn()&&sf.cv.ph===0&&(sf.cov||0)>.12)sf.cv=null;else if(sf.cv.ph===1&&sf.s<ntEdge(2.2,sf.cv.op?1.6:.8)){sf.cv.ph=2;sf.cv.t2=0;if(!sf.cv.op)sf.cv.foamExit=true}}   /* 2026-11-18 the carve works right next to the tube too (it needed 6 m of open wall and did nothing closer: pressed by the curl it read as the game freezing); there it comes round before the curl can swallow him */
   if(sf.rh){const R=sf.rh;R.t+=dt;R.h+=wrapPi(sf.th-R.last);R.last=sf.th;
     if(!(WFL.__cb9!==0)){if(R.ph===0&&(inp.x>0.3||R.t>6.2)||game.state!=='ride')sf.rh=null}else if(game.state!=='ride'||R.ph===0&&inp.x>0.3&&R.t<0.3)sf.rh=null;else if(cb13On()&&cb13Step(R,now,dt,S)){}   /* cb1213 */else if(WFL.__cbs!==0&&R.ph===0&&(R.dec===3||R.t>1.0&&Math.cos(sf.th)<-.4&&sf.p>((WFL.__vc10!==0&&!BACK)?.68:.38)*S.top&&!(S.foam>.24)||R.t>(cb20On()?4.6:(WFL.__vc10!==0&&!BACK)?3.0:2.3))){cbCasualHit(R,now,S,false)}   /* cs1209: no foam close by: a wide carve, back down the line */else if(R.ph===0&&R.t>7.4){cbCasualHit(R,now,S,true)}else if(R.ph===0&&R.t>5.4&&!R.up&&!R.climb){R.climb=true;R.ct=0}   /* cb1209d: the cutback always ends with the hit */
   }
@@ -17388,13 +17449,13 @@ function stepRide(dt){
   if(sf.introT>0){if(sf.preT>0&&!game.attract){sf.preT-=dt;sf.introT=Math.max(sf.introT,0.6)}else sf.introT-=dt;
     if(sf.introT>0.5){sf.th=damp(sf.th,-0.9,4,dt);sf.V=damp(sf.V,CP+0.3,2,dt);sf.p=0.99*top;sf.om=0;sf.rail=0;sf.steer=0;return}
     const tD=SEC.some(C=>C.drop);
-    if(tD&&!sf.ffDec){sf.ffDec=1;game.ffDropN=(game.ffDropN||0)+1;if(game.ffDropN%3===1)sf.ffDrop=1}   /* 1118o one barrel drop in three (the first of them included) */
+    if(tD&&!sf.ffDec){sf.ffDec=1;game.ffDropN=(game.ffDropN||0)+1;if(dtOn()?game.ffDropN%2===1:game.ffDropN%3===1)sf.ffDrop=1}   /* 1118o one barrel drop in three (the first of them included) */
     if(tD&&sf.ffDrop){sf.introT=Math.max(sf.introT,0.02);   /* he goes over with it: drops free from the top, lands on the board at the base, nearly loses it, gets his feet back, and only then sets up the barrel */
       if(sf.ffDrop===1){sf.ffDrop=2;sf.ffU=0.001;sf.ffD=clamp(0.55+0.04*top,0.6,0.85);sf.V=Math.max(sf.V,CP+0.8)}
-      if(sf.ffDrop===2){thT=-1.48;rate=6.0;if(sf.p<0.14*top||sf.ffU<=0){sf.ffDrop=3;sf.wobT=0.95;A.flail=Math.max(A.flail,0.95);A.crouch.v-=2.6;game.shake=Math.max(game.shake||0,0.32);try{mvSplash(30,S.pos,1.1)}catch(e){}}}
-      else{sf.wobT-=dt;thT=clamp((0.16*top-sf.p)*0.8,-0.5,0.4)+0.30*Math.sin(sf.wobT*13);rate=5.2;A.flail=Math.max(A.flail,0.8*sstep(0,0.35,sf.wobT));if(sf.wobT>0.3&&Math.random()<dt*7)A.crouch.v+=(Math.random()-0.5)*3.2;   /* arms out, the board twitching under him */
-        if(sf.wobT<=0){sf.ffDrop=0;sf.introT=0;sf.autoTube=1.9;sf.openT=0}}}
-    else{thT=tD?-0.8:-1.52;rate=4.4;if(tD&&(sf.introT<=0||sf.p<0.52*top)){sf.introT=0;sf.autoTube=1.9;sf.openT=0}}}   // a late drop from the very top, straight down the face toward the beach   /* 2026-11-18 on the barrel waves the drop is angled, and then the game itself sets him in the barrel */
+      if(sf.ffDrop===2){thT=-1.48;rate=6.0;if(dtOn())sf.V=Math.min(sf.V,CP+2.6);if(sf.p<(dtOn()?.44*top+.9:0.14*top)||sf.ffU<=0){sf.ffDrop=3;sf.wobT=dtOn()?.7:0.95;A.flail=Math.max(A.flail,0.95);A.crouch.v-=2.6;game.shake=Math.max(game.shake||0,0.32);try{mvSplash(30,S.pos,1.1)}catch(e){}}}
+      else{sf.wobT-=dt;thT=clamp(((dtOn()?.46:0.16)*top-sf.p)*0.8,-0.5,0.4)+(dtOn()?.16:0.30)*Math.sin(sf.wobT*13);rate=dtOn()?10.5:5.2;if(dtOn()){sf.V=damp(sf.V,CP-.2,6,dt);sf.th=damp(sf.th,Math.max(thT,-.35),13,dt);if(sf.p<.44*top)sf.p=damp(sf.p,.44*top,8,dt)}A.flail=Math.max(A.flail,0.8*sstep(0,0.35,sf.wobT));if(sf.wobT>0.3&&Math.random()<dt*7)A.crouch.v+=(Math.random()-0.5)*3.2;   /* arms out, the board twitching under him */
+        if(sf.wobT<=0){sf.ffDrop=0;sf.introT=0;sf.autoTube=dtOn()?tbCur().a:1.9;sf.openT=0}}}
+    else{thT=tD?-0.8:-1.52;rate=4.4;if(tD&&(sf.introT<=0||sf.p<0.52*top)){sf.introT=0;sf.autoTube=dtOn()?tbCur().a:1.9;sf.openT=0}}}   // a late drop from the very top, straight down the face toward the beach   /* 2026-11-18 on the barrel waves the drop is angled, and then the game itself sets him in the barrel */
   else if((sf.autoTube||0)>0){sf.autoTube-=dt;sf.openT=0;sf.tubeFw=0.9;thT=clamp((0.48*top-sf.p)*0.6,-0.7,bt23On()&&sf.p<0.30*top?0.50:0.35);rate=5.6;sf.V=damp(sf.V,sf.s>12?CP-1.4:CP+0.3,2.4,dt)}   /* 2026-11-18 the drop and the set-up in the barrel happen on their own: the only line off the drop is inside the tube */
   else if(sf.openT>0&&game.inTube&&!(sf.introT>0)){sf.openT=0;sf.tubeFw=0.9;thT=clamp((0.5*top-sf.p)*0.18,-0.2,0.2);rate=3.2}   /* 2026-11-18 dropped into the barrel: no automatic bottom turn inside it, the board is set running forward straight away (it used to dive on to the bottom first and out of the barrel) */
   else if(sf.openT>0){sf.openT-=dt;   // the first bottom turn, built from the same moves as the rest of the wave: the glide off the foam, the round turn at the base, the climb to the lip
@@ -17422,7 +17483,8 @@ function stepRide(dt){
     // lower half of the arc, not through the lip and back the wrong way.
     if(R.up){
       thT=.70;rate=3.25*mk*(ct14On()?1.35:1);
-      if(sf.p>.49*tp||R.t>(ct14On()?.42:.72)){R.up=false;R.entry=clamp(R.h,-.85,.72)}
+      if(ntOn()&&R.far===undefined){R.band=cbFoamBand(sf.s);R.far=!cbNear(R,1)}
+      if(sf.p>(ntOn()&&R.far?.70:.49)*tp||R.t>(ntOn()&&R.far?1.15:ct14On()?.42:.72)){R.up=false;R.entry=clamp(R.h,-.85,.72)}
     }else{
       if(R.entry===undefined)R.entry=clamp(R.h,-.85,.72);
       R.turnT+=dt;
@@ -17495,7 +17557,7 @@ function stepRide(dt){
       else if(R.ph===1){thT=-.46;rate=(R.pt<.12?7.0:6.2)*Math.max(mk,.8)}
       else{thT=.55+.25*sstep(lo*top,(lo-.4)*top,sf.p);rate=5.5;if(Math.sin(sf.th)>.30&&!sf.b23){sf.sr23=null;sf.lastTop=now}}
       if(R.ph<2)sf.snapQ=0}}
-  if(S.foam>.45&&rel>.80&&Math.sin(sf.th)>.1&&fcOk(now)&&!(inp.y<-.3)&&!inp.snap&&!inp.tail&&!inp.crouch&&!(game.airReq>0)){sf.fcX=Math.max(sf.fcX||0,now+.45);sf.fcB=now;sf.snapQ=0}
+  if(!efOn()&&S.foam>.45&&rel>.80&&Math.sin(sf.th)>.1&&fcOk(now)&&!(inp.y<-.3)&&!inp.snap&&!inp.tail&&!inp.crouch&&!(game.airReq>0)){sf.fcX=Math.max(sf.fcX||0,now+.45);sf.fcB=now;sf.snapQ=0}
   const fcU=(sf.fcX||0)>now&&fcOk(now)&&!(inp.y<-.3)&&!inp.snap&&!inp.tail&&!inp.crouch&&!(game.airReq>0);
   if(!fcU&&(sf.fcX||0)>now&&!fcOk(now))sf.fcX=0;
   if(fcU){if(!((sf.fcA||0)>now-1.5))sf.fcA=now;if(rel>.60&&now-sf.fcA<1.4)sf.fcX=Math.max(sf.fcX,now+.12);else if(rel<.55){sf.fcX=0;sf.fcA=0}thT=-.50;rate=6.4;sf.snapQ=0;sf.stkT=0}   /* nf1220: one easy curve over the top of the climb */
@@ -17525,7 +17587,7 @@ function stepRide(dt){
   const snapDrive=!inp.tail&&!sf.tailQ?snapDepth(sf):0;
   const verticalAttack=((BACK||WFL.__fsv===1||snapDrive>.05)&&WFL.__fsv!==0)&&game.state==='ride'&&!game.attract&&!game.inTube&&!sf.belly&&!sf.straight&&!sf.endCl&&
     !sf.cv&&!sf.rh&&!sf.c360&&!sf.tt&&!sf.ar&&!piv&&!sld&&!fsSnapOut&&!foamDown&&!inp.crouch&&!game.airReq&&
-    !(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.V>4.2&&!(nf20On()&&(S.foam>.45||(sf.fcX||0)>now))&&
+    !(sf.introT>0)&&!(sf.openT>0)&&!(sf.autoTube>0)&&sf.V>4.2&&!(nf20On()&&(S.foam>.45||(sf.fcX||0)>now))&&!(efOn()&&(sf.ef||efNear(now)))&&
     (inp.y>.52&&Math.abs(inp.x)<.24&&!(sf.flUntil>now)||sf.snapQ>0);
   const vTop=verticalAttack?sstep(.55,.80,rel)*(BACK||WFL.__fsv===1?1:snapDrive):0;   /* fs1209: below 55% of the face the bottom turn is the old one; it bends to vertical only toward the lip */
   if(vTop>0){thT=thT+wrapPi(PI*.5-thT)*vTop;rate=Math.max(rate||0,lerp(rate||0,10.2,vTop));}
@@ -17605,7 +17667,8 @@ function stepRide(dt){
          if(T.frontSnap&&!BACK&&sf.layT<=0&&game.state==='ride'&&!game.attract&&!game.inTube)sf.fsSnapExit=now+1.12;
          endSlide();
        }
-     }else if(ts28On()&&T.ph===0){const q=T.t*clamp(mkT/.72,.88,1.2),u=clamp(q/TS28.kick,0,1),e=1-(1-u)*(1-u)*(1-u);
+     }else if(tl30On()&&T.ph===0){tl30Step(T,held,T.t*clamp(mkT/.72,.88,1.2),now,top,as0,dt)}
+     else if(ts28On()&&T.ph===0){const q=T.t*clamp(mkT/.72,.88,1.2),u=clamp(q/TS28.kick,0,1),e=1-(1-u)*(1-u)*(1-u);
        if(!T.k28){T.k28=1;if(game.state==='ride')ts28Kick(T,now)}
        if(sf.pivot>0&&sf.pivotTh>-1.6)sf.pivotTh=Math.max(sf.pivotTh,TS28.th);   /* he stays up on the lip while the tail goes round */
        {const hp=top+TS28.over*sstep(3,8,top)-.10;if(q<TS28.rev)sf.p=Math.max(sf.p,Math.min(hp,sf.p+(hp-sf.p)*(1-Math.exp(-13*dt))))}
@@ -17619,10 +17682,10 @@ function stepRide(dt){
          if(T.frontSnap&&!BACK&&sf.layT<=0&&game.state==='ride'&&!game.attract&&!game.inTube)sf.fsSnapExit=now+1.12;
          endSlide();
        }else T.ph=2}}
-     else if(T.ph===1){T.target=T.dir*PI;T.hold+=dt;if(T.hold>(T.k28?TS28.hold:0)&&!held||T.hold>5){T.ph=2;T.long=T.hold>.6}}
+     else if(T.ph===1){T.target=T.dir*PI;T.hold+=dt;if(T.hold>(T.k28?tl30On()?TL30.hold:TS28.hold:0)&&(!held||tl30On())||T.hold>5){T.ph=2;T.long=T.hold>.6}}
      else{T.target=T.dir*(2*PI+0.3);if(as0>=2*PI-0.02){const lg=!T.k28||T.long;sf.slip=0;sf.tt=null;sf.slipMax=0;if(game.state==='ride'&&lg)award('360',900)}}}
-   let tg=sf.tt?sf.tt.target:0;if(sf.cv&&sf.cv.ph>=1&&sf.cv.sl)tg=sf.cv.sl;if(sf.layT>0.5)tg=Math.min(tg,-1.7);   /* layback: the tail is kicked out early, then comes back under him */const turnDt=sf.tt&&!sf.tt.tail?dt*SNAP_RATE:dt,nx=damp(sf.slip,tg,sf.tt?(sf.tt.ph===0?10:8):6,turnDt);if(sf.tt&&sf.tt.k28){const m=(sf.tt.ph===0?TS28.rateK:TS28.rateR)*dt;sf.slip+=clamp((tg-sf.slip)*(1-Math.exp(-(sf.tt.ph===0?24:9)*dt)),-m,m)}else sf.slip+=clamp(nx-sf.slip,-5.6*turnDt,5.6*turnDt);
-   {const k=sf.tt&&sf.tt.k28?sstep(.05,.9,Math.abs(sf.slip))*(1-sstep(1.7,3.1,Math.abs(sf.slip))):0;sf.k28=damp(sf.k28||0,k,k>(sf.k28||0)?30:9,dt)}
+   let tg=sf.tt?sf.tt.target:0;if(sf.cv&&sf.cv.ph>=1&&sf.cv.sl)tg=sf.cv.sl;if(sf.layT>0.5)tg=Math.min(tg,-1.7);   /* layback: the tail is kicked out early, then comes back under him */const turnDt=sf.tt&&!sf.tt.tail?dt*SNAP_RATE:dt,nx=damp(sf.slip,tg,sf.tt?(sf.tt.ph===0?10:8):6,turnDt);if(sf.tt&&sf.tt.k28){const m=(tl30On()?tl30Rate(sf.tt):sf.tt.ph===0?TS28.rateK:TS28.rateR)*dt;sf.slip+=clamp((tg-sf.slip)*(1-Math.exp(-(sf.tt.ph===0?24:9)*dt)),-m,m)}else sf.slip+=clamp(nx-sf.slip,-5.6*turnDt,5.6*turnDt);
+   {const k=sf.tt&&sf.tt.k28?sstep(.05,.9,Math.abs(sf.slip))*(1-sstep(1.7,3.1,Math.abs(sf.slip)))*(tl30On()&&!sf.tt.full?.42:1):0;sf.k28=damp(sf.k28||0,k,k>(sf.k28||0)?tl30On()?11:30:9,dt)}
    const asl=Math.abs(sf.slip),side=Math.abs(Math.sin(sf.slip));
    if(sf.tt&&sf.tt.ph===0)sf.slipMax=Math.max(asl,sf.slipMax);
    if(asl>0.05)sf.burst=Math.max(sf.burst,side*(sf.tt&&sf.tt.k28&&asl>2.3?.22:1.15))}
@@ -17633,7 +17696,7 @@ function stepRide(dt){
     sf.om=damp(sf.om,turn/Math.max(dt,.0001),15*vTop,dt);
     sf.rail=damp(sf.rail,0,6*vTop,dt);
   }else sf.th=thN}
-  whStep(dt,now);
+  whStep(dt,now);efStep(dt,inp,now,top);
   if(vTop>0){
     sf.vertAim=sstep(.57,.91,sf.p/top)*sstep(.55,.94,Math.sin(sf.th))*(sf.pivot>0?.79:1);
   }
@@ -17657,6 +17720,8 @@ function stepRide(dt){
   if(sf.openT>0&&sf.introT<=0)acc+=Math.max(0,CP+3.2-sf.V)*2.5;if(sf.cv&&sf.cv.op&&sf.cv.ph===0){acc+=Math.max(0,CP+2.6-sf.V)*2.2;if(!sf.cv.dn&&(sf.cv.cmp||0)>0.1&&sf.V<VMAX-1)acc+=4.2*sf.cv.cmp}   /* 2026-12-01 out of the compression the bottom turn drives him up the face */if(sf.rh&&sf.rh.up)acc+=Math.max(0,CP+2.0-sf.V)*2.0;   /* 2026-11-24 speed held through the climb of the power carve and the cutback */   // and carries the speed through the bottom turn
   if(sf.boostT>0){sf.boostT-=dt;acc+=Math.max(0,sf.boostV-sf.V)*3.2}   // the spit-out speed comes on over a moment, not in one frame
   if(game.inTube&&inp.x>0.3&&!sf.rh)acc+=2.4*(0.6+0.4*Math.sin(game.waveAge*7.5));   // pumping in the barrel
+  if(window.__te30!==0&&game.inTube&&game.state==='ride'&&!game.attract&&!sf.rh&&!inp.stall){const go=inp.x>.3,v=CP+(go?3.3:dtOn()?tbCur().run:1.15)+(sf.s<2?1:0);if(sf.V<v)acc+=Math.min(v-sf.V,3)*(go?2.1:1.1)}
+  else if(window.__te30!==0&&game.inTube&&game.state==='ride'&&!sf.rh&&inp.stall){const v=CP-2.2;acc+=7.5*(1-sstep(v,v+1.6,sf.V))+Math.max(0,v-sf.V)*3}   /* te1230 (2026-12-29, the user: "Alguns tubos tem sido difíceis de sair, facilite um pouco mais"): he used to run at the very speed of the barrel and never got out. Forward gains on it, no touch creeps out, BRAKE still keeps him deep */
   {const ys=inp.y>0.35?1:inp.y<-0.35?-1:0;   /* pumping: short up-and-down taps anywhere on the face build speed, for an air or a big turn */
    if(ys!==0&&ys!==(sf.pmS||0)){sf.pmN=(sf.pmS&&now-(sf.pmT||-9)<0.95)?(sf.pmN||0)+1:1;sf.pmS=ys;sf.pmT=now;
      if(sf.pmN>=2&&sf.mode==='ride'&&!piv&&!game.inTube&&!sf.rh&&!sf.cv&&!sf.c360&&rel>0.02&&rel<1.02){sf.pumpK=Math.min(1.8,(sf.pumpK||0)+0.9);if(sf.pmN>=3&&sf.pmN%2===1)rememberAirPump(now);A.crouch.v+=ys<0?1.3:-1.1;sf.burst=Math.max(sf.burst,0.35)}}
@@ -17690,13 +17755,13 @@ function stepRide(dt){
   if(sf.cv&&sf.cv.ph===1){const C=sf.cv;C.slT=(C.slT===undefined?0.12:C.slT)-dt;if(C.slT<=0){C.slT=0.3;try{slugBoard(C.op?2.2:1.8,1.15)}catch(e){}}sf.burst=Math.max(sf.burst,C.op?3.2:2.45);C.sp+=(C.op?1250:494)*dt*moveFanVolume(sf,game)*(carveSprayEligible()&&!cmbOn()?1-.95*carveRailLoad(C,sf.V,sf.om):1);{const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;   /* heading, and the outside of the arc */
       while(C.sp>=1){C.sp--;const b=rnd(0.35,0.95),sp=C.op?rnd(7.5,11):rnd(6.5,8.5),up=C.op?rnd(3.6,6.2):rnd(2.6,4.0),lump=Math.random()<(C.op?0.32:0.16),fa=C.op?rnd(-1.0,1.0):0,fc=Math.cos(fa),fs=Math.sin(fa);
         landFanEmit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,(lump?rnd(0.9,1.4):rnd(0.5,0.9))*(C.op?1.25:1),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined);if(Math.random()<0.32)landFanEmit(S.pos.x-hx*b,S.pos.y-hy*b+0.05,S.pos.z-hz*b,((ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3)*0.95,((oy*fc+hy*fs)*sp+S.n.y*up+1.2)*0.95,((oz*fc+hz*fs)*sp+S.n.z*up)*0.95,rnd(1.0,1.6),rnd(0.06,0.1),rnd(0.14,0.30),0.9,9.8,0.22,3)}}
-    if(!C.shot&&C.t1>0.24){C.shot=true;const pt=C.op?1300+sf.V*65:1000+sf.V*60;C.pt=pt;reqShot(C.op?'Power Carve':'Carve',pt,0);A.impact=Math.max(A.impact||0,0.25)}
-    if(C.op?((ct<-0.80&&st<0)||C.t1>1.7||sf.s<2.2||(pcSmallFace(top)>0.42&&!game.inTube&&C.t1>0.26&&sf.p<0.27*top&&st< -0.5)):((ct<-0.3&&st<0)||C.t1>1.3)){C.ph=2;C.t2=0;A.impact=Math.max(A.impact||0,0.3);if(!C.op&&(C.hold||0)>0.6){C.fz=0.4;mvSplash(16,S.pos,1.0);A.impact=Math.max(A.impact||0,0.45)}}}   /* (the power carve runs on back toward the curl a little before it closes) */
+    if(!C.shot&&C.t1>0.24){C.shot=true;const pt=C.op?1300+sf.V*65:1000+sf.V*60;C.pt=pt;reqShot(C.nm||(C.op?'Power Carve':'Carve'),pt,0);A.impact=Math.max(A.impact||0,0.25)}
+    if(C.op?((ct<-0.80&&st<0)||C.t1>1.7||sf.s<ntEdge(2.2,1.6)||(pcSmallFace(top)>0.42&&!game.inTube&&C.t1>0.26&&sf.p<0.27*top&&st< -0.5)):((ct<-0.3&&st<0)||C.t1>1.3)){C.ph=2;C.t2=0;A.impact=Math.max(A.impact||0,0.3);if(!C.op&&(C.hold||0)>0.6){C.fz=0.4;mvSplash(16,S.pos,1.0);A.impact=Math.max(A.impact||0,0.45)}}}   /* (the power carve runs on back toward the curl a little before it closes) */
   if(sf.cv&&sf.cv.ph===2&&sf.cv.fz>0){const C=sf.cv;C.fz=Math.max(0,C.fz-dt);sf.burst=Math.max(sf.burst||0,2.6);C.fsp=(C.fsp||0)+(C.op?760:520)*dt*moveFanVolume(sf,game)*(carveSprayEligible()&&!cmbOn()?1-.84*carveRailLoad(C,sf.V,sf.om):1);const hx=S.ts.x*ct+S.tp.x*st,hy=S.ts.y*ct+S.tp.y*st,hz=S.ts.z*ct+S.tp.z*st,sg=sf.om<0?1:-1,ox=(S.tp.x*ct-S.ts.x*st)*sg,oy=(S.tp.y*ct-S.ts.y*st)*sg,oz=(S.tp.z*ct-S.ts.z*st)*sg;while(C.fsp>=1){C.fsp--;const b=rnd(0.35,0.95),sp=rnd(7,10.5),up=rnd(3.2,5.6),fa=rnd(-0.9,0.9),fc=Math.cos(fa),fs=Math.sin(fa),lump=Math.random()<0.25;landFanEmit(S.pos.x-hx*b+rnd(-0.08,0.08),S.pos.y-hy*b+0.05,S.pos.z-hz*b+rnd(-0.08,0.08),(ox*fc+hx*fs)*sp+S.n.x*up-CP*0.3,(oy*fc+hy*fs)*sp+S.n.y*up+1.2,(oz*fc+hz*fs)*sp+S.n.z*up,rnd(0.7,1.05),lump?0.3:0.12,lump?rnd(0.9,1.4):rnd(0.5,0.9),lump?0.42:0.62,8,lump?1.3:1.0,lump?1:undefined)}}   /* 2026-12-02 (the user: "se apertar mais tempo, ele joga um pouco mais no final, como se desse uma ultima forçada") the button still held at the finish: one last push throws another fan of water */
   if(sf.cv&&sf.cv.ph===2){const C=sf.cv;sf.burst=Math.max(sf.burst,1.3*sstep(0.4,0.1,C.t2));const shortExit=C.op&&!game.inTube&&pcSmallFace(top)>0.25&&C.baseExit;
     const finish=shortExit?(C.t2>0.27&&ct>0.72&&st>0.08&&sf.p>0.055*top||C.t2>1.40&&ct>0.55&&st>=0||C.t2>2.05):
       (C.t2>(C.op?(Math.cos(sf.th)<0.2?1.5:1.0):0.5)||(!window.__cpOff&&C.op&&C.t2>0.45&&sf.p<0.15*(S.top||1)));
-    if(finish){const pt=C.pt||1000+sf.V*60;const op=sf.cv.op;sf.cv=null;sf.rhLock=true;sf.rhHold=now+0.9;if(!op&&C.foamExit&&!foamLow)sf.foamReturn=now+0.75;sf.lastTop=now;sf.cb=null;sf.upT=0;award(op?'Power Carve':'Carve',pt,false,true)}}
+    if(finish){const pt=C.pt||1000+sf.V*60;const op=sf.cv.op;sf.cv=null;sf.rhLock=true;sf.rhHold=now+0.9;if(!op&&C.foamExit&&!foamLow)sf.foamReturn=now+0.75;sf.lastTop=now;sf.cb=null;sf.upT=0;award(C.nm||(op?'Power Carve':'Carve'),pt,false,true)}}
   if(sf.c360&&!sf.c360.up){sf.burst=Math.max(sf.burst,1.5);sf.c360.sp=(sf.c360.sp||0)+dt;if(sf.c360.sp>0.08){sf.c360.sp=0;mvSplash(8*moveFanVolume(sf,game),S.pos,1.0)}}
   if(sf.bsHit&&sf.pivot<=0){sf.bsHit=0;sf.bsRec=0.75}sf.bsRec=Math.max(0,(sf.bsRec||0)-dt);   /* after the backside hit: the recovery, low and on the back foot */{const mv=(sf.rh&&sf.rh.ph===1?lerp(.36,1,Math.max(sstep(.14,.6,ct),cbCasualGuide(sf.rh,rel).release*.65)):sf.bsHit?sstep(0.34,0.06,sf.pivot):sf.c360&&!sf.c360.up?0.42:1)*(sf.pivot>0?0.85:1);   /* and he travels less through it: no surge of speed in the move */   /* the 360 turns at the top of the wave, almost on the spot */   // the rebound pivots on the foam before it drops
    const blendBack=sf.rh&&sf.rh.ph===0&&sf.rh.climb&&ct<0?
@@ -17739,7 +17804,8 @@ function stepRide(dt){
   if(sf.rh&&sf.rh.ph>=1)lrM(1.3);else if(game.waveAge<(sf.rhHold||0))lrM(0.9);}   /* and coming down off it the curl does not catch him (the hit is up by the lip now, closer to it) */
   if(auto&&vp>0&&sf.p>top-0.16){sf.p=top-0.16;sf.rh.up=false}
   if(sf.c360&&vp>0&&sf.p>top-0.1)sf.p=top-0.1;if(sf.cv&&vp>0&&sf.p>top-0.03)sf.p=top-0.03;if(sf.rh&&sf.rh.ph>=1&&vp>0&&sf.p>top-0.16)sf.p=top-0.16;if(sf.pivot>0&&!sf.rh&&vp>0&&sf.p>top-0.30)sf.p=top-0.30;   /* 2026-11-19 the snap turns just under the lip, not over it */   /* 2026-11-19 the cutback's hit stays on the lip: it does not carry on over it into a floater */   /* the carve 360 turns on the face, never over the top of it */   // committed: the lip and the foam on the way do not take over
-  if(sf.p>=top-0.20&&vp>0&&sf.tt&&sf.tt.ph>0){sf.p=top-0.20;sf.th=damp(sf.th,-0.2,6,dt)}
+  if(sf.ef){if(sf.p>top-.13)sf.p=top-.13}
+  else if(sf.p>=top-0.20&&vp>0&&sf.tt&&sf.tt.ph>0){sf.p=top-0.20;sf.th=damp(sf.th,-0.2,6,dt)}
   else if(sf.p>=top-0.12&&vp>0&&fcOk(now)&&!(inp.y<-0.3)&&!inp.snap&&!inp.tail&&!inp.crouch&&!(game.airReq>0))fcGo(now,top);
   else if(sf.p>=top-0.12&&vp>0&&!auto&&!sf.c360&&!sf.cv&&!sf.straight){
     if(game.airReq>now+0.05)game.airReq=0;{const armR=game.airReq>0&&now>=game.airReq&&now-game.airReq<2.4;if((armR&&vp>(sf.ar?1.8:3.0)||inp.crouch&&vp>4.0)&&st>0.45&&game.state==='ride'&&!sf.endCl&&!sf.straight&&!game.inTube&&!((sf.cov||0)>0.25)&&!sf.rh&&!sf.tt&&sf.pivot<=0){launchAir(vp,inp);return}}   /* 2026-11-20 (the user: "permita sempre que tenha uma rampa vertical") a steep climb into the lip and the air asked for: always an air */
@@ -17800,6 +17866,25 @@ function picada(k,drop){sf.picK=k;sf.picT=0.17;sf.picD=drop||0;A.impact=Math.max
    right round to nose-back, slides down like that for a beat and comes on round. Held, he keeps sliding tail first as before. */
 const TS28={kick:.19,to:2.15,rev:.44,hold:.10,rateK:13.5,rateR:8.6,pitch:.62,lift:.80,over:.55,th:-.30};
 function ts28On(){return window.__ts28!==0}
+/* tl1230 (2026-12-29, the user: "Tail slide está mt rápido, e faça ele girar tudo somente quando fica segurando o botão, senão é um snap passando a rabeta um pouco")
+   a tap: a snap with the tail let go a little and brought back. The button held: the whole turn, half as fast as before. */
+const TL30={dec:.22,out:1.08,rise:.27,back:.34,end:.80,turn:.92,hold:.16,rateT:6.6,rateF:4.6,rateR:4.9,safe:1.75};
+function tl30On(){return window.__tl30!==0&&ts28On()}
+function tl30Step(T,held,q,now,top,as0,dt){const L=TL30;
+  if(!T.k28){T.k28=1;T.full=0;T.rel=0;T.fq=0;if(game.state==='ride')ts28Kick(T,now)}
+  if(!held&&!T.rel)T.rel=Math.max(T.t,.001);
+  if(!T.rel&&!T.full&&T.t>=L.dec){T.full=1;T.fq=q}
+  if(T.rel&&T.full&&as0<L.safe&&!T.bk){T.full=0;T.bk=q}   /* let go before the board was broadside: it comes back, a longer snap */
+  if(sf.pivot>0&&sf.pivotTh>-1.6)sf.pivotTh=T.full?Math.max(sf.pivotTh,TS28.th):T.rel?-1.08:-.55;
+  {const hp=top+(T.full?.35:.05)*TS28.over*sstep(3,8,top)-.10;if(q<(T.full?.80:.30))sf.p=Math.max(sf.p,Math.min(hp,sf.p+(hp-sf.p)*(1-Math.exp(-9*dt))))}
+  const base=L.out*sstep(0,L.rise,q);
+  if(T.full){T.target=T.dir*(base+(PI+.10-L.out)*(1-Math.pow(1-clamp((q-T.fq)/L.turn,0,1),1.35)));
+    if(as0>2.75){T.ph=1;T.hold=0;if(game.state==='ride'){award('Tail Slide',1100);reqShot('Tail Slide',1100,0.05);sfxNoise(0.5,1900,0.3)}}}
+  else{const b0=T.bk||L.back,k=sstep(b0,b0+L.end-L.back,q);T.pk=T.bk?Math.max(T.pk||0,as0):L.out;
+    T.target=T.dir*(T.bk?T.pk:base)*(1-k);
+    if(q>L.rise&&!T.aw){T.aw=1;if(game.state==='ride'){const pt=Math.round(560+sf.V*42);award('Tail Snap',pt,false,false,true);reqShot('Tail Snap',pt,.05)}}
+    if(k>=1&&as0<.16||q>b0+1.2){sf.tt=null;sf.slipMax=0;sf.lastTop=now;sf.upT=0;sf.snapQ=0;if(sr23On()&&game.state==='ride'&&sf.mode==='ride'&&!game.inTube){sf.pivot=0;sf.sr23={t:0,ph:0,pt:0}}}}}
+function tl30Rate(T){return T.ph===0?(T.full?TL30.rateF:TL30.rateT):TL30.rateR}
 function ts28Kick(T,now){sampleSurf(sf.s,sf.p,S);const a=sf.slip,x=_ts28.set(-.92,.02,0).applyQuaternion(boardG.quaternion).add(boardG.position);
   mvSplash(30,x,1.25);A.impact=Math.max(A.impact||0,.55);A.throw=1;game.shake=Math.max(game.shake||0,.24);sf.burst=Math.max(sf.burst||0,1.7)}
 function endSlide(){sf.tt=null;if(sf.slipMax>1.5&&game.state==='ride'){const pt=300+700*Math.min(sf.slipMax,1.8);award('Tail Slide',pt);reqShot('Tail Slide',pt,0)}sf.slipMax=0}
@@ -18928,7 +19013,7 @@ function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';if(ki
     const tx=cT2.x,ty=p.y+0.55,tz=cT2.z;cT2.set(lerp(p.x+0.5,tx,tk),lerp(ty,cT2.y,tk),lerp(p.z,tz,tk));
     {const dg=(window.__drD||1)*(MIRROR?-1:1),px=-_bd.z*dg,pz=_bd.x*dg;cT1.set(cT2.x+_bd.x*3.3+px*3.0,Math.max(p.y,0)+2.7,cT2.z+_bd.z*3.3+pz*3.0)}cT1.lerp(o1,tk);   /* dr1206: lower, on a diagonal */   /* cm1206 DRONE: up and close, ~5 m off, the same side as the SIDE */
     return lerp(64,f,tk)}   /* dr1206: less zoom */
-  if(kind==='tele'){cT1.set(p.x+lerp(15,6.5,tk)+ak*2,lerp(3.0+p.y*0.10,0.9,tk)-ak*0.3+(A.flC||0)*(1.2+0.35*Math.min(S.H||2,8)),lerp(25,S.z0+3.8,tk)+ak*2);
+  if(kind==='tele'){if(tbSide())tk*=TBC.k;cT1.set(p.x+lerp(15,6.5,tk)+ak*2,lerp(3.0+p.y*0.10,0.9,tk)-ak*0.3+(A.flC||0)*(1.2+0.35*Math.min(S.H||2,8)),lerp(25,S.z0+3.8,tk)+ak*2);
     cT2.set(p.x+lerp(1.6,0.4,tk),p.y+lerp(1.25,0.7,tk)+0.35*(A.flC||0)-ak*sf.h*0.45-(sf.openCam?1.1:0)*(1-tk),p.z*0.8);
     if(game.attract&&game.state!=='menu'){_bd.subVectors(cT2,cT1).cross(UPV).normalize().multiplyScalar(-3.6*(MIRROR?-1:1));cT1.add(_bd);cT2.add(_bd)}   /* behind the menu: framed so he rides on the right third, clear of the buttons */
     return lerp(18.5,48,tk)+ak*2.5}   /* on the drop it aims lower: the wave fills the frame, less sky */
@@ -19003,7 +19088,17 @@ function camClear(){if(game.state==='menu'||!sf.visible||!riderG.visible||!J.hea
   _ccD.subVectors(c,_ccA);const d=_ccD.length();if(d>=R)return 0;
   if(d>1e-3)_ccD.multiplyScalar(1/d);else{_ccD.subVectors(c,camL);const l=_ccD.length();if(l>1e-3)_ccD.multiplyScalar(1/l);else _ccD.set(0,0,1)}   /* right on his axis: back out the way the camera looks from */
   _ccD.multiplyScalar(R-d);c.add(_ccD);camP.add(_ccD);c.y=Math.max(c.y,0.45);return 1}
-function updateCamera(dt,time){
+/* tb1230 (2026-12-29, the user: "No tubo, faça metade deles com visão de dentro e metade sendo visto na câmera side"): one barrel from inside, the next one from the SIDE camera, turn about */
+const TBC={n:Math.random()<.5?1:0,side:false,on:false,w:-1,t:-99,k:1};window.__tbc=TBC;
+function tbSpit(K){const P=sf.pos;   /* the spit seen from the side: a low soft veil blown out past him and fine drops, no flakes */
+  for(let i=0;i<54*K;i++)emit(P.x-rnd(.5,5.5),P.y+rnd(.1,1.5),P.z+rnd(-.9,.9),rnd(9,20),rnd(0,.6),rnd(-.3,.9),rnd(.9,1.8),rnd(.4,.7),rnd(1.7,3.1),.07,.25,1.0,1);
+  for(let i=0;i<110*K;i++)emit(P.x-rnd(.5,6),P.y+rnd(.1,2.0),P.z+rnd(-.9,1.1),rnd(13,25),rnd(-.2,1.4),rnd(-.6,1.2),rnd(.35,.85),.05,rnd(.07,.13),.42,1.1,1.5)}
+function tbSide(){return TBC.side&&window.__tb30!==0&&game.state==='ride'&&!game.replay&&!game.attract}
+function tbTick(){const a=game.waveAge;if(TBC.w!==game.waveId){TBC.w=game.waveId;TBC.on=false;TBC.side=false;TBC.t=-99}
+  if(game.replay||game.attract||game.state!=='ride')return;
+  if(game.inTube){if(!TBC.on&&a-TBC.t>1.6){TBC.n++;TBC.side=TBC.n%2===0}TBC.on=true;TBC.t=a}
+  else{TBC.on=false;if(TBC.side&&a-TBC.t>1.6)TBC.side=false}}
+function updateCamera(dt,time){tbTick();
   if(!Number.isFinite(camP.x+camP.y+camP.z+camL.x+camL.y+camL.z+camFov+camRP+camRL)){camInit=false;camFov=30}if(!Number.isFinite(camBlend))camBlend=0;if(!Number.isFinite(camGP))camGP=0;if(!Number.isFinite(_gfS.x+_gfS.y+_gfS.z))_gfS.set(1,0,0);if(!Number.isFinite(_guS.x+_guS.y+_guS.z))_guS.set(0,1,0);if(!Number.isFinite(camera.up.x+camera.up.y+camera.up.z))camera.up.set(0,1,0);   /* q1125 freeze: one NaN used to poison the damped camera for good */
   if(!camInit&&game.state!=='menu'&&(game.replay||game.attract||game.waveAge<0.2)){sf.camDir=clamp(Math.cos(sf.th)*1.4,-1,1);sf.tubeK=game.inTube&&sf.tube>0.35?1:0;sf.tubeKv=0;sf.airK=sf.mode==='air'?1:0;sf.airKv=0;_gT.set(sf.f.x,0,sf.f.z);if(_gT.lengthSq()>1e-4)_gfS.copy(_gT.normalize());_guS.copy(sf.up);camBlend=0}   /* 2026-11-19 QA: a cut in a replay (or a new wave) starts framed for where he is going now: camDir and the barrel/air springs are not in the recording, and carried over from the end of the ride the chase camera opened on the wrong side, the surfer off the frame for a moment */
   {_gT.set(sf.f.x,0,sf.f.z);if(_gT.lengthSq()>1e-4){_gT.normalize();_gfS.lerp(_gT,1-Math.exp(-3.2*dt)).normalize()}_guS.lerp(sf.up,1-Math.exp(-2.6*dt)).normalize()}   /* the board's heading and tilt, smoothed over ~0.3 s for the GoPro */
@@ -19034,12 +19129,12 @@ function updateCamera(dt,time){
       if(game.mDir&&game.cam===3&&(kind==='jet'||kind==='jet2')&&game.state==='ride'){const now=game.waveAge,D=game.waveDur||80,Dn=D-Math.max(8,D*0.3);if(!game.msDue){const E=3.2;game.msDue=[0,1,2].map(k=>Math.max(E,E+(Dn-4-E)*(k+0.5)/3+rnd(-1,1)))}if(!(game.msLeft>0)&&game.msN<3&&now>=game.msDue[game.msN]&&now>=game.msEndAt+3&&now<Dn-4&&sf.mode==='ride'&&!game.inTube&&!(sf.tubeK>0.05)&&now-(game.tubeOut||-99)>1.2){game.msLeft=3.5;game.msN++}if(game.msLeft>0)kind='tele'}   /* 2026-12-03 (the user) the phone's JET SKI cuts to SIDE three times a ride, 3.5 s each, kept clear of the opening, the barrel and the end shot; the 3.5 s count only while SIDE is on screen */
       // whatever camera is selected, in the tube the view is from behind him inside the barrel; the other cameras cut in and back out
       if(!sf.openCam&&kind!=='beach'){const fo=lastShot==='follow',bi=Math.floor(colIndex(sf.s-2.3)),open=colAEnd[bi]>(fo?3.0:3.4)&&sf.s>(fo?2.2:3.0);   // the chase sits behind him only where the barrel is still open behind; deeper than that it would be inside the closed-out curtain, so the side camera looks in from the channel
-        if(sf.mode==='wipe'){}else if(lastShot==='gopro'&&(game.inTube||sf.tubeK>0.2))kind='gopro';else if((game.inTube&&sf.tube>0.3)||sf.tubeK>(lastShot==='gopro'?0.35:0.6))kind='gopro'}   // in the barrel the view is the GoPro behind him, from the moment he is covered until he is out   // one glide into the barrel shot and it stays there until he comes out; the behind-him chase only when the chase camera is already on and the barrel is open behind
+        if(sf.mode==='wipe'){}else if(tbSide()&&lastShot!=='gopro'){if(game.inTube||sf.tubeK>.05)kind='tele'}else if(lastShot==='gopro'&&(game.inTube||sf.tubeK>0.2))kind='gopro';else if((game.inTube&&sf.tube>0.3)||sf.tubeK>(lastShot==='gopro'?0.35:0.6))kind='gopro'}   // in the barrel the view is the GoPro behind him, from the moment he is covered until he is out   // one glide into the barrel shot and it stays there until he comes out; the behind-him chase only when the chase camera is already on and the barrel is open behind
       if(game.inTube&&sf.tube>0.3)sf.gpHold=0.9;else sf.gpHold=Math.max(0,(sf.gpHold||0)-dt);
       if(lastShot==='gopro'&&sf.gpHold>0&&sf.mode!=='wipe')kind='gopro';   /* out of the barrel he rides clear with the spit before the camera leaves it */
-      if(kind!==lastShot&&lastShot&&camShotT<2.4&&sf.mode!=='wipe'&&sf.mode!=='gag'&&!game.camPicked&&!(kind==='gopro'&&game.inTube&&sf.tube>0.3))kind=lastShot;   /* every shot stays up at least ~2.4 s: no quick back-and-forth cuts */
+      if(kind!==lastShot&&lastShot&&camShotT<2.4&&sf.mode!=='wipe'&&sf.mode!=='gag'&&!game.camPicked&&!((kind==='gopro'||tbSide()&&kind==='tele')&&game.inTube&&sf.tube>0.3))kind=lastShot;   /* every shot stays up at least ~2.4 s: no quick back-and-forth cuts */
       if(finalFoamShot()){kind='foamFront';if(lastShot!==kind){camInit=false;camBlend=0}}
-      if(vmCam())kind=vmShot(kind);
+      if(vmCam())kind=tbSide()&&kind==='tele'&&(game.inTube||sf.tubeK>.05)?'sidef':vmShot(kind);
       if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:sc21On()?'SIDE CLOSE':'SIDE',follow:'CHASE',front:'FRONT',foamFront:'FRONT',jet:'JET SKI',jet2:'JET SKI 2',sidec:'SIDE CLOSE',droc:'DRONE',sidef:'SIDE FAR',jet3:'JET SKI 3'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(vmCam()){const n=document.getElementById('camBoxN'),q=VM.k==='jet3'?'JET SKI 3':'SIDE FAR';if(n&&n.textContent!==q)n.textContent=q;game.cbT=''}else if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
       if(kind!==lastShot){const fb=(kind==='follow'&&lastShot==='barrel')||(kind==='barrel'&&lastShot==='follow');   // behind him <-> ahead of him: a clean cut (a glide would fly through him)
         if(kind==='gopro'){camInit=false;camBlend=0;camGP=1}else if(fb||sf.mode==='wipe'&&window.__cq29!==0){camInit=false;camBlend=0}else if(kind==='follow'||lastShot==='follow'||kind==='barrel'||lastShot==='barrel'||lastShot==='gopro'){camBlend=camBlend>0?1-camBlend:1;blendFrom=lastShot;blendDur=lastShot==='gopro'?1.5:kind==='barrel'||lastShot==='barrel'?0.9:1.2}}}   // side <-> chase: a quick glide between the two, not a jump cut
