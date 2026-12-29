@@ -3480,7 +3480,7 @@ body #ld.psPremiere .psFillLogo .psWaveFill{
 <script>if(window.__lk28!==0){if(window.__sp26===undefined)window.__sp26=0;if(window.__ww26===undefined)window.__ww26=0}</script>
 <script type="module">
 import * as THREE from 'three';
-import {ngInit} from './ls/water37.js?v=41da07e1';
+import {ngInit} from './ls/water40.js?v=531078ed';
 /* fl1217: the test switches live in a plain object (asking window for them thousands of times a frame is slow); window.__x still reads and sets them */const WFL={};for(const k of '__fx24 __fan20 __tin20 __a2h __ap13 __bg13 __bg20 __cb __cb13 __cb9 __cbs __ce10 __cf10 __cl13 __cr13 __ct14 __cw13 __cz __dg13 __dn13 __dr13 __dv13 __eb9 __fg12 __fl17 __fm13 __fm15 __fp9 __fpPull __fs13 __fs15 __fsv __fx __gl __gm __gr __gx14 __hit __hl10 __k __k5 __k5bt __k5fade __kf10 __kp12 __kp9 __ks __lc12 __ld13 __lf9 __lg10 __lh12 __lp10 __lr9 __lt15 __lv13 __lv14 __lvAll __lvM __lw9 __mb12 __mfb __mic __mo10 __nk13 __np9 __nt12 __nw10 __pi9 __pz10 __qr10 __qs9 __qv10 __ro10 __rp12 __sd __sh13 __sm10 __sn12 __td13 __tk10 __tk13 __ts15 __ts15A __tw12 __ui13 __ui13hv __ui13kp __ui13lb __ui13ov __ui13xp __vc10 __wd __we13 __wn10 __ag21 __mf21 __sc21 __sa21 __pg22 __sp22 __sc22 __ub22 __bt22 __dr22'.split(' ')){WFL[k]=window[k];try{Object.defineProperty(window,k,{configurable:true,get:()=>WFL[k],set:v=>{WFL[k]=v}})}catch(e){}}
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -4662,6 +4662,16 @@ function foamSoft(){   /* dg1228: the edge of the foam on the face is a wide sof
     for(let j=0;j<M;j++){let s=0;for(let d=-C;d<=C;d++)s+=FS_B[(d<0?0:d)*M+j];for(let i=0;i<NS;i++){FS_A[i*M+j]=s/(2*C+1);s+=FS_B[Math.min(NS-1,i+C+1)*M+j]-FS_B[Math.max(0,i-C)*M+j]}}}
   for(let i=0;i<NS;i++){if(!near(i))continue;const b=i*M,g=(i*NV+NF)*4+1;for(let j=0;j<M;j++){const w=FS_W[j];if(w>0)gInf[g+j*4]+=(FS_A[b+j]-gInf[g+j*4])*w}}
 }
+const FT_A=new Float32Array(NS),FT_B=new Float32Array(NS);
+function foamTop(){   /* fs18: from the top of the face over the lip and down the curtain the foam is softened along the wave too, so its edge never climbs the mesh in steps */
+  const C=3,E=NS-1;let lo=NS,hi=-1;for(let i=0;i<NS;i++)if(FS_ON[i]){if(i<lo)lo=i;hi=i}
+  if(hi<0)return;lo=Math.max(0,lo-2*C);hi=Math.min(E,hi+2*C);
+  for(let k=NF+Math.floor(NQ*.8);k<NV;k++){const w=k<=NF+NQ?Math.min(1,3*(1-FS_W[k-NF])):1;if(w<=0)continue;let m=0;
+    for(let i=0,g=k*4+1;i<NS;i++,g+=NV*4){const v=gInf[g];FT_A[i]=v;if(v>m)m=v}
+    if(m<.02)continue;
+    for(let p=0;p<2;p++){const A=p?FT_B:FT_A,B=p?FT_A:FT_B;let s=0;for(let d=-C;d<=C;d++)s+=A[d<0?0:d];for(let i=0;i<NS;i++){B[i]=s/(2*C+1);s+=A[i+C+1>E?E:i+C+1]-A[i-C<0?0:i-C]}}
+    for(let i=lo,g=(lo*NV+k)*4+1;i<=hi;i++,g+=NV*4)gInf[g]+=(FT_A[i]-gInf[g])*w}
+}
 const SQ=new Float32Array(NQ+1),PQ=new Float32Array(NQ+1),C9W=new Float32Array(NQ+1);
 for(let j=0;j<=NQ;j++){
   const q=j/NQ;SQ[j]=Math.sin(PI*q);PQ[j]=.35*q+.65*Math.pow(q,2.2);
@@ -4948,7 +4958,7 @@ function buildWave(t){
     if(m>0.02){const b=i*NV,jL=NF+Math.floor(NQ*0.42),ph=0.5+0.5*Math.sin(s*0.9-t*2.6);
       for(let j=NF;j<jL;j++){const u=(j-NF)/(jL-NF),k=b+j;gInf[k*4+1]=Math.max(gInf[k*4+1],m*0.95*(1-sstep(0.55,1,u)))}
       for(let j=0;j<NF;j++){const k=b+j;gInf[k*4+1]=Math.max(gInf[k*4+1],m*0.9*sstep(2.6+1.6*ph,0.2,FD[j]))}}}}
-  if(window.__dg28!==0)foamSoft();
+  if(window.__dg28!==0){foamSoft();if(window.__fs18!==0)foamTop()}
   for(let i=0;i<NS;i++){const im=i>0?i-1:0,ip=i<NS-1?i+1:i,ax=colS[ip]-colS[im],bi=i*NV,bp=ip*NV,bm=im*NV,sx=colS[i];
     for(let j=0;j<NV;j++){const jm=j>0?j-1:0,jp=j<NV-1?j+1:j,k=bi+j,k3=k*3;
       const ay=PY[bp+j]-PY[bm+j],az=PZ[bp+j]-PZ[bm+j],by=PY[bi+jp]-PY[bi+jm],bz=PZ[bi+jp]-PZ[bi+jm];
@@ -6025,6 +6035,9 @@ const VMF={h:[.18,.2,.34],g:[3.4,1.5,.4,96,.2],d:[1.0,.86],f:[5,2],l:[.55,.7],y:
 function vmFrame(far,p,f){const i=far?0:1;cT2.x=lerp(cT2.x,p.x+VMF.l[i]*(sf.camDir>=0?1:-.4),.85);cT2.y+=VMF.y[i];cT1.sub(cT2).multiplyScalar(VMF.d[i]*(1+.3*clamp((SPOT.hK||1)*(game.swK||1)-1,0,1))).add(cT2);cT1.y=Math.max(cT1.y,1.3);return f+VMF.f[i]}
 /* and he never leaves the middle of it: past a free zone the lens turns with him */
 const _vh=new V3();
+/* pe1229 (2026-12-29, the user: "na versão mobile, vertical, o surfista e a onda podem ficar 20% mais pra cima, pra não ficar em baixo dos botões"): the same camera, the lens shifted: everything stands one fifth of the picture higher */
+const VL={k:0,s:'',off:false};
+function vmLift(dt){const on=!VL.off&&!game.attract&&(game.state==='ride'||game.state==='end')&&vmCam(),w=Math.max(innerWidth,16),h=Math.max(innerHeight,16),a=window.__pe29===undefined?.2:+window.__pe29||0;VL.k=on?a:0;const s=VL.k?[w,h,VL.k].join():'';if(s===VL.s)return;VL.s=s;if(VL.k)camera.setViewOffset(w,h,0,VL.k*h,w,h);else if(!(window.__rv&&window.__rv.live)){camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix()}}
 function vmHold(dt){camera.updateMatrixWorld();_vh.copy(sf.mode==='wipe'?VC.F:sf.pos);_vh.y+=.6;_vh.applyMatrix4(camera.matrixWorldInverse);let w=0;
   if(_vh.z<-.3){const g=lastShot==='gopro',H=Math.atan(Math.tan(camFov*DEG/2)*camera.aspect),c=g?0:-H*VMF.h[0]*(sf.camDir>=0?1:-1),m=H*VMF.h[g?2:1],e=Math.atan2(_vh.x,-_vh.z)-c;w=e>m?e-m:e<-m?e+m:0}
   VM.y=VM.y===undefined||Math.abs(w-VM.y)>.24?w:damp(VM.y,w,9,dt);if(Math.abs(VM.y)>1e-4){camera.rotateY(-VM.y);camera.updateMatrixWorld()}}
@@ -10847,6 +10860,7 @@ function geOn(P,k,time,sd,tr,dw){if(A.gK!==k){A.gK=k;A.gCur=null;A.gN=undefined;
 /* the body part of every gesture (added to AT while persIn holds it; AT is put back after the pose) */
 function geBody(g,t,w){const a=v=>{AT.gz=(AT.gz||0)+v*w},r=v=>{AT.hroll=(AT.hroll||0)+v*w},c=v=>{AT.crouch=lerp(AT.crouch||0,clamp(v,0,1),w)},x=v=>{AT.shiftX=(AT.shiftX||0)+v*w},hb=v=>{AT.hipBack=(AT.hipBack||0)+v*w},s=Math.sin,C0=AT.crouch||0,bo=k=>c(C0-0.04+k*Math.abs(s(t*6)));
   switch(g){
+  case 'headhands':a(-0.16);break;case 'ear':r(0.16);break;case 'crowd':a(-0.10);bo(0.06);break;case 'fistpump':a(0.10*s(t*8));bo(0.05);break;case 'yes':a(0.12*s(t*7));c(C0+0.06);break;case 'open':a(-0.18);break;case 'phew':a(0.05);r(0.06);break;case 'skyboth':a(-0.28);break;   /* ce1229 */
   case 'horns':a(0.26*s(t*9));break;case 'bow':a(0.34);break;case 'pray':a(0.16);break;case 'num1':a(-0.14);break;case 'wave':case 'hair':case 'shaka':case 'fist':break;
   case 'point':a(-0.06);break;case 'water':c(C0+0.30);a(0.14);r(-0.10);break;case 'armup':a(-0.10);break;case 'armsup':a(-0.20);bo(0.05);break;
   case 'cheer':a(-0.16);bo(0.10);break;case 'beam':a(-0.34);break;case 'sun':a(-0.30);break;case 'thumb':r(0.06);break;case 'clap':bo(0.06);break;
@@ -10883,6 +10897,15 @@ function geArms(g,t,w,Pp){const f=(b,x,y,z)=>J.hFt.lerp(Pp(b,x,y,z),w),k=(b,x,y,
   case 'conduct':f(sh,0.40+0.08*s(t*6),0.18+0.10*c(t*3),0.25+0.14*s(t*6));k(sb,0.30,-0.22,0.18+0.05*s(t*6+1));break;   /* mi1222 conducting the orchestra */
   case 'skank':{const q=s(t*7);f(sh,0.30+0.08*q,0.18,-0.05+0.10*q);k(sb,0.30-0.08*q,-0.18,-0.05-0.10*q)}break;   /* mi1222 the reggae skank, arms bobbing on the off-beat */
   case 'guitarup':f(hd,-0.06,0.14,0.12);k(hd,-0.06,-0.10,0.10+0.03*s(t*18));break;   /* mi1222 the guitar played behind the head */
+  /* ce1229: what surfers really do when they come out of a good one */
+  case 'headhands':{const q=0.012*s(t*5);f(hd,-0.01,0.135,0.085+q);k(hd,-0.01,-0.135,0.085+q)}break;   /* both hands on the head: did you see that? */
+  case 'ear':f(hd,0.05,0.135,0.01);k(sb,0.10,-0.44,0.06);break;   /* a hand to the ear: louder, beach */
+  case 'crowd':{const q=h(s(t*6));f(sh,0.26,0.36,-0.06+0.40*q);k(sb,0.26,-0.36,-0.06+0.40*q)}break;   /* both palms lifting the beach up */
+  case 'fistpump':{const q=Math.pow(h(s(t*8)),2);f(sh,0.20+0.10*q,0.14,0.44-0.36*q);k(sb,0.06,-0.32,-0.30)}break;   /* one fist, pulled down hard */
+  case 'yes':{const q=h(s(t*7));f(ch,0.22,0.24,0.20-0.24*q);k(ch,0.22,-0.24,0.20-0.24*q)}break;   /* both fists clenched in front of the chest */
+  case 'open':f(sh,0.14,0.50,0.12+0.03*s(t*3));k(sb,0.14,-0.50,0.12+0.03*s(t*3));break;   /* arms wide open to the sea */
+  case 'phew':{const q=h(s(t*4.2));f(hd,0.13,0.12-0.22*q,0.05);k(sb,0.06,-0.30,-0.26)}break;   /* the back of the hand across the brow */
+  case 'skyboth':f(sh,0.03,0.12,0.60);k(sb,0.03,-0.12,0.60);break;   /* both arms pointing at the sky, thanking */
   case 'point':f(sh,0.62,0.12,0.12);break;   /* pointing down the line */
   case 'water':k(sb,0.12,-0.30,-0.80);break;   /* the back hand trailing in the water */
   case 'armup':k(sb,0.02,-0.10,0.62);break;   /* the back arm straight up */
@@ -15131,7 +15154,23 @@ function autoPilot(dt){AP.t-=dt;sampleSurf(sf.s,1e6,S_AP);const top=Math.max(S_A
   else if(AP.ph==='snap'){k='D';if(AP.t<=0){AP.ph='glide';AP.t=0.7}}
   AP.k=k;input.x=(k.includes('R')?1:0)-(k.includes('L')?1:0);input.y=(k.includes('U')?1:0)-(k.includes('D')?1:0);input.crouch=false;input.stall=false}
 
+/* qd1229 (2026-12-29, the user: 20% more falls, by a criterion): the risk of a move is its degree of difficulty times how it was ridden */
+const QD29={K:window.__qdK||.30,D:[[/^Carve 360|^360$/,6.5],[/^Power Carve/,4.5],[/^Carve/,1.6],[/Roundhouse/,3.4],[/Cutback/,2.4],[/^Vertical Hit/,5.5],[/^Off the Lip/,3.2],[/^Backside Hit/,3.8],[/^Foam Hit/,4],[/^Layback/,5],[/^Tail Slide/,5]],
+  E:/^(Carve|Power Carve|Cutback|Roundhouse|Rosa|360)/};   /* E: paid when they end, so a fall comes instead of the points */
+function qdOn(){return window.__qd29!==0}
+function qdFree(){return game.state!=='ride'||game.attract||game.finale||game.fin||sf.endCl||sf.exV||sf.straight||!game.list.some(q=>!q.small)}   /* the first move of the wave is always safe */
+/* d: 0 (a trim) to 10 (a backflip). late: against the curl; slow: no speed under the rail; big: a big wave; chain: no breath since the last move; x: how crooked he lands (airs) */
+function qdRisk(d,x){const late=clamp((3.4-sf.s)/2.4,0,1),slow=clamp((8.6-sf.V)/3.2,0,1),big=clamp((SPOT.hK||1)-1,-.35,.8),dt=game.waveAge-(game.comboT||-9),chain=clamp((2.6-dt)/1.6,0,1);
+  return Math.min(.45,QD29.K*.10*Math.pow(d/5,1.8)*(1+.9*late)*(1+.9*slow)*(1+.4*big)*(1+.6*chain)*(1+(x||0)))}
+function qdLog(n,d,p,f){if(window.__qdL)window.__qdL.push([n,d,+p.toFixed(3),f?1:0,+sf.s.toFixed(1),+sf.V.toFixed(1)]);return f}
+function qdAward(name,pts){if(!qdOn()||qdFree()||sf.mode==='wipe'||sf.fallAt>game.waveAge)return false;const q=QD29.D.find(e=>e[0].test(name));if(!q)return false;
+  const d=name==='Carve'&&pts<700?.9:q[1],p=qdRisk(d);if(!qdLog(name,d,p,Math.random()<p))return false;
+  const e=QD29.E.test(name);sf.fallN=e?'':name;sf.fallAt=game.waveAge+(e?.02:/^(Tail|Lay)/.test(name)?.62:.28);return e}
+function qdUndo(){const n=sf.fallN;sf.fallN='';if(!n)return;for(let i=game.list.length-1;i>=0;i--){const q=game.list[i];if(q.name===n&&!q.small&&game.waveAge-q.t<2.4){game.pts=Math.max(0,game.pts-q.pts);game.list.splice(i,1);return}}}   /* a move he does not ride out of scores nothing */
+function qdAir(r,flips){if(qdFree())return false;const rot=Math.abs(sf.spin)/PI,d=clamp(4.2+(sf.np?2.6:0)+(sf.alley?1.4:0)+flips*3.4+(rot>.6?.9:0)+(rot>1.4?1.4:0)+(sf.grabT>.25?.5:0)+clamp((sf.hMax-1.6)*.8,0,1.6),0,10),
+  off=Math.min(Math.abs(r),Math.abs(Math.abs(r)-PI)),p=qdRisk(d,.9*clamp((off-.25)/.85,0,1));return qdLog('Air',+d.toFixed(1),p,Math.random()<p)}
 function award(name,pts,small,carveSoundDone=false,contactAudio=false){if(game.fin==='claim'&&name!=='Full Ride')return;
+  if(!small&&qdAward(name,pts))return 0;
   if(!contactAudio)mvAwardAudio(name,carveSoundDone);
   try{if(game.state==='ride')EXP.until=(game.waveAge||0)+1.9}catch(e){}   /* she smiles after it */
   if(SPOT.grow&&game.state==='ride'&&!game.attract&&/^(Cutback|Roundhouse)$/.test(name)){pts=Math.round(pts*1.5);name='Rosa '+name}   /* 2026-11-19 the cutback is Rosa's move: half as much again, and it says so */
@@ -15184,7 +15223,7 @@ const EXITS=[
   {id:'gBungee',ex:21,gag:'bungee'},
   {id:'momLift',ex:30,mom:'lift',fin:'none'},{id:'momBoard',ex:30,mom:'boardStand',fin:'none'},{id:'momShoulders',ex:30,mom:'shoulders',fin:'none'},{id:'momAirplane',ex:30,mom:'airplane',fin:'none'},{id:'momHug',ex:30,mom:'hug',fin:'none'},
   {id:'momWave',ex:30,mom:'wave',fin:'none'},{id:'momFive',ex:30,mom:'five',fin:'none'},{id:'momDance',ex:30,mom:'dance',fin:'none'},{id:'momToss',ex:30,mom:'toss',fin:'none'},{id:'momStandHug',ex:30,mom:'standHug',fin:'none'}   /* 2026-11-20 THE MOM's own ten, with her boy */];
-{const off=new Set(['gLip','gRescue','gNet','gSkip','gWhale','gFlamingo','gKite','gCrab','gBungee','paint','trust','belly','bomb','pencil','kick','flip','grab','tossFwd','tossSide']);for(let i=EXITS.length-1;i>=0;i--)if(off.has(EXITS[i].id))EXITS.splice(i,1)}   /* 2026-11-21 (the user: "remova todas saidas engracadinhas, deixe somente vacas e comemoracoes") the funny endings are out: the wipeout and the celebrations stay */   /* the leash as a bungee cord */     /* a skipping stone, legs up */                /* 2026-11-19 a drone comes in, hovers, aims... and shoots him in the chest with a paintball: over he goes, backwards */
+{const off=new Set(['ollieDive','ollie360','gLip','gRescue','gNet','gSkip','gWhale','gFlamingo','gKite','gCrab','gBungee','paint','trust','belly','bomb','pencil','kick','flip','grab','tossFwd','tossSide']);for(let i=EXITS.length-1;i>=0;i--)if(off.has(EXITS[i].id))EXITS.splice(i,1)}   /* 2026-11-21 (the user: "remova todas saidas engracadinhas, deixe somente vacas e comemoracoes") the funny endings are out: the wipeout and the celebrations stay */   /* the leash as a bungee cord */     /* a skipping stone, legs up */                /* 2026-11-19 a drone comes in, hovers, aims... and shoots him in the chest with a paintball: over he goes, backwards */
 function pickExit(){const used=game.exHist||(game.exHist=[]),npcOk=typeof npcMesh!=='undefined'&&npcMesh&&NPCP.pop[3],mo=typeof momOn==='function'&&momOn()&&MOMB.ok;if(mo&&Math.random()<0.65){const m=EXITS.filter(e=>e.mom&&used.indexOf(e.id)<0);if(m.length){const e=m[Math.floor(Math.random()*m.length)];used.push(e.id);if(used.length>8)used.shift();game.exPlan=e;game.lastExit=e.ex;return e.ex}}   /* THE MOM: mostly her own, with the boy */
   let c=EXITS.filter(e=>used.indexOf(e.id)<0&&(!e.npc||npcOk)&&(!e.gag||!game.attract)&&(!e.mom||mo));if(!c.length)c=EXITS.filter(e=>!e.gag&&(!e.mom||mo));const e=c[Math.floor(Math.random()*c.length)];used.push(e.id);if(used.length>8)used.shift();game.exPlan=e;game.lastExit=e.ex;return e.ex}
 const _trAx=new V3(0.6,0,-0.8).normalize(),_kd=new V3();   /* the trust fall goes over backwards and toward the tail, so it reads from the beach */
@@ -16807,7 +16846,7 @@ function softBreakTick(dt){if(SBRK.t<0||!SBRK.parts)return;SBRK.t+=dt;SBRK.parts
    the board tumbling loose on its leash beside him; the foam holds him under a moment, then he pops up, dazed, and shakes it off.
    It is all a function of the wipe clock (sf.wT), so the replay plays it back the same */
 const VC={W:new V3(0,0,1),AX:new V3(1,0,0),C0:new V3(),Cl:new V3(0,0.8,0),Q0:new THREE.Quaternion(),Qf:new THREE.Quaternion(),B0:new V3(),Bq0:new THREE.Quaternion(),F:new V3(),C:new V3(),B:new V3(),a:new V3(),b:new V3(),q1:new THREE.Quaternion(),q2:new THREE.Quaternion(),r:[0,0,0,0,0],side:1,sc:1,half:0,lt:0,acc:0,up:0,S:mkS()};
-function vcStart(){const V=VC;sampleSurf(sf.s,Math.max(sf.p,0.3),V.S);V.W.set(-V.S.tp.x,0,-V.S.tp.z);if(V.W.lengthSq()<1e-4)V.W.set(0,0,1);V.W.normalize();V.AX.crossVectors(UPV,V.W).normalize();   // W: toward the beach; AX: the axis the foam rolls him round
+function vcStart(){const V=VC;sampleSurf(sf.s,Math.max(sf.p,0.3),V.S);V.W.set(-V.S.tp.x,0,-V.S.tp.z);if(V.W.lengthSq()<1e-4)V.W.set(0,0,1);if(V.W.z<0&&window.__cq29!==0)V.W.negate();V.W.normalize();V.AX.crossVectors(UPV,V.W).normalize();   // W: toward the beach; AX: the axis the foam rolls him round
   V.sc=Math.abs(riderG.scale.y)||1;if(J.head&&J.head.y>0.3)V.Cl.copy(J.head).multiplyScalar(0.55);else V.Cl.set(0,0.8,0);   // he turns round his middle, not round his feet
   V.Q0.copy(riderG.quaternion);V.a.copy(V.Cl).multiply(riderG.scale).applyQuaternion(riderG.quaternion);V.C0.copy(riderG.position).add(V.a);
   gQ(V.Qf,Math.atan2(-V.W.x,-V.W.z)+(riderG.scale.z<0?PI:0),0,0);   // upright, his face to the beach side, where the camera is (as the gags stand him; drawn mirrored he is turned round)
@@ -17300,7 +17339,7 @@ function stepRide(dt){
   if(game.state==='ride')if(game.state==='ride')for(const C of SEC)if(C.ahd&&!C.set&&game.waveAge>=C.t0-0.05){C.c0=clamp(sf.s+C.ahd,16,62);C.set=true}   /* 2026-11-25 (the user) the Campeche junction: wherever he is on the wall, it stands up ahead of him */
   if(game.state==='ride')for(const C of SEC)if(C.fol&&!C.set&&game.waveAge>=C.t0-0.05){C.c0=clamp(sf.s+(C.drop?1.2:2.4),10,62);C.set=true}   /* (drop: 2026-11-18 on the heavy barrels the lip is already throwing over him on the take-off: a late, near-negative drop under it) */
   let inp=game.state==='ride'&&!sf.exV&&!sf.straight?input:{x:0,y:0,crouch:false,stall:false,cut:false};const now=game.waveAge;if(dr23Hold()){inp={x:0,y:0,crouch:false,stall:false,cut:false};game.airReq=0;game.npReq=0}
-  if(sf.fallAt&&now>=sf.fallAt){sf.fallAt=0;if(game.state==='ride'&&!game.attract){sampleSurf(sf.s,sf.p,S);wipe();return}}   // he catches a rail
+  if(sf.fallAt&&now>=sf.fallAt){sf.fallAt=0;if(game.state==='ride'&&!game.attract){qdUndo();sampleSurf(sf.s,sf.p,S);wipe();return}}   // he catches a rail
   sampleSurf(sf.s,sf.p,S);
   if(inp.floater&&!sf.flDown&&!nf20On())sf.flUntil=now+1.05;
   if(inp.tail||inp.cut||inp.ocv||inp.crouch||game.inTube)sf.flUntil=0;
@@ -17712,7 +17751,7 @@ function stepRide(dt){
     }else if(S.aMax>0.85&&game.state==='ride'&&!sf.endCl&&!game.inTube&&!((sf.cov||0)>0.25)){   /* (2026-11-18 no hit off the lip from inside the barrel: it threw the board up onto the roof) */
       if((vp>4.4&&inp.crouch||vp>(sf.ar?1.8:3.4)&&game.airReq>0&&now>=game.airReq&&now-game.airReq<1.8)&&!sf.rh){launchAir(vp,inp);return}
       if(sf.pivot<=0){const vert=Math.abs(st),bk=ct<-0.4;sf.p=top-0.22-0.05*top;   /* he hits a touch below the very top of the lip (2026-11-21 a little lower: the snap was going over it) */sf.pivot=0.50;sf.pivotTh=bk?-0.78:-1.0;if(!sf.tt&&S.foam<=.45)sf.snapPivotUntil=now+1.15;if(bk){sf.bsHit=1;sf.burst=Math.max(sf.burst,1.6)}{const fz=S.foam>0.45;lipBreak(fz?0.30:(0.40+0.30*vert)*(1+0.15*wcK()));   /* (2026-11-18 the extra lipBurst here tore the lip the instant he arrived, before the move: the one queued by lipBreak, a moment into the turn, is the only one now) */   /* every hit on the wave, lip or white water, frontside or backside, tears a little of it */if(!fz&&S.aEnd>2.1&&!bk&&!sf.cv&&!game.attract&&game.state==='ride'&&Math.random()<0.4)sf.ffArm=1;if(fz){if(now-sf.foamAt>1.4)sf.foamAt=now}else sf.V*=0.97;sf.burst=fz?0.7:1.3;A.impact=fz?0.2:sp22On()?0.12:0.45;game.shake=fz?0:sp22On()?0.10:0.35}
-        if(now-sf.lastTop>0.5&&vp>2.2){const fm_=S.foam>0.45,nm=bk?'Backside Hit':fm_?'Foam Hit':vert>0.86?'Vertical Hit':'Off the Lip',pt=550+vert*500+sf.V*45+(fm_?250:0);const snap=!fm_&&!(sf.tt&&sf.tt.tail);if(snap)snapContactSound(vert>.86?'vertical':bk?'backside':'snap');award(nm,pt,false,false,snap);reqShot(nm,pt,0.16);if(!fm_&&vert>0.8&&!game.attract&&game.waveAge>8&&Math.random()<0.05)sf.fallAt=now+0.28;if(!snap&&(fm_||!so23On()))sfxNoise(0.5,2600,fm_?0.2:0.35);if(fm_)mvSplash(16,S.pos,0.8)}
+        if(now-sf.lastTop>0.5&&vp>2.2){const fm_=S.foam>0.45,nm=bk?'Backside Hit':fm_?'Foam Hit':vert>0.86?'Vertical Hit':'Off the Lip',pt=550+vert*500+sf.V*45+(fm_?250:0);const snap=!fm_&&!(sf.tt&&sf.tt.tail);if(snap)snapContactSound(vert>.86?'vertical':bk?'backside':'snap');award(nm,pt,false,false,snap);reqShot(nm,pt,0.16);if(!qdOn()&&!fm_&&vert>0.8&&!game.attract&&game.waveAge>8&&Math.random()<0.05)sf.fallAt=now+0.28;if(!snap&&(fm_||!so23On()))sfxNoise(0.5,2600,fm_?0.2:0.35);if(fm_)mvSplash(16,S.pos,0.8)}
         sf.lastTop=now;sf.upT=0}
     }else{
       sf.p=Math.min(sf.p,top-0.12);if(sf.pivot<=0&&!sf.rh&&!sf.tt){const bk=ct<-0.4;sf.pivot=bk?0.45:0.36;sf.pivotTh=bk?-0.78:-0.95;if(bk)sf.bsHit=1;sf.burst=Math.max(sf.burst||0,0.9);sf.lastTop=now;sf.upT=0}sf.crestT=0}   /* 2026-12-02 (the user: "ao bater na espuma ou no lip, o surfista fica parado no topo tentando subir; ele tem que sempre voltar para o lado contrário") up at a crest with no lip and no hit he no longer sits there trying to climb (holding UP used to kick out after 0.9 s): the board turns straight back down, the other way */
@@ -17869,7 +17908,7 @@ function stepAir(dt){
   sampleSurf(sf.s,1e6,S);sf.p=S.top;
   if(sf.h<=0&&sf.vh<0){
     const r=wrapPi(sf.spin),clean=Math.abs(r)<1.14,rev=Math.abs(Math.abs(r)-PI)<1.14,flips=Math.round(Math.abs(sf.flip)/(2*PI));
-    const rf=game.state==='ride'&&!game.attract&&!sf.alley&&game.waveAge>8&&Math.random()<0.033+0.066*flips+(Math.abs(sf.spin)>4.5?0.022:0)+(sf.hMax>2.4?0.033:0);   // even a clean landing is lost now and then
+    const rf=qdOn()?qdAir(r,flips):game.state==='ride'&&!game.attract&&!sf.alley&&game.waveAge>8&&Math.random()<0.033+0.066*flips+(Math.abs(sf.spin)>4.5?0.022:0)+(sf.hMax>2.4?0.033:0);   // even a clean landing is lost now and then
     if(sf.s<0.2||(!clean&&!rev)||Math.abs(wrapPi(sf.flip))>0.90||rf){sampleSurf(sf.s,S.top-0.4,S);sf.pos.copy(S.pos);wipe();return}
     LD25.v+=6.4*clamp((-sf.vh-.8)/4.2,.25,1);sf.mode='ride';sf.p=S.top-0.18;sf.th=Math.cos(sf.th0)>=-0.4?-0.95:-(PI-0.95);sf.om=0;sf.V=Math.max(sf.V*0.94,6.6);sf.spinVis=Math.abs(r)>PI/2&&sf.spinDir?-Math.sign(sf.spinDir)*Math.abs(r):r;sfxPlay('splash',{vol:0.546,rate:1.25,dur:1.0,fo:0.45});sf.landT=0.45;sf.blendT=0.4;if(game.state==='ride'&&!game.attract&&Math.random()<0.4)picada(0.8+0.4*Math.random(),0.30+0.30*Math.random());   /* now and then he lands a little lower on the face with a stutter */   /* touchdown: the board settles onto the face over a moment (no jump), and a reverse keeps turning the same way to come round */sf.pivot=0;sf.lastTop=game.waveAge;sf.upT=0;
     const rot=Math.round(Math.abs(sf.spin)/PI)*180;
@@ -19003,7 +19042,7 @@ function updateCamera(dt,time){
       if(vmCam())kind=vmShot(kind);
       if(game.msLeft>0&&kind==='tele'&&game.mDir){game.msLeft-=dt;game.msEndAt=game.waveAge}if(game.jsLeft>0&&(kind==='jet'||kind==='jet2')){game.jsLeft-=dt;game.jsEndAt=game.waveAge}{const L={tele:sc21On()?'SIDE CLOSE':'SIDE',follow:'CHASE',front:'FRONT',foamFront:'FRONT',jet:'JET SKI',jet2:'JET SKI 2',sidec:'SIDE CLOSE',droc:'DRONE',sidef:'SIDE FAR',jet3:'JET SKI 3'},t=(game.state==='ride'&&L[kind])||CAMN[game.cam];if(vmCam()){const n=document.getElementById('camBoxN'),q=VM.k==='jet3'?'JET SKI 3':'SIDE FAR';if(n&&n.textContent!==q)n.textContent=q;game.cbT=''}else if(t!==game.cbT){game.cbT=t;const n=document.getElementById('camBoxN');if(n)n.textContent=t}}   /* (the camera box names the shot on screen) */   /* the five seconds are the time the JET SKI view is on screen: a barrel in between does not use them up; the next cut comes at least 3 s after this one ends */
       if(kind!==lastShot){const fb=(kind==='follow'&&lastShot==='barrel')||(kind==='barrel'&&lastShot==='follow');   // behind him <-> ahead of him: a clean cut (a glide would fly through him)
-        if(kind==='gopro'){camInit=false;camBlend=0;camGP=1}else if(fb){camInit=false;camBlend=0}else if(kind==='follow'||lastShot==='follow'||kind==='barrel'||lastShot==='barrel'||lastShot==='gopro'){camBlend=camBlend>0?1-camBlend:1;blendFrom=lastShot;blendDur=lastShot==='gopro'?1.5:kind==='barrel'||lastShot==='barrel'?0.9:1.2}}}   // side <-> chase: a quick glide between the two, not a jump cut
+        if(kind==='gopro'){camInit=false;camBlend=0;camGP=1}else if(fb||sf.mode==='wipe'&&window.__cq29!==0){camInit=false;camBlend=0}else if(kind==='follow'||lastShot==='follow'||kind==='barrel'||lastShot==='barrel'||lastShot==='gopro'){camBlend=camBlend>0?1-camBlend:1;blendFrom=lastShot;blendDur=lastShot==='gopro'?1.5:kind==='barrel'||lastShot==='barrel'?0.9:1.2}}}   // side <-> chase: a quick glide between the two, not a jump cut
     if(vmCam()&&(game.replay||game.attract))kind=vmShot(kind);
     if(sf.mode==='ride')sf.camDir=damp(sf.camDir,clamp(Math.cos(sf.th)*1.4,-1,1),2.4,dt);
     if(camBlend>0&&blendFrom&&blendFrom!==kind&&blendFrom!=='beach'){const of=shot(blendFrom,p,sf.tubeK,sf.airK);_oT1.copy(cT1);_oT2.copy(cT2);fov=shot(kind,p,sf.tubeK,sf.airK);   // a glide: both shots keep tracking him and the frame eases from one to the other
@@ -19028,7 +19067,7 @@ function updateCamera(dt,time){
   const roll=Math.sin(time*0.7)*0.012+Math.sin(time*1.9)*0.004;camera.up.set(Math.sin(roll),Math.cos(roll),0);
   {const nr=lastShot==='gopro'||sf.tubeK>0.3?0.08:0.3;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix()}}   /* close to the wall in the barrel: never clip the water */
   camGP=damp(camGP,lastShot==='gopro'?1:0,5,dt);if(camGP>0.01)camera.up.lerp(_guS,0.28*camGP).normalize();gradePass.uniforms.uFish.value=camGP*0.36;   // the GoPro rolls with the board; fisheye lens
-  camera.lookAt(camL.x+hx*0.4,camL.y+hy*0.3,camL.z);if(vmCam()&&!game.attract)vmHold(dt);
+  camera.lookAt(camL.x+hx*0.4,camL.y+hy*0.3,camL.z);if(vmCam()&&!game.attract)vmHold(dt);vmLift(dt);
   if(Math.abs(camera.fov-camFov)>0.01){camera.fov=camFov;camera.updateProjectionMatrix()}
   if(WFL.__kf10!==0&&game.state==='ride'&&!game.attract&&sf.visible&&(sf.mode==='ride'||sf.mode==='air'||sf.mode==='float')&&lastShot!=='gopro'&&lastShot!=='barrel'){camera.updateMatrixWorld();let m=0;   /* kf1210: never lose him off the edge of the frame */
     for(let k=0;k<2;k++){if(k===0)_kfV.copy(boardG.position);else{_kfV.copy(riderG.position);_kfV.y+=1.35*Math.abs(riderG.scale.y||1)}_kfV.project(camera);if(_kfV.z>1||_kfV.z<-1)continue;m=Math.max(m,Math.abs(_kfV.x)/0.80,Math.abs(_kfV.y)/0.62)}
@@ -19800,8 +19839,23 @@ function fn25Place(dt,k,t){const F=FN25,Rk=Math.abs(riderG.scale.y)||1,fwd=F.F.c
     boardGo(1.35,1.9,.35)}
   else if(k===13){fn25Yaw((F.dv||(F.dv=new V3())).copy(fwd).multiplyScalar(.55).addScaledVector(out,-.83),sstep(.02,.36,t));const u=clamp((t-.46)/1.90,0,1);if(u>0&&u<1){const h=4*u*(1-u);pos.y+=1.55*Rk*h;fn25Pel(P);fn25Turn(UPV,2*PI*sstep(.05,.95,u),P);fn25Turn(fwd,.20*Math.sin(u*PI*2),P)}if(hit(2.36))splash(12,finishImpact.copy(boardG.position),.6)}
   st.t=t}
+/* ce1229 (2026-12-29, the user: "Remova a comemoração da cambalhota, use outras mais reais, varie bastante"): no more flips, dives, headstands or spins at the end of a wave.
+   Each surfer has a shuffled pack: their own five or six celebrations, eight that any surfer does, and quiet ways to end (lying back on the board, on the knees, a crouch under the white water, stepping off).
+   No celebration comes back before the pack is over, and the pack starts somewhere else on every visit. */
+const CE29={v0:900,L:[['Cadê a Torcida','ear','crowd'],['Mãos na Cabeça','headhands','armsup'],['Isso!','fistpump','yes'],['Obrigado, Mar','skyboth','pray'],['Braços Abertos','open','heart'],['Essa Foi por Pouco','phew','fistpump'],['Levanta a Praia','crowd','clap'],['Viu Isso?','point','headhands'],
+    ['Joga Água','water','armsup'],['Duas Mãos pro Céu','skyboth','shaka'],['Soco no Ar','fist','fistpump'],['Aplauso pra Praia','clap','thumb'],['Hang Loose Duplo','shaka','open'],['Valeu, Galera','wave','chest']],
+  F:{pro:[7,11],legend:[7,2],charger:[11,1],wchamp:[11,7],shredder:[11,1],girl:[7,2],champ:[7,11],cruiser:[7,2],bob:[8,7],john:[8,7],brad:[7,11],jimi:[11,7],kurt:[11,1],zen:[8,7],wizard:[8,2],samurai:[8,11]},P:{}};
+CE29.L.forEach((c,i)=>{const v=CE29.v0+i;GE_C[v]={a:c[1],b:c[2]};GE_CL.push({v,n:c[0]});if(!CELEB.find(o=>o.v===v))CELEB.push({v,n:c[0]})});
+const ceMix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function cePack(k){const own=ceMix([...new Set((PERS[k]&&PERS[k].ce)||[])]).map(v=>({v})),all=ceMix(CE29.L.map((c,i)=>({v:CE29.v0+i}))).slice(0,8),fin=ceMix([...(CE29.F[k]||[7,11]),2,1].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,3).map(f=>({f})),gt=GTR.H.has(BODIES[k])?[{v:GT_V},{v:GT_V},{v:GT_V}]:[],o=[];
+  /* own, common, own, quiet... : never two of a kind in a row while there is another */
+  const R=[own,all,gt.length?gt:own,all,fin];let i=Math.floor(Math.random()*2);while(own.length||all.length||gt.length||fin.length){const q=R[i++%5];if(q.length)o.push(q.pop())}
+  const l=CE29.P[k]&&CE29.P[k].l;if(l&&o.length>1&&(o[0].v===l.v&&o[0].f===l.f))o.push(o.shift());return o}
+function ceNext(k){const p=CE29.P[k]||(CE29.P[k]={});if(!p.o||!p.o.length)p.o=cePack(k);return p.l=p.o.shift()}
+window.__cel29=v=>{GE.celeb=v;window.__fin=0};
 function finishVariant(){
   if(Number.isInteger(window.__fin))return window.__fin;
+  if(window.__ce29!==0){const c=ceNext(persKey());if(c.f)return c.f;GE.celeb=window.__gt&&GTR.H.has(BODIES[persKey()])?GT_V:c.v;return 0}
   if(window.__fn25!==0){const k=persKey(),w=FN25.W[k]||[4,5],M=game.fnN||(game.fnN={}),i=M[k]===undefined?((game.waveId||0)%2)*2:M[k];M[k]=i+1;if((i%3===1||window.__gt)&&GTR.H.has(BODIES[k])){GE.celeb=GT_V;return 0}return [w[0],0,w[1],2,w[0],1,w[1],0,3][i%9]}
   let i=game.finishIndex;
   if(!Number.isInteger(i))try{i=+sessionStorage.getItem('ps_finish_cycle')||0}catch(_){i=0}
@@ -21116,7 +21170,7 @@ function bcTake(w){const R=game.rec;if(!R||R.length<60)return null;const a0=R[0]
 const BCK=ML.on?.8:1,BCW=1080*BCK,BCH=1400*BCK,BCU=130*BCK,   /* the canvas is a little taller, and its top is left out: he rides higher, clear of the numbers */
   BCM=['video/mp4;codecs=avc1.64002A,mp4a.40.2','video/mp4;codecs=avc1.4D402A,mp4a.40.2','video/mp4;codecs=avc1.42E02A,mp4a.40.2','video/mp4'];
 const bcMime=()=>{try{return !ML.low&&window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?BCM.find(m=>MediaRecorder.isTypeSupported(m))||'':''}catch(e){return''}};
-const bcSize=(()=>{const D={};for(const k of ['innerWidth','innerHeight'])D[k]=Object.getOwnPropertyDescriptor(window,k);return on=>{const pr=renderer.getPixelRatio();try{if(on){Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>BCW/pr+.002});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>(BCH+BCU)/pr+.002});window.__rvPr=pr}
+const bcSize=(()=>{const D={};for(const k of ['innerWidth','innerHeight'])D[k]=Object.getOwnPropertyDescriptor(window,k);return on=>{const pr=renderer.getPixelRatio();VL.off=!!on;VL.s='-';if(on)camera.clearViewOffset();try{if(on){Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>BCW/pr+.002});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>(BCH+BCU)/pr+.002});window.__rvPr=pr}
     else{for(const k in D)if(D[k])Object.defineProperty(window,k,D[k]);else delete window[k];window.__rvPr=0}}catch(e){}resize()}})();
 function bcSound(){const B=BC28;try{const C=audio.ctx;if(!C||!audio.lp||C.state!=='running')return[];if(!B.sd){B.sd=C.createMediaStreamDestination();audio.lp.connect(B.sd)}
     const e=MUS.el,cs=e&&(e.captureStream||e.mozCaptureStream);if(cs&&!e.paused){const t=cs.call(e).getAudioTracks()[0];if(t&&t!==B.st){B.st=t;if(B.sn)B.sn.disconnect();B.sn=C.createMediaStreamSource(new MediaStream([t]));B.sg||=C.createGain();B.sg.connect(B.sd);B.sn.connect(B.sg)}if(B.sg)B.sg.gain.value=e.muted?0:e.volume}return B.sd.stream.getAudioTracks()}catch(e){return[]}}
@@ -22402,14 +22456,15 @@ html body #rotate .vmB small{font:540 clamp(11px,3.4vw,14px)/1.3 var(--ps-f);col
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #hud{left:12px!important;right:12px!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #hud #speed{position:absolute!important;left:0!important;top:64px!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #wavebar{position:absolute!important;left:0!important;right:0!important;top:0!important;width:auto!important;transform:none!important}
- html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #pop{left:14px!important;right:14px!important;top:calc(env(safe-area-inset-top,0px) + 186px)!important;transform:none!important;text-align:center!important;align-items:center!important;justify-items:center!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #pop{left:14px!important;right:14px!important;top:auto!important;bottom:calc(max(26px,env(safe-area-inset-bottom,0px) + 14px) + 3.3*clamp(54px,17.6vw,92px) + 4px)!important;transform:none!important;text-align:center!important;align-items:center!important;justify-items:center!important}
  /* notices clear of the buttons */
- html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #tip{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 152px)!important}
- html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 236px)!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #tip{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 108px)!important;left:95px!important;right:auto!important;transform:none!important;max-width:calc((100vw - 94px)/.86)!important;box-sizing:border-box!important;zoom:.86;transition:opacity .25s,top 0s .3s!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding:has(#tube.on) #tip{top:calc(env(safe-area-inset-top,0px) + 152px)!important;transition:opacity .25s,top 0s!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast{top:auto!important;bottom:calc(max(26px,env(safe-area-inset-bottom,0px) + 14px) + 3.3*clamp(54px,17.6vw,92px) + 70px)!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast{width:94vw!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #say{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;left:92px!important;right:14px!important;transform:none!important;width:auto!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast div{max-width:100%!important;box-sizing:border-box;white-space:normal!important;text-align:center!important}
- html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #psQuickHint{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 208px)!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #psQuickHint{top:auto!important;bottom:calc(max(26px,env(safe-area-inset-bottom,0px) + 14px) + 3.3*clamp(54px,17.6vw,92px) + 6px)!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch #hud #speed{visibility:hidden}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #hud #speed{visibility:visible}
  /* PICK YOUR SURFER: he stands big in the middle, the choices under him */
