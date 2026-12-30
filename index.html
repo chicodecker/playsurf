@@ -2745,7 +2745,7 @@ body #ld {z-index:2147483600;background:radial-gradient(ellipse at 50% 49%,#1939
   <div id="spPop" data-nosnippet class="off" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="spBox"><button id="spX" aria-label="Close">&times;</button>
     <img src="sign-logo-v5.webp" alt="PlaySurf official soundtrack"><h3 id="spT">Liked the music?</h3><p>Follow our soundtrack on Spotify</p>
     <a id="spGo" class="spGo" href="#" target="_blank" rel="noopener">&#9654;&#xFE0E;&nbsp; LISTEN ON SPOTIFY</a><button id="spNo" class="spNo">Not now</button></div></div>
-  <div id="ulHome"><button id="ogBtn" type="button" aria-pressed="false" title="Open everything: every wave, surfer and board, until 31/12/2026">OPEN GAME <i class="ogU">UNTIL 31/12/2026</i><b>OFF</b></button><div id="ulNext" hidden></div></div>
+  <div id="ulHome"><div id="ulNext" hidden></div></div>
   <div id="touch"><div id="stick"><i></i></div>
     <div id="tMoves" role="group" aria-label="Maneuvers">
       <button class="tb" id="tAir" type="button">AIR</button><button class="tb" id="tOpen" type="button">CARVE</button><button class="tb" id="tCarve" type="button" aria-label="Power Carve">POWER<br>CARVE</button><button class="tb" id="tRound" type="button" aria-label="Cutback">CUT<br>BACK</button>
@@ -7765,14 +7765,13 @@ function ulAfterRide(fin,kind){if(game.attract)return;let b=0;const d=new Date()
 function ulDeco(){const ks=ulKeys();for(const k of ks){const op=surfOpen(k),n=ulAt('surf',k),b=document.getElementById(ulBtnId(k));if(b){b.classList.toggle('ulLock',!op);if(op)b.removeAttribute('data-ul');else b.setAttribute('data-ul','\u{1F512} '+ulNeed(n))}
     document.querySelectorAll('#gm .gmSurf button[data-s="'+k+'"]').forEach(e=>{e.classList.toggle('ulLock',!op);if(op)e.removeAttribute('data-ul');else e.setAttribute('data-ul','\u{1F512} '+ulNeed(n))})}
   const t=document.getElementById('ulNext');if(t){const x=ulNextText();ulNextSet(t,x)}
-  const og=document.getElementById('ogBtn');if(og){og.setAttribute('aria-pressed',PROG.open?'true':'false');og.classList.toggle('on',!!PROG.open);const v=og.querySelector('b');if(v)v.textContent=PROG.open?'ON':'OFF'}}
+  }
 function ulKeyOf(b){if(!b)return '';if(b.dataset&&b.dataset.s&&b.closest('#gm'))return b.dataset.s;const id=b.id||'';if(!/^ch[A-Z]/.test(id))return '';for(const k of ulKeys())if(ulBtnId(k)===id)return k;return ''}
 addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;const k=ulKeyOf(b);if(k&&!surfOpen(k)){e.stopPropagation();e.preventDefault();try{toast('LOCKED · '+ulName(k)+' · RIDE '+ulNeed(ulAt('surf',k)))}catch(_){}}},true);
 /* a surfer picked before the ladder came in that is still shut: back on THE PRO (OPEN GAME keeps him) */
 function ulFix(){if(PROG.open)return;try{if(!surfOpen(gmSurfNow())){PROG.softRider='pro';PROG.girl=0;PROG.nx='';PROG.theo2=0;progSave();try{setBoard('pro',true)}catch(e){}}}catch(e){}}
-function ogToggle(){PROG.open=PROG.open?0:1;PROG.ogSet=1;progSave();if(!PROG.open)ulFix();ulDeco();try{progUI()}catch(e){}try{toast(PROG.open?'OPEN GAME · EVERYTHING UNLOCKED UNTIL 31/12/2026':'OPEN GAME OFF · BACK TO YOUR PROGRESS')}catch(e){}}
 setTimeout(()=>{try{const u=document.getElementById('ulHome'),h=document.querySelector('.wzS.hm .hmIn');if(u&&h){const tk=h.querySelector('.hmTick');h.insertBefore(u,tk&&tk.parentNode===h?tk:null);u.classList.add('hmProg')}}catch(_){}},0);   /* 2026-11-21 (1120c) OPEN GAME and the next unlock join the home column, under the cards */
-setTimeout(()=>{ulFix();ulDeco();const og=document.getElementById('ogBtn');if(og)og.addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();ogToggle()})},0);
+setTimeout(()=>{ulFix();ulDeco();},0);
 
 /* ───────────────────────── board ───────────────────────── */
 const boardG=new THREE.Group();boardG.scale.setScalar(1.2);scene.add(boardG);   /* 2026-11-22 (the user) every board 20% bigger */
@@ -9091,6 +9090,23 @@ function shpJets(B,tgt,bw){const S=B.shp,J=B.jets,L=B.L,u=J.at/L,x0=-L/2+J.at,yD
     const ph=s*1.7,f1=add(cone(R*0.45,0.11),fl(0x2a9dff,0.5),xb-0.066,yc,z),f2=add(cone(R*0.74,0.80),fl(0xff8a2a,0.9),xb-0.066,yc,z),f3=add(cone(R*0.38,0.52),fl(0xfff2c0,0.95),xb-0.066,yc,z);
     f1.userData.kind='idle';f2.userData.kind=f3.userData.kind='turbo';f2.visible=f3.visible=false;[f1,f2,f3].forEach((f,i)=>{f.userData.ph=ph+i;f.renderOrder=3;fx.flames.push(f)})}
   tgt.userData.jetFx=fx}
+/* bp30 (the user, 30/12: 'na escolha do personagem, do lado do personagem ja apareca tambem a prancha dele, que e uma coisa que agrega bastante. E nao precisa aparecer na parte de escolha de prancha')
+   The surfer's own board stands beside him on both choosers. One board in memory per stage. window.__bp30=0 turns it off. */
+const BP30={board:0,m:null};
+function bpSpec(id){let b=null;try{b=BOARDS.find(o=>o.id===svTryOf(id).board)}catch(e){}return b||BOARDS[0]}
+function bpFree(G){G.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const k of ['map','emissiveMap']){const t=m[k];if(t){const i=TXT.indexOf(t);if(i>=0)TXT.splice(i,1);t.dispose()}}m.dispose()}})}
+function bpFor(V,sc,id){const B=bpSpec(id),key=B.id+'/'+id;if(V.bpK===key||(V.bp&&V.bpB===B.id)){V.bpK=key;return V.bp}if(V.bp){sc.remove(V.bp);bpFree(V.bp)}V.bp=null;V.bpK=key;V.bpB=B.id;
+  try{if(B.id==='soft'&&typeof softColor==='function')softColor();const I=new THREE.Group();buildBoard(B,I);
+    /* built lying down, nose to +x: stood up, nose to the sky, deck to the front */
+    I.quaternion.setFromRotationMatrix((BP30.m||=new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0))));
+    const G=new THREE.Group();G.add(I);G.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(G),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());I.position.set(-c.x,-box.min.y,-c.z);G.userData={h:s.y,w:s.x};sc.add(G);V.bp=G}
+  catch(e){console.warn('bp30',e)}return V.bp}
+/* the two stand side by side and the camera takes them both in; a very long board is drawn a little shorter so the surfer does not shrink */
+function bpFrame(V,M,cam){const G=V.bp;if(!G)return;const H=M.userData.top||1,k=Math.min(1,H*1.16/G.userData.h),bw=G.userData.w*k,bh=G.userData.h*k,half=.27,x=half+bw/2+.035;
+  /* the art is painted flipped for a mirrored sea (the menu's own board view undoes it the same way) */
+  const I=G.children[0];if(I)I.scale.z=MIRROR?-1:1;
+  G.visible=true;G.scale.setScalar(k);G.position.set(x,0,-.04);G.rotation.set(0,-.32,.035);
+  const r=x+bw/2+.04,cx=(r-half)/2,hw=(r+half)/2,top=Math.max(H,bh),tn=Math.tan(cam.fov*Math.PI/360),d=Math.max(top*.57/tn,hw/(tn*cam.aspect));cam.position.set(cx,top*.53,d);cam.lookAt(cx,top*.495,0)}
 function buildBoard(B,tgt=boardG){
   tgt.children.filter(o=>o.userData.board).forEach(o=>{tgt.remove(o);o.geometry.dispose();if(o.material.map){const k=TXT.indexOf(o.material.map);if(k>=0)TXT.splice(k,1);o.material.map.dispose()}if(o.material.emissiveMap){const k=TXT.indexOf(o.material.emissiveMap);if(k>=0)TXT.splice(k,1);o.material.emissiveMap.dispose()}if(o.material.dispose)o.material.dispose()});
   const L=B.L,W=B.W,T=B.shp?B.shp.T:0.066,NL=36,NRg=14,nf=B.nf||0,pos=[],uvD=[],uvB=[],iD=[],iB=[];
@@ -9327,7 +9343,7 @@ function svShow(on){const cv=document.getElementById('svView');SV.on=!!on&&!!cv;
     const M=svModel(SV_L[SV.i][1]);if(M!==SV.cur){if(SV.cur)SV.g.remove(SV.cur);if(M){SV.g.add(M);M.rotation.y=-FACE_SIGN*PI/2+0.5}SV.cur=M;SV.sf=0;svWait(!M)}
     if(!M){SV.wt=(SV.wt||0)+dt;if(SV.wt>15&&SV.pin<0&&!SVQ.lite){SV.wt=0;svPick(svNext(SV.i),0)}}else SV.wt=0;   /* (a body that never comes: the turntable moves on after 15 s) */
     if(M){SV.hold+=dt;if(SV.pin<0&&SV.hold>2.1)svAhead();if(SV.pin<0&&SV.hold>(M.getObjectByName('ph25')?4.9:3.2)&&!SVQ.lite)svPick(svNext(SV.i),0);SV.sf=(SV.sf||0)+dt;if(!sf25Tick(M,SV.sf,1))M.rotation.y+=dt*0.9;   /* round and round; a new surfer every few seconds */
-      const H=M.userData.top||1,tn=Math.tan(SV.c.fov*PI/360),d=Math.max(H*0.56/tn,0.34/(tn*SV.c.aspect));SV.c.position.set(0,H*0.56,d);SV.c.lookAt(0,H*0.5,0)}
+      const H=M.userData.top||1,tn=Math.tan(SV.c.fov*PI/360),d=Math.max(H*0.56/tn,0.34/(tn*SV.c.aspect));SV.c.position.set(0,H*0.56,d);SV.c.lookAt(0,H*0.5,0);if(window.__bp30!==0&&bpFor(SV,SV.s,SV_L[SV.i][0]))bpFrame(SV,M,SV.c)}else if(SV.bp)SV.bp.visible=false;
     SV.r.render(SV.s,SV.c)};
   SV.raf=requestAnimationFrame(loop)}
 function setBoard(id,boot){if(id==='soft'&&typeof softColor==='function')softColor();const b=BOARDS.find(o=>o.id===id);BOARD=b&&boardOpen(b)?b:BOARDS[0];PROG.board=BOARD.id;progSave();if(!boot&&BOARD.id==='soft')game.kidSel=1;boardG.userData.look=null;boardLook();if(typeof progUI==='function')progUI()}
@@ -12794,12 +12810,25 @@ document.addEventListener('click',e=>{if(WZP.pass)return;if(e.target&&e.target.c
 $('wzNx').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();const g=WZP.go;if(g){$('wzNx').classList.remove('on');g()}});
 /* 2026-11-18 CHOOSE YOUR SURFER, before the board: THE PRO (every board), THE KID (Theo, on his softboard), THE GIRL (coming soon) */
 function chUI(){const kid=PROG.softRider!=='pro'&&BOARD.id==='soft',girl=!kid&&!!PROG.girl,nx=!kid&&!girl&&PROG.nx&&NX[PROG.nx]?PROG.nx:'';$('chPro').classList.toggle('sel',!kid&&!girl&&!nx);for(const q in NX){const b=$(NX[q].id);if(b)b.classList.toggle('sel',nx===q)}$('chKid').classList.toggle('sel',kid&&!PROG.theo2);$('chTheo2').classList.toggle('sel',kid&&!!PROG.theo2);$('chGirl').classList.toggle('sel',girl)}   /* 2026-11-19 only the surfers left: PRO 2, THEO 2, THE LOCAL, THE HAOLE and THE TALENT are gone (the user) */
-$('chPro').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=0;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('pro');boardLook();theoPage();wzGo(5)});   /* 2026-11-20 every surfer starts on his own board: THE PRO on the PRO MODEL */
-$('chKid').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='theo';PROG.girl=0;PROG.local=0;PROG.theo2=0;PROG.pro2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('soft');game.kidSel=1;boardLook();theoPage();wzGo(5)});
-$('chTheo2').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='theo';PROG.girl=0;PROG.local=0;PROG.theo2=1;PROG.pro2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('soft');game.kidSel=1;boardLook();theoPage();wzGo(5)});   /* 2026-11-19 THEO 2 back (the user), on the softboard like THE KID */
-$('chGirl').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=1;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('stub');boardLook();theoPage();wzGo(5)});   /* THE GIRL on her STUBBY (any other board can still be picked) */
-for(const q of Object.keys(NX))$(NX[q].id).addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=0;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx=q;progSave();setBoard(NX[q].board);boardLook();theoPage();wzGo(5)});   /* 2026-11-19 the six new surfers: each comes with his own board */
+$('chPro').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=0;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('pro');boardLook();theoPage();bpNext()});   /* 2026-11-20 every surfer starts on his own board: THE PRO on the PRO MODEL */
+$('chKid').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='theo';PROG.girl=0;PROG.local=0;PROG.theo2=0;PROG.pro2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('soft');game.kidSel=1;boardLook();theoPage();bpNext()});
+$('chTheo2').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='theo';PROG.girl=0;PROG.local=0;PROG.theo2=1;PROG.pro2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('soft');game.kidSel=1;boardLook();theoPage();bpNext()});   /* 2026-11-19 THEO 2 back (the user), on the softboard like THE KID */
+$('chGirl').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=1;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';progSave();setBoard('stub');boardLook();theoPage();bpNext()});   /* THE GIRL on her STUBBY (any other board can still be picked) */
+for(const q of Object.keys(NX))$(NX[q].id).addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();PROG.softRider='pro';PROG.girl=0;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx=q;progSave();setBoard(NX[q].board);boardLook();theoPage();bpNext()});   /* 2026-11-19 the six new surfers: each comes with his own board */
 $('wzNext4').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();$('goPlay').click()});   /* the board picked: straight into the wave */
+/* bp30, official: the surfer picked, straight into the wave (the board stands beside him; the wave's MENU still has CHANGE BOARD).
+   Who calls the button only to dress the surfer (qsApply) leaves wzGo asleep, and then nothing starts. */
+function bpNext(){wzGo(5);if(window.__bp30!==0&&game.attract&&WZ.s===5)$('wzNext4').click()}
+/* bp30: a small button on the stage for who wants another board (on the Boletim page pt30 says it in Portuguese) */
+if(window.__bp30!==0){const w=()=>{if(!qsvInit())return;const h=document.getElementById('qsStageW');if(!h||h.querySelector('.bp30b'))return;const b=document.createElement('button');b.type='button';b.className='bp30b';b.textContent='CHANGE BOARD';h.appendChild(b);
+    for(const t of ['pointerdown','mousedown','touchstart'])b.addEventListener(t,x=>x.stopPropagation(),{passive:true});b.addEventListener('click',e=>{e.stopPropagation();b.blur();BP30.board=1;qkGo()})};
+  document.head.insertAdjacentHTML('beforeend','<style>#qsStageW .bp30b{position:absolute;right:0;top:4px;pointer-events:auto;min-height:34px;padding:6px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.45);background:rgba(9,20,36,.55);color:#fff;font:italic 800 11px/1 var(--ps-f,system-ui,sans-serif);letter-spacing:.05em;cursor:pointer}</style>');
+  {const f=qkOpen;qkOpen=function(){const r=f.apply(this,arguments);try{w()}catch(e){console.warn('bp30',e)}return r}}}
+/* bs30: who comes from the Boletim.Surf page lands where they asked to go (?world=1 map, career, party). The word is read once and taken off the address. */
+{const want=new URLSearchParams(location.search).get('world');
+if(want){const id=want==='career'?'hmFree':want==='party'?'hmParty':'hmPlay';try{const u=new URL(location.href);u.searchParams.delete('world');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
+  let n=0,ok=0;const iv=setInterval(()=>{const b=document.getElementById(id);if(++n>150||WZ.s>0){clearInterval(iv);return}
+    ok=game.attract&&WZ.s===-1&&b&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'?ok+1:0;if(ok<3)return;clearInterval(iv);b.click()},200)}}
 $('wzNext5').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();$('goPlay').click()});   /* straight into the wave */
 $('tutCard').addEventListener('click',e=>{e.stopPropagation();tutShow(TUT.i+1);clearInterval(TUT.tm);TUT.tm=setInterval(()=>{if(WZ.s===6&&game.attract)tutShow(TUT.i+1)},3600)});
 $('tutDots').addEventListener('click',e=>{const d=e.target.closest('i');if(d){e.stopPropagation();tutShow(+d.dataset.i)}});
@@ -13361,6 +13390,7 @@ function qkGo(){
  const fmS=FM.on&&game.pickSpot;FM.on=0;game.pickSpot=fmS||(WFL.__qs9!==0?1:22);if(game.pickSpot===1)game.swNext=1.18;game.qkSide=game.pickSpot===1?1:0;game.homeGuide=false;
  try{PROG.softRider='pro';PROG.girl=0;PROG.local=0;PROG.pro2=0;PROG.theo2=0;PROG.haole=0;PROG.talent=0;PROG.nx='';game.kidSel=0;setBoard('pro');boardLook()}catch(e){}
  if(WFL.__qs9!==0)try{qsApply()}catch(e){console.warn('qs',e)}
+ if(BP30.board){BP30.board=0;QK.starting=false;wzGo(5);return}
  beginPlay0(()=>{QK.starting=false;if(game.state==='ride'&&!game.attract)qkHint()});
 }
 /* qs1209 */const QS={i:0,list:[]};
@@ -13395,9 +13425,10 @@ function qsvReady(M){const u=M.userData;if(u.plOk||WFL.__pl24===0||QCOARSE)retur
 function qsvFrame(dt){if(!QSV.r)return;const cv=QSV.r.domElement,w=cv.clientWidth|0,h=cv.clientHeight|0;if(w<8||h<8)return;const pr=Math.min(devicePixelRatio,2);
   if(w!==QSV.w||h!==QSV.h||pr!==QSV.pr){QSV.w=w;QSV.h=h;QSV.pr=pr;try{if(!QCOARSE)localStorage.setItem('playsurf_qsv',[innerWidth,innerHeight,w,h].join())}catch(e){}QSV.r.setPixelRatio(pr);QSV.r.setSize(w,h,false);QSV.c.aspect=w/h;QSV.c.updateProjectionMatrix()}
   const k=qsvKey();if(k!==QSV.k){QSV.k=k;QSV.t=0}try{gmpLoad(k)}catch(e){}let M=qsvSurf(k);if(M&&!qsvReady(M))M=null;if(M&&QSV.t>.3&&QSV.nx!==k&&!QCOARSE&&WFL.__pl24!==0&&QS.list.length>1){QSV.nx=k;try{gmpLoad(QS.list[(QS.i+1)%QS.list.length][1])}catch(e){}}document.getElementById('qsStageW').classList.toggle('wait',!M);
-  if(M!==QSV.cur){if(QSV.cur)QSV.s.remove(QSV.cur);if(M){QSV.s.add(M)}QSV.cur=M}if(!M){QSV.r.clear();return}
+  if(M!==QSV.cur){if(QSV.cur)QSV.s.remove(QSV.cur);if(M){QSV.s.add(M)}QSV.cur=M}if(!M){if(QSV.bp)QSV.bp.visible=false;QSV.r.clear();return}
   QSV.t+=dt;M.rotation.y=-FACE_SIGN*PI/2+0.25+0.55*Math.sin(QSV.t*0.6);sf25Tick(M,QSV.t);   /* facing you, swaying side to side */
   const tn=Math.tan(QSV.c.fov*PI/360),H=M.userData.top||1,d=Math.max(H*0.58/tn,0.40/(tn*QSV.c.aspect));QSV.c.position.set(0,H*0.52,d);QSV.c.lookAt(0,H*0.49,0);
+  if(window.__bp30!==0&&QS.list[QS.i]&&bpFor(QSV,QSV.s,QS.list[QS.i][0]))bpFrame(QSV,M,QSV.c);
   QSV.r.render(QSV.s,QSV.c)}
 function fxWarm(){if(WFL.__fx24===0||WFL.__qv10===0||fxWarm.d)return;if(!RIG.ready){if((fxWarm.n=(fxWarm.n||0)+1)<8)setTimeout(fxWarm,120);return}fxWarm.d=1;
   try{if(!QS.list.length)qsInit();const k=qsvKey(),M=qsvInit()&&qsvSurf(k);if(M){QSV.s.add(M);QSV.cur=M;QSV.k=k;QSV.r.setPixelRatio(1);QSV.r.setSize(8,8,false);QSV.w=0;QSV.r.render(QSV.s,QSV.c)}}catch(e){}}   /* fx1224 */
