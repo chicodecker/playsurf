@@ -22053,9 +22053,15 @@ function rpfDraw(F,t,now){const x=F.x,W=F.cv.width,H=F.cv.height,c=renderer.domE
   const s=F.fin.toFixed(2);x.font='italic 900 '+76*u+'px '+RPF_F;const nw=Math.max(x.measureText(s).width,120*u)+44*u,nx=W-M-nw,nh=126*u;rpfBox(x,nx,top,nw,nh,22*u,glass);x.textAlign='center';
   x.fillStyle='#ffc629';x.font='800 '+26*u+'px '+RPF_F;x.fillText('NOTA',nx+nw/2,top+36*u);x.fillStyle='#fff';x.font='italic 900 '+76*u+'px '+RPF_F;x.fillText(s,nx+nw/2,top+106*u);
   
-  const q=F.P.lab.find(o=>t>=o.a&&t<o.b);if(q!==F.lab){F.lab=q;F.labT=now}
-  if(q){const k=Math.min(1,(now-F.labT)/170),cy=F.port?top+96*u+74*u:H*.86;let fs=64*u;x.font='italic 900 '+fs+'px '+RPF_F;let tw=x.measureText(q.n).width;const max=W-2*M-60*u;if(tw>max){fs*=max/tw;x.font='italic 900 '+fs+'px '+RPF_F;tw=x.measureText(q.n).width}
-    const bw2=tw+60*u,bx=(W-bw2)/2,by=cy-54*u+(1-k)*18*u;x.globalAlpha=k;rpfBox(x,bx,by,bw2,108*u,24*u,glass);x.fillStyle='#fff';x.fillText(q.n,W/2,by+70*u);
+  const q=F.P.lab.find(o=>t>=o.a&&t<o.b);if(q!==F.lab){F.lab=q;F.labT=now;F.slot=0}
+  if(q){let fs=64*u;x.font='italic 900 '+fs+'px '+RPF_F;let tw=x.measureText(q.n).width;const max=W-2*M-60*u;if(tw>max){fs*=max/tw;x.font='italic 900 '+fs+'px '+RPF_F;tw=x.measureText(q.n).width}
+    const bw2=tw+60*u,bx=(W-bw2)/2;
+    const P=(p,dy)=>{const v=p.clone();v.y+=dy;v.project(camera);return v.z>1?null:[((v.x+1)/2*c.width-(c.width-sw)/2)*k0,((1-v.y)/2*c.height-b-(h0-sh)/2)*k0]},z=Math.abs(riderG.scale.y||1),
+      pt=[P(riderG.position,0),P(riderG.position,1.9*z),P(boardG.position,0)].filter(Boolean),xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]),
+      on=y=>pt.length&&Math.min(...ys)<y+84*u&&Math.max(...ys)>y-84*u&&Math.min(...xs)<bx+bw2+40*u&&Math.max(...xs)>bx-40*u,
+      sl=F.port?[top+96*u+74*u,H*.635]:[H*.86,top+96*u+74*u];
+    if(on(sl[F.slot])&&!on(sl[1-F.slot])){F.slot=1-F.slot;F.labT=now}if(on(sl[F.slot]))F.cov=(F.cov||0)+1;
+    const k=Math.min(1,(now-F.labT)/170),cy=sl[F.slot],by=cy-54*u+(1-k)*18*u;x.globalAlpha=k;rpfBox(x,bx,by,bw2,108*u,24*u,glass);x.fillStyle='#fff';x.fillText(q.n,W/2,by+70*u);
     const g=x.createLinearGradient(bx+30*u,0,bx+bw2-30*u,0);g.addColorStop(0,'#ff4f8b');g.addColorStop(.55,'#ff8a3d');g.addColorStop(1,'#ffd23f');rpfBox(x,bx+30*u,by+86*u,bw2-60*u,8*u,4*u,g);x.globalAlpha=1}
   x.textAlign='left'}
 
@@ -22072,7 +22078,7 @@ function rpfTick(){const F=RPF.F;if(!F)return;try{const rp=game.replay,now=perfo
 function rpfOff(F){RPF.F=null;RPF.on=false;WT.free();F.el.remove();const rp=game.replay;if(rp&&rp.film)rp.film=null}
 
 function rpfDrop(){const F=RPF.F;if(!F)return;rpfOff(F);RPF.card=null;const m=F.mr;if(m){m.ondataavailable=null;m.onstop=null;try{m.stop()}catch(e){}}F.tr&&F.tr.forEach(q=>q.stop());F.parts.length=0;F.cv.width=F.cv.height=1;grSong()}
-function rpfEnd(ok,why){const F=RPF.F;if(!F)return;RPF.why=why;RPF.el=Math.round(performance.now()-F.t0);const G=GR29,raw=G.file&&G.fw===F.w?G.file:null;rpfOff(F);
+function rpfEnd(ok,why){const F=RPF.F;if(!F)return;RPF.why=why;RPF.cov=F.cov||0;RPF.el=Math.round(performance.now()-F.t0);const G=GR29,raw=G.file&&G.fw===F.w?G.file:null;rpfOff(F);
   const give=f=>{if(G.rw===F.w){G.file=f;G.fw=F.w;G.wait=false;G.ok=null;grUi()}F.tr&&F.tr.forEach(q=>q.stop());F.parts.length=0;F.cv.width=F.cv.height=1;grSong()};
   if(F.mr){G.file=null;G.wait=true;const d=new Date(),p=n=>String(n).padStart(2,'0'),nm=raw?raw.name.replace(/\.\w+$/,''):'playsurf-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
     F.mr.onstop=()=>{const ty=G.mime.split(';')[0],b=new Blob(F.parts,{type:ty});RPF.last={size:b.size,ok};give(ok&&b.size>3e5?new File([b],nm+(/mp4/.test(ty)?'.mp4':'.webm'),{type:ty}):raw)};try{F.mr.stop()}catch(e){give(raw)}}else give(raw);
