@@ -2523,6 +2523,11 @@ body.pfZ :is(#menu,#end,#champ,#wavePick,#wct,#trophies,#party,#manual,#tutL,#ld
 html body.touch.canFS #rep.on{right:calc(max(10px,env(safe-area-inset-right,0px)) + 56px)!important}   /* the replay's SPEED button no longer sits under the full-screen button */
 </style>
 <style id="st1228">/* 2026-12-28 (the user) the WORLD CHAMPIONSHIP TOUR leaves the first menu until it is polished; ?tour=1 brings the button back for testing */html:not(.wcTest) body button#hmTour#hmTour#hmTour#hmTour#hmTour#hmTour#hmTour#hmTour#hmTour#hmTour{display:none!important}@media (orientation:landscape) and (max-height:540px){html:not(.wcTest):not(.lp0) body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8) .wzS.hm.on .hmIn:not(.qk) .hmCards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}</style><script>if(/[?&]tour=1(&|$)/.test(location.search))document.documentElement.classList.add("wcTest")</script>
+<style id="jg1229">
+#jcard .jJ small{letter-spacing:.06em;white-space:nowrap}
+@media (max-width:900px),(max-height:520px){#jcard .jJ small{font-size:7px;letter-spacing:.02em}}
+#end .esTip span{opacity:.62;margin-right:.35em}
+</style>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#06222e;color:#eef6f8;font:16px/1.6 system-ui,sans-serif;padding:32px 20px"><div style="max-width:640px;margin:0 auto"><h2>PlaySurf: free 3D surf game in your browser</h2><p>PlaySurf is a free surfing game that runs in a web browser on a computer, phone or tablet, with no download and no sign-up. You surf 24 real waves, from a wave pool to Pipeline, Uluwatu, Teahupo'o, Nazaré and the Amazon's Pororoca, plus wave pools on the Thames and in Dubai and three waves on other planets. There are 42 surfers, more than 20 boards and 52 original songs, and 2 to 6 friends can take turns in Party Surf. It is an indie game made by a surfer.</p><p>The game needs JavaScript. Turn it on and reload the page.</p><p><a style="color:#ffd27a" href="/free-surf-game">About the game</a> · <a style="color:#ffd27a" href="/surfing-games">Free surfing games in the browser</a> · <a style="color:#ffd27a" href="/jogo-de-surf">Jogo de surf (português)</a></p></div></div></noscript>
@@ -15235,7 +15240,7 @@ function award(name,pts,small,carveSoundDone=false,contactAudio=false){if(game.f
   if(game.state!=='ride'||game.attract)return;
   let tot=pts,mult=1;
   if(!small){const now=game.waveAge;game.marks.push(now);game.combo=now-game.comboT<5.5?game.combo+1:1;game.comboT=now;mult=1+0.25*Math.min(game.combo-1,6)}
-  tot=Math.round(pts*mult/10)*10;game.pts+=tot;game.list.push({name,pts:tot,t:game.waveAge,small:!!small});
+  tot=Math.round(pts*mult/10)*10;game.pts+=tot;game.list.push({name,pts:tot,t:game.waveAge,small:!!small,raw:pts,q:[sf.V,sf.s]});
   if(!small&&sf.exitWin>0&&!/Barrel|Spit/.test(name)){sf.exitWin=0;const b=Math.round(pts*0.5/10)*10;setTimeout(()=>award('Straight Out of the Barrel',b,true),420)}   /* the move that comes right off the spit is worth half again */
   if(/Barrel/.test(name))giveTro('barrel');if(name==='Huge Barrel')giveTro('huge');if(/^(Air|Backflip|Frontflip|Nose Pick|Alley)/.test(name))giveTro('air');if(/^(Air|Nose Pick).*360|^Alley/.test(name))giveTro('air360');if(game.combo>=5)giveTro('combo5');
   const el=document.createElement('div');el.className='p'+(small?' sm':'');
@@ -16861,7 +16866,7 @@ function wipe(){   /* 2026-11-21 a wipeout no longer snaps the softboard in two 
   sf.wVel.set(clamp(sf.V*Math.cos(sf.th)-CP,-5,3),1.8,1.4);sf.wSpin=5.5;
   if(game.finale){sf.wVel.set(-0.8,1.2,0).addScaledVector(VC.W,2.2);sf.wSpin=9.5;const q=sf.pos;for(let i=0;i<70;i++)emit(q.x+rnd(-2,2),q.y+rnd(0,2.4),q.z+rnd(-1.8,1),rnd(-2,2)-CP*0.4,rnd(2.5,8),rnd(1.5,6),rnd(1,2),rnd(0.5,0.9),rnd(2,3.8),0.42,2.6,1.2,1)}   /* the closeout explodes right on him: he is thrown far, tumbling, in a burst of white water */
   splash(70,sf.pos,1.2);if(sfxPlay('splash',{vol:1}))sfxNoise(1.0,900,0.16);else sfxNoise(1.4,1400,0.5);game.slowT=0.3;game.shake=1;game.marks.push(game.waveAge+0.3);spawnDrops(4);reqShot('Wipeout',1,0.12);
-  if(sf.tube>0.5)award(sf.tubeMin<2?'Deep Barrel':'Barrel',Math.round((600+850*Math.min(sf.tube,7))*0.5));
+  if(sf.tube>0.5){const n0=game.list.length;award(sf.tubeMin<2?'Deep Barrel':'Barrel',Math.round((600+850*Math.min(sf.tube,7))*0.5));if(game.list.length>n0){const e=game.list[n0];e.dur=sf.tube;e.auto=sf.tubeAuto||0}}
   sf.tube=0;game.inTube=false}
 /* the judges: five flags on the panel, one of them always from the country of the wave */
 const JFLAG={NAM:'<rect width="30" height="20" fill="#009543"/><polygon points="0,0 30,0 0,20" fill="#003580"/><polygon points="0,15.5 23.3,0 30,0 30,4.5 6.7,20 0,20" fill="#fff"/><polygon points="0,17.6 26.4,0 30,0 30,2.4 3.6,20 0,20" fill="#d21034"/><circle cx="7" cy="5.6" r="2.4" fill="#ffce00"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return '<polygon points="'+(7+Math.cos(a)*4.2).toFixed(2)+','+(5.6+Math.sin(a)*4.2).toFixed(2)+' '+(7+Math.cos(a+0.18)*2.3).toFixed(2)+','+(5.6+Math.sin(a+0.18)*2.3).toFixed(2)+' '+(7+Math.cos(a-0.18)*2.3).toFixed(2)+','+(5.6+Math.sin(a-0.18)*2.3).toFixed(2)+'" fill="#ffce00"/>'}).join(''),
@@ -16886,27 +16891,64 @@ const jFlag=c=>`<svg viewBox="0 0 30 20" aria-hidden="true">${JFLAG[c]||JFLAG.BR
 /* 2026-12-02 (the user: "é a variação que define a melhor nota") the judges score VARIETY. Eight kinds of move; the same kind again is worth less
    each time (x0.6, by kind), each different kind lifts the wave (x1.08 per kind over three, x0.84 at the least), and the number of kinds caps the score.
    Short waves' points are scaled up a little, long ones' down (fewer / more chances) */
-const EVO_FAM=[['tube',/Barrel|Spit Out|Straight Out/],['air',/^(Air|Backflip|Frontflip|Nose Pick|Alley)/],['floater',/Floater/],['layback',/Layback/],['cutback',/Cutback|Roundhouse/],['powercarve',/Power Carve|Open Carve/],['carve',/^(Closed )?Carve$/],['snap',/Snap|Off the Lip|Vertical Hit|Backside Hit|Foam Hit|Tail Throw|Tail Slide/]];
-const EVO_NM={tube:'BARREL',air:'AIR',floater:'FLOATER',layback:'LAYBACK',cutback:'CUTBACK',powercarve:'POWER CARVE',carve:'CARVE',snap:'TAIL SLIDE'};
-const EVO_CAP=[3.5,5.2,6.6,7.7,8.6,9.2,9.6,9.9,9.9];   /* jd1205 a less tight cap for few move types */   /* the best score by the number of different moves (0..8) */
+const EVO_FAM=[['tube',/^(Huge |Deep )?Barrel$/],['air',/^(Air|Backflip(?! Exit)|Frontflip|Nose Pick|Alley)/],['layback',/Layback/],['cutback',/Cutback|Roundhouse/],['spin',/^(Carve )?360$/],['powercarve',/Power Carve|Open Carve/],['carve',/^(Closed )?Carve$/],['tail',/Tail Slide|Tail Throw/],['snap',/Snap|Off the Lip|Vertical Hit|Backside Hit|Foam Hit/]];
+const EVO_NM={tube:'BARREL',air:'AIR',layback:'LAYBACK',cutback:'CUTBACK',spin:'360',powercarve:'POWER CARVE',carve:'CARVE',tail:'TAIL SLIDE',snap:'SNAP'};
 function evoFam(n){for(const [k,r] of EVO_FAM)if(r.test(n))return k;return ''}
-function evoScore(list,dur){const seen={},fams=[];let eff=0;(list||[]).forEach(m=>{const f=evoFam(m.name);if(f&&!m.small&&fams.indexOf(f)<0)fams.push(f);
-    const k=f||m.name.replace(/^(Huge |Deep )/,'').replace(/ Grab$/,''),n=seen[k]=(seen[k]||0)+1;eff+=m.pts*(m.small?0.5:1)*Math.pow(0.6,n-1)});
-  const V=fams.length,d=+(dur||(typeof SPOT!=='undefined'&&SPOT.dur)||40),dk=clamp(Math.pow(40/d,0.6),0.8,2.0);
-  return {eff,V,fams,k:Math.max(0.84,1+0.08*(V-3))*dk,cap:EVO_CAP[Math.min(V,8)]}}
+/* jg1229 (2026-12-29, the user: "melhore o sistema de julgamento de notas de todo o jogo, as vezes parece nao fazer sentido")
+   Each move is worth what it is: how hard it is and how well it was done (its own points, without the combo multiplier). The best ones weigh most,
+   whatever the order; the same kind again adds less and less; different kinds and moves linked one after the other lift the wave; the long barrel and
+   the big air can carry a wave on their own; a fall costs the end of the wave, not what was already surfed; jokes, exits and the drop-in throw are not
+   surfing and give no score. No dice: the same ride always gets the same score. */
+const JG_REP=[1,.55,.35,.22,.14,.09],JG_ORD=[1,.92,.84,.74,.64,.54,.44,.34,.24,.14],JG_K0=12,JG_E0=1.2,JG_TB=[0,1.6,3.3,5,6.3,7.3,8.1,8.7];   /* JG_TB: the score of one deep barrel alone, by its seconds */
+/* the critical part of the wave: the closer to the breaking lip the more it is worth, far out on the shoulder it is worth half; and the speed he brings */
+function jgCrit(q){if(!q)return 1;const s=q[1],c=s<=4?1.1:s<=10?1.1-.1*(s-4)/6:s<=20?1-.2*(s-10)/10:s<=36?.8-.35*(s-20)/16:.45;return c*(.8+.2*clamp((q[0]-5)/7,0,1))}
+const jgInv=n=>-JG_K0*Math.log(1-Math.pow(Math.min(n,9.6)/10,1/JG_E0));   /* the value that gives the score n on its own */
+function jgVal(m,f){const p=(m.raw||m.pts||0);
+  if(f==='tube'){const T=clamp(m.dur||(p-600)/850||0,.3,7),q=p/(600+850*T),t=Math.max(.3,T-.5*(m.auto||0)),   /* 30/12: the seconds the game drove him into the barrel by itself count half */
+    i=Math.min(6,Math.floor(t)),n=JG_TB[i]+(JG_TB[i+1]-JG_TB[i])*(t-i);return jgInv(n*(q>1.2?1:q>.8?.87:.4))}
+  return Math.min(9,p/1000)*(f==='air'?1.5:1)*jgCrit(m.q)}
+function jgWave(list,dur,wipe,extra){
+  const L=(list||[]).filter(m=>!m.small&&evoFam(m.name)).map(m=>({n:m.name,f:evoFam(m.name),v:jgVal(m,evoFam(m.name)),t:m.t,d:m.dur||0}));
+  let com=0;for(let i=1;i<L.length;i++)if(L[i].t-L[i-1].t<5.5)com++;
+  if(extra){L.push(extra);com++}
+  const B=L.slice().sort((a,b)=>b.v-a.v),seen={},fams=[];
+  B.forEach(m=>{const n=seen[m.f]=(seen[m.f]||0)+1;m.w=m.v*JG_REP[Math.min(n,6)-1];if(n===1)fams.push(m.f)});
+  B.sort((a,b)=>b.w-a.w);let S=0;B.forEach((m,i)=>{S+=m.w*(JG_ORD[i]||0)});
+  const V=fams.length,big=B.length?B.reduce((a,m)=>Math.max(a,m.v),0):0,d=+dur||40;
+  const vr=1+.06*Math.min(Math.max(V-1,0),6),cb=1+.12*Math.min(1,com/5),dk=clamp(Math.pow(40/d,.3),.88,1.3);
+  const E=S*vr*cb*dk*(wipe?.86:1),cap=big>=6.5?[0,9,9.5,9.9][Math.min(V,3)]:[0,5,6.4,7.4,8.2,9,9.9][Math.min(V,6)];
+  return {E,V,B,fams,big,com,cap,S}}
+function jgNote(W,lv){const k=JG_K0*(lv?lv.k/24000:1),e=JG_E0*(lv?lv.e/1.25:1);return W.E>0?Math.min(9.9,W.cap,10*Math.pow(1-Math.exp(-W.E/k),e)):0}
+/* the five judges, each with an eye for one of the real criteria: difficulty, progression, combination, variety, speed/power/flow */
+const JG_CR=['DIFFICULTY','INNOVATION','COMBOS','VARIETY','POWER'];
+function jgPanel(W,nota,wipe){
+  const pr=W.B.filter(m=>m.f==='air'||m.f==='spin').reduce((a,m)=>Math.max(a,m.v),0),tr=W.B.filter(m=>/carve|cutback|snap|tail|layback/.test(m.f)),pw=tr.length?tr.reduce((a,m)=>a+m.v,0)/tr.length:0;
+  const c=[clamp(W.big/11,0,1),clamp(pr/8,0,1),clamp(W.com/5,0,1),clamp((W.V-1)/5,0,1),clamp((pw-.8)/1.1,0,1)*(wipe?.6:1)],md=c.slice().sort((a,b)=>a-b).slice(1,4).reduce((a,b)=>a+b,0)/3;
+  const am=Math.min(.55,nota*.12,(9.9-nota)+.12);return c.map(x=>clamp(nota+(x-md)*am,0,9.9))}
+/* what would have lifted this very ride the most (computed with the same rule, never a guess) */
+function jgTip(list,dur,wipe,lv,no){
+  const W=jgWave(list,dur,wipe),n0=jgNote(W,lv),out=[];
+  const T={tube:[jgInv(3.7),'A 2.5 s BARREL'],air:[3.6,'AN AIR'],cutback:[1.8,'A CUTBACK'],powercarve:[1.55,'A POWER CARVE'],carve:[1.6,'A CARVE'],snap:[1.4,'A SNAP'],tail:[1.1,'A TAIL SLIDE'],layback:[.9,'A LAYBACK']};
+  for(const f in T)if(W.fams.indexOf(f)<0&&!(no&&no[f]))out.push([jgNote(jgWave(list,dur,wipe,{n:f,f,v:T[f][0],t:0,d:0}),lv)-n0,T[f][1]]);
+  const tb=(list||[]).filter(m=>!m.small&&evoFam(m.name)==='tube').sort((a,b)=>(b.dur||0)-(a.dur||0))[0];
+  if(tb&&tb.dur>0&&tb.dur<3&&!(no&&no.tube))out.push([jgNote(jgWave(list.filter(m=>m!==tb),dur,wipe,{n:'tube',f:'tube',v:jgInv(6.3),t:0,d:4}),lv)-n0,'A 4 s BARREL']);
+  if(wipe)out.push([jgNote(jgWave(list,dur,false),lv)-n0,'NO FALL']);
+  out.sort((a,b)=>b[0]-a[0]);return out[0]&&out[0][0]>=.1?{g:out[0][0],t:out[0][1]}:null}
+function evoScore(list,dur,wipe){return jgWave(list,+(dur||(typeof SPOT!=='undefined'&&SPOT.dur)||40),wipe)}
+function jgTipT(wipe){try{const no={air:SPOT.id===16||SPOT.id===18,tube:SPOT.fat||SPOT.eL<.7},t=jgTip(game.list,+SPOT.dur||40,wipe,wcJudge(),no);return t?t.t+' &nbsp;+'+t.g.toFixed(1):''}catch(_){return ''}}
 function evoJLine(){const e=game.evo;return e?`<div class="jSpot jVar">VARIETY · ${e.V} MOVE${e.V===1?'':'S'}</div>`:''}
 function esFix(){const E=$('end');if(!E)return;E.classList.toggle('es4',!!E.querySelector('.esMain'));   /* es1204 the tour card (wcCard) keeps its own layout */
   const mv=()=>{const r=document.getElementById('rkBtn'),sd=E.querySelector('.esSide');if(r&&sd&&r.parentNode===E)sd.appendChild(r)};   /* the ranking script puts its button before the buttons row: it goes to the right column */
   if(!E._es){E._es=1;new MutationObserver(mv).observe(E,{childList:true});
     E.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#eHome');if(!b)return;e.stopPropagation();e.preventDefault();if(game.state!=='end'||(typeof ADS!=='undefined'&&ADS.busy))return;try{b.blur();goHome()}catch(_){}},true)}   /* home: the same as the floating home button (the card's own click would start the next wave) */
   mv()}
-function evoEndHTML(){const e=game.evo;if(!e)return '';const nx=Math.min(e.V+1,8);
-  return `<div class="evoV"><b>VARIETY · ${e.V} DIFFERENT MOVE${e.V===1?'':'S'}</b>${e.fams.map(f=>EVO_NM[f]).join(' · ')||'—'}${e.V<7?`<i>${nx} DIFFERENT MOVES SCORE UP TO ${EVO_CAP[nx].toFixed(1)}</i>`:''}</div>`}
+function evoEndHTML(){const e=game.evo;if(!e)return '';
+  return `<div class="evoV"><b>VARIETY · ${e.V} DIFFERENT MOVE${e.V===1?'':'S'}</b>${e.fams.map(f=>EVO_NM[f]).join(' · ')||'—'}</div>`}
 setTimeout(()=>{try{if(window.__g){__g.evoScore=evoScore;__g.evoFam=evoFam}}catch(e){}},0);
 function judgeCard(js,lo,hi,fin){const el=$('jcard');if(!el)return;const home=SPOT_FLAG[SPOT.id]||'BRA',pool=Object.keys(JFLAG).filter(c=>c!==home);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const panel=pool.slice(0,4);panel.splice(Math.floor(Math.random()*5),0,home);
   const vb=fin>=9.5?['PERFECT',5]:fin>=8?['EXCELLENT',4]:fin>=6?['VERY GOOD',3]:fin>=4?['GOOD',2]:fin>=2?['FAIR',1]:['POOR',0];   /* 2026-11-21 the verdict, on the game's own scale (a good wave is a 5, a great one an 8, a 9.5 takes something special) */
-  el.innerHTML=`<div class="jBox"><div class="jFin"><div class="jLab">WAVE SCORE</div><div class="jNum">${fin.toFixed(2)}</div><div class="jVer v${vb[1]}">${vb[0]}</div><div class="jSpot">${String(SPOT.name||'').toUpperCase()}</div>${evoJLine()}</div><div class="jRt"><div class="jHd"><span>JUDGES</span><i>HIGH &amp; LOW DROPPED</i></div><div class="jRow">${js.map((v,i)=>`<div class="jJ${i===lo||i===hi?' x':''}" style="animation-delay:${(0.1+i*0.06).toFixed(2)}s;--v:${(v/10).toFixed(3)}">${jFlag(panel[i])}<b>${v.toFixed(1)}</b><u></u><small>${panel[i]}</small></div>`).join('')}</div></div></div>`;
+  el.innerHTML=`<div class="jBox"><div class="jFin"><div class="jLab">WAVE SCORE</div><div class="jNum">${fin.toFixed(2)}</div><div class="jVer v${vb[1]}">${vb[0]}</div><div class="jSpot">${String(SPOT.name||'').toUpperCase()}</div>${evoJLine()}</div><div class="jRt"><div class="jHd"><span>JUDGES</span><i>HIGH &amp; LOW DROPPED</i></div><div class="jRow">${js.map((v,i)=>`<div class="jJ${i===lo||i===hi?' x':''}" style="animation-delay:${(0.1+i*0.06).toFixed(2)}s;--v:${(v/10).toFixed(3)}">${jFlag(panel[i])}<b>${v.toFixed(1)}</b><u></u><small>${JG_CR[i]}</small></div>`).join('')}</div></div></div>`;
   el.classList.remove('off','out');void el.offsetWidth;const w=game.waveId;clearTimeout(el._t1);clearTimeout(el._t2);
   el._t1=setTimeout(()=>{if(game.waveId===w)el.classList.add('out')},2600);el._t2=setTimeout(()=>{el.classList.add('off');el.classList.remove('out')},3000)}   /* (a little longer: 0.35 s more to read it) */
 /* Career unlocks use a single modal queue: boards first, waves last. */
@@ -16953,10 +16995,8 @@ function endRide(kind){
   if(kind==='done'){award('Full Ride',500,true);sfxPlay('crowd',{vol:0.55,fi:0.3,fo:2})}
   game.state='end';game.endKind=kind;game.endT=0;
   if(kind==='kick'){sf.visible=false}
-  const EV=evoScore(game.list);let eff=EV.eff;   // the judges want variety: the same move a second time is already worth less, and less again each time
-  if(kind==='wipe')eff*=0.7;
-  const JL=wcJudge(),nota=Math.min(9.9,EV.cap,10*Math.pow(1-Math.exp(-eff*EV.k/(JL.k*1.0)),JL.e)   /* jd1205 1.32 -> 1.0 */);game.evo=EV;   /* 2026-11-23 the general difficulty +20%: 1.2x the ride for the same score */   /* (the tour's level: EASY gentler, ADVANCED stricter; everywhere else as it was) */   /* strict judges: a good wave is a 5, a great one an 8, a 9.5 takes something special */
-  const js=[];for(let i=0;i<5;i++)js.push(clamp(nota+rnd(-0.4,0.4)*(nota>0.3?1:0),0,9.9));
+  const EV=evoScore(game.list,0,kind==='wipe'),JL=wcJudge(),nota=jgNote(EV,JL);game.evo=EV;   /* jg1229 */
+  const js=jgPanel(EV,nota,kind==='wipe');
   const srt=[...js].sort((a,b)=>a-b),fin=(srt[1]+srt[2]+srt[3])/3;game.evoFin=fin;
   const lo=js.indexOf(srt[0]),hi=js.lastIndexOf(srt[4]);judgeCard(js,lo,hi,fin);if(PARTY.on)ptRecord(fin);if(WC.on)wcRecord(fin);   /* 2026-11-25 (the user) the ranking gets every solo wave */   /* the five scores flash up the moment the wave is over */
   if(game.heatSpot!==SPOT.id){game.heat=[];game.heatSpot=SPOT.id}   /* 2026-12-03 (the user) SCORE RANKING: a heat = the same wave in a row; a 10 is impossible (judges max 9.9); scoring +10% (1.32x) */
@@ -16980,10 +17020,10 @@ function endRide(kind){
   const wave=game.waveId;
   game.showCard=()=>{if(game.state!=='end'||game.waveId!==wave||!game.showCard)return;game.showCard=null;game.hl=false;game.endT=0;game.cardAt=performance.now();
     const rp=game.replay;if(rp&&rp.clips){rp.clips=null;rp.rt=game.rec[0].age;rp.i=0;wake.length=0;camInit=false}
-    const esV=game.evo,esNx=esV?Math.min(esV.V+1,8):0,esVb=fin>=9.5?'PERFECT':fin>=8?'EXCELLENT':fin>=6?'VERY GOOD':fin>=4?'GOOD':fin>=2?'FAIR':'POOR',esLu=lv1>lv0,esUl=unl.filter(t=>!/^LEVEL UP/.test(String(t))&&(!careerRewards.length||!/^NEW (SPOT UNLOCKED|BOARD) · /.test(String(t)))),esBh=bestAt(SPOT.id),esMe=!PARTY.on&&esBh.toFixed(2)===fin.toFixed(2),esHn=game.heat.length;   /* es1204 (2026-12-04 the user: the end card spread over the screen, a clear hierarchy, only what needs saying) */
+    const esV=game.evo,esTp=esV?jgTipT(kind==='wipe'):'',esVb=fin>=9.5?'PERFECT':fin>=8?'EXCELLENT':fin>=6?'VERY GOOD':fin>=4?'GOOD':fin>=2?'FAIR':'POOR',esLu=lv1>lv0,esUl=unl.filter(t=>!/^LEVEL UP/.test(String(t))&&(!careerRewards.length||!/^NEW (SPOT UNLOCKED|BOARD) · /.test(String(t)))),esBh=bestAt(SPOT.id),esMe=!PARTY.on&&esBh.toFixed(2)===fin.toFixed(2),esHn=game.heat.length;   /* es1204 (2026-12-04 the user: the end card spread over the screen, a clear hierarchy, only what needs saying) */
     $('end').innerHTML=`<div class="esMain"><h2>${head}${/POOL/.test(head)?'':`<span class="esSpot">${SPOT.name}</span>`}</h2>
       <div class="nota">${fin.toFixed(2)}<small>${esVb}${esMe?'<u>YOUR BEST HERE</u>':''}</small></div>
-      <div class="esStats${PARTY.on?'':' heat'}">${esV?`<div class="esSt esMv"><small>MOVES</small><b>${esV.V}</b><i>${esV.fams.map(f=>EVO_NM[f]).join(' · ')||'—'}</i>${esV.V<7?`<em>${esNx} MOVE${esNx===1&&(WFL.__ui13!==0&&WFL.__ui13xp!==0)?'':'S'} · UP TO ${EVO_CAP[esNx].toFixed(1)}</em>`:''}</div>`:''}${!PARTY.on&&esHn>1?`<div class="esSt esHt"><small>HEAT · ${esHn} WAVES</small><b>${sum.toFixed(2)}</b><i>2 BEST WAVES</i></div>`:''}${!PARTY.on&&!esMe?`<div class="esSt esBs"><small>BEST HERE</small><b>${esBh.toFixed(2)}</b></div>`:''}</div></div>
+      <div class="esStats${PARTY.on?'':' heat'}">${esV?`<div class="esSt esMv"><small>MOVES</small><b>${esV.V}</b><i>${esV.fams.map(f=>EVO_NM[f]).join(' · ')||'—'}</i>${esTp?`<em class="esTip"><span>NEXT TIME</span> ${esTp}</em>`:''}</div>`:''}${!PARTY.on&&esHn>1?`<div class="esSt esHt"><small>HEAT · ${esHn} WAVES</small><b>${sum.toFixed(2)}</b><i>2 BEST WAVES</i></div>`:''}${!PARTY.on&&!esMe?`<div class="esSt esBs"><small>BEST HERE</small><b>${esBh.toFixed(2)}</b></div>`:''}</div></div>
       <div class="esSide">${PARTY.on?`<div class="ptEnd"><small>${ptEndHead()}</small>${ptBoardHTML()}</div>`:`${WFL.__lv13===0?`<div class="esLv${esLu?' up':''}"><b>${lv1}</b><small>${esLu?'LEVEL UP ▲':'LEVEL'}</small><em>+${gain.toLocaleString('en-US')} XP</em><span class="xpbar"><i style="width:${(xpK*100).toFixed(1)}%"></i></span></div>`:''/* lv1213 */}${ntUnl(esUl)}`}</div>
       <div class="endBtns">${PARTY.on?`<button class="pbtn sm" id="eNext">${ptNextTxt()+' &#9654;&#xFE0E;'}</button>`:`<button class="pbtn sm" id="eNext">RETRY</button>${nextChoice?`<button class="pbtn sm" data-spot="${nextChoice.id}">${nextCareer?careerText('PRÓXIMA ONDA: ','NEXT WAVE: '):careerText('SURFAR ','RIDE ')}${ntEsc(nextChoice.full||nextChoice.name)}</button>`:''}`}<button class="pbtn wv sm" id="eMenu">${PARTY.on?'END PARTY':'MENU<small> · SPOTS &amp; BOARDS</small>'}</button><button class="pbtn wv sm" id="eHome" type="button" aria-label="Back to the main menu" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.4v-5.2h3.2V20H18V9.6"/></svg></button></div>`;
     if(WC.on&&wcHeat())wcCard(fin,head);esFix();$('end').classList.remove('off');if(careerRewards.length){judgeHide();careerRevealShow(careerRewards,wave)}else if(document.body.classList.contains('touch')&&PROG.waves>=2)setTimeout(spShow,1800)};
@@ -17065,7 +17105,7 @@ function hollowSnapLeaveTube(now){
   if(sf.tube>.60){
     const deep=sf.tubeMin<2.2,nm=sf.tube>3.5?'Huge Barrel':deep?'Deep Barrel':'Barrel';
     award(nm,Math.round((600+850*Math.min(sf.tube,7))*(deep?1.3:1)));
-    if(game.list.length)game.list[game.list.length-1].dur=sf.tube;
+    if(game.list.length){const e=game.list[game.list.length-1];e.dur=sf.tube;e.auto=sf.tubeAuto||0}
     game.tubeOut=now;sf.exitWin=1.2;
   }
   game.inTube=false;sf.cov=0;sf.tube=0;sf.tubeMin=9;sf.tubeShot=false;
@@ -17734,12 +17774,12 @@ function stepRide(dt){
   const under=!sf.rh&&S.aEnd>3.3&&sf.s>-0.6&&S.pos.z<S.tipZ-0.2&&game.state==='ride';
   sf.cov=under?Math.min(sf.cov+dt,0.65):Math.max(sf.cov-dt*(sf.s>3.2?4:1),0);   // deep in the pocket a moment low under the curtain does not count as out
   const covered=game.state==='ride'&&(game.inTube?sf.cov>0:sf.cov>=0.1);
-  if(covered){sf.tube+=dt;sf.tubeMin=Math.min(sf.tubeMin,sf.s);game.inTube=true;
+  if(covered){if(!(sf.tube>0))sf.tubeAuto=0;if(sf.autoTube>0)sf.tubeAuto=(sf.tubeAuto||0)+dt;sf.tube+=dt;sf.tubeMin=Math.min(sf.tubeMin,sf.s);game.inTube=true;
    if(W2.on&&W2.lvl>=2&&W2.rough&&w2Here()&&!SPOT.crumble&&sf.mode==='ride'){const tb=sf.w2tb||(sf.w2tb={a:0,b:0,c:0,ta:0,tb:0,tc:0,t:0,r:7919}),R=()=>(tb.r=(tb.r*16807)%2147483647)/1073741823.5-1,k=Math.min(1,sf.tube/0.5)*(sf.s<3*w2Scale()?1:0.7);   /* up-1203e POOL: the barrel is rough inside: the boiling water knocks the board about in jolts (yaw, up/down, surge/stall) and he has to fight to hold his line; own random stream so the rest of the game rolls the same (W2.rough=false: off) */
     tb.t-=dt;if(tb.t<=0){tb.t=0.25+0.35*(R()*0.5+0.5);tb.ta=R();tb.tb=R();tb.tc=R();if(R()<-0.1){sf.burst=Math.max(sf.burst||0,0.5);game.shake=Math.max(game.shake||0,0.06+0.07*k)}}
     tb.a=damp(tb.a,tb.ta,7,dt);tb.b=damp(tb.b,tb.tb,7,dt);tb.c=damp(tb.c,tb.tc,7,dt);sf.th=wrapPi(sf.th+tb.a*0.9*k*dt);sf.p=Math.max(0.05,sf.p+tb.b*1.0*k*dt);sf.V=Math.max(0,sf.V+(tb.c*2.2-Math.abs(tb.b)*0.8)*k*dt)}}   /* inside the covered braces, so the else (barrel exit) still belongs to if(covered) */
   else{if(sf.tube>0.6){const deep=sf.tubeMin<2.2,nm=sf.tube>3.5?'Huge Barrel':deep?'Deep Barrel':'Barrel',pt=(600+850*Math.min(sf.tube,7))*(deep?1.3:1);award(nm,pt);sfxNoise(0.8,3000,0.3);
-      if(game.state==='ride'&&game.list.length)game.list[game.list.length-1].dur=sf.tube;sf.boostV=CP+1.6;sf.boostT=0.7;
+      if(game.state==='ride'&&game.list.length){const e=game.list[game.list.length-1];e.dur=sf.tube;e.auto=sf.tubeAuto||0}sf.boostV=CP+1.6;sf.boostT=0.7;
       if(sf.tube>1.2){if(!sf.spitDone){spit(Math.round(34*(0.55+0.6*TUBE_SP)));whiteOut(1,0.04);spitBoom(1)}award('Spit Out',300,true)}   /* the one spit: if the barrel already blew over him inside, he just rides out of its mist */   /* spat out: the mist blows over the lens, all white, and he comes out of it */}
     if(sf.tube>0.6){game.tubeOut=game.waveAge;sf.exitWin=1.8}sf.tube=0;sf.tubeMin=9;game.inTube=false;sf.tubeShot=false}
   if(covered&&sf.tube>0.9&&!sf.tubeShot){sf.tubeShot=true;reqShot('Barrel',1200+sf.tube*500,0)}
