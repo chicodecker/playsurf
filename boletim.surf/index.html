@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="psPortraitOk">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -12476,10 +12476,10 @@ const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const landQ=matchMedia('(orientation:landscape)');
 /* vm1228 (the user, 28/12) HOW DO YOU WANT TO PLAY? upright or sideways, asked on a phone held upright. Upright the wave is filmed only by
    SIDE FAR, JET SKI 3 and from inside the barrel. Turned on its side the phone plays as always. */
-const VM={v:0,c:0,k:'sidef',t:0};
+const VM={v:1,c:0,k:'sidef',t:0};
 function vmOn(){return !!VM.v&&!landQ.matches}
 function vmCam(){return vmOn()&&!(window.__rv&&window.__rv.live)}   /* (the recording mode keeps the camera chosen there) */
-function vmPick(v){VM.v=v;try{if(isFS())screen.orientation.lock(v?'portrait':'landscape').catch(()=>{})}catch(e){}VM.c=0;const h=document.documentElement.classList;h.toggle('psPortraitOk',!!v);h.toggle('vmH',!v);vmBar();try{dispatchEvent(new Event('resize'))}catch(e){}}
+function vmPick(v){VM.v=v;VM.c=0;const h=document.documentElement.classList;h.toggle('psPortraitOk',!!v);h.toggle('vmH',!v);vmBar();try{dispatchEvent(new Event('resize'))}catch(e){}}
 function vmBar(){const w=innerWidth,h=innerHeight;document.documentElement.style.setProperty('--bar',(vmOn()?h*.02:clamp((h-w/2.2)/2,h*0.045,h*0.115)).toFixed(0)+'px')}
 function vmShot(k){if(k==='gopro'||k==='foamFront'||sf.mode==='wipe'&&k==='beach'&&!game.replay)return k;   /* (the wave closing over him: from the front, the only side he can be seen from) */if(game.replay||game.attract)return k==='tele'||k==='sidec'||k==='sidef'||k==='front'||k==='beach'?'sidef':'jet3';
   if(VM.w!==game.waveId){VM.w=game.waveId;VM.k=VM.c===8?'jet3':'sidef';VM.t=game.waveAge}
@@ -12490,7 +12490,7 @@ function vmShot(k){if(k==='gopro'||k==='foamFront'||sf.mode==='wipe'&&k==='beach
 const standalone=(()=>{try{return !!navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})();
 function goFull(){try{const d=document.documentElement;if(isFS()||!FS.api||FS.req)return;FS.ours=true;FS.req=true;
   const rq=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen();
-  if(rq&&rq.then)rq.then(()=>{FS.req=false;try{screen.orientation.lock(VM.v?'portrait':'landscape').catch(()=>{})}catch(_){}}).catch(()=>{FS.req=false;if(!isFS())FS.ours=false});setTimeout(()=>{FS.req=false},1500)}catch(_){FS.req=false;FS.ours=false}}   // full screen and landscape where the browser allows it
+  if(rq&&rq.then)rq.then(()=>{FS.req=false;}).catch(()=>{FS.req=false;if(!isFS())FS.ours=false});setTimeout(()=>{FS.req=false},1500)}catch(_){FS.req=false;FS.ours=false}}   // full screen and landscape where the browser allows it
 function fsAuto(){const b=document.body;if(!b.classList.contains('riding')&&!b.classList.contains('psRotateStart'))return;if(b.classList.contains('touch')&&(landQ.matches||VM.v)&&!FS.out&&!standalone)goFull()}
 ['pointerup','touchend'].forEach(ev=>addEventListener(ev,e=>{if(ev==='pointerup'&&e.pointerType==='mouse')return;fsAuto()},{capture:true,passive:true}));
 {const onTurn=()=>{if(!landQ.matches)FS.out=false;else fsAuto()};if(landQ.addEventListener)landQ.addEventListener('change',onTurn);else if(landQ.addListener)landQ.addListener(onTurn)}
