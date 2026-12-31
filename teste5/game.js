@@ -4035,7 +4035,7 @@ const TROPHIES=[
   {id:'quiver',n:'FULL QUIVER',d:'Unlock every board'}];
 const bestAt=id=>+(PROG.best[id]||0),bestAny=()=>Math.max(0,...Object.values(PROG.best).map(Number));
 function reqMet(r){if(!r||PROG.open)return true;if(r.ul!==undefined&&ulStep()<r.ul)return false;if(r.xp&&PROG.xp<r.xp)return false;if(r.tro&&!PROG.tro[r.tro])return false;if(r.nota&&(r.spot?bestAt(r.spot):bestAny())<r.nota)return false;return true}
-function reqText(r){if(r&&r.car)return carReq(r.car);if(!r)return '';const parts=[];if(r.ul!==undefined){const n=Math.max(1,r.ul-ulStep());parts.push('RIDE '+n+' MORE WAVE'+(n>1?'S':''))}if(r.nota)parts.push('SCORE '+r.nota.toFixed(1)+(r.spot?' AT '+SPOTS.find(o=>o.id===r.spot).name:''));if(r.xp&&!(WFL.__ui13!==0&&WFL.__ui13xp!==0))parts.push(r.xp.toLocaleString('en-US')+' XP');if(r.tro)parts.push('TROPHY: '+TROPHIES.find(t=>t.id===r.tro).n);return parts.join(' · ')}
+function reqText(r){if(r&&r.car)return carReq(r.car);if(!r)return '';const parts=[];if(r.ul!==undefined){const n=Math.max(1,r.ul-ulStep());parts.push('RIDE '+n+' MORE WAVE'+(n>1?'S':''))}if(r.nota)parts.push('SCORE '+r.nota.toFixed(1)+(r.spot?' AT '+SPOTS.find(o=>o.id===r.spot).name:''));if(r.xp&&!(WFL.__ui13!==0&&WFL.__ui13xp!==0))parts.push(r.xp.toLocaleString('en-US')+' XP');if(r.tro)parts.push(TROPHIES.find(t=>t.id===r.tro).d.toUpperCase());return parts.join(' · ')}
 /* 2026-12-02 (the user: "transforme o botao FREESURF em CARREIRA, e faça a progressão das ondas liberando após surfar 3 vezes cada")
    CAREER: the waves open in this order, each after 3 rides of the one before (any ride counts). The planet's waves stay as they were */
 var CAR_ORD=WFL.__nw10===0?[1,4,13,6,14,5,15,22,10,12,16,23,8,9,18,2,7,11,3,17,19]:[1,4,13,29,6,14,5,28,15,22,10,12,27,16,23,8,9,18,2,7,11,25,3,17,26,19],CAR_N=3;
@@ -4097,7 +4097,7 @@ function toast(t){if(uxTQ.includes(t)||(uxTE&&uxTE.textContent===t))return;
   uxTQ.push(t);if(!uxTE)uxToast()}
 function uxToast(){const t=uxTQ.shift();if(t===undefined){uxTE=null;return}const e=uxTE=document.createElement('div'),ms=uxTQ.length?2200:3800;e.textContent=t;e.style.animationDuration=ms+'ms';$('toast').appendChild(e);
   uxTI=setTimeout(()=>{e.remove();uxTE=null;uxToast()},ms+60)}
-function giveTro(id){if(game.attract||PROG.tro[id])return false;PROG.tro[id]=Date.now();progSave();const T=TROPHIES.find(t=>t.id===id);toast('TROPHY · '+T.n);(game.newTro=game.newTro||[]).push(T.n);sfxChime&&sfxChime(4);return true}
+function giveTro(id){if(game.attract||PROG.tro[id])return false;PROG.tro[id]=Date.now();progSave();return true}
 function openState(){if(!careerSolo())return {s:SPOTS.filter(spotOpen).map(o=>o.id),b:BOARDS.filter(boardOpen).map(b=>b.id),c:ulKeys().filter(surfOpen)};const u=carUnl(),n=ulStep();return {s:SPOTS.filter(o=>!o.soon&&(carIdx(o.id)>=0?(carIdx(o.id)<=u||carFree(o.id)):n>=ulAt('spot',o.id))).map(o=>o.id),b:BOARDS.filter(b=>n>=ulAt('board',b.id)).map(b=>b.id),c:ulKeys().filter(surfOpen)}}
 /* ─────────── 2026-11-21 PROGRESSION (the user: "uma estrutura logica de desbloqueamento dos jogadores, dos personagens, e das fases ... sempre iscas, sempre coisas novas ...
    meio facil ... 3 personagens iniciais masculinos voltados para surf, 3 femininos ... e um botao Open Game na home que destrava tudo") ───────────
