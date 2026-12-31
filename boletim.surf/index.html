@@ -3225,7 +3225,8 @@ html body.touch.canFS #rep.on{right:calc(max(10px,env(safe-area-inset-right,0px)
 html body #mwBg.on~#menu.panel,html body #mwBg.on~#menu.panel:has(.wzS.hm.on){background:linear-gradient(180deg,rgba(2,22,48,.62) 0%,rgba(2,22,48,.34) 14%,rgba(2,22,48,.10) 30%,transparent 42%),linear-gradient(0deg,rgba(2,14,34,.80) 0%,rgba(2,14,34,.62) 26%,rgba(2,14,34,.10) 46%,transparent 54%),linear-gradient(90deg,rgba(2,22,48,.42) 0%,rgba(2,22,48,.18) 40%,transparent 66%)!important}
 /* tela inicial: imagem limpa, so um sombreado leve atras da marca, dos botoes, do nome da musica e do rodape */
 html body #mwBg.on~#menu.panel:has(.wzS.hm.on .hmIn:not(.qk)){background:linear-gradient(90deg,rgba(2,22,48,.46) 0%,rgba(2,22,48,.22) 34%,transparent 62%),linear-gradient(0deg,rgba(2,14,32,.74) 0%,rgba(2,14,32,.40) 5%,transparent 12%)!important}
-@media (max-aspect-ratio:1/1){html body #mwBg.on~#menu.panel:has(.wzS.hm.on .hmIn:not(.qk)){background:radial-gradient(ellipse 62% 7% at 42% var(--mwY,65%),rgba(2,18,42,.66) 0%,rgba(2,18,42,.50) 50%,transparent 100%),radial-gradient(ellipse 80% 25% at 50% 51%,rgba(2,24,52,.42) 0%,rgba(2,24,52,.27) 58%,transparent 100%),linear-gradient(0deg,rgba(2,14,32,.80) 0%,rgba(2,14,32,.50) 4%,transparent 10%)!important}}
+@media (max-aspect-ratio:1/1){html body #mwBg.on~#menu.panel:has(.wzS.hm.on .hmIn:not(.qk)){background:radial-gradient(ellipse 80% 25% at 50% 33%,rgba(2,24,52,.42) 0%,rgba(2,24,52,.27) 58%,transparent 100%),linear-gradient(0deg,rgba(2,14,32,.80) 0%,rgba(2,14,32,.50) 4%,transparent 10%)!important}}
+@media (max-aspect-ratio:1/1){html body #mwBg.on~#menu .wzS.hm.on .hmIn:not(.qk) .mInfo *{text-shadow:0 1px 3px rgba(2,18,42,.85),0 0 9px rgba(2,18,42,.6)!important}}
 #mwBg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 body .wzS.hm #qkPick .qsCat{display:block;width:100%;max-width:min(560px,92vw);margin:0 0 clamp(12px,1.8vh,18px);text-align:center;min-height:44px}
 body.fmCat .wzDots{visibility:hidden}
@@ -20531,11 +20532,12 @@ function mwStep(dt){const v=MW.on&&!!game.attract;
   if(v!==MW.vis){MW.vis=v;MW.t=0;mwEl.classList.toggle('on',v);
     if(v){mwGo();}
     else{setTimeout(()=>{if(!MW.vis)mwV.pause()},500);if(MW.hid){MW.hid=false;renderer.domElement.style.visibility='';qQuiet=Math.max(qQuiet,performance.now()+1500)}}}
-  if(!v)return false;MW.t+=dt;if(MW.t<0.45)return false;
+  if(!v)return false;if(!MW.ok){if(document.getElementById('ld'))return false;MW.ok=1;for(const t of [0,500,1500,3000,6000])setTimeout(mwShade,t)}MW.t+=dt;if(MW.t<0.45)return false;
   if(!MW.hid){MW.hid=true;renderer.domElement.style.visibility='hidden';if(TR.on){const f=TR.ph===0?TR.fn:null;trCancel();if(f)washCut(f)}}
   return true}
 document.addEventListener('click',e=>{if(!e.target||!e.target.closest)return;if(e.target.closest('#menu button,#menu a,#wct button,#party button'))mwArm();else if(e.target.closest('button,a,input'))reelOwn()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MW.vis&&mwV&&mwV.src){const p=mwV.play();if(p&&p.catch)p.catch(()=>{})}});
+if(mwEl&&WFL.__mw24!==0){MW.on=MW.vis=true;mwEl.classList.add('on');mwGo()}   /* mn31: recife desde a abertura */
 window.__mw={MW,RW,mwArm};
 function frame(nowMs){
   requestAnimationFrame(frame);
@@ -23966,9 +23968,9 @@ html:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not
 </style>
 <style id="lg1230">/* lg1230 (the user) phone upright, first menu: the logo as wide as the menu, BETA above it, both close to the buttons. The buttons stay where they were */
 @media (orientation:portrait) and (max-width:900px) and (min-height:541px){
- html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmBrandRow{position:relative!important;translate:none!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding-top:max(24px,calc(clamp(33px,25svh,205px) - 33px))!important}
+ html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmBrandRow{position:relative!important;translate:none!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin-top:calc(env(safe-area-inset-top,0px) - min(28px,4.2svh))!important;padding-top:28px!important}
  html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmBrandRow>.hmLogo{width:100%!important;flex:1 1 100%!important}
- html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmBrandRow>.psChip{position:absolute!important;left:auto!important;right:0!important;top:auto!important;bottom:calc(100% - max(24px,calc(clamp(33px,25svh,205px) - 33px)) + 8px)!important;margin:0!important}
+ html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmBrandRow>.psChip{position:absolute!important;left:auto!important;right:0!important;top:auto!important;bottom:calc(100% - 28px + 8px)!important;margin:0!important}
  html body.touch[data-wz="-1"]:not(.riding):not(#a1):not(#a2) .wzS.hm .hmIn:not(.qk) .hmCards{margin-top:24px!important}
 }
 </style>
