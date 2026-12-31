@@ -3662,6 +3662,240 @@ function miDog(top){const G=new THREE.Group(),k=top/1.0,add=(g,c,r)=>{const m=ne
   S(0.017,0.014,0.020,0.297,0.578,0,0x0b0b0c,0.28);for(const s of [1,-1]){S(0.0125,0.0125,0.0125,0.205,0.622,s*0.035,0x1a0f08,0.12);S(0.0028,0.0028,0.0028,0.2165,0.6275,s*0.0375,0xffffff,0.2)}
   {const g=new THREE.TorusGeometry(0.0665,0.0085,10,40);g.scale(1,1,1.6);g.rotateX(Math.PI/2);g.rotateZ(-0.36);g.translate(0.088,0.478,0);add(g,0xc01a20,0.55);S(0.012,0.014,0.004,0.150,0.440,0,0xd8b04a,0.3)}
   const s=0.36*k/0.66;G.scale.set(s,s,s);if(FACE_SIGN<0)G.rotation.y=Math.PI;return G}
+/* dg31 */
+/* dg31 (31/12/2026) THE CALIFORNIA PHENOM's dalmatian rides with him (the user: "coloque o cachorro que foi feito em 3D sentado no bico da prancha... ele vai se ajustando,
+   vai se apoiando... no final o Brett pode pegar ele, levantar ele, ou botar ele em pe, segurando pelas patinhas"). It is the same dog of the chooser (dogGeo: one smooth body),
+   now with a small skeleton of its own: hips, chest, neck, head, ears, front legs (two bones each, placed by IK so the paws stay where they are put), hind legs, tail.
+   Dog space: +x the way it faces, +y up, the ground at y=0, one unit = one metre of the dog. */
+const DG_PIV=[[-.09,.15,0],[-.05,.20,0],[.065,.42,0],[.115,.555,0],[.112,.648,.076],[.112,.648,-.076],[.088,.25,.058],[.098,.17,.062],[.088,.25,-.058],[.098,.17,-.062],[-.10,.16,.095],[-.11,.03,.122],[-.10,.16,-.095],[-.11,.03,-.122],[-.19,.075,0],[-.275,.026,.03],[-.30,.019,.12]],
+  DG_PAR=[-1,0,1,2,3,3,1,6,1,8,0,10,0,12,0,14,15],DG_NB=17,
+  /* the soft shapes each bone carries (capsules a->b, radius r0->r1), the same volumes dogGeo blends: a vertex follows the bones it is nearest to */
+  DG_SH=[[0,'E',-.09,.145,.03,.135,.125,.105,.25],[1,-.05,.20,0,.055,.36,0,.105,.092],[1,'E',.075,.335,0,.082,.115,.082,-.25],[2,.065,.42,0,.115,.555,0,.068,.054],
+    [3,'E',.135,.605,0,.083,.070,.069,.05],[3,.19,.578,0,.268,.566,0,.043,.032],
+    [6,.088,.25,.058,.098,.17,.062,.038,.030],[7,.098,.17,.062,.108,.030,.062,.030,.024],[7,.128,.02,.063,.128,.02,.063,.032,.032],
+    [8,.088,.25,-.058,.098,.17,-.062,.038,.030],[9,.098,.17,-.062,.108,.030,-.062,.030,.024],[9,.128,.02,-.063,.128,.02,-.063,.032,.032],
+    [10,'e',-.055,.115,.108,.115,.090,.048,.35],[11,-.11,.028,.122,.035,.022,.126,.028,.024],[12,'e',-.055,.115,-.108,.115,.090,.048,.35],[13,-.11,.028,-.122,.035,.022,-.126,.028,.024],
+    [14,-.19,.075,0,-.275,.026,.03,.026,.019],[15,-.275,.026,.03,-.30,.019,.12,.019,.015],[16,-.30,.019,.12,-.245,.018,.20,.015,.009]];
+const DG31={K:null,ok:0,bad:0,G:null,mesh:null,bones:null,R:null,t:0};
+const _dgV=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(()=>new THREE.Vector3()),_dgQ=[0,1,2,3,4,5].map(()=>new THREE.Quaternion()),_dgM=[0,1,2,3,4,5].map(()=>new THREE.Matrix4()),_dgE=new THREE.Euler(),_dgX=new THREE.Vector3(1,0,0),_dgY=new THREE.Vector3(0,1,0),_dgZ=new THREE.Vector3(0,0,1),_dgS=new THREE.Vector3();
+const DGR=Math.PI/180,dgSS=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},dgCl=(x,a,b)=>Math.min(b,Math.max(a,x));
+/* the dog's one geometry: the body of dogGeo (its front legs taken off: in the sitting body they are one skin with the chest and the haunches, and a lifted paw would drag
+   that skin along), front legs of their own in the same places (shoulder, elbow, paw: round joints), nose, eyes, collar and tag; every vertex with its bones.
+   Group 0 is matt (coat, collar), group 1 glossy (nose, eyes, tag, nails) */
+function dgGeo(){if(DG31.K)return DG31.K;const g0=dogGeo(),P0=g0.attributes.position.array,N0=g0.attributes.normal.array,C0=g0.attributes.color.array,I0=g0.index.array,n0=P0.length/3;
+  const el=(x,y,z,c,r,a)=>{let X=x-c[0],Y=y-c[1],Z=z-c[2];if(a){const k=Math.cos(a),s=Math.sin(a),t=X*k+Y*s;Y=-X*s+Y*k;X=t}const q=Math.hypot(X/r[0],Y/r[1],Z/r[2]),g=Math.hypot(X/r[0]/r[0],Y/r[1]/r[1],Z/r[2]/r[2]);return g<1e-6?-Math.min(r[0],r[1],r[2]):q*(q-1)/g};
+  const ds=(x,y,z,s)=>{if(s[1]==='E'||s[1]==='e')return el(x,y,s[1]==='E'?Math.abs(z):z,[s[2],s[3],s[4]],[s[5],s[6],s[7]],s[8]);const ax=s[1],ay=s[2],az=s[3],dx=s[4]-ax,dy=s[5]-ay,dz=s[6]-az,l=dx*dx+dy*dy+dz*dz,px=x-ax,py=y-ay,pz=z-az,t=l>1e-9?dgCl((px*dx+py*dy+pz*dz)/l,0,1):0;return Math.hypot(px-dx*t,py-dy*t,pz-dz*t)-(s[7]+(s[8]-s[7])*t)};
+  const parts=[],col=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],sph=(rx,ry,rz,x,y,z,c,b,gl,sg)=>{const g=new THREE.SphereGeometry(1,sg||14,sg?sg-2:10);g.scale(rx,ry,rz);g.translate(x,y,z);parts.push({g,c:c===null?null:col(c),b,gl})};
+  const cyl=(a,b,r0,r1,bn)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),g=new THREE.CylinderGeometry(r1,r0,l,14,3,true);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);parts.push({g,c:null,b:bn,gl:0})};
+  {const g=new THREE.TorusGeometry(.0665,.0085,8,30);g.scale(1,1,1.6);g.rotateX(Math.PI/2);g.rotateZ(-.36);g.translate(.088,.478,0);parts.push({g,c:col(0xc01a20),b:2,gl:0})}
+  for(const s of [1,-1]){const u=s>0?6:8,sh=[.088,.25,.058*s],eb=[.098,.17,.062*s],wr=[.108,.034,.062*s];   /* a front leg */
+    sph(.037,.037,.037,sh[0]-.003,sh[1]+.004,sh[2]-.005*s,null,u,0,12);cyl(sh,eb,.039,.031,u);sph(.031,.031,.031,eb[0],eb[1],eb[2],null,u+1,0,12);cyl(eb,wr,.031,.024,u+1);sph(.036,.022,.031,.126,.021,.063*s,null,u+1,0,12);
+    for(const k of [-1,0,1])sph(.0052,.0045,.0052,.158-.004*Math.abs(k),.014,(.063+.013*k)*s,0x0b0b0c,u+1,1,8)}
+  sph(.017,.014,.020,.297,.578,0,0x0b0b0c,3,1);for(const s of [1,-1]){sph(.0125,.0125,.0125,.205,.622,s*.035,0x1a0f08,3,1);sph(.0028,.0028,.0028,.2165,.6275,s*.0375,0xffffff,3,1)}sph(.012,.014,.004,.150,.440,0,0xd8b04a,2,1);
+  let n=n0,ni=I0.length;for(const p of parts){n+=p.g.attributes.position.count;ni+=p.g.index.count}
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),SI=new Uint16Array(n*4),SW=new Float32Array(n*4);let I=new Uint32Array(ni);P.set(P0);N.set(N0);C.set(C0);
+  const d=new Float32Array(DG_NB),BL=.036,leg=new Uint8Array(n0);
+  for(let i=0;i<n0;i++){const x=P0[i*3],y=P0[i*3+1],z=P0[i*3+2],az=Math.abs(z);d.fill(9);for(const s of DG_SH){const q=ds(x,y,z,s);if(q<d[s[0]])d[s[0]]=q}
+    let m=9,ml=9;for(let b=0;b<DG_NB;b++){if(b>=6&&b<=9){if(d[b]<ml)ml=d[b]}else if(d[b]<m)m=d[b]}leg[i]=ml<m+.010&&ml<.014&&y<.262?1:0;
+    const w=[];for(let b=0;b<DG_NB;b++){if(b>=6&&b<=9)continue;const k=1-(d[b]-m)/BL;if(k>0)w.push([b,k*k])}
+    if(el(x,y,az,[.115,.585,.083],[.040,.076,.016],.18)<.0045&&az>.058){const k=dgSS(.655,.60,y),eb=z>0?4:5;for(const q of w)q[1]*=1-k;w.push([eb,k*w.reduce((a,q)=>a+q[1],0)/(1-k+1e-6)||k]);if(k>.999){w.length=0;w.push([eb,1])}}   /* the ears hang from their top edge */
+    w.sort((a,b)=>b[1]-a[1]);w.length=Math.min(4,w.length);const t=w.reduce((a,q)=>a+q[1],0)||1;w.forEach((q,c)=>{SI[i*4+c]=q[0];SW[i*4+c]=q[1]/t})}
+  let oi=0;for(let t=0;t<I0.length;t+=3){if(leg[I0[t]]||leg[I0[t+1]]||leg[I0[t+2]])continue;I[oi++]=I0[t];I[oi++]=I0[t+1];I[oi++]=I0[t+2]}const cut=(I0.length-oi)/3;ni-=I0.length-oi;
+  const SP=[];let o=n0,gB=0;
+  for(const pass of [0,1])for(const p of parts){if(p.gl!==pass)continue;const a=p.g.attributes,m=a.position.count,pa=a.position.array,na=a.normal.array;P.set(pa,o*3);N.set(na,o*3);
+    for(let i=0;i<m;i++){if(p.c)C.set(p.c,(o+i)*3);else{let b=0;for(const q of SP){const r=Math.hypot(pa[i*3]-q[0],pa[i*3+1]-q[1],pa[i*3+2]-q[2]);b=Math.max(b,1-dgSS(q[3]*.8,q[3]*1.12,r))}const sh=.86+.14*dgSS(-.2,.7,na[i*3+1]);C[(o+i)*3]=(.93*(1-b)+.035*b)*sh;C[(o+i)*3+1]=(.915*(1-b)+.032*b)*sh;C[(o+i)*3+2]=(.88*(1-b)+.034*b)*sh}
+      SI[(o+i)*4]=p.b;SW[(o+i)*4]=1}
+    const ix=p.g.index.array;for(let i=0;i<ix.length;i++)I[oi+i]=ix[i]+o;o+=m;oi+=ix.length;if(!pass)gB=oi;p.g.dispose()}
+  I=I.subarray(0,ni);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.setIndex(new THREE.BufferAttribute(I,1));g.addGroup(0,gB,0);g.addGroup(gB,ni-gB,1);
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.34,0),.9);g.boundingBox=new THREE.Box3(new THREE.Vector3(-.9,-.6,-.9),new THREE.Vector3(.9,1.2,.9));
+  return DG31.K={g,P,N,C,SI,SW,I,n,gB,cut}}
+/* never a broken point: where two sides of the coat meet a pixel's normal can come out as nothing, and that one invalid point took the glow away from a whole square round the dog */
+const dgSafe=m=>{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(!(dot(normal,normal)>.25))normal=normalize(vViewPosition+vec3(0.,0.,1e-4));').replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(any(isnan(gl_FragColor.rgb))||any(isinf(gl_FragColor.rgb)))gl_FragColor.rgb=diffuseColor.rgb*.45;gl_FragColor.rgb=clamp(gl_FragColor.rgb,vec3(0.),vec3(6.));')};m.customProgramCacheKey=()=>'dg31s';return m};
+const dgMats=()=>[new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,side:THREE.DoubleSide,envMapIntensity:.42}),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:0,envMapIntensity:.5})].map(dgSafe);   /* (a white coat takes the whole colour of the sea from the sky's light: less of it) */
+/* a pose: the channels (degrees and metres) that the dog's states blend */
+const DG_C0={rx:0,ry:0,rp:0,rr:0,rw:0,sp:0,sr:0,sy:0,np:0,hp:0,lY:0,lP:0,hr:0,th:0,ft:0,ta:0,tp:0,wag:6,wf:5,eF:0,eB:0,plant:1,fg:1,fp:0,fx:0,
+  f0:0,f0x:0,f0y:0,f0z:0,f1:0,f1x:0,f1y:0,f1z:0};   /* f0/f1: each front paw from its place on the ground (0) to a point of its own in dog space (1) */
+const DG_P={sit:{},
+  beg:{sp:20,np:-12,hp:-4,tp:4,fg:0},
+  stand:{rp:20,sp:16,np:-20,hp:-12,th:-52,tp:-30,rx:.05,ry:.10,fg:0,fp:1,fx:.0},
+  held:{rp:8,sp:6,np:-6,th:-42,ft:-34,tp:-58,plant:0,fg:0},
+  down:{sp:-20,np:16,hp:6,rp:-3,eF:14},
+  cradle:{rp:-6,sp:-10,np:14,hp:8,th:16,ft:8,tp:-30,plant:0,fg:0}};
+function dgRig(){const R={q:[],T:[],c:Object.assign({},DG_C0),t:0,paw:[new THREE.Vector3(),new THREE.Vector3()],elb:[new THREE.Vector3(),new THREE.Vector3()]};for(let i=0;i<DG_NB;i++){R.q.push(new THREE.Quaternion());R.T.push(new THREE.Matrix4())}return R}
+function dgMix(c,w){for(const k in DG_C0)c[k]=DG_C0[k];let s=0;for(const k in w){const u=w[k],p=DG_P[k];if(!(u>0)||!p)continue;s+=u;for(const q in p)c[q]+=(p[q]-DG_C0[q])*u}return c}
+const _dgEu=(q,x,y,z)=>q.setFromEuler(_dgE.set(x*DGR,y*DGR,z*DGR,'YZX'));
+function dgAbout(T,i,q,par,ox,oy,oz){const p=DG_PIV[i],m=_dgM[0].makeRotationFromQuaternion(q),e=m.elements;
+  m.setPosition(p[0]-(e[0]*p[0]+e[4]*p[1]+e[8]*p[2])+(ox||0),p[1]-(e[1]*p[0]+e[5]*p[1]+e[9]*p[2])+(oy||0),p[2]-(e[2]*p[0]+e[6]*p[1]+e[10]*p[2])+(oz||0));if(par>=0)T[i].multiplyMatrices(T[par],m);else T[i].copy(m)}
+/* one front leg: shoulder (on the chest) -> elbow -> paw, the paw at P (dog space); the elbow bends back and a little out */
+function dgLeg(R,s,P){const iu=s?8:6,il=iu+1,T=R.T,pu=DG_PIV[iu],pl=DG_PIV[il],sg=s?-1:1,S=_dgV[0].set(pu[0],pu[1],pu[2]).applyMatrix4(T[1]),L1=.0807,L2=.1404;
+  const D=_dgV[1].subVectors(P,S);let d=D.length();if(d<1e-5){D.set(0,-1,0);d=1e-5}const mx=(L1+L2)*.996,mn=.06;if(d>mx){D.multiplyScalar(mx/d);d=mx}else if(d<mn){D.multiplyScalar(mn/d);d=mn}
+  const u=_dgV[2].copy(D).divideScalar(d),ca=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,L1*L1-ca*ca)),v=_dgV[3].set(-1,-.35,.22*sg).transformDirection(T[1]);v.addScaledVector(u,-v.dot(u));if(v.lengthSq()<1e-8)v.set(-1,0,0);v.normalize();
+  const E=R.elb[s].copy(S).addScaledVector(u,ca).addScaledVector(v,hh),W=R.paw[s].copy(S).add(D);
+  _dgQ[0].setFromUnitVectors(_dgV[4].set(.010,-.08,.004*sg).normalize(),_dgV[5].subVectors(E,S).normalize());
+  let m=T[iu].makeRotationFromQuaternion(_dgQ[0]),e=m.elements;m.setPosition(S.x-(e[0]*pu[0]+e[4]*pu[1]+e[8]*pu[2]),S.y-(e[1]*pu[0]+e[5]*pu[1]+e[9]*pu[2]),S.z-(e[2]*pu[0]+e[6]*pu[1]+e[10]*pu[2]));
+  /* the forearm keeps its own front to the front: turned from the upper arm's frame, so it does not twist */
+  _dgV[6].set(.01,-.14,0).normalize().applyQuaternion(_dgQ[0]);_dgQ[1].setFromUnitVectors(_dgV[6],_dgV[5].subVectors(W,E).normalize()).multiply(_dgQ[0]);
+  m=T[il].makeRotationFromQuaternion(_dgQ[1]);e=m.elements;m.setPosition(E.x-(e[0]*pl[0]+e[4]*pl[1]+e[8]*pl[2]),E.y-(e[1]*pl[0]+e[5]*pl[1]+e[9]*pl[2]),E.z-(e[2]*pl[0]+e[6]*pl[1]+e[10]*pl[2]))}
+/* the channels into the bones' matrices (R.T, dog space) */
+function dgSolve(R){const c=R.c,q=R.q,T=R.T,t=R.t;
+  _dgEu(q[0],c.rr,c.rw,c.rp);_dgEu(q[1],c.sr,c.sy,c.sp);_dgEu(q[2],c.hr*.35,c.lY*.42,c.np+c.lP*.4);_dgEu(q[3],c.hr*.65,c.lY*.58,c.hp+c.lP*.6);
+  const fl=c.eF+3*Math.sin(t*2.1);_dgEu(q[4],-fl,0,-c.eB);_dgEu(q[5],fl,0,-c.eB);
+  _dgEu(q[10],0,0,c.th+c.ta);_dgEu(q[12],0,0,c.th-c.ta);_dgEu(q[11],0,0,c.ft);_dgEu(q[13],0,0,c.ft);
+  const wg=c.wag,ph=t*c.wf;_dgEu(q[14],0,wg*Math.sin(ph),c.tp);_dgEu(q[15],0,wg*.8*Math.sin(ph-.9),c.tp*.25);_dgEu(q[16],0,wg*.7*Math.sin(ph-1.8),c.tp*.2);
+  dgAbout(T,0,q[0],-1,c.rx,c.ry,0);for(const i of [1,2,3,4,5,10,11,12,13,14,15,16])dgAbout(T,i,q[i],DG_PAR[i]);
+  if(c.fp>0)for(const i of [11,13]){const p=DG_PIV[i],h=_dgV[0].set(p[0],p[1],p[2]).applyMatrix4(T[i]);_dgQ[2].setFromRotationMatrix(T[i]).slerp(_dgQ[3].identity(),c.fp);h.lerp(_dgV[1].set(p[0]+c.fx,p[1],p[2]),c.fp);
+    const m=T[i].makeRotationFromQuaternion(_dgQ[2]),e=m.elements;m.setPosition(h.x-(e[0]*p[0]+e[4]*p[1]+e[8]*p[2]),h.y-(e[1]*p[0]+e[5]*p[1]+e[9]*p[2]),h.z-(e[2]*p[0]+e[6]*p[1]+e[10]*p[2]))}   /* on its hind legs: the feet stay flat where they were and the hips rise over them */
+  const pl=c.plant*(1-c.fp);if(pl>0){let m=9;for(const [i,x,y,z] of [[11,.05,0,.126],[13,.05,0,-.126],[11,-.12,.002,.122],[13,-.12,.002,-.122],[0,-.14,.022,0],[0,-.04,.03,.06],[0,-.04,.03,-.06]]){const yy=_dgV[0].set(x,y,z).applyMatrix4(T[i]).y;if(yy<m)m=yy}
+    const dy=-m*pl;if(Math.abs(dy)>1e-6)for(const i of [0,1,2,3,4,5,10,11,12,13,14,15,16])T[i].elements[13]+=dy;R.lift=dy}else R.lift=0;
+  for(let s=0;s<2;s++){const sg=s?-1:1,k=s?c.f1:c.f0,P=_dgV[7].set(.108+.02*c.plant*0,.03,.062*sg);   /* its place on the ground (the hips' turn carries it round) */
+    P.applyAxisAngle(_dgY,c.rw*DGR);P.x+=c.rx;if(c.fg<1)P.lerp(_dgV[8].set(.205,.215,.055*sg).applyMatrix4(T[1]),1-c.fg);   /* off the ground: tucked in front of the chest */
+    if(k>0)P.lerp(_dgV[8].set(s?c.f1x:c.f0x,s?c.f1y:c.f0y,s?c.f1z:c.f0z),k);dgLeg(R,s,P)}
+  return R}
+/* a point of a bone's rest shape, where it is now (dog space) */
+const dgAt=(R,i,x,y,z,o)=>o.set(x,y,z).applyMatrix4(R.T[i]);
+/* the skin worked out here (the chooser's dog is a plain mesh: its copies share this one geometry) */
+function dgSkin(R,K,P,N){const T=R.T,SI=K.SI,SW=K.SW,P0=K.P,N0=K.N,n=K.n;for(let i=0;i<n;i++){const x=P0[i*3],y=P0[i*3+1],z=P0[i*3+2],a=N0[i*3],b=N0[i*3+1],c=N0[i*3+2];let px=0,py=0,pz=0,nx=0,ny=0,nz=0;
+    for(let k=0;k<4;k++){const w=SW[i*4+k];if(!(w>0))break;const e=T[SI[i*4+k]].elements;px+=w*(e[0]*x+e[4]*y+e[8]*z+e[12]);py+=w*(e[1]*x+e[5]*y+e[9]*z+e[13]);pz+=w*(e[2]*x+e[6]*y+e[10]*z+e[14]);nx+=w*(e[0]*a+e[4]*b+e[8]*c);ny+=w*(e[1]*a+e[5]*b+e[9]*c);nz+=w*(e[2]*a+e[6]*b+e[10]*c)}
+    P[i*3]=px;P[i*3+1]=py;P[i*3+2]=pz;const l=Math.hypot(nx,ny,nz)||1;N[i*3]=nx/l;N[i*3+1]=ny/l;N[i*3+2]=nz/l}}
+/* the head turns to a point (dog space): how far round and how far up, within a dog's neck */
+function dgLook(R,x,y,z,o){const H=_dgV[9].set(.12,.60,0).applyMatrix4(R.T[1]);const dx=x-H.x,dy=y-H.y,dz=z-H.z,l=Math.hypot(dx,dz)||1e-5;o.y=dgCl(Math.atan2(-dz,dx)/DGR,-115,115);o.p=dgCl(Math.atan2(dy,l)/DGR,-35,55);return o}
+/* ---- the dog in the game: on the nose of the board, near him in the tube, five endings, off with him in a fall ---- */
+const DG_V0=1231,DG_NAMES=['Top Dog','Paw Dance','Puppy Hug','Good Boy','High Paw'],dgIs=v=>v>=DG_V0&&v<DG_V0+5;
+const _dgMr=new THREE.Matrix4(),_dgMri=new THREE.Matrix4(),_dgMb=new THREE.Matrix4(),_dgMbi=new THREE.Matrix4(),_dgWi=new THREE.Matrix4(),_dgRD=new THREE.Matrix4(),_dgBs=new THREE.Matrix4(),_dgP=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(()=>new THREE.Vector3()),_dgQa=new THREE.Quaternion(),_dgQb=new THREE.Quaternion(),_dgQc=new THREE.Quaternion(),_dgLk={y:0,p:0},_dgS1=new THREE.Vector3(1,1,1);
+Object.assign(DG31,{u:0,yaw:0,vis:0,gone:0,jump:null,hF:new THREE.Vector3(),hB:new THREE.Vector3(),hFw:0,hBw:0,sr:0,srv:0,sp:0,spv:0,lY:0,lP:0,dn:0,pos:new THREE.Vector3(),prev:new THREE.Vector3(),vel:new THREE.Vector3(),quat:new THREE.Quaternion(),deck:null,age:-1,wid:-9,now:0,mp:null,ps:null,ch:null});
+try{import('./ls/poses27.js?v=fef78445').then(m=>{DG31.mp=m.makePoser}).catch(()=>{})}catch(e){}
+function dgWho(){return window.__dg31!==0&&BODIES.act==='brad'&&!!RIG.on&&!(typeof kidOn==='function'&&kidOn())}
+const _dgPv=DG_PIV.map(p=>new THREE.Matrix4().makeTranslation(p[0],p[1],p[2]));
+function dgMake(){const D=DG31;if(D.ok)return 1;if(D.bad)return 0;try{const K=dgGeo(),G=new THREE.Group(),bones=[],inv=[];G.matrixAutoUpdate=false;G.visible=false;G.name='dg31';
+    for(let i=0;i<DG_NB;i++){const b=new THREE.Bone();b.matrixAutoUpdate=false;G.add(b);bones.push(b);inv.push(new THREE.Matrix4().makeTranslation(-DG_PIV[i][0],-DG_PIV[i][1],-DG_PIV[i][2]))}   /* (each bone sits at its joint: the finer pass finds the box to redraw from where the bones are; with all of them at the origin the head was left out, black) */
+    const t0=performance.now(),mats=dgMats();
+    try{if(RSTEN.on)for(const q of mats){q.stencilWrite=true;q.stencilRef=2;q.stencilWriteMask=2;q.stencilFunc=THREE.AlwaysStencilFunc;q.stencilZPass=THREE.ReplaceStencilOp}}catch(e){}   /* (marked like the board it sits on: the water is never drawn over it, and it shows wherever the board shows) */
+    const mesh=new THREE.SkinnedMesh(K.g,mats);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;mesh.renderOrder=-5;G.add(mesh);
+    {const pv=new THREE.Vector3();   /* (and drawn a hair nearer, exactly as he and the board are: the crest's foam never buries it while it leaves them out) */
+     mesh.onBeforeRender=function(R_,S_,cam){try{if(PI28.k<.02||window.__pi28===0||!cam.isPerspectiveCamera)return;const z=-pv.setFromMatrixPosition(boardG.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z;if(z<.9)return;PI28.on=1;PI28.gl.depthRange(0,1-cam.near*Math.min(PI28.b*PI28.k,z*.2)/(z*z))}catch(e){}};
+     mesh.onAfterRender=function(){try{if(PI28.on){PI28.on=0;PI28.gl.depthRange(0,1)}}catch(e){}}}
+mesh.bind(new THREE.Skeleton(bones,inv),new THREE.Matrix4());
+    G.userData.ngHide=1;scene.add(G);D.G=G;D.mesh=mesh;D.bones=bones;D.R=dgRig();D.ok=1;   /* (a thing of its own in the scene, not a part of him: his sea-bounce light turned its white coat pale blue) */
+    try{const rt0=renderer.getRenderTarget();renderer.setRenderTarget(composer.readBuffer);renderer.compile(mesh,camera,scene);renderer.setRenderTarget(rt0)}catch(e){}   /* its program made now (menu, loading), never in the middle of a wave */
+    D.mk={ms:+(performance.now()-t0).toFixed(1),st:game.state,age:+(game.waveAge||0).toFixed(2)};
+  }catch(e){D.bad=1;console.warn('dg31',e)}return D.ok}
+/* the deck under it: how high and how wide the board is along its length */
+function dgDeck(){const D=DG31;let dk=null;for(const c of boardG.children)if(c.isMesh&&c.userData&&c.userData.xrDeck){dk=c;break}if(!dk)for(const c of boardG.children)if(c.isMesh&&c.userData&&c.userData.board){dk=c;break}
+  if(!dk)return D.deck||(D.deck={g:null,top:new Float32Array(48).fill(.09),x0:-1.03,x1:1.03,xN:.66});if(D.deck&&D.deck.g===dk.geometry)return D.deck;
+  const a=dk.geometry.attributes.position,n=a.count,top=new Float32Array(48).fill(-9),hw=new Float32Array(48),sx=dk.scale.x,sy=dk.scale.y,sz=dk.scale.z,px=dk.position.x,py=dk.position.y,pz=dk.position.z,KB=boardG.scale.x||1;
+  let x0=9,x1=-9;for(let i=0;i<n;i++){const x=a.getX(i)*sx+px;if(x<x0)x0=x;if(x>x1)x1=x}const L=Math.max(.1,x1-x0);
+  for(let i=0;i<n;i++){const x=a.getX(i)*sx+px,y=a.getY(i)*sy+py,z=Math.abs(a.getZ(i)*sz+pz),b=Math.min(47,Math.max(0,Math.floor((x-x0)/L*48)));if(z>hw[b])hw[b]=z;if(z<.10&&y>top[b])top[b]=y}
+  for(let b=1;b<48;b++)if(top[b]<-8)top[b]=top[b-1];for(let b=46;b>=0;b--)if(top[b]<-8)top[b]=top[b+1];
+  let xN=x1-.62/KB;for(let b=47;b>24;b--){if(hw[b]*KB>=.185){xN=Math.min(x0+(b+.5)/48*L,x1-.40/KB);break}}
+  return D.deck={g:dk.geometry,top,hw,x0,x1,xN}}
+const dgTop=(dk,x)=>{const f=(x-dk.x0)/(dk.x1-dk.x0)*48-.5,i=Math.max(0,Math.min(46,Math.floor(f))),t=Math.min(1,Math.max(0,f-i));return dk.top[i]*(1-t)+dk.top[i+1]*t};
+const dgHw=(dk,x)=>{const f=(x-dk.x0)/(dk.x1-dk.x0)*48-.5,i=Math.max(0,Math.min(46,Math.floor(f))),t=Math.min(1,Math.max(0,f-i));return dk.hw[i]*(1-t)+dk.hw[i+1]*t};
+const dgEx=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+/* a point of the dog (its own space) where his hand should go, in his space */
+const _dgDR=new THREE.Matrix4(),dgToR=(x,y,z,o)=>o.set(x,y,z).applyMatrix4(_dgDR);
+function dgHold(ax,ay,az,bx,by,bz,w){const D=DG31,a=dgToR(ax,ay,az,_dgP[10]),b=dgToR(bx,by,bz,_dgP[11]);   /* two hands on its two sides: the front hand takes the side nearer to it */
+  if(_dgP[12].subVectors(a,b).dot(J.axis)>=0){D.hF.copy(a);D.hB.copy(b)}else{D.hF.copy(b);D.hB.copy(a)}D.hFw=D.hBw=w}
+function dgTick(){const D=DG31;if(!dgWho()){if(D.G)D.G.visible=false;D.hFw=D.hBw=0;D.vis=0;return}if(!dgMake())return;
+  const G=D.G,R=D.R,c=R.c,now=performance.now()/1000,dt=clamp(now-(D.now||now),.001,.05),m=sf.mode,rideLike=m==='ride'||m==='air'||m==='float'||m==='kickout',age=game.waveAge||0;D.now=now;R.t+=dt;
+  if(game.waveId!==D.wid||age<D.age-.5){D.wid=game.waveId;D.gone=0;D.jump=null;D.u=0;D.tw=0;D.hs=0;D.yaw=0;D.sr=D.srv=D.sp=D.spv=D.lY=D.lP=D.dn=0;D.vis=0;D.hFw=D.hBw=0}D.age=age;   /* a new wave, or the replay starting over */
+  const shown=riderG.visible&&boardG.visible&&sf.visible!==false;
+  if(!rideLike&&D.vis&&!D.gone&&!D.jump&&shown){const up=_dgP[0].set(0,1,0).applyQuaternion(boardG.quaternion),sd=_dgP[1].copy(camera.position).sub(D.pos);sd.addScaledVector(up,-sd.dot(up)).normalize();   /* a fall: it jumps clear, to the side of the camera, and lands in the water */
+    D.jump={t:0,y0:D.pos.y,p:D.pos.clone(),v:D.vel.clone().multiplyScalar(.8).addScaledVector(up,3.3).addScaledVector(sd,1.7),q:D.quat.clone()}}
+  if(D.jump){const j=D.jump;j.t+=dt;j.v.y-=11*dt;j.p.addScaledVector(j.v,dt);D.hFw=D.hBw=0;
+    if(j.t>.25&&j.p.y<j.y0-1.0||j.t>1.15||!shown){try{if(shown)splash(9,j.p,.7)}catch(e){}D.jump=null;D.gone=1}
+    else{dgMix(c,{held:1});c.f0=c.f1=1;c.f0x=c.f1x=.24;c.f0y=c.f1y=.24+.1*Math.min(1,j.t*3);c.f0z=.07;c.f1z=-.07;c.eF=30;c.eB=-10;c.wag=0;c.rp=8-30*Math.min(1,j.t*1.6);c.ft=-34+40*Math.min(1,j.t*2);
+      _dgMr.compose(riderG.position,riderG.quaternion,riderG.scale);_dgMri.copy(_dgMr).invert();D.pos.copy(j.p);dgPut(j.p,j.q,.94*Math.abs(riderG.scale.y||1));G.visible=true;return}}
+  if(D.gone||!shown||!rideLike){G.visible=false;D.vis=0;D.hFw=D.hBw=0;return}
+  _dgMr.compose(riderG.position,riderG.quaternion,riderG.scale);_dgMri.copy(_dgMr).invert();_dgMb.compose(boardG.position,boardG.quaternion,boardG.scale);_dgMbi.copy(_dgMb).invert();
+  const dk=dgDeck(),KB=boardG.scale.x||1,SW=.94*Math.abs(riderG.scale.y||1),F=J.front,S=J.axis;
+  const cl=!!(AT.claim&&dgIs(AT.claimV)&&m==='ride'&&!(sf.belly||A.prone>.3)),e=cl?(AT.clE||0):0,v=cl?AT.claimV-DG_V0:-1,tube=m==='ride'&&!cl&&!(sf.belly||A.prone>.3)&&!!(game.inTube||sf.tubeK>.3),near=cl||tube;
+  /* its seat: the nose, or just ahead of his front foot */
+  D.u=clamp(D.u+(near?dt/.42:-dt/.62),0,1);D.tw=dgEx(D.tw||0,tube?1:cl?0:(D.tw||0)>.5?1:0,7,dt);const uu=D.u*D.u*(3-2*D.u),ff=_dgP[0].copy(J.ftF).applyMatrix4(_dgMr).applyMatrix4(_dgMbi),xM=clamp(ff.x+.37/KB,dk.x0+.3,dk.xN-.06),hop=!near&&D.u>0&&D.u<1?.075*Math.abs(Math.sin(2*PI*D.u)):0;
+  const kz=((J.knF?J.knF.z:0)+(J.knB?J.knB.z:0))/2-J.pel.z>=0?1:-1,ts=_dgP[2].set((J.ftF.x+J.ftB.x)/2+.03,0,(J.ftF.z+J.ftB.z)/2+kz*.265).applyMatrix4(_dgMr).applyMatrix4(_dgMbi);   /* in the tube: beside his knees, on the side his body leaves free */
+  ts.x=clamp(ts.x,dk.x0+.3,dk.xN-.06);{const w=Math.max(0,dgHw(dk,ts.x)-.125/KB);ts.z=clamp(ts.z,-w,w)}
+  const xs=lerp(xM,ts.x,D.tw),zs=ts.z*D.tw,x=lerp(dk.xN,xs,uu),z=zs*(1-(1-uu)*(1-uu)),cam=_dgP[1].copy(camera.position).applyMatrix4(_dgMbi),ps=_dgP[2].set(x,dgTop(dk,x)-.012*Math.abs(z)*KB+hop/KB,z),
+    ycam=Math.atan2(-cam.z,cam.x-x);
+  let yT=0;if(v===1||v===4)yT=PI;else if(v===3)yT=clamp(ycam,-1.75,1.75);{let d=yT-D.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;D.yaw+=d*(1-Math.exp(-7*dt))}
+  const pos=ps.applyMatrix4(_dgMb),quat=_dgQa.copy(boardG.quaternion).multiply(_dgQb.setFromAxisAngle(_dgY,D.yaw));
+  /* lifted: an anchor on his body */
+  const L=v===0||v===2?sstep(.62,1.15,e):0;
+  if(L>0){const pa=_dgP[3];if(v===0)pa.copy(J.shF).addScaledVector(WU,.10+.015*Math.sin(e*5)).addScaledVector(S,.10).addScaledVector(F,.03);   /* (up on his shoulder: over his head it left the picture, on the computer and on the upright phone) */else pa.copy(J.chest).addScaledVector(F,.17).addScaledVector(WU,-.43).addScaledVector(S,.10+.03*Math.sin(e*2.4));
+    pa.applyMatrix4(_dgMr);const up=_dgP[4].set(0,1,0),fx=_dgP[5].copy(F).transformDirection(_dgMr);fx.addScaledVector(up,-fx.dot(up)).normalize();_dgBs.makeBasis(fx,up,_dgP[6].crossVectors(fx,up));
+    pos.lerp(pa,L);pos.y+=.10*Math.sin(PI*L);quat.slerp(_dgQb.setFromRotationMatrix(_dgBs),L)}
+  if(D.vis){_dgP[7].subVectors(pos,D.prev).divideScalar(dt);if(_dgP[7].lengthSq()<900)D.vel.lerp(_dgP[7],.25)}else D.vel.set(0,0,0);D.prev.copy(pos);D.pos.copy(pos);D.quat.copy(quat);
+  /* how it holds itself: gravity as it feels it, the board turning under it */
+  const g=_dgP[4].set(0,1,0).applyQuaternion(_dgQb.copy(quat).invert()),rT=clamp(Math.atan2(g.z,g.y)/DGR*.62,-30,30),pT=clamp(-Math.atan2(g.x,g.y)/DGR*.5,-22,24),kk=L>0?1-L:1;
+  if(!D.vis){D.sr=rT;D.sp=pT;D.srv=D.spv=0}D.srv+=((rT-D.sr)*110-D.srv*11)*dt;D.sr+=D.srv*dt;D.spv+=((pT-D.sp)*110-D.spv*11)*dt;D.sp+=D.spv*dt;
+  const dnT=clamp((m==='air'?1:0)+(tube?.5:0)+Math.max(0,Math.abs(rT)-13)/30+(D.u>0&&D.u<1&&near?.6:0)+Math.min(.5,(Math.abs(D.srv)+Math.abs(D.spv))/260),0,1);D.dn=dgEx(D.dn,dnT,9,dt);
+  let lkx=0,lky=0,lkz=0,lk=0,wag=7,wf=6;const W={sit:1-D.dn,down:D.dn},rD=_dgRD;
+  dgPut(pos,quat,SW);rD.copy(_dgDR).invert();   /* (his space -> the dog's) */
+  const head=_dgP[8].copy(J.head).applyMatrix4(rD),camD=_dgP[9].copy(camera.position).applyMatrix4(_dgWi);
+  if(v===0){W.sit=1-.45*L;W.down=0;W.beg=.45*L;wag=26;wf=11;lk=.7*L;lkx=camD.x;lky=camD.y;lkz=camD.z}
+  else if(v===1){const st=sstep(.50,1.0,e);W.sit=1-st;W.down=0;W.stand=st;wag=20;wf=10;lk=1;lkx=head.x;lky=head.y;lkz=head.z}
+  else if(v===2){W.sit=1-L;W.down=0;W.held=L;wag=28;wf=12;lk=L;lkx=head.x;lky=head.y+.05;lkz=head.z}
+  else if(v===3){const b=sstep(2.9,3.1,e)*(1-sstep(3.5,3.8,e));W.sit=1-.5*b;W.down=0;W.beg=.5*b;wag=26;wf=11;lk=.8;lkx=camD.x;lky=.55;lkz=camD.z}
+  else if(v===4){const b=sstep(.6,.95,e);W.sit=1-b;W.down=0;W.beg=b;wag=22;wf=10;lk=1;lkx=head.x;lky=head.y;lkz=head.z}
+  else if(!tube){const q=(age%6.4);if(q>4.5&&q<5.8&&m==='ride'&&D.u===0){lk=1;lkx=head.x;lky=head.y;lkz=head.z}}   /* now and then it looks back at him */
+  dgMix(c,W);c.sr=D.sr*kk;c.sp+=D.sp*kk;c.hr=-D.sr*.5*kk;c.rr=D.sr*.18*kk;c.wag=wag;c.wf=wf;c.eB=14+10*Math.min(1,D.vel.length()/9)+5*Math.sin(R.t*13)+(m==='air'?-20:0);c.eF=m==='air'?26:4;
+  let ty=10*Math.sin(age*.83)+5*Math.sin(age*2.1),tp=tube?14:2;if(lk>0){dgSolve(R);const o=dgLook(R,lkx,lky,lkz,_dgLk);ty=lerp(ty,o.y,lk);tp=lerp(tp,o.p,lk)}D.lY=dgEx(D.lY,ty,8,dt);D.lP=dgEx(D.lP,tp,8,dt);c.lY=D.lY;c.lP=D.lP;
+  /* the endings, and his hand on it in the tube */
+  let hw=0;
+  if(v===0){const w=sstep(.28,.6,e);c.plant=1-L;dgHold(lerp(.06,-.03,L),lerp(.26,.055,L),.118,lerp(.06,-.03,L),lerp(.26,.055,L),-.118,w);hw=-1}   /* (sitting on his two hands, over his head) */
+  else if(v===2){const w=sstep(.28,.6,e);c.f0=c.f1=L;c.f0x=c.f1x=.215;c.f0y=c.f1y=.20+.012*Math.sin(e*9);c.f0z=.07;c.f1z=-.07;c.hp+=5*Math.sin(e*10)*L;dgHold(.15,.235,.085,.15,.235,-.085,w);hw=-1}
+  else if(v===1){const st=sstep(.50,1.0,e),sw=Math.sin(2*PI*.8*e),bt=Math.sin(2*PI*1.6*e);c.rr+=5*sw*st;c.ry+=.012*Math.abs(bt)*st;c.f0=c.f1=st;c.f0x=c.f1x=.235;c.f0y=.50+.035*bt;c.f1y=.50-.035*bt;c.f0z=.105+.04*sw;c.f1z=-.105+.04*sw;
+    dgSolve(R);dgHold(R.paw[0].x+.03,R.paw[0].y+.012,R.paw[0].z,R.paw[1].x+.03,R.paw[1].y+.012,R.paw[1].z,sstep(.35,.8,e));hw=-1}
+  else if(v===3){D.hBw=0;const s=.5-.5*Math.cos(2*PI*1.1*Math.max(0,e-.9)),w=sstep(.45,.9,e);c.np+=5*s*w;c.eB+=22*s*w;c.lP+=8*(1-s)*w;dgSolve(R);const h=dgAt(R,3,lerp(.185,.08,s),lerp(.690,.655,s),0,_dgP[5]);dgToR(h.x,h.y,h.z,D.hF);D.hFw=w;hw=-1}
+  else if(v===4){D.hBw=0;const b=sstep(.9,1.2,e)*(1-sstep(3.0,3.3,e)),hit=Math.max(Math.exp(-Math.pow((e-1.4)/.17,2)),Math.exp(-Math.pow((e-2.0)/.17,2)),Math.exp(-Math.pow((e-2.6)/.17,2))),sg=camD.z>=0?1:-1,k=b*(.6+.4*hit),hop2=sstep(3.1,3.4,e);
+    if(sg>0){c.f0=k;c.f0x=.215;c.f0y=.45;c.f0z=.08}else{c.f1=k;c.f1x=.215;c.f1y=.45;c.f1z=-.08}c.ry+=.03*Math.abs(Math.sin(2*PI*2.2*e))*hop2;c.np-=8*hop2;
+    if(hop2<1){dgToR(.235+.07*(1-hit),.465,.08*sg,D.hF);D.hFw=sstep(.8,1.15,e)*(1-hop2)}else D.hFw=0;hw=-1}
+  if(hw>=0){hw=tube?sstep(.55,.95,D.u)*.9:0;dgSolve(R);const h=dgAt(R,1,.0,.455,0,_dgP[5]),q=dgToR(h.x,h.y+.02,h.z,_dgP[6]),dF=q.distanceTo(J.shF),dB=q.distanceTo(J.shB);   /* his nearer hand on its back */
+    if(hw>0&&!D.hs)D.hs=dF<=dB?1:2;if(hw<=0&&D.hFw<.02&&D.hBw<.02)D.hs=0;D.hFw=dgEx(D.hFw,D.hs===1?hw:0,9,dt);D.hBw=dgEx(D.hBw,D.hs===2?hw:0,9,dt);if(D.hs===1)D.hF.copy(q);else if(D.hs===2)D.hB.copy(q)}
+  dgSolve(R);for(let i=0;i<DG_NB;i++)D.bones[i].matrix.copy(R.T[i]).multiply(_dgPv[i]);G.visible=true;D.vis=1}
+function dgPut(pos,quat,sc){const D=DG31,G=D.G;G.matrix.compose(pos,quat,_dgS1.set(sc,sc,sc));_dgWi.copy(G.matrix).invert();_dgDR.multiplyMatrices(_dgMri,G.matrix);G.matrixWorldNeedsUpdate=true;
+  if(D.jump){dgSolve(D.R);for(let i=0;i<DG_NB;i++)D.bones[i].matrix.copy(D.R.T[i]).multiply(_dgPv[i])}}
+/* his hands (set inside his pose, from what the dog did in the last frame) */
+function dgHands(){const D=DG31;if(!D.ok||!D.vis||AT.claim)return;if(D.hFw>.01)J.hFt.lerp(D.hF,D.hFw);if(D.hBw>.01)J.hBt.lerp(D.hB,D.hBw)}
+function dgArms(v,e,hF,hB){const D=DG31,F=J.front,S=J.axis,k=v-DG_V0,P=(o,b,f,s,u)=>o.copy(b).addScaledVector(F,f).addScaledVector(S,s).addScaledVector(WU,u);P(hF,J.pel,.12,.24,.02);P(hB,J.pel,.12,-.24,.02);
+  if(k===3){const t=sstep(.5,.9,e);P(_dgP[13],J.knB||J.pel,.05,-.04,.07);hB.lerp(_dgP[13],t)}   /* the other hand on his knee */
+  else if(k===4){const t=sstep(3.0,3.35,e);P(_dgP[13],J.shF,.10,.10,.46+.04*Math.sin(e*12));hF.lerp(_dgP[13],t);P(_dgP[13],J.knB||J.pel,.05,-.04,.07);hB.lerp(_dgP[13],sstep(.5,.9,e)*(1-t))}
+  if(!D.ok||!D.vis)return;if(D.hFw>.01)hF.lerp(D.hF,D.hFw);if(D.hBw>.01)hB.lerp(D.hB,D.hBw)}
+function dgBody(v,e){const k=v-DG_V0,b=sstep(.22,.55,e),up=sstep(.62,1.15,e);AT.shiftX=0;AT.hipBack=0;AT.gz=-.04;AT.hroll=0;
+  if(k===0){AT.crouch=.36+.40*b*(1-up)-.08*up;AT.gz=-.04-.26*up}
+  else if(k===1){AT.crouch=.36+.36*b;AT.hroll=.05*Math.sin(2*PI*.8*e)*sstep(.9,1.2,e);AT.gz=.10*b}
+  else if(k===2){AT.crouch=.36+.40*b*(1-up)-.02*up;AT.hroll=.07*Math.sin(e*2.4)*up;AT.gz=.10*up}
+  else if(k===3){AT.crouch=.36+.46*b;AT.gz=.12*b}
+  else{const t=sstep(3.0,3.3,e);AT.crouch=.36+.34*b*(1-t)-.04*t;AT.gz=.08*b*(1-t)-.10*t}}
+const dgDeckV=k=>k==='brad'&&window.__dg31!==0?ceMix([0,1,2,3,4].map(i=>({v:DG_V0+i}))):[];
+window.__dg={D:DG31,V0:DG_V0,names:DG_NAMES};
+/* ---- the chooser: up on its hind legs at his side, leaning on his leg, his hand coming down on its head ---- */
+function dgPalm(src,P,bx,bz){const sk=RIG.mesh.skeleton,si=src.attributes.skinIndex,sw=src.attributes.skinWeight;let best=null;
+  for(const a of RIG.arm){const hi=sk.bones.indexOf(a.ha.bone);let x=0,y=0,z=0,n=0;for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===hi)w+=sw.getComponent(i,k);if(w>.6){x+=P[i*3];y+=P[i*3+1];z+=P[i*3+2];n++}}
+    if(n){const q=[x/n-bx,y/n,z/n-bz];if(!best||q[2]<best[2])best=q}}return best}
+function dgAlt(mesh,src,K0,P,bx,bz){const D=DG31,g=mesh.geometry,A=dgPalm(src,P,bx,bz);let B=null;D.cp={A,B:null};
+  if(D.mp&&A)try{const ps=D.ps||(D.ps=D.mp(RIG)),P2=K0[0],N2=K0[1];if(ps('brad',src,P2,N2,false,0,['pocket','low',-1,1,8,4,-5])&&g.attributes.position.count*3===P2.length){   /* a second pose of his own body, only that arm different: the hand lower and out, open */
+      g.morphAttributes.position=[new THREE.BufferAttribute(P2,3)];if(N2&&g.attributes.normal)g.morphAttributes.normal=[new THREE.BufferAttribute(N2,3)];g.morphTargetsRelative=false;mesh.updateMorphTargets();g.userData.dg31a=1;B=dgPalm(src,P2,bx,bz)}}catch(e){console.warn('dg31 alt',e)}
+  D.cp.B=B}
+function dgChoose(G,top){const D=DG31,K=dgGeo(),cp=D.cp||{},tg=cp.B||cp.A,R=dgRig(),g=K.g.clone(),yaw=-.42,lean=10;
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(K.P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(K.N),3));g.boundingSphere=K.g.boundingSphere.clone();g.boundingBox=K.g.boundingBox.clone();
+  const mesh=new THREE.Mesh(g,dgMats());mesh.name='dg31c';mesh.castShadow=true;mesh.frustumCulled=false;let sc=.36*top/.66;const ty=tg?tg[1]-.034*top:.43*top,hd=new THREE.Vector3();
+  const head=w=>{dgMix(R.c,{sit:1-w,stand:w});R.c.rr=lean;R.c.lY=-28;R.c.lP=16;dgSolve(R);return dgAt(R,3,.125,.678,0,hd)};
+  let lo=0,hi=1;for(let i=0;i<12;i++){const w=(lo+hi)/2;if(head(w).y*sc<ty)lo=w;else hi=w}const w=(lo+hi)/2,h=head(w);if(h.y*sc<ty-.004*top)sc*=Math.min(1.14,ty/(h.y*sc));
+  const hx=h.x*sc,hz=h.z*sc,cy=Math.cos(yaw),sy=Math.sin(yaw);mesh.position.set((tg?tg[0]:.03*top)-(hx*cy+hz*sy),0,(tg?tg[2]:-.24*top)-(-hx*sy+hz*cy));mesh.rotation.y=yaw;mesh.scale.setScalar(sc);G.add(mesh);
+  D.ch={g,R,K,w,lean,t0:0,sc,ty,h:h.y*sc}}
+function dgSel(M){const C=DG31.ch;if(!C)return;let d=null,h=null;for(const c of M.children){if(c.name==='dg31c')d=c;else if(c.isMesh&&c.geometry.userData.dg31a)h=c}if(!d)return;
+  const t=performance.now()/1000,s=.5-.5*Math.cos(2*PI*t/1.25),dn=window.__dgk!=null?window.__dgk:s*s*(3-2*s);if(h&&h.morphTargetInfluences)h.morphTargetInfluences[0]=lerp(.5,1,dn);   /* his hand: up a little, then down on its head */
+  if(t-C.t0<.012)return;C.t0=t;const R=C.R,c=R.c,g=C.g;R.t=t;dgMix(c,{sit:1-C.w,stand:C.w});c.rr=C.lean+1.5*Math.sin(t*1.7);c.lY=-28+6*Math.sin(t*.9);c.lP=16-7*dn;c.np+=4*dn;c.eB=4+14*dn;c.wag=22;c.wf=10;c.ry-=.006*dn;
+  dgSolve(R);dgSkin(R,C.K,g.attributes.position.array,g.attributes.normal.array);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true}
+/* gch31: the crotch of his trousers. When he crouches, the narrow strip between the legs opens; its cloth is painted almost black and it is seen at a grazing angle,
+   so only the sheen was left (a pale, skin-coloured patch) beside a black tear. There, and only there, only on him: the green of the cloth, lit evenly, no sheen */
+function dgPants(m,bz){if(!m||window.__gch31===0)return;const ob=m.onBeforeCompile,k0=m.customProgramCacheKey();
+  m.onBeforeCompile=function(sh,r){ob.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+{float gz=abs(vMN.z-(${(+bz||0).toFixed(4)})),gm=(1.-smoothstep(GCH_A,GCH_B,gz))*smoothstep(.255,.330,vMN.y)*(1.-smoothstep(.400,.418,vMN.y))*(1.-step(.5,uSuit));
+ if(gm>.001){const vec3 LW=vec3(.3,.59,.11),gc=vec3(.105,.150,.030);float ge=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,LW)/max(dot(diffuseColor.rgb,LW),2e-3);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,gc*clamp(ge*.45,.17,.25),gm);}}`.replace('GCH_A','.022').replace('GCH_B','.060'))};
+  m.customProgramCacheKey=()=>k0+'|gch31'}
+
 
 /* HISTORY: the roster entries (a body of the game's, its own fit taken from the line-up when that body is in it), the chooser's buttons and group */
 const HIST_M={armUp:1,hand:0.88,slim:0.94,shK:0.90,armK:0.84,head:0.95,chinNeck:1,hr:1},HIST_W={glute:1.2,armUp:1,hand:0.88,slim:0.94,shK:0.92,armK:0.88,head:0.92,chinNeck:1,hr:1};
@@ -9397,7 +9631,7 @@ function sf25Keys(src,P,N){try{return window.__sf25!==0&&NG.selfie&&NG.want?NG.s
 /* the clock of one round: 0 she looks at the last picture, 4 the arm is all the way up, 6 the V of the other hand; two flashes; then a turn on her heels */
 function sf25At(t){const e=(a,b)=>sstep(a,b,t);return 4*e(.45,1.30)+2*e(1.95,2.55)-2*e(3.35,3.85)-4*e(3.70,4.55)}
 function sf25Turn(t){return -.34+.62*Math.min(t,3.4)/3.4+(2*PI-.62)*sstep(3.5,7.2,t)}
-function sf25Tick(M,t,turn){for(const c of M.children)if(c.isMesh&&c.geometry.userData.c67&&c.morphTargetInfluences){const s=Math.sin(performance.now()*.0062);c.morphTargetInfluences[0]=.5+.5*Math.sign(s)*Math.pow(Math.abs(s),.72)}let o=null,K=null;for(const c of M.children)if(c.isMesh&&(K=SF25.W.get(c.geometry))){o=c;break}if(!K)return false;t=((t%SF25.T)+SF25.T)%SF25.T;const L=K.K,x=clamp(sf25At(t)+.05*Math.sin(t*2.6)*sstep(1.2,1.6,t)*(1-sstep(3.2,3.5,t)),0,L.length-1),i=Math.min(L.length-2,Math.floor(x)),f=x-i,I=o.morphTargetInfluences;if(I){for(let k=0;k<I.length;k++)I[k]=0;I[i]=1-f;I[i+1]=f}
+function sf25Tick(M,t,turn){try{dgSel(M)}catch(e){}for(const c of M.children)if(c.isMesh&&c.geometry.userData.c67&&c.morphTargetInfluences){const s=Math.sin(performance.now()*.0062);c.morphTargetInfluences[0]=.5+.5*Math.sign(s)*Math.pow(Math.abs(s),.72)}let o=null,K=null;for(const c of M.children)if(c.isMesh&&(K=SF25.W.get(c.geometry))){o=c;break}if(!K)return false;t=((t%SF25.T)+SF25.T)%SF25.T;const L=K.K,x=clamp(sf25At(t)+.05*Math.sin(t*2.6)*sstep(1.2,1.6,t)*(1-sstep(3.2,3.5,t)),0,L.length-1),i=Math.min(L.length-2,Math.floor(x)),f=x-i,I=o.morphTargetInfluences;if(I){for(let k=0;k<I.length;k++)I[k]=0;I[i]=1-f;I[i+1]=f}
   const ph=M.getObjectByName('ph25');if(ph){const A=L[i].hand,B=L[i+1].hand;SF25.q.copy(A.q).slerp(B.q,f);ph.position.copy(K.g).applyQuaternion(SF25.q);SF25.v.copy(A.w).lerp(B.w,f);ph.position.add(SF25.v).add(o.position);ph.quaternion.copy(SF25.q).multiply(K.r);
     const fl=Math.max(0,1-Math.abs(t-1.80)/.13,1-Math.abs(t-3.05)/.13),g=ph.getObjectByName('fl25');if(g){g.visible=fl>.01;g.material.opacity=fl;g.scale.setScalar(.10+.34*fl)}}
   if(turn)M.rotation.y=-FACE_SIGN*PI/2+sf25Turn(t);return true}
@@ -9418,7 +9652,7 @@ function svModel(bk){if(SV.m[bk])return SV.m[bk];if(bk==='kid'){const K=kidSnap(
       P[a+2]=bz+Math.sign(z)*(u-(Math.min(u,.12)*.12+Math.max(0,u-.12)*.20)*shoulder);
     }
   }
-  const SP21=WFL.__sg21!==0?((WFL.__pg22!==0&&PG22[bk])||SG21P[bk]):null;let tip21=-1;const SFK=bk==='topmodel'?[P.slice(),N&&N.slice()]:null,TGK=bk==='thunder'&&window.__tg31!==0?[P.slice(),N&&N.slice()]:null;const NGP=(()=>{try{return NG.pose(bk,src,P,N)}catch(e){console.warn('NG pose',bk,e);return null}})();if(NGP){tip21=NGP.tip;top=Math.max(top,NGP.top)}const ngG=q=>NGP?NGP.part(q):q;
+  const SP21=WFL.__sg21!==0?((WFL.__pg22!==0&&PG22[bk])||SG21P[bk]):null;let tip21=-1;const SFK=bk==='topmodel'?[P.slice(),N&&N.slice()]:null,TGK=bk==='thunder'&&window.__tg31!==0?[P.slice(),N&&N.slice()]:null;const DGK=bk==='brad'&&window.__dg31!==0&&FACE_SIGN>0?[P.slice(),N&&N.slice()]:null;const NGP=(()=>{try{return NG.pose(bk,src,P,N)}catch(e){console.warn('NG pose',bk,e);return null}})();if(NGP){tip21=NGP.tip;top=Math.max(top,NGP.top)}const ngG=q=>NGP?NGP.part(q):q;
   for(const sg of NGP?[]:[1,-1]){let ay=0,an=0,zm=0,ti=-1;for(let i=0;i<sp.count;i++){const z=(P[i*3+2]-bz)*sg;if(z>0.2&&z<0.24&&P[i*3+1]>0.6*top){ay+=P[i*3+1];an++}if(z>zm&&P[i*3+1]>0.5*top){zm=z;ti=i}}if(!an)continue;const yp=ay/an,zp=0.12,Q=SP21?SP21[sg>0?0:1]:null,th=Q?Q[0]:-1.18,fw=Q?Q[1]:0,eb=Q?Q[2]:0,zE=zp+0.40*(zm-zp),FS=FACE_SIGN;if(sg>0)tip21=ti;   /* arms from the T-pose, about the shoulder; sg1221: the signature pose (shoulder, swing forward, elbow) */
     for(let i=0;i<sp.count;i++){const z0=(P[i*3+2]-bz)*sg;let z=z0,y=P[i*3+1],x=(P[i*3]-bx)*FS;if(z<zp-0.02||(z<0.2&&y<yp-0.09)||(Q&&y<yp-0.14))continue;let nz=N?N[i*3+2]*sg:0,ny=N?N[i*3+1]:0,nx=N?N[i*3]*FS:0;
       if(eb){let w=Math.min(1,Math.max(0,(z0-zE+0.03)/0.06));w=w*w*(3-2*w);if(w>0){const t=eb*w,c=Math.cos(t),s=Math.sin(t),dz=z-zE,dy=y-yp;z=zE+dz*c-dy*s;y=yp+dz*s+dy*c;const a=nz*c-ny*s;ny=nz*s+ny*c;nz=a}}
@@ -9427,13 +9661,13 @@ function svModel(bk){if(SV.m[bk])return SV.m[bk];if(bk==='kid'){const K=kidSnap(
       P[i*3]=bx+x*FS;P[i*3+1]=y;P[i*3+2]=bz+sg*z;if(N){N[i*3]=nx*FS;N[i*3+1]=ny;N[i*3+2]=sg*nz}}}
   g.setAttribute('position',new THREE.BufferAttribute(P,3));if(N)g.setAttribute('normal',new THREE.BufferAttribute(N,3));else g.computeVertexNormals();
   let map=null;const im=(B.map||B.mesh.material.map)&&(B.map||B.mesh.material.map).image;if(im){const cv=document.createElement('canvas'),cz=B.pr26&&!QCOARSE?2048:1024;cv.width=cv.height=cz;{const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,cz,cz)}if(bk==='pro'&&!B.pr26&&(LYC.k.value||0)>0.5)svLycPaint(cv,src);map=new THREE.CanvasTexture(cv);map.flipY=false}   /* its own copy of the texture, smaller, for this little canvas */
-  if(NGP||(B.lyc&&B._jy)||B.hist||B.pr26)g.setAttribute('aRp',sp);const G=new THREE.Group(),mesh=new THREE.Mesh(g,B.pr26?pr26Mat(map,1):B.plain?new THREE.MeshStandardMaterial({map,roughness:0.62,metalness:0}):histMat(childMat(skWarm(bod3Mat(map,!!B.text,!!B.face,true,undefined,false,B.lyc?B._jy:null,1),B),B,bx),B,1));   mesh.position.set(-bx,0,-bz);G.add(mesh);if(NGP)NG.alive(mesh,NGP);if(NGP&&NGP.alt&&bk==='theo2')g.userData.c67=1;/* c67: the chooser shows copies of this mesh, which lose its hook; sf25Tick drives the 67 on them */if(TGK&&NGP)try{const hi=tgKeys(mesh,src,TGK[0],TGK[1]);if(hi)top=Math.max(top,(hi+.03)/1.06)}catch(e){console.warn('tg31',e)}let SFW=null;if(SFK&&NGP){const K=sf25Keys(src,SFK[0],SFK[1]);if(K&&K.every(Boolean)){SFW=sf25Dress(mesh,K);for(const k of K)top=Math.max(top,(k.hi+.10)/1.06)}}
+  if(NGP||(B.lyc&&B._jy)||B.hist||B.pr26)g.setAttribute('aRp',sp);const G=new THREE.Group(),mesh=new THREE.Mesh(g,B.pr26?pr26Mat(map,1):B.plain?new THREE.MeshStandardMaterial({map,roughness:0.62,metalness:0}):histMat(childMat(skWarm(bod3Mat(map,!!B.text,!!B.face,true,undefined,false,B.lyc?B._jy:null,1),B),B,bx),B,1));   mesh.position.set(-bx,0,-bz);G.add(mesh);if(NGP)NG.alive(mesh,NGP);if(DGK&&NGP&&!NGP.alt)try{dgAlt(mesh,src,DGK,P,bx,bz)}catch(e){console.warn('dg31 alt',e)}if(NGP&&NGP.alt&&bk==='theo2')g.userData.c67=1;/* c67: the chooser shows copies of this mesh, which lose its hook; sf25Tick drives the 67 on them */if(TGK&&NGP)try{const hi=tgKeys(mesh,src,TGK[0],TGK[1]);if(hi)top=Math.max(top,(hi+.03)/1.06)}catch(e){console.warn('tg31',e)}let SFW=null;if(SFK&&NGP){const K=sf25Keys(src,SFK[0],SFK[1]);if(K&&K.every(Boolean)){SFW=sf25Dress(mesh,K);for(const k of K)top=Math.max(top,(k.hi+.10)/1.06)}}
   if(B.hatM){const hmc=B.hatM.material.clone();hmc.onBeforeCompile=B.hatM.material.onBeforeCompile;const h=new THREE.Mesh(ngG(B.hatM.geometry),hmc);h.position.copy(mesh.position);G.add(h)}
   if(B.gtrParts)for(const p of B.gtrParts){const h=new THREE.Mesh(ngG(p.geometry),p.material);h.position.copy(mesh.position);G.add(h)}
   if(B.hxParts)for(const p of B.hxParts){const h=new THREE.Mesh(ngG(p.geometry),p.material.clone());h.position.copy(mesh.position);G.add(h)}   /* THE PUNK's guitar */
   if(B.prop){const d=B.prop.G.clone(),vi=B.prop.vi;d.position.set(P[vi*3]-bx,P[vi*3+1],P[vi*3+2]-bz);d.scale.setScalar(1/(RIG.s||1.84));d.visible=true;if(B.prop.selfie)d.quaternion.identity();G.add(d)}   /* the caipirinha, in the hand that hangs down now */
   if(bk==='cruiser'){try{const b=momBoySnap();if(b){b.position.add(mesh.position);G.add(b)}}catch(e){}}
-  if(B.hist&&B.hist.dog){try{const d=miDog(top);d.position.set(FACE_SIGN*0.10*top,0,0.30*top);d.rotation.y+=(FACE_SIGN>0?-1:1)*0.35;G.add(d)}catch(e){console.warn('dog',e)}}   /* mi1222 THE BRAD's dalmatian, sitting at his side */   /* THE MOM's boy, on her back */
+  if(B.hist&&B.hist.dog){try{if(window.__dg31!==0&&FACE_SIGN>0)dgChoose(G,top);else{const d=miDog(top);d.position.set(FACE_SIGN*0.10*top,0,0.30*top);d.rotation.y+=(FACE_SIGN>0?-1:1)*0.35;G.add(d)}}catch(e){console.warn('dog',e)}}   /* mi1222 THE BRAD's dalmatian, sitting at his side */   /* THE MOM's boy, on her back */
   if(SFW){try{const ph=ph21Make().clone();PH21.G.visible=false;ph.visible=true;ph.name='ph25';const gl=sf25Glow();gl.position.set(0,.02,.012);ph.add(gl);G.add(ph);sf25Tick(G,0)}catch(e){console.warn('sf1225',e)}}
   else if(SP21&&bk==='topmodel'&&tip21>=0){try{const ph=ph21Make().clone();PH21.G.visible=false;ph.visible=true;const ps=new THREE.Vector3(P[tip21*3]-bx,P[tip21*3+1],P[tip21*3+2]-bz),hd=new THREE.Vector3(0,top*0.93,0);ps.lerp(hd,0.06);ph.position.copy(ps);ph.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(hd,ps,new THREE.Vector3(0,1,0)));G.add(ph)}catch(e){}}   /* sg1221 THE MODEL's phone, screen to her face */
   try{NG.menu(mesh.material,!!NGP)}catch(e){console.warn('NG menu',e)}G.userData.top=top;if(bk==='theo2'&&RIG.mesh){const pg=RIG.mesh.geometry;if(!pg.boundingBox)pg.computeBoundingBox();const sc=(B.hgt||1.34)/((RIG.s||1.8)*((B._neck&&B._neck[1])||top));G.scale.setScalar(sc);G.userData.top=Math.max(top*sc,pg.boundingBox.max.y)}   /* 2026-11-19 THEO 2 at his real size against a grown-up's frame: filling it like the adults, he read as a teenager */
@@ -10180,7 +10414,7 @@ function bodyEnsure(k,force){if(k==='cruiser'&&BODIES.momboy&&!BODIES.momboy.req
     if(B.guitar)try{gtrBuild(B,g,gp,bx,bz,b,pm)}catch(e){console.warn('guitar',e)}
     if(B.hist)try{await histBuild(B,g,gp,bx,bz,b,pm,pp,psi,psw,topY,neckY)}catch(e){console.warn('history',e)}   /* 2026-11-21 HISTORY: the costume */
     await fxY();const MAP=B.skinFix?await skinFix(B,g,gp,src.material.map,b,bx,bz,topY,neckY):src.material.map;await fxY();const HW=B.noHair?null:hairW(g,gp,src.material.map,bx,bz,topY,neckY);await fxY();if(HW)g.setAttribute('aHr',new THREE.BufferAttribute(HW,1));   /* 2026-11-19 the skin's true colour, the hair that moves */
-    if(!B.hist)isHood(g,gp,bx,bz);   /* is1204 */if(B.lyc)B._jy=jyDims(gp,b,bz,topY,neckY);const M=new THREE.SkinnedMesh(g,histMat(childMat(skWarm(bod3Mat(MAP,!!B.text,!!B.face,!!B.noSuit,B.suitY,!!HW,B.lyc?B._jy:null),B),B,bx),B));if(B===BODIES.boss)M.material.defines.DKSK=1;if(B._mo&&M.material.userData&&M.material.userData.uMo)M.material.userData.uMo.value.fromArray(B._mo);if(g.attributes.aHd){M.material.defines=M.material.defines||{};M.material.defines.HOOD=1}M.frustumCulled=false;M.castShadow=M.receiveShadow=true;riderG.add(M);M.bind(pm.skeleton,new THREE.Matrix4());M.visible=false;g.computeBoundingBox();B.top=g.boundingBox.max.y;B.mesh=M;B.ready=WFL.__fl17===0;if(B.rough){M.material.roughness=B.rough;if(B.envI!==undefined)M.material.envMapIntensity=B.envI}if(B.noSelfShadow)M.receiveShadow=false;   /* 2026-12-02 THE KID: skin and hair matt like a child's (the gloss turned his hair's streaks platinum in the sun), and no shadow of his own fringe over his eyes */try{const rt0=renderer.getRenderTarget(),n0=renderer.info.programs.length;renderer.setRenderTarget(composer.readBuffer);for(const o of [M,B.hatM,B.prop&&B.prop.G,B.gtrM,...(B.hx||[])])if(o)renderer.compile(o,camera,scene);renderer.setRenderTarget(rt0);if(yT24())await yN24();if(WFL.__fl17!==0){flWhen(renderer.info.programs.slice(n0),()=>{B.ready=true;try{kidApply()}catch(e){bodySync()}});return}for(const q of renderer.info.programs.slice(n0))if(q.getUniforms)q.getUniforms()}catch(e){B.ready=true}   /* perf 2026-11-19: a surfer's own body (and hat, and drink) is compiled the moment it has loaded, usually on the menu: it used to be compiled on the first frame it was drawn, often in the first seconds of a ride (a 300-400 ms freeze) */try{kidApply()}catch(e){bodySync()}}}
+    if(!B.hist)isHood(g,gp,bx,bz);   /* is1204 */if(B.lyc)B._jy=jyDims(gp,b,bz,topY,neckY);const M=new THREE.SkinnedMesh(g,histMat(childMat(skWarm(bod3Mat(MAP,!!B.text,!!B.face,!!B.noSuit,B.suitY,!!HW,B.lyc?B._jy:null),B),B,bx),B));if(B===BODIES.boss)M.material.defines.DKSK=1;if(B===BODIES.brad)try{dgPants(M.material,bz)}catch(e){console.warn('gch31',e)}if(B._mo&&M.material.userData&&M.material.userData.uMo)M.material.userData.uMo.value.fromArray(B._mo);if(g.attributes.aHd){M.material.defines=M.material.defines||{};M.material.defines.HOOD=1}M.frustumCulled=false;M.castShadow=M.receiveShadow=true;riderG.add(M);M.bind(pm.skeleton,new THREE.Matrix4());M.visible=false;g.computeBoundingBox();B.top=g.boundingBox.max.y;B.mesh=M;B.ready=WFL.__fl17===0;if(B.rough){M.material.roughness=B.rough;if(B.envI!==undefined)M.material.envMapIntensity=B.envI}if(B.noSelfShadow)M.receiveShadow=false;   /* 2026-12-02 THE KID: skin and hair matt like a child's (the gloss turned his hair's streaks platinum in the sun), and no shadow of his own fringe over his eyes */try{const rt0=renderer.getRenderTarget(),n0=renderer.info.programs.length;renderer.setRenderTarget(composer.readBuffer);for(const o of [M,B.hatM,B.prop&&B.prop.G,B.gtrM,...(B.hx||[])])if(o)renderer.compile(o,camera,scene);renderer.setRenderTarget(rt0);if(yT24())await yN24();if(WFL.__fl17!==0){flWhen(renderer.info.programs.slice(n0),()=>{B.ready=true;try{kidApply()}catch(e){bodySync()}});return}for(const q of renderer.info.programs.slice(n0))if(q.getUniforms)q.getUniforms()}catch(e){B.ready=true}   /* perf 2026-11-19: a surfer's own body (and hat, and drink) is compiled the moment it has loaded, usually on the menu: it used to be compiled on the first frame it was drawn, often in the first seconds of a ride (a 300-400 ms freeze) */try{kidApply()}catch(e){bodySync()}}}
 /* 2026-11-20 THE PUNK's guitar on his back (the user: "no the punk, coloque uma guitarra pendurada nas costas"): a red electric guitar slung diagonally across
    his back, the neck up past his front shoulder, and its black strap across his chest. Built here from simple shapes in his rest pose, and skinned rigidly to
    his upper back (the strap bends with chest, waist and hips), so it rides with every move. On the chooser it is added like THE COWBOY's hat. */
@@ -10528,7 +10762,7 @@ const _prV=new THREE.Vector3(),_prS=new THREE.Vector3();const PH21={G:null};func
 const _ph21=new THREE.Vector3(),_ph21h=new THREE.Vector3(),_ph21m=new THREE.Matrix4(),_ph21u=new THREE.Vector3(0,1,0);
 function ph21Gest(){if(AT.claim&&AT.claimV&&GE_C[AT.claimV]){const C=GE_C[AT.claimV];return (AT.clE||0)>1.3?C.b:C.a}return (A.gCur&&(A.gW||0)>0.3)?A.gCur:''}
 function ph21Tick(){const on=WFL.__sg21!==0&&RIG.on&&riderG.visible&&game.state!=='menu'&&ph21Gest()==='selfie';if(!on){if(PH21.G)PH21.G.visible=false;return}const G=PH21.G||ph21Make();_ph21h.copy(J.head);_ph21.subVectors(J.haF,J.elF).normalize();_ph21.multiplyScalar(0.035).add(J.haF);riderG.localToWorld(_ph21);riderG.localToWorld(_ph21h);G.position.copy(_ph21);_ph21m.lookAt(_ph21h,_ph21,_ph21u);G.quaternion.setFromRotationMatrix(_ph21m);riderG.getWorldScale(_ph21h);G.scale.setScalar(_ph21h.y);G.visible=true}
-function propTick(){try{ph21Tick()}catch(e){}try{wnTick()}catch(e){}try{gtTick()}catch(e){}for(const k in BODIES){const B=BODIES[k];if(!B||!B.prop||!B.mesh)continue;const G=B.prop.G;if(!G.visible)continue;if(B.prop.selfie){selfieTick(G);continue}_prS.subVectors(J.haB,J.elB).normalize();_prV.copy(J.haB).addScaledVector(_prS,0.06);riderG.localToWorld(_prV);G.position.copy(_prV);   /* in his back hand, the one he holds up: the hand joint, a little out into the palm */riderG.getWorldScale(_prS);G.scale.setScalar(_prS.y);G.rotation.set(0.12,riderG.rotation.y,0.08)}}   /* 2026-11-19 props held in a hand (THE HAOLE's caipirinha) follow the hand but stay upright */
+function propTick(){try{dgTick()}catch(e){if(!DG31.err){DG31.err=1;console.warn('dg31',e)}}try{ph21Tick()}catch(e){}try{wnTick()}catch(e){}try{gtTick()}catch(e){}for(const k in BODIES){const B=BODIES[k];if(!B||!B.prop||!B.mesh)continue;const G=B.prop.G;if(!G.visible)continue;if(B.prop.selfie){selfieTick(G);continue}_prS.subVectors(J.haB,J.elB).normalize();_prV.copy(J.haB).addScaledVector(_prS,0.06);riderG.localToWorld(_prV);G.position.copy(_prV);   /* in his back hand, the one he holds up: the hand joint, a little out into the palm */riderG.getWorldScale(_prS);G.scale.setScalar(_prS.y);G.rotation.set(0.12,riderG.rotation.y,0.08)}}   /* 2026-11-19 props held in a hand (THE HAOLE's caipirinha) follow the hand but stay upright */
 const _sfA=new THREE.Vector3(),_sfB=new THREE.Vector3(),_sfC=new THREE.Vector3(),_sfD=new THREE.Vector3(),_sfX=new THREE.Vector3(),_sfZ=new THREE.Vector3(),_sfM=new THREE.Matrix4();
 function selfieTick(G){_sfD.subVectors(J.haF,J.head).normalize().addScaledVector(J.spine,0.9).normalize();_sfA.copy(J.haF).addScaledVector(_sfD,-0.03);_sfB.copy(_sfA).addScaledVector(_sfD,0.4);_sfC.copy(J.head);   /* the pole: from the grip in his front hand, out and up, away from his face */
   riderG.localToWorld(_sfA);riderG.localToWorld(_sfB);riderG.localToWorld(_sfC);G.position.copy(_sfA);_sfB.sub(_sfA).normalize();_sfD.subVectors(_sfC,_sfA).addScaledVector(_sfB,-_sfC.sub(_sfA).dot(_sfB));   /* _sfD: from the pole toward his face, square to the pole */
@@ -11262,14 +11496,14 @@ function gtArms(e,hF,hB){e/=GT_S;const F=J.front,S=J.axis,P=(o,b,f,s,u)=>o.copy(
 function gtBody(e){e/=GT_S;const b=gtBeat(),k=BODIES.act,w=sstep(.75,1.1,e),half=b.len<.42,f=half?((((b.i%2)+2)%2)+b.ph)/2:b.ph,g=.55+.16*b.lv,nod=Math.cos(2*PI*f),sd=Math.sin(PI*(half?(b.i+b.ph)/2:b.i+b.ph)),r=sstep(0,.26,e)*(1-sstep(.3,.7,e));
   AT.crouch=.32+w*g*(k==='brad'?.10:.055)*(.5+.5*nod);AT.gz=-.06*r+w*(.05+(k==='shredder'?.22:.14)*g*nod-(k==='jimi'?.16:0)-(b.lv===3?.06:0));AT.shiftX=.024*w*sd;AT.hroll=.10*r+.09*w*sd;AT.hipBack=0;AT.lean=-(k==='jimi'?.09:.03)*w}
 /* their own celebrations: two of their gestures in turn (the switch at e 1.1-1.5: e only runs to about 2.6 before the claim fades), the free hand on the hip; the hands into _b, _a like the others */
-function geCelebArms(v,e){if(v===WN_V){wnArms(e,_b,_a);return}if(v===GT_V){gtArms(e,_b,_a);return}const C=GE_C[v],F=J.front,S=J.axis,Pp=(b,f,s,u)=>_geO.copy(b).addScaledVector(F,f).addScaledVector(S,s).addScaledVector(WU,u);
+function geCelebArms(v,e){if(v===WN_V){wnArms(e,_b,_a);return}if(dgIs(v)){dgArms(v,e,_b,_a);return}if(v===GT_V){gtArms(e,_b,_a);return}const C=GE_C[v],F=J.front,S=J.axis,Pp=(b,f,s,u)=>_geO.copy(b).addScaledVector(F,f).addScaledVector(S,s).addScaledVector(WU,u);
   _geSF.copy(J.hFt);_geSB.copy(J.hBt);
   const run=(g,oF,oB)=>{J.hFt.copy(Pp(J.pel,0.08,0.20,0.04));J.hBt.copy(Pp(J.pel,0.08,-0.20,0.04));try{geAny(g,e,1,Pp)}catch(x){}oF.copy(J.hFt);oB.copy(J.hBt)};
   try{run(C.a,_geF1,_geB1);run(C.b,_geF2,_geB2)}finally{J.hFt.copy(_geSF);J.hBt.copy(_geSB)}
   const q=sstep(1.1,1.5,e);_b.copy(_geF1).lerp(_geF2,q);_a.copy(_geB1).lerp(_geB2,q)}
-function geCelebBody(v,e){if(v===WN_V){wnBody(e);return}if(v===GT_V){gtBody(e);return}const C=GE_C[v],q=sstep(1.1,1.5,e);AT.crouch=0.36+0.04*Math.abs(Math.sin(e*PI*2));AT.gz=-0.06;AT.shiftX=0;AT.hipBack=0;
+function geCelebBody(v,e){if(v===WN_V){wnBody(e);return}if(dgIs(v)){dgBody(v,e);return}if(v===GT_V){gtBody(e);return}const C=GE_C[v],q=sstep(1.1,1.5,e);AT.crouch=0.36+0.04*Math.abs(Math.sin(e*PI*2));AT.gz=-0.06;AT.shiftX=0;AT.hipBack=0;
   if(q<1)geBody(C.a,e,1-q);if(q>0)geBody(C.b,e,q)}
-function geCelebInit(){if(GE.init)return;GE.init=1;GE_C[WN_V]={a:'wine',b:'wine'};GE_C[GT_V]={a:'guitar',b:'guitar'};GE_CL.push({v:GT_V,n:'Live Set'});for(const c of GE_CL)if(!CELEB.find(o=>o.v===c.v))CELEB.push(c);
+function geCelebInit(){if(GE.init)return;GE.init=1;GE_C[WN_V]={a:'wine',b:'wine'};GE_C[GT_V]={a:'guitar',b:'guitar'};GE_CL.push({v:GT_V,n:'Live Set'});for(let i=0;i<5;i++){GE_C[DG_V0+i]={a:'dog',b:'dog'};GE_CL.push({v:DG_V0+i,n:DG_NAMES[i]})}for(const c of GE_CL)if(!CELEB.find(o=>o.v===c.v))CELEB.push(c);
   const nc=nextCeleb;nextCeleb=function(){if(GE.celeb){const v=GE.celeb;GE.celeb=0;return CELEB.find(c=>c.v===v)||{v,n:''}}return nc()}}
 window.__ge={force:g=>{GE.force=g||null;return GE.force},celeb:v=>{GE.celeb=v|0;return GE.celeb},off:v=>{GE.off=!!v;return GE.off},S:GE_S,C:GE_C,CL:GE_CL,cur:()=>({g:A.gCur,w:A.gW||0,k:A.gK})};
 
@@ -11762,7 +11996,7 @@ function poseRider0(time,dt){
   if(typeof BODIES!=='undefined'&&BODIES.act==='haole'){const rk=0.85*(1-(A.claim||0))*(1-0.8*(A.grab||0))*(1-(A.prone||0))*(AT.drag>0.5?0.2:1)*(1-0.5*(A.flail||0))*(1-0.4*(A.air||0));   /* 2026-11-19 THE HAOLE's own style: the caipirinha held up high, out of the spray, and the free arm flapping out wide like a chicken wing to keep his balance */
     if(rk>0.01){_lcB.copy(J.shB).addScaledVector(J.spine,0.30+0.03*Math.sin(time*2.3)).addScaledVector(J.front,0.12);J.hBt.lerp(_lcB,rk);
       _lcA.subVectors(J.shF,J.shB).normalize();_lcB.copy(J.shF).addScaledVector(_lcA,0.40).addScaledVector(J.spine,0.04+0.13*Math.sin(time*5.4)).addScaledVector(J.front,-0.04);J.hFt.lerp(_lcB,rk*0.9)}}
-  if(typeof BODIES!=='undefined'&&nxStyled(BODIES.act))nxArms(BODIES.act,time);try{persArms(persKey(),time)}catch(e){}try{momArms(time)}catch(e){}try{ocvArms(time,dt)}catch(e){}try{flArms(time,dt)}catch(e){}try{tsArms(time,dt)}catch(e){}
+  if(typeof BODIES!=='undefined'&&nxStyled(BODIES.act))nxArms(BODIES.act,time);try{persArms(persKey(),time)}catch(e){}try{momArms(time)}catch(e){}try{dgHands()}catch(e){}try{ocvArms(time,dt)}catch(e){}try{flArms(time,dt)}catch(e){}try{tsArms(time,dt)}catch(e){}
   if(A.gSnapT>0||A.gSnap>0.01){A.gSnapT=Math.max(0,(A.gSnapT||0)-dt);const gs=A.gSnap=damp(A.gSnap||0,A.gSnapT>0&&girlOn()&&sf.mode==='ride'?1:0,A.gSnapT>0?9:4,dt),gk=gs*(1-(A.prone||0))*(1-(A.flail||0));   /* 2026-11-19 (the user) THE GIRL after a snap: both arms thrown up high, open to the sky, a little sway of the wrists */
     if(gk>0.01){const X=_nxA.subVectors(J.shF,J.shB).normalize(),w=Math.sin(time*6.0);_nxB.copy(J.shF).addScaledVector(J.spine,0.50).addScaledVector(X,0.14+0.03*w).addScaledVector(J.front,0.05);J.hFt.lerp(_nxB,gk);
       _nxB.copy(J.shB).addScaledVector(J.spine,0.52).addScaledVector(X,-0.14+0.03*w).addScaledVector(J.front,0.02);J.hBt.lerp(_nxB,gk)}}   /* 2026-11-19 the six new surfers' arms */
@@ -19135,7 +19369,7 @@ function shot(kind,p,tk,ak){if(kind==='drone'&&WFL.__rp12!==0)kind='sidec';if(ki
     const claim=game.fin==='claim';
     cT1.copy(SCam.pos).addScaledVector(_bd,8+1.45*h+(claim?2:0));cT1.x=p.x;cT1.y=1.10+.30*h+(claim?.95:0);
     cT2.set(p.x,claim?Math.max(SCam.pos.y+.55+.26*h,p.y+.85):SCam.pos.y+.55+.26*h,SCam.pos.z);
-    if(claim&&(sf.claimV===WN_V||sf.claimV===GT_V)){const k=sf.claimV===GT_V?sstep(0,.85,AT.clE||0):sstep(.05,1.15,AT.clE||0);_gtD.copy(_bd);if(sf.claimV===GT_V)_gtD.applyAxisAngle(WU,gtYaw(_bd)*sstep(.1,1.35,AT.clE||0));_wnA.copy(p).addScaledVector(_gtD,5.4);_wnA.y=p.y+1.30;cT1.lerp(_wnA,k);_wnA.copy(p);_wnA.y=p.y+1.02;cT2.lerp(_wnA,k);return lerp(44,33,k)}   /* wn1225: the camera drifts in on the toast */
+    if(claim&&(sf.claimV===WN_V||sf.claimV===GT_V||dgIs(sf.claimV))){const k=sf.claimV===GT_V?sstep(0,.85,AT.clE||0):sstep(.05,1.15,AT.clE||0);_gtD.copy(_bd);if(sf.claimV===GT_V)_gtD.applyAxisAngle(WU,gtYaw(_bd)*sstep(.1,1.35,AT.clE||0));_wnA.copy(p).addScaledVector(_gtD,5.4);_wnA.y=p.y+1.30;cT1.lerp(_wnA,k);_wnA.copy(p);_wnA.y=p.y+1.02;cT2.lerp(_wnA,k);return lerp(44,33,k)}   /* wn1225: the camera drifts in on the toast */
     return sf.finishPose?37:44;
   }
   if(kind==='front'){sampleSurf(sf.s,0,SCam);_bd.copy(SCam.tp).setY(0);if(_bd.lengthSq()<1e-4)_bd.set(0,0,1);_bd.normalize().multiplyScalar(-1);   // square on to the wave from the beach: anchored to the base of the wave, so it does not zoom as he moves on the face
@@ -19658,7 +19892,7 @@ function flNew(){const W=warmNew.W||(warmNew.W=new WeakSet());let n=0;scene.trav
 /* the things some waves make only when they come by */
 function flBuilds(){return [()=>gProps(),()=>g2Props(),()=>g3Props(),()=>g2Halves(),()=>{if(!PAD.g&&RIG.mesh)padMake()},()=>{if(SUP_ON)supMake()},()=>{if(!reefG)reefMake()},()=>cnpcMake(),
   ()=>{if(SPOT.id===6&&!CL.built)clBuild()},()=>{if(SPOT.id===6&&RIG.kGLB&&SUP.K&&!SUP.K.glb)rgKidHead(SUP.K)},()=>{if(SPOT.id===6&&CL.built&&RIG.kGLB)for(const p of CL.pass)if(p.kind==='kayak'&&p.K&&!p.K.glb)rgKidHead(p.K)},
-  ()=>{XR.t=0;xrayTick(1e-4)},()=>rlScan(),()=>{const r0=renderer.getRenderTarget();renderer.setRenderTarget(scenePass.ms);for(const D of FAUNA.dol){const M=D.mat,t=M.transparent,d=M.depthWrite;M.transparent=!t;M.depthWrite=!d;M.needsUpdate=true;renderer.compile(D.m,camera,scene);M.transparent=t;M.depthWrite=d;M.needsUpdate=true}renderer.setRenderTarget(r0)}   /* a dolphin's other look, in the air instead of under water */]}
+  ()=>{if(BODIES.act==='brad'&&window.__dg31!==0)dgMake()},()=>{XR.t=0;xrayTick(1e-4)},()=>rlScan(),()=>{const r0=renderer.getRenderTarget();renderer.setRenderTarget(scenePass.ms);for(const D of FAUNA.dol){const M=D.mat,t=M.transparent,d=M.depthWrite;M.transparent=!t;M.depthWrite=!d;M.needsUpdate=true;renderer.compile(D.m,camera,scene);M.transparent=t;M.depthWrite=d;M.needsUpdate=true}renderer.setRenderTarget(r0)}   /* a dolphin's other look, in the air instead of under water */]}
 function flTextures(objs){const T=new Set(),add=t=>{if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.isVideoTexture&&!t.isFramebufferTexture&&!t.isDepthTexture&&t.image&&t.version>0&&!(renderer.properties.get(t).__version===t.version)&&(t.image.complete===undefined||t.image.complete))T.add(t)};
   for(const o of objs)for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;for(const k in m){const v=m[k];if(v&&v.isTexture)add(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)add(v)}}
   return [...T]}
@@ -20058,7 +20292,7 @@ CE29.L.forEach((c,i)=>{const v=CE29.v0+i;GE_C[v]={a:c[1],b:c[2]};GE_CL.push({v,n
 const ceMix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function cePack(k){const own=ceMix([...new Set((PERS[k]&&PERS[k].ce)||[])]).map(v=>({v})),all=ceMix(CE29.L.map((c,i)=>({v:CE29.v0+i}))).slice(0,8),fin=ceMix([...(CE29.F[k]||[7,11]),2,1].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,3).map(f=>({f})),gt=GTR.H.has(BODIES[k])?[{v:GT_V},{v:GT_V},{v:GT_V}]:[],o=[];
   /* own, common, own, quiet... : never two of a kind in a row while there is another */
-  const R=[own,all,gt.length?gt:own,all,fin];let i=Math.floor(Math.random()*2);while(own.length||all.length||gt.length||fin.length){const q=R[i++%5];if(q.length)o.push(q.pop())}
+  const dg=dgDeckV(k),R=dg.length?[dg,own,dg,gt.length?gt:all,dg,all,fin]:[own,all,gt.length?gt:own,all,fin];let i=dg.length?0:Math.floor(Math.random()*2);while(own.length||all.length||gt.length||fin.length||dg.length){const q=R[i++%R.length];if(q.length)o.push(q.pop())}
   const l=CE29.P[k]&&CE29.P[k].l;if(l&&o.length>1&&(o[0].v===l.v&&o[0].f===l.f))o.push(o.shift());return o}
 function ceNext(k){const p=CE29.P[k]||(CE29.P[k]={});if(!p.o||!p.o.length)p.o=cePack(k);return p.l=p.o.shift()}
 window.__cel29=v=>{GE.celeb=v;window.__fin=0};
@@ -20193,8 +20427,8 @@ function tick(dtR,draw){mvSprayFrame(dtR);if(draw){trStep(dtR);reelTick(dtR)}
       if(sf.exV===4&&sf.mode==='ride'&&game.waveAge>=sf.reefAt)reefStart();   // ollie or varial, then the celebration
       // After the playable junction, the beachward whitewater carries the rider out.
       if(!game.attract&&game.state==='ride'&&sf.mode==='ride'&&sf.straight&&(!game.fin||game.fin==='claim')){sf.V=Math.max(sf.V,CP+2.6);const q=sf.pos;if(Math.random()<dt*40)emit(q.x-rnd(0.8,2.5),q.y+rnd(0,1.2),q.z+rnd(-1.4,0.6),rnd(-1,1)-CP*0.3,rnd(0.5,2.2),rnd(1.5,3.5),rnd(0.8,1.4),rnd(0.5,0.8),rnd(1.6,2.8),0.36,2.5,1.2,1)}   /* the white water right behind him, shoving him toward the beach */
-      if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:game.fin==='claim'?(sf.claimV===WN_V||sf.claimV===GT_V?4.6:sf.finishPose>3?3.0:2.55):(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
-      if(game.waveAge>game.waveDur){game.Hbase=hbAt(game.waveAge);if(game.waveAge>game.waveDur+(sf.endCl&&(sf.claimV===WN_V||sf.claimV===GT_V)?6.2:4.3)&&(sf.mode==='ride'||sf.mode==='kickout'))endRide('done');if(sf.mode==='reef'&&sf.wT>4.6)endRide('done')}}
+      if(game.fin&&game.state==='ride'&&game.waveAge>game.finAt+(sf.mode==='wipe'?99:game.fin==='eat'||game.fin==='crush'?1.5:game.fin==='pop'?2.9:game.fin==='claim'?(sf.claimV===WN_V||sf.claimV===GT_V||dgIs(sf.claimV)?4.6:sf.finishPose>3?3.0:2.55):(game.exPlan&&game.exPlan.mom)?4.4:1.7))endRide('done');
+      if(game.waveAge>game.waveDur){game.Hbase=hbAt(game.waveAge);if(game.waveAge>game.waveDur+(sf.endCl&&(sf.claimV===WN_V||sf.claimV===GT_V||dgIs(sf.claimV))?6.2:4.3)&&(sf.mode==='ride'||sf.mode==='kickout'))endRide('done');if(sf.mode==='reef'&&sf.wT>4.6)endRide('done')}}
     else if(game.state==='end'){game.endT+=dtU;if(!game.replay){game.waveAge+=dt;game.Hbase=hbAt(game.waveAge)}}
   }
   const P_=window.__prof;let pt_=P_?performance.now():0;const mk_=n=>{if(P_){const u=performance.now();P_[n]=(P_[n]||0)+u-pt_;pt_=u}};mk_('pre');
