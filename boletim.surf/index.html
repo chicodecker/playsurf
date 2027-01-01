@@ -36,6 +36,7 @@ At the top, tap~No topo, toque em
 : a long carve back to the foam and off it.~: uma curva longa de volta até a espuma, e bate nela.
 : a long carve back to the foam.~: uma curva longa de volta até a espuma.
 : he sinks low at the base, drives up to the top of the face, then buries the whole rail in one powerful arc back toward the curl, body low, back arm sweeping, a huge fan of spray off the tail, and drives off down the line.~: ele afunda na base, sobe até o topo da parede, crava a borda num arco forte de volta para o tubo, com um leque enorme na rabeta, e segue na linha.
+: a very low bottom turn, straight up the face, then he stays on the same rail, hand in the water, all the way round and out the front.~: uma cavada bem baixa, sobe reto na parede e segue na mesma borda, com a mão na água, até completar a volta e sair de frente.
 : a low turn at the base, then one powerful arc on the rail back toward the curl, with a huge fan of spray.~: uma curva funda na base e um arco forte na borda de volta para o tubo, com um leque enorme.
 With speed, climb straight up to the lip and press~Com velocidade, suba reto até o lip e aperte
 as you reach it: he flies off the top, and lands back on the wave.~quando chegar: ele voa por cima e pousa de volta na onda.
@@ -659,11 +660,11 @@ function parts(t){let hit=false;const o=t.split(' · ').map(p=>{const v=one(p);i
 window.__ptTr=tr;
 const ATTR=['aria-label','title','placeholder','alt'],SKIP=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
 /* sn32 (the user, 31/12): every maneuver name the game writes stays in English (wave pop, end screen, judges, replay, guide titles); only the CONTROLS are in Portuguese: touch buttons, the guide's key caps and the key legend */
-const DC=new Map([['AIR','AÉREO'],['CARVE','RASGADA'],['CARVE ·','RASGADA ·'],['POWER CARVE','RASGADA FORTE'],['POWER CARVE ·','RASGADA FORTE ·'],['Power Carve','Rasgada forte']]),CTL='#tMoves,#keys,#tlKb,.kk';
+const DC=new Map([['AIR','AÉREO'],['CARVE','RASGADA'],['CARVE ·','RASGADA ·'],['POWER CARVE','RASGADA FORTE'],['POWER CARVE ·','RASGADA FORTE ·'],['Power Carve','Rasgada forte'],['CARVE 360','RASGADA 360'],['Carve 360','Rasgada 360']]),CTL='#tMoves,#keys,#tlKb,.kk';
 function trC(s){const v=DC.get(s.replace(/\s+/g,' ').trim());return v===undefined?tr(s):s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0]}
 const trOf=e=>e&&e.closest&&e.closest(CTL)?trC:tr;
 
-const BT={tCarve:{POWER:'RASGADA',CARVE:'FORTE'},tRound:{CUT:'CUT',BACK:'BACK'},tLay:{LAY:'LAY',BACK:'BACK'},tTail:{TAIL:'TAIL',SLIDE:'SLIDE'}};
+const BT={tCarve:{POWER:'RASGADA',CARVE:'FORTE'},tC360:{CARVE:'RASGADA','360':'360'},tRound:{CUT:'CUT',BACK:'BACK'},tLay:{LAY:'LAY',BACK:'BACK'},tTail:{TAIL:'TAIL',SLIDE:'SLIDE'}};
 function text(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||p.id==='mTitle'||p.id==='mBand')return;const a=n.nodeValue;if(BT[p.id]){const v=BT[p.id][a.trim()];if(v&&v!==a.trim())n.nodeValue=v;return}if(p.id==='tCam'&&a.trim()==='CAMERA')return;   const b=trOf(p)(a);if(b!==a)n.nodeValue=b}
 function attrs(e){for(const k of ATTR){const a=e.getAttribute(k);if(a){const b=trOf(e)(a);if(b!==a)e.setAttribute(k,b)}}}
 function all(n){if(n.nodeType===3)return text(n);if(n.nodeType!==1||SKIP.test(n.nodeName))return;attrs(n);for(let c=n.firstChild;c;c=c.nextSibling)all(c)}
@@ -897,6 +898,7 @@ body.touch.riding #touch{display:block}
 #touch #tMoves #tOpen{--fan-x:1.15;border-color:#ff9a3c}
 #touch #tMoves #tCarve{--fan-x:1.10;--fan-y:1.08;border-color:#ff9a3c}
 #touch #tMoves #tRound{--fan-x:2.08;--fan-y:1.64}
+#touch #tMoves #tC360{--fan-x:1.52;--fan-y:2.68;border-color:#ff9a3c}
 #touch #tMoves #tBrake{--fan-x:2.12;--fan-y:.52}
 #touch #tMoves #tLay{--fan-x:.56;--fan-y:2.16;border-color:#ff8cca}
 #touch #tMoves #tFloat{display:none!important}
@@ -1244,7 +1246,7 @@ body.party.riding #ptTag{display:flex}body.touch #ptTag{top:calc(var(--bar,5.5vh
 {"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}
 </script>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/EffectComposer.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/RenderPass.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/UnrealBloomPass.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/ShaderPass.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/BokehPass.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/Pass.js"><link rel="modulepreload" href="./vendor/three/addons/postprocessing/MaskPass.js"><link rel="modulepreload" href="./vendor/three/addons/shaders/CopyShader.js"><link rel="modulepreload" href="./vendor/three/addons/shaders/BokehShader.js"><link rel="modulepreload" href="./vendor/three/addons/shaders/LuminosityHighPassShader.js"><link rel="modulepreload" href="./vendor/three/addons/loaders/GLTFLoader.js"><link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js"><link rel="modulepreload" href="./vendor/three/addons/libs/meshopt_decoder.module.js"><link rel="modulepreload" href="./ls/water41.js?v=3d148aee"><script id="psGameLoad">/* ab31: o jogo baixa com progresso de verdade; se parar no meio, tenta de novo sozinho */(function(){
-var U='jogo-b-88a8ff6284.js',A=window.psGame={n:0,T:2693339,go:0,tr:0},end=0;
+var U='jogo-b-263938687e.js',A=window.psGame={n:0,T:2702873,go:0,tr:0},end=0;
 function run(){if(end)return;end=1;var f=function(){A.go=1;var s=document.createElement('script');s.type='module';s.src=U;s.onerror=function(){var k=0;try{k=+sessionStorage.getItem('psAb')||0;sessionStorage.setItem('psAb',k+1)}catch(e){k=9}if(k<2)setTimeout(function(){location.reload()},1200*(k+1));else if(window.psFirstBoot)psFirstBoot.show('slow')};document.body.appendChild(s)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
 function get(){if(!window.fetch||!window.AbortController||!window.ReadableStream)return run();
@@ -3415,7 +3417,7 @@ body #ld {z-index:2147483600;background:radial-gradient(ellipse at 50% 49%,#1939
   <div id="ulHome"><div id="ulNext" hidden></div></div>
   <div id="touch"><div id="stick"><i></i></div>
     <div id="tMoves" role="group" aria-label="Maneuvers">
-      <button class="tb" id="tAir" type="button">AIR</button><button class="tb" id="tOpen" type="button">CARVE</button><button class="tb" id="tCarve" type="button" aria-label="Power Carve">POWER<br>CARVE</button><button class="tb" id="tRound" type="button" aria-label="Cutback">CUT<br>BACK</button>
+      <button class="tb" id="tAir" type="button">AIR</button><button class="tb" id="tOpen" type="button">CARVE</button><button class="tb" id="tCarve" type="button" aria-label="Power Carve">POWER<br>CARVE</button><button class="tb" id="tC360" type="button" aria-label="Carve 360">CARVE<br>360</button><button class="tb" id="tRound" type="button" aria-label="Cutback">CUT<br>BACK</button>
       <button class="tb" id="tBrake" type="button">BRAKE</button><button class="tb" id="tLay" type="button" aria-label="Layback">LAY<br>BACK</button><button class="tb" id="tFloat" type="button" hidden aria-hidden="true" tabindex="-1">FLOATER</button><button class="tb" id="tTail" type="button" aria-label="Tail Slide">TAIL<br>SLIDE</button>
     </div>
     <div id="tTop"><button class="tb" id="tHome" aria-label="Back to the main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.6V20h4.4v-5.2h3.2V20H18V9.6"/></svg></button><button class="tb" id="tMute" aria-label="Sound">&#128266;</button><button class="tb" id="tWave">WAVE</button><button class="tb" id="tCam">CAMERA</button><button class="tb" id="tMan" aria-label="Maneuver guide">GUIDE</button><button class="tb" id="tRider" aria-label="Change surfer">SURFER</button><button class="tb" id="tMenu" aria-label="Menu">&#9776; MENU</button><button class="tb" id="tPause" aria-label="Pause">&#10074;&#10074;</button><button class="tb" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
@@ -5356,7 +5358,7 @@ html body #rotate .vmB small{font:540 clamp(11px,3.4vw,14px)/1.3 var(--ps-f);col
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast{width:94vw!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #say{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;left:92px!important;right:14px!important;transform:none!important;width:auto!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #toast div{max-width:100%!important;box-sizing:border-box;white-space:normal!important;text-align:center!important}
- html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #psQuickHint{top:auto!important;bottom:calc(max(26px,env(safe-area-inset-bottom,0px) + 14px) + 3.3*clamp(54px,17.6vw,92px) + 6px)!important}
+ html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #psQuickHint{top:auto!important;bottom:calc(max(26px,env(safe-area-inset-bottom,0px) + 14px) + 3.72*clamp(54px,17.6vw,92px) + 6px)!important}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch #hud #speed{visibility:hidden}
  html.psPortraitOk:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) body.touch.riding #hud #speed{visibility:visible}
  /* PICK YOUR SURFER: he stands big in the middle, the choices under him */
@@ -5523,5 +5525,6 @@ html body.touch:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):n
 }
 </style>
 <style id="bt32">html:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13):not(#k14) :is(#menu,#end,#champ,#wavePick,#wct,#trophies,#party,#manual,#tutL,#ld,#pick,#spPop,#intro,#gm,#jcard).off,html:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13):not(#k14) :is(#menu,#end,#champ,#wavePick,#wct,#trophies,#party,#manual,#tutL,#ld,#pick,#spPop,#intro,#gm,#jcard).off *{pointer-events:none!important}</style>
+<style id="ck33css">@media (max-width:600px){#tutL .tlNav{gap:8px}#tutL .tlDots{gap:4px;flex:0 1 auto}#tutL .tlDots i{width:6px;height:6px}html body:not(#ck1):not(#ck2):not(#ck3):not(#ck4):not(#ck5):not(#ck6):not(#ck7):not(#ck8) #tlNext{padding-left:14px!important;padding-right:14px!important;letter-spacing:.06em!important;min-width:0!important}html body:not(#ck1):not(#ck2):not(#ck3):not(#ck4):not(#ck5):not(#ck6):not(#ck7):not(#ck8) #tlPrev{padding-left:12px!important;padding-right:12px!important;letter-spacing:.06em!important;min-width:0!important}}</style>
 </body>
 </html>
